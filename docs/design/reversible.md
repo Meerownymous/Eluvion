@@ -14,7 +14,7 @@ Both end in the same object and behave identically. Which reads better depends o
 ```csharp
 await new SeedFromJson<ApproveOrder>(body)
     .Craft(new OrderFromRepo(orders))
-    .Craft(new Reversible<Order>(new ReversalFailureLogged<Order>(log))
+    .Craft(new AsReversible<Order>(new ReversalFailureLogged<Order>(log))
         .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
         .Effect(new ChargedPayment(psp), new RefundedPayment(psp))
         .Trigger(new Logged("payment taken"))
@@ -31,7 +31,7 @@ and survives any formatter. The same object can be named instead, when the chain
 without the nesting:
 
 ```csharp
-var approval = new Reversible<Order>(new ReversalFailureLogged<Order>(log))
+var approval = new AsReversible<Order>(new ReversalFailureLogged<Order>(log))
     .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
     .Craft(new AsApproved(approver))
     .Settled();                                  // ICraft<Order, ApprovedOrder>
@@ -63,7 +63,7 @@ form.
 
 | Type | Role |
 |---|---|
-| `Reversible<TOrigin>` | Starts a section. Takes the failure effect, nothing else. |
+| `AsReversible<TOrigin>` | Starts a section. Takes the failure effect, nothing else. |
 | `IReversible<TOrigin, T>` | A section under construction. `TOrigin` stays put, `T` follows the crafts. |
 | `IReversibleSeed<TOrigin, T>` | The same, entered from a chain, so that it can return to one. |
 | `ReversalFailure<T>` | A value: `Origin` (the section's entry value) and `Cause`. |
