@@ -1,25 +1,49 @@
+using Eluvion.Trigger;
+
 namespace Eluvion.Reversible;
 
 /// <summary>A section under construction, running the steps gathered so far.</summary>
-internal sealed class ReversibleSection<TOrigin, T>(
+public sealed class ReversibleSection<TOrigin, T>(
     IEffect<ReversalFailure<TOrigin>> failureEffect,
-    Func<TOrigin, Ledger, Task<T>> forward
+    Func<TOrigin, Task<Noted<T>>> forward
 ) : IReversible<TOrigin, T>
 {
     public IReversible<TOrigin, T> Effect(IEffect<T> fire) => Effect(fire, new Kept<T>());
 
     public IReversible<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal) =>
-        new ReversibleSection<TOrigin, T>(failureEffect, async (origin, ledger) =>
+        new ReversibleSection<TOrigin, T>(failureEffect, async origin =>
         {
-            var value = await forward(origin, ledger);
-            ledger.Note(() => reversal.Fire(value));
-            await fire.Fire(value);
-            return value;
+            var noted = await forward(origin);
+            var taken = new TriggerLink(
+                new Taken<TOrigin, T>(failureEffect, origin, reversal, noted.Value),
+                noted.Reversal
+            );
+            try
+            {
+                await fire.Fire(noted.Value);
+            }
+            catch
+            {
+                await taken.Act();
+                throw;
+            }
+            return new Noted<T>(noted.Value, taken);
         });
 
     public IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
-        new ReversibleSection<TOrigin, TNext>(failureEffect, async (origin, ledger) =>
-            await craft.Yield(await forward(origin, ledger)));
+        new ReversibleSection<TOrigin, TNext>(failureEffect, async origin =>
+        {
+            var noted = await forward(origin);
+            try
+            {
+                return new Noted<TNext>(await craft.Yield(noted.Value), noted.Reversal);
+            }
+            catch
+            {
+                await noted.Reversal.Act();
+                throw;
+            }
+        });
 
-    public ICraft<TOrigin, T> Settled() => new Settled<TOrigin, T>(failureEffect, forward);
+    public ICraft<TOrigin, T> Settled() => new Settled<TOrigin, T>(forward);
 }

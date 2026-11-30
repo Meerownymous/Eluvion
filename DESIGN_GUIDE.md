@@ -178,6 +178,13 @@ A pipeline of objects representing facts.
 6. Naming = result
 7. One interface per class
 8. Never name a class after an interface or a namespace
+9. Every class is public
+10. A class with behaviour implements an interface
+11. A class with behaviour has no properties
+12. Pure data is a record
+13. Nothing changes after it is built
+14. Smarts only wrap
+15. No casting
 
 ---
 
@@ -223,6 +230,107 @@ Incorrect:
 
 A class that is nothing but a packaging of what it is handed is named AsX,
 as AsCraft, AsEffect, AsSeed, AsTrigger and AsFlow already are.
+
+---
+
+## Every Class Is Public
+
+There are no internal classes. Every step a chain is built from can be named,
+held in a variable and composed by whoever uses the library.
+
+A type that only exists to carry something between two of our own classes is
+not a reason for an exception; it is a sign that the thing it carries is a
+concept, and concepts are public.
+
+---
+
+## Behaviour And Data
+
+A class with behaviour implements an interface. Look for one that already
+exists before writing a new one:
+
+- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible, IFact
+
+A reversal bound to its value needs no input any more, so it is an ITrigger.
+Reaching for an existing interface is what keeps a new step composable with
+every step already written. Where none of them fits, or fitting one would
+contort the design, write a new interface — and design it for reuse, not for
+the one class that needs it today.
+
+A class with behaviour has no properties. It acts; it does not expose what it
+holds.
+
+Pure data is a record, in the shortest spelling the language allows:
+
+Correct:
+    public sealed record ReversalFailure<T>(T Origin, Exception Cause);
+
+Incorrect:
+    public sealed class ReversalFailure<T>(T origin, Exception cause)
+    {
+        public T Origin { get; } = origin;
+        public Exception Cause { get; } = cause;
+    }
+
+A record carries data and no behaviour, so the interface rule does not reach
+it.
+
+---
+
+## Nothing Changes After It Is Built
+
+An object is built and then stands. No field is written after construction,
+nothing is added to a list a second caller can see.
+
+Where a run has to carry state onwards — how far a reversible section got, for
+instance — the state travels in the value the chain passes on, not in a
+collector the steps share:
+
+Correct:
+    record Noted<T>(T Value, ITrigger Reversal)      // the value, and what to take back
+    taken = new TriggerLink(justNoted, noted.Reversal)
+
+Incorrect:
+    ledger.Note(() => reversal.Fire(value))          // writes into shared state
+
+---
+
+## Smarts
+
+A smart wraps. It builds one object and hands it back, and it calls nothing:
+
+Correct:
+    public static IReversible<TOrigin, T> Trigger<TOrigin, T>(
+        this IReversible<TOrigin, T> origin, ITrigger trigger
+    ) => new WithTrigger<TOrigin, T>(origin, trigger);
+
+Incorrect:
+    ) => origin.Effect(new AsEffect<T>(trigger));
+
+The second one decides something — that a trigger inside a section is an
+effect — and a decision belongs in a class, where it can be named, read and
+replaced.
+
+---
+
+## Tests
+
+A test class has no members: no fields, no helper methods, no nested types.
+What several tests need is a class of its own, beside the examples.
+
+One assert per test. Where a run has to fail before the assert, record the
+failure rather than asserting it, so the assert that matters is the only one:
+
+Correct:
+    await Record.ExceptionAsync(() => section.Yield(0));
+    Assert.Equal(["reserve", "undo reserve"], order);
+
+Incorrect:
+    await Assert.ThrowsAsync<SectionBroke>(() => section.Yield(0));
+    Assert.Equal(["reserve", "undo reserve"], order);
+
+As few statements as possible, and no variable that is used only once — unless
+the variable is what picks an overload, which no cast may do instead.
 
 ---
 

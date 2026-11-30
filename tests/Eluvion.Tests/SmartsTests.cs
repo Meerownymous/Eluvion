@@ -32,7 +32,10 @@ public sealed class SmartsTests
 
     [Fact]
     public async Task AsSeed_OnAScalar_UnwrapsIt()
-        => Assert.Equal(42, await ((IScalar<int>)new AsScalar<int>(42)).AsSeed().Yield());
+    {
+        IScalar<int> scalar = new AsScalar<int>(42);
+        Assert.Equal(42, await scalar.AsSeed().Yield());
+    }
 
     [Fact]
     public async Task AsCraft_OnAFunction()
