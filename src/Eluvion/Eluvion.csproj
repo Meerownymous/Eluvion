@@ -7,28 +7,6 @@
         <RootNamespace>Eluvion</RootNamespace>
     </PropertyGroup>
 
-    <PropertyGroup>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <!-- The envelopes and links repeat the interface they delegate to; the interfaces carry the docs. -->
-        <NoWarn>$(NoWarn);CS1591</NoWarn>
-    </PropertyGroup>
-
-    <PropertyGroup>
-        <PackageId>Eluvion</PackageId>
-        <Authors>Meerownymous</Authors>
-        <Description>Use cases as objects, for .NET. A flow is built from four primitives — Seed, Craft, Effect and Trigger — each a class you can name, hold, test and replace.</Description>
-        <PackageTags>usecase;elegant-objects;object-oriented;composition;clean-architecture</PackageTags>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
-    </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="../../README.md" Pack="true" PackagePath="/" />
-    </ItemGroup>
-
     <ItemGroup>
       <PackageReference Include="OneOf" Version="3.0.271" />
       <PackageReference Include="Tonga" Version="0.19.0" />
