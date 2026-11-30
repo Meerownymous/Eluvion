@@ -1136,9 +1136,10 @@ Per chain:
 
 What the model leaves to you:
 
-- **Compensation lives outside the chain.** An `Effect` that has written stays
-  written when a later step throws. Transaction boundaries wrap the chain — an
-  `IEffect` that commits a unit of work goes last.
+- **A reversible section compensates; it is not atomic.** `AsReversible` takes a
+  section's effects back in reverse when a step in it fails, but the writes are real
+  while it runs and a reversal can fail. It also cannot wrap a fan-out: `Spread` and
+  `Drained` do not exist inside a section.
 - **Error decorators are yours to write.** `Retried<T>` and `Ignored<T>` above
   are application code; Tonga's `RetryOnError` applies to `IScalar`.
 - **`Cases` is an effect.** To continue a flow differently per case, write two
