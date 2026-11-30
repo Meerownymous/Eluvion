@@ -177,6 +177,7 @@ A pipeline of objects representing facts.
    - Trigger
 6. Naming = result
 7. One interface per class
+8. Never name a class after an interface or a namespace
 
 ---
 
@@ -200,6 +201,28 @@ are framework functionality rather than a role in this library:
 - IDisposable, IAsyncDisposable
 - IEquatable, IComparable
 - IEnumerable (the non-generic one C# requires alongside IEnumerable<T>)
+
+---
+
+## Names Of Implementations
+
+No class is named after an interface, and never after a namespace.
+
+An implementation is a concrete realisation of an intent, and the name
+states that intent.
+
+Correct:
+- CraftLink : ICraft        two crafts composed
+- Effected : ICraft         an input given to an effect first
+- Drained : ISeed           everything a flow spawned
+- AsReversible : IReversible  a section made from what it is handed
+
+Incorrect:
+- Craft : ICraft
+- Reversible : IReversible  names the interface, and its namespace too
+
+A class that is nothing but a packaging of what it is handed is named AsX,
+as AsCraft, AsEffect, AsSeed, AsTrigger and AsFlow already are.
 
 ---
 
