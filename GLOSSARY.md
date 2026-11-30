@@ -1,0 +1,44 @@
+# Eluvion
+
+A use case expressed as objects rather than as a procedure. The language below
+names the parts a use case is built from, and is the vocabulary the API, the
+documentation and the design rules all use.
+
+## Language
+
+**Step**:
+One object in a **Chain**, carrying one piece of the use case.
+_Avoid_: handler, stage, middleware, operation
+
+**Chain**:
+The ordered composition of **Steps** that expresses one use case.
+_Avoid_: pipeline, flow, workflow
+
+**Seed**:
+The origin of a **Chain**, holding exactly one value.
+_Avoid_: source, provider, factory
+
+**Craft**:
+A **Step** that turns the value into another one. It carries the use case's logic.
+_Avoid_: mapper, transformer, converter
+
+**Effect**:
+A **Step** that acts on the world outside and lets the value travel on unchanged.
+_Avoid_: side effect, command, writer
+
+**Trigger**:
+A **Step** that acts without regard to the value.
+_Avoid_: notifier, publisher, hook
+
+**Flow**:
+An origin of nought to many values, where the whole **Chain** runs once per value.
+_Avoid_: stream, sequence, enumerable
+
+**Reversible**:
+A section of a **Chain** where an **Effect** may carry a **Reversal**; when a **Step** in it fails,
+the **Reversals** from the start of the section up to and including that **Step** run in reverse order.
+_Avoid_: transaction, saga, unit of work, atomic
+
+**Reversal**:
+The **Effect** that takes back what another **Effect** did, within a **Reversible** section.
+_Avoid_: undo, rollback, compensation, revert
