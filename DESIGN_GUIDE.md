@@ -329,8 +329,16 @@ Incorrect:
     await Assert.ThrowsAsync<SectionBroke>(() => section.Yield(0));
     Assert.Equal(["reserve", "undo reserve"], order);
 
-As few statements as possible, and no variable that is used only once — unless
-the variable is what picks an overload, which no cast may do instead.
+As few statements as possible, and no variable that is used only once. Where a
+call is ambiguous, name the type argument:
+
+Correct:
+    new AsScalar<int>(42).AsSeed<int>()
+
+Incorrect:
+    ((IScalar<int>)new AsScalar<int>(42)).AsSeed()
+    IScalar<int> scalar = new AsScalar<int>(42);
+    scalar.AsSeed()
 
 ---
 

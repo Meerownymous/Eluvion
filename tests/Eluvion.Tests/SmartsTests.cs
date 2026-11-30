@@ -4,7 +4,6 @@ using Eluvion.Flow;
 using Eluvion.Seed;
 using Eluvion.Tests.Flow;
 using Eluvion.Trigger;
-using Tonga;
 using Tonga.Scalar;
 using Xunit;
 
@@ -32,10 +31,7 @@ public sealed class SmartsTests
 
     [Fact]
     public async Task AsSeed_OnAScalar_UnwrapsIt()
-    {
-        IScalar<int> scalar = new AsScalar<int>(42);
-        Assert.Equal(42, await scalar.AsSeed().Yield());
-    }
+        => Assert.Equal(42, await new AsScalar<int>(42).AsSeed<int>().Yield());
 
     [Fact]
     public async Task AsCraft_OnAFunction()
