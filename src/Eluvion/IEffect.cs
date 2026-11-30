@@ -1,5 +1,16 @@
 namespace Eluvion;
 
+/// <summary>
+/// A step that acts on the world outside — stores, indexes, writes — and lets the value
+/// travel on unchanged. It is a command of the chain: it returns nothing.
+/// </summary>
+/// <remarks>
+/// Name an implementation after the state it establishes — <c>InRepo</c>,
+/// <c>ReservedStock</c>, <c>InSearchIndex</c> — never after an activity. If the write
+/// produces a new value, such as an assigned id, it is an <see cref="ICraft{TIn,TOut}"/>
+/// instead. A failed check throws; it does not return a <c>bool</c>.
+/// Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// </remarks>
 public interface IEffect<TIn>
 {
     /// <summary>Applies this effect to the given input.</summary>

@@ -88,16 +88,16 @@ A use case of three lines doesn't need this. Four objects to store one row is wo
 Also worth knowing before you adopt it:
 
 - Everything is `Task`-based. A synchronous domain pays for state machines it doesn't need.
-- No compensation yet. If a late step throws, an earlier `Effect` has already written. The design for fixing that is in [docs/design/reversible.md](docs/design/reversible.md).
+- No compensation yet. If a late step throws, an earlier `Effect` has already written. The design for fixing that is in [docs/design/reversible.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design/reversible.md).
 - `net9.0` only, and 0.x.
 
 The question that decides it: should a use case be a sequence of named things, or a procedure? For the second, everything here is in the way.
 
 ## Going deeper
 
-- [DESIGN_GUIDE.md](DESIGN_GUIDE.md) — the rules a step has to follow, in one page
-- [USECASE_DESIGN.md](USECASE_DESIGN.md) — the long form: how to decompose a use case, with every rule traced back to Clean Code, SOLID, Clean Architecture and Elegant Objects
-- [GLOSSARY.md](GLOSSARY.md) — the words this project uses and the ones it avoids
+- [DESIGN_GUIDE.md](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md) — the rules a step has to follow, in one page
+- [USECASE_DESIGN.md](https://github.com/Meerownymous/Eluvion/blob/main/USECASE_DESIGN.md) — the long form: how to decompose a use case, with every rule traced back to Clean Code, SOLID, Clean Architecture and Elegant Objects
+- [GLOSSARY.md](https://github.com/Meerownymous/Eluvion/blob/main/GLOSSARY.md) — the words this project uses and the ones it avoids
 
 <details>
 <summary>What's missing</summary>
@@ -112,4 +112,4 @@ The question that decides it: should a use case be a sequence of named things, o
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/Meerownymous/Eluvion/blob/main/LICENSE).

@@ -1,5 +1,16 @@
 namespace Eluvion;
 
+/// <summary>
+/// A step that turns the value into another one. The use case's logic lives here.
+/// It is the query of the chain: it returns a value and leaves the world alone.
+/// </summary>
+/// <remarks>
+/// Name an implementation after its result — <c>WithAuthor</c>, <c>AsApproved</c>,
+/// <c>SanitizedHtml</c> — never after an activity, so no <c>HandlePost</c> and no
+/// <c>IsValid</c>. A craft that also writes is two steps: keep the write in an
+/// <see cref="IEffect{T}"/>. Take a decision as cardinality or a union, never a
+/// <c>bool</c>. Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// </remarks>
 public interface ICraft<in TIn, TOut>
 {
     /// <summary>The result of transforming the given input.</summary>

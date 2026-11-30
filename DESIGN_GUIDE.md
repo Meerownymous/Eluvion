@@ -180,6 +180,32 @@ A pipeline of objects representing facts.
 
 ---
 
+## Doc Comments
+
+The interfaces carry the rules, because an agent that consumes the package sees them
+and nothing else.
+
+Each primitive interface gets:
+
+- **`<summary>`** — what the thing *is*, one or two sentences. Present tense, no activity verbs.
+- **`<remarks>`** — how to name an implementation, with two or three real examples; the mistake
+  this primitive invites; a link to this guide.
+
+Example:
+
+/// <summary>
+/// A step that acts on the world outside and lets the value travel on unchanged.
+/// </summary>
+/// <remarks>
+/// Name an implementation after the state it establishes — InRepo, ReservedStock —
+/// never after an activity. If the write produces a new value, it is an ICraft instead.
+/// </remarks>
+
+Implementations inherit their meaning from the interface. Envelopes, links and morphs that
+only delegate stay undocumented; CS1591 is suppressed for them in the csproj.
+
+---
+
 ## One Interface Per Class
 
 A class implements exactly one of the library's interfaces.

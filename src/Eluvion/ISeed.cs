@@ -1,5 +1,17 @@
 namespace Eluvion;
 
+/// <summary>
+/// The origin of a chain, holding exactly one value. Building a seed runs nothing;
+/// the work starts at <see cref="Yield"/>.
+/// </summary>
+/// <remarks>
+/// Name an implementation after what it holds or where it came from — <c>OrderFromRepo</c>,
+/// <c>SeedFromJson</c> — never after an activity. A class implements exactly one of
+/// <see cref="ISeed{T}"/>, <see cref="ICraft{TIn,TOut}"/>, <see cref="IEffect{T}"/>,
+/// <see cref="ITrigger"/> and <see cref="IFlow{T}"/>. For 0..n values use
+/// <see cref="IFlow{T}"/>; for 0..1 use Tonga's <c>IOptional</c> — never <c>null</c>.
+/// Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// </remarks>
 public interface ISeed<TSpawned>
 {
     /// <summary>The value this seed holds.</summary>
