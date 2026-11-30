@@ -102,6 +102,23 @@ If `InOrderRepo` throws, the reversals run backwards from the break — `Withdra
 
 A finished section is an `ICraft`, so it drops into a flow too and scopes per value there.
 
+A short section can be written flat on the chain instead, with no bracket around it. These are the same steps as above, and they do the same:
+
+```csharp
+await orderId.AsSeed()
+    .Craft(new OrderFromRepo(orders))
+    .Reversible(new ReversalFailureLogged(log))
+    .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
+    .Effect(new ChargedPayment(psp), new RefundedPayment(psp))
+    .Craft(new AsApproved(approver))
+    .Effect(new InOrderRepo(orders), new WithdrawnOrder(orders))
+    .Settled()
+    .Trigger(new Published<OrderApproved>(bus, approved))
+    .Yield();
+```
+
+There `Settled()` hands back an `ISeed`, so the chain carries on where the section ended, and the trigger stays outside it. The nesting is indentation and nothing else, which a formatter can take away, so a long or nested section is better written as the object above.
+
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why this is not called a transaction.
 
 ## When it doesn't fit
