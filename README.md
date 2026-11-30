@@ -326,10 +326,12 @@ What Eluvion adds is the use case level: the flow ordering, the async, `IEffect`
 
 [DESIGN_GUIDE.md](DESIGN_GUIDE.md) carries the rules a step has to follow: no bool, no null, no hidden logic, no control flow, names describe the result, one interface per class.
 
+[USECASE_DESIGN.md](USECASE_DESIGN.md) is the long form: how to decompose a use case into steps, how each rule maps to Clean Code, SOLID, Clean Architecture and Elegant Objects, and a worked example per principle.
+
 ## What is missing
 
 - **No error decorators.** Tonga has `RetryOnError`, `BackFalling` and `ExceptionSwap` for `IScalar`. There is no equivalent for a flow yet, so a failing step propagates as-is.
-- **No compensation.** An `Effect` that has already written is not undone when a later step throws.
+- **No compensation.** An `Effect` that has already written is not undone when a later step throws. A design for closing this — reversible sections — is recorded in [docs/design/reversible.md](docs/design/reversible.md) and is not built.
 - **`Cases` is only an effect.** It cannot branch into a different type and carry the flow on.
 - **No concurrency guards.** Objects here are not protected against concurrent use; synchronization lives outside.
 - **`Nullable` is disabled** in the project file.
