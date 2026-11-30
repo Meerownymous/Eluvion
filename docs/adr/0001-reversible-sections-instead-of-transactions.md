@@ -7,9 +7,9 @@ the section up to and including that step run in reverse order. This is compensa
 atomicity — the writes are real and visible while the section runs, and a reversal can fail
 on its own. The name says so, which is why `Transaction` was rejected.
 
-A section is built as an object and enters the chain at a `Craft` position. The same section
-can also be opened and closed by extensions on the chain itself; both spellings produce the
-same object and behave identically.
+A section is built as an object and enters the chain at a `Craft` position. Opening and closing
+it through extensions on the chain itself is the second spelling we settled on; it is not built
+yet, and both are meant to produce the same object.
 
 ## Considered Options
 

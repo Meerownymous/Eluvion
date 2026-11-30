@@ -81,6 +81,29 @@ await userId.AsSeed()
 
 To pick instead of branching, `SeedSwitch` takes the first case whose fact holds.
 
+## Taking a section back
+
+A chain that writes through several effects leaves the earlier writes standing when a later step throws. Put those steps in a section and hand each one the effect that takes it back:
+
+```csharp
+await orderId.AsSeed()
+    .Craft(new OrderFromRepo(orders))
+    .Craft(new AsReversible<Order>(new ReversalFailureLogged(log))
+        .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
+        .Effect(new ChargedPayment(psp), new RefundedPayment(psp))
+        .Craft(new AsApproved(approver))
+        .Effect(new InOrderRepo(orders), new WithdrawnOrder(orders))
+        .Settled())
+    .Trigger(new Published<OrderApproved>(bus, approved))
+    .Yield();
+```
+
+If `InOrderRepo` throws, the reversals run backwards from the break — `WithdrawnOrder`, `RefundedPayment`, `ReleasedStock` — and the original exception carries on outwards with its type intact. A step given no reversal stays where it is, and `Kept<T>` says so where that matters. A reversal that throws is reported to the failure effect, and the unwind keeps going.
+
+A finished section is an `ICraft`, so it drops into a flow too and scopes per value there.
+
+[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why this is not called a transaction.
+
 ## When it doesn't fit
 
 A use case of three lines doesn't need this. Four objects to store one row is worse than one method. The gain starts when reading a use case means separating what belongs together from what is incidental.
@@ -88,7 +111,7 @@ A use case of three lines doesn't need this. Four objects to store one row is wo
 Also worth knowing before you adopt it:
 
 - Everything is `Task`-based. A synchronous domain pays for state machines it doesn't need.
-- No compensation yet. If a late step throws, an earlier `Effect` has already written. The design for fixing that is in [docs/design/reversible.md](docs/design/reversible.md).
+- A reversible section compensates, it is not atomic. The writes are real while it runs, and a reversal can fail. It also can't wrap a fan-out: `Spread` and `Drained` don't exist inside a section.
 - `net9.0` only, and 0.x.
 
 The question that decides it: should a use case be a sequence of named things, or a procedure? For the second, everything here is in the way.
