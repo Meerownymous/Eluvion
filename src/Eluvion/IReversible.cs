@@ -1,0 +1,16 @@
+namespace Eluvion;
+
+public interface IReversible<TOrigin, T>
+{
+    /// <summary>This section with the given effect appended, which has nothing to take back.</summary>
+    IReversible<TOrigin, T> Effect(IEffect<T> fire);
+
+    /// <summary>This section with the given effect appended, taken back by the given reversal.</summary>
+    IReversible<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal);
+
+    /// <summary>This section with its value further transformed by the given craft.</summary>
+    IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft);
+
+    /// <summary>This section finished, as a craft from the value the section is entered with.</summary>
+    ICraft<TOrigin, T> Settled();
+}
