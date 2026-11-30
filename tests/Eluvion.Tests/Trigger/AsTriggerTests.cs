@@ -11,7 +11,7 @@ public sealed class AsTriggerTests
     public async Task Act_WithSyncAction_Executes()
     {
         var called = false;
-        await new AsTrigger(() => called = true).Act();
+        await new AsTrigger(() => called = true).Fire();
         Assert.True(called);
     }
 
@@ -19,7 +19,7 @@ public sealed class AsTriggerTests
     public async Task Act_WithAsyncFunc_Executes()
     {
         var called = false;
-        await new AsTrigger(async () => { await Task.CompletedTask; called = true; }).Act();
+        await new AsTrigger(async () => { await Task.CompletedTask; called = true; }).Fire();
         Assert.True(called);
     }
 
@@ -29,7 +29,7 @@ public sealed class AsTriggerTests
         var count = 0;
         await new AsTrigger(() => count++)
             .Trigger(new AsTrigger(() => count++))
-            .Act();
+            .Fire();
         Assert.Equal(2, count);
     }
 
@@ -39,7 +39,7 @@ public sealed class AsTriggerTests
         var called = false;
         await new AsTrigger(() => called = true)
             .Effect(new AsEffect<int>(_ => { }))
-            .Fire(0);
+            .Act(0);
         Assert.True(called);
     }
 

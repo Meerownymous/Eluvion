@@ -5,13 +5,13 @@ public class SeedLink<TSeed>(ISeed<TSeed> first, Func<TSeed, Task> second) : ISe
 {
     /// <summary>A seed that fires the given trigger after yielding.</summary>
     public SeedLink(ISeed<TSeed> first, ITrigger trigger) : this(
-        first, async _ => await trigger.Act()
+        first, async _ => await trigger.Fire()
     )
     { }
 
     /// <summary>A seed that applies the given effect to its value after yielding.</summary>
     public SeedLink(ISeed<TSeed> first, IEffect<TSeed> effect) : this(
-        first, async seed => await effect.Fire(seed)
+        first, async seed => await effect.Act(seed)
     )
     { }
     

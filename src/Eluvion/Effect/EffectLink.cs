@@ -8,16 +8,16 @@ public sealed class EffectLink<TIn>(
     IEffect<TIn> second
 ) : IEffect<TIn>
 {
-    public async Task Fire(TIn ipt)
+    public async Task Act(TIn ipt)
     {
-        await first.Fire(ipt);
-        await second.Fire(ipt);
+        await first.Act(ipt);
+        await second.Act(ipt);
     }
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
             this,
-            new AsEffect<TIn>(_ => trigger.Act())
+            new AsEffect<TIn>(_ => trigger.Fire())
         );
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>

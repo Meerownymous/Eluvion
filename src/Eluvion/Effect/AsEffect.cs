@@ -26,10 +26,10 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     { }
 
     /// <summary>An effect that fires the given trigger, ignoring its input.</summary>
-    public AsEffect(ITrigger trigger) : this(async _ => await trigger.Act())
+    public AsEffect(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 
-    public async Task Fire(TIn ipt) => await act(ipt);
+    public async Task Act(TIn ipt) => await act(ipt);
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(this, new AsEffect<TIn>(trigger));
@@ -37,7 +37,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
         new EffectLink<TIn>(
             this,
-            new AsEffect<TIn>(async ipt => await effect.Fire(ipt))
+            new AsEffect<TIn>(async ipt => await effect.Act(ipt))
         );
 
     public ICraft<TIn, TOut> Craft<TOut>(ICraft<TIn, TOut> craft) =>

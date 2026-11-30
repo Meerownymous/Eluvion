@@ -5,7 +5,7 @@ public sealed class Effected<TIn, TOut>(IEffect<TIn> effect, ICraft<TIn, TOut> c
 {
     public async Task<TOut> Yield(TIn ipt)
     {
-        await effect.Fire(ipt);
+        await effect.Act(ipt);
         return await craft.Yield(ipt);
     }
 

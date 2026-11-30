@@ -11,7 +11,7 @@ public abstract class TriggerEnvelope(ITrigger origin) : ITrigger
     public TriggerEnvelope(Func<Task> act) : this(new AsTrigger(act))
     { }
 
-    public Task Act() => origin.Act();
+    public Task Fire() => origin.Fire();
 
     public ITrigger Trigger(ITrigger trigger) => origin.Trigger(trigger);
 

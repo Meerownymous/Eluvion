@@ -15,7 +15,7 @@ public sealed class TriggerExtensionTests
             .Trigger(async () =>
             {
                 await Task.FromResult(triggered = true);
-            }).Act();
+            }).Fire();
         Assert.True(triggered);
     }
     

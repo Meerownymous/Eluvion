@@ -5,7 +5,7 @@ public sealed class Triggered<TIn, TOut>(ITrigger trigger, ICraft<TIn, TOut> cra
 {
     public async Task<TOut> Yield(TIn ipt)
     {
-        await trigger.Act();
+        await trigger.Fire();
         return await craft.Yield(ipt);
     }
 

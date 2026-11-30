@@ -21,12 +21,12 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> origin) : IEffect<TIn>
     )
     { }
     
-    public Task Fire(TIn ipt) => origin.Fire(ipt);
+    public Task Act(TIn ipt) => origin.Act(ipt);
     
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
             this,
-            new AsEffect<TIn>(async _ => await trigger.Act())
+            new AsEffect<TIn>(async _ => await trigger.Fire())
         );
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) => new EffectLink<TIn>(this, effect);

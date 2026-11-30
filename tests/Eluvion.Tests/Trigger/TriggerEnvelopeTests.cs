@@ -11,7 +11,7 @@ public sealed class TriggerEnvelopeTests
     public async Task Act_DelegatesToWrappedTrigger()
     {
         var called = false;
-        await new TriggerMorph(new AsTrigger(() => called = true)).Act();
+        await new TriggerMorph(new AsTrigger(() => called = true)).Fire();
         Assert.True(called);
     }
 
@@ -21,7 +21,7 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(new AsTrigger(() => { }))
             .Trigger(new AsTrigger(() => called = true))
-            .Act();
+            .Fire();
         Assert.True(called);
     }
 
@@ -31,7 +31,7 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(new AsTrigger(() => called = true))
             .Effect(new AsEffect<int>(_ => { }))
-            .Fire(0);
+            .Act(0);
         Assert.True(called);
     }
 

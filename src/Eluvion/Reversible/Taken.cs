@@ -12,11 +12,11 @@ public sealed class Taken<TOrigin, T>(
 {
     try
     {
-        await reversal.Fire(value);
+        await reversal.Act(value);
     }
     catch (Exception cause)
     {
-        await new Reported<TOrigin>(failureEffect).Fire(new ReversalFailure<TOrigin>(origin, cause));
+        await new Reported<TOrigin>(failureEffect).Act(new ReversalFailure<TOrigin>(origin, cause));
     }
 })
 { }

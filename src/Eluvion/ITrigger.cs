@@ -4,7 +4,7 @@ namespace Eluvion;
 public interface ITrigger
 {
     /// <summary>Fires this trigger.</summary>
-    Task Act();
+    Task Fire();
 
     /// <summary>This trigger with the given trigger appended to fire after itself.</summary>
     ITrigger Trigger(ITrigger trigger);

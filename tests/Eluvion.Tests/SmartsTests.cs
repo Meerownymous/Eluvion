@@ -41,7 +41,7 @@ public sealed class SmartsTests
     public async Task AsEffect_OnAnAction()
     {
         var seen = 0;
-        await ((Action<int>)(x => seen = x)).AsEffect().Fire(42);
+        await ((Action<int>)(x => seen = x)).AsEffect().Act(42);
         Assert.Equal(42, seen);
     }
 
@@ -49,7 +49,7 @@ public sealed class SmartsTests
     public async Task AsTrigger_OnAnAction()
     {
         var called = false;
-        await ((Action)(() => called = true)).AsTrigger().Act();
+        await ((Action)(() => called = true)).AsTrigger().Fire();
         Assert.True(called);
     }
 

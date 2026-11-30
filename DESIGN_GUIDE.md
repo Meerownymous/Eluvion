@@ -291,7 +291,7 @@ Correct:
     taken = new TriggerLink(justNoted, noted.Reversal)
 
 Incorrect:
-    ledger.Note(() => reversal.Fire(value))          // writes into shared state
+    ledger.Note(() => reversal.Act(value))          // writes into shared state
 
 ---
 

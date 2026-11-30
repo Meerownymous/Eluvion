@@ -8,7 +8,7 @@ public sealed class Reported<T>(IEffect<ReversalFailure<T>> failureEffect)
     {
         try
         {
-            await failureEffect.Fire(failure);
+            await failureEffect.Act(failure);
         }
         catch
         {
