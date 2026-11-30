@@ -1,3 +1,5 @@
+using Eluvion.Effect;
+
 namespace Eluvion.Reversible;
 
 public static partial class ReversibleSmarts
@@ -5,5 +7,5 @@ public static partial class ReversibleSmarts
     /// <summary>This section with the given trigger as its next step, which has nothing to take back.</summary>
     public static IReversible<TOrigin, T> Trigger<TOrigin, T>(
         this IReversible<TOrigin, T> origin, ITrigger trigger
-    ) => new WithTrigger<TOrigin, T>(origin, trigger);
+    ) => origin.Effect(new AsEffect<T>(trigger));
 }

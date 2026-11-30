@@ -297,19 +297,28 @@ Incorrect:
 
 ## Smarts
 
-A smart wraps. It builds one object and hands it back, and it calls nothing:
+A smart wraps, and does nothing else. It builds the objects a call needs and
+hands the result back. It runs no costly logic: no value is read, no effect
+fired, no sequence walked while the chain is still being built.
+
+Calling a chaining method is still wrapping. Every Trigger, Effect and Craft
+in this library builds a link and returns it, so a smart that calls one has
+built an object and nothing more:
 
 Correct:
-    public static IReversible<TOrigin, T> Trigger<TOrigin, T>(
-        this IReversible<TOrigin, T> origin, ITrigger trigger
-    ) => new WithTrigger<TOrigin, T>(origin, trigger);
+    public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
+        this ICraft<TInput, TCrafted> origin, Action trigger
+    ) => origin.Trigger(new AsTrigger(trigger));
+
+What a smart must not do is reach for what the chain has not asked for yet:
 
 Incorrect:
-    ) => origin.Effect(new AsEffect<T>(trigger));
+    public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
+        new AsSeed<T>(scalar.Value());
 
-The second one decides something — that a trigger inside a section is an
-effect — and a decision belongs in a class, where it can be named, read and
-replaced.
+That one reads the value while the chain is being written, not when it is
+yielded. The correct one hands the scalar on and lets AsSeed ask for the value
+at yield time.
 
 ---
 
