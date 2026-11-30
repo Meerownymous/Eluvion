@@ -8,7 +8,7 @@ Use cases as objects, for .NET. Start with [README.md](README.md) for the four p
 
 ### Issue tracker
 
-Issues live as GitHub issues in `Meerownymous/Slydrix`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live as GitHub issues in `Meerownymous/Eluvion`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
