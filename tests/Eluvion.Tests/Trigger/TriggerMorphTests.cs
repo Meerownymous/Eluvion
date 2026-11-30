@@ -9,7 +9,7 @@ public sealed class TriggerMorphTests
     public async Task Act_DelegatesToWrappedTrigger()
     {
         var called = false;
-        await new TriggerMorph(new AsTrigger(() => called = true)).Act();
+        await new TriggerMorph(new AsTrigger(() => called = true)).Fire();
         Assert.True(called);
     }
 
@@ -18,7 +18,7 @@ public sealed class TriggerMorphTests
     {
         var called = false;
         TriggerMorph triggerMorph = (Action)(() => called = true);
-        await triggerMorph.Act();
+        await triggerMorph.Fire();
         Assert.True(called);
     }
 
@@ -28,7 +28,7 @@ public sealed class TriggerMorphTests
         var called = false;
         await new TriggerMorph(new AsTrigger(() => { }))
             .Trigger(new AsTrigger(() => called = true))
-            .Act();
+            .Fire();
         Assert.True(called);
     }
 }

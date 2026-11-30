@@ -27,8 +27,8 @@ Four primitives, each an interface with exactly one behaviour method:
 |---|---|---|
 | `ISeed<T>` | `Task<T> Yield()` | Origin; exactly one value |
 | `ICraft<TIn,TOut>` | `Task<TOut> Yield(TIn)` | Transformation; carries the logic |
-| `IEffect<T>` | `Task Fire(T)` | Acts outward; the value travels on |
-| `ITrigger` | `Task Act()` | Fires on its own; the value stays idle |
+| `IEffect<T>` | `Task Act(T)` | Acts outward; the value travels on |
+| `ITrigger` | `Task Fire()` | Fires on its own; the value stays idle |
 
 `IFlow<T>` adds `IAsyncEnumerable<T> Yield(ct)` for 0..n values.
 
@@ -253,7 +253,7 @@ public sealed class Timed<T>(string name, IMetrics metrics, IEffect<T> origin)
     : EffectEnvelope<T>(async value =>
     {
         var started = Stopwatch.GetTimestamp();
-        await origin.Fire(value);
+        await origin.Act(value);
         metrics.Record(name, Stopwatch.GetElapsedTime(started));
     });
 ```
@@ -282,7 +282,7 @@ And for a trigger that should run beside the chain:
 public sealed class Detached(ILogger log, ITrigger origin)
     : TriggerEnvelope(() => Task.Run(async () =>
     {
-        try { await origin.Act(); }
+        try { await origin.Fire(); }
         catch (Exception ex) { log.LogError(ex, "detached trigger failed"); }
     }));
 ```
@@ -720,7 +720,7 @@ Every step is `sealed`, holds its constructor parameters and computes in its
 behaviour method:
 
 ```csharp
-// state between two calls: the second Fire sees what the first left behind
+// state between two calls: the second Act sees what the first left behind
 public sealed class ReservedStock : EffectEnvelope<Order>
 {
     private int reserved;
@@ -745,7 +745,7 @@ chains.
 ### 5.3 Constructors assign, methods compute
 
 The constructor takes arguments and passes them on. The work happens in
-`Yield` / `Fire` / `Act`.
+`Yield` / `Act` / `Fire`.
 
 ```csharp
 // the constructor blocks on a task while the chain is still being built
@@ -854,7 +854,7 @@ public sealed class Retried<T>(int attempts, IEffect<T> origin)
     {
         for (var left = attempts; ; left--)
         {
-            try { await origin.Fire(value); return; }
+            try { await origin.Act(value); return; }
             catch when (left > 1) { }
         }
     });
@@ -935,7 +935,7 @@ in the chain:
 public sealed class Ignored<T>(ILogger log, IEffect<T> origin)
     : EffectEnvelope<T>(async value =>
     {
-        try { await origin.Fire(value); }
+        try { await origin.Act(value); }
         catch (Exception ex) { log.LogWarning(ex, "optional effect failed"); }
     });
 
@@ -1066,14 +1066,14 @@ returns a value.
 public async Task ReservedStock_ReservesEveryLine()
 {
     var ledger = new FakeLedger();
-    await new ReservedStock(ledger).Fire(AnOrder.WithLines(2));
+    await new ReservedStock(ledger).Act(AnOrder.WithLines(2));
     Assert.Equal(2, ledger.Reserved.Count);
 }
 
 [Fact]
 public async Task WithinCreditLimit_ThrowsWhenExceeded()
     => await Assert.ThrowsAsync<CreditLimitExceeded>(() =>
-        new WithinCreditLimit(new FixedCredit(10)).Fire(AnOrder.WithTotal(20)));
+        new WithinCreditLimit(new FixedCredit(10)).Act(AnOrder.WithTotal(20)));
 
 [Fact]
 public async Task AsApproved_CarriesTheApprover()

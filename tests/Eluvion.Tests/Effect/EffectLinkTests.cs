@@ -14,7 +14,7 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => called = true),
             new AsEffect<int>(_ => { })
-        ).Fire(0);
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -25,7 +25,7 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => { }),
             new AsEffect<int>(_ => called = true)
-        ).Fire(0);
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -36,7 +36,7 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(ipt => sum += ipt),
             new AsEffect<int>(ipt => sum += ipt)
-        ).Fire(21);
+        ).Act(21);
         Assert.Equal(42, sum);
     }
 
@@ -47,7 +47,7 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => order.Add(1)),
             new AsEffect<int>(_ => order.Add(2))
-        ).Fire(0);
+        ).Act(0);
         Assert.Equal(1, order[0]);
     }
 
@@ -57,7 +57,7 @@ public sealed class EffectLinkTests
         var called = false;
         await new EffectLink<int>(new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
             .Trigger(new AsTrigger(() => called = true))
-            .Fire(0);
+            .Act(0);
         Assert.True(called);
     }
 
@@ -67,7 +67,7 @@ public sealed class EffectLinkTests
         var called = false;
         await new EffectLink<int>(new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
             .Effect(new AsEffect<int>(_ => called = true))
-            .Fire(0);
+            .Act(0);
         Assert.True(called);
     }
 

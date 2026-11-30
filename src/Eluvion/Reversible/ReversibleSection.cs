@@ -20,11 +20,11 @@ public sealed class ReversibleSection<TOrigin, T>(
             );
             try
             {
-                await fire.Fire(noted.Value);
+                await fire.Act(noted.Value);
             }
             catch
             {
-                await taken.Act();
+                await taken.Fire();
                 throw;
             }
             return new Noted<T>(noted.Value, taken);
@@ -40,7 +40,7 @@ public sealed class ReversibleSection<TOrigin, T>(
             }
             catch
             {
-                await noted.Reversal.Act();
+                await noted.Reversal.Fire();
                 throw;
             }
         });

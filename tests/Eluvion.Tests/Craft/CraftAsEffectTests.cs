@@ -11,7 +11,7 @@ public sealed class CraftAsEffectTests
     public async Task Act_ExecutesWrappedCraft()
     {
         var called = false;
-        await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => { called = true; return x; })).Fire(0);
+        await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => { called = true; return x; })).Act(0);
         Assert.True(called);
     }
 
@@ -19,7 +19,7 @@ public sealed class CraftAsEffectTests
     public async Task Act_PassesCorrectInputToCraft()
     {
         var received = 0;
-        await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => { received = x; return x; })).Fire(42);
+        await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => { received = x; return x; })).Act(42);
         Assert.Equal(42, received);
     }
 
@@ -29,7 +29,7 @@ public sealed class CraftAsEffectTests
         var received = 0;
         await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => x * 2))
             .Effect(new AsEffect<int>(ipt => received = ipt))
-            .Fire(42);
+            .Act(42);
         Assert.Equal(42, received);
     }
 
@@ -39,7 +39,7 @@ public sealed class CraftAsEffectTests
         var called = false;
         await new CraftAsEffect<int, int>(new AsCraft<int, int>(x => x))
             .Trigger(new AsTrigger(() => called = true))
-            .Fire(0);
+            .Act(0);
         Assert.True(called);
     }
 }

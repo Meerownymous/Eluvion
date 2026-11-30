@@ -2,8 +2,8 @@ namespace Eluvion;
 
 public interface IEffect<TIn>
 {
-    /// <summary>Applies this effect to the given input.</summary>
-    Task Fire(TIn ipt);
+    /// <summary>Acts on the world outside with the given input.</summary>
+    Task Act(TIn ipt);
 
     /// <summary>This effect with the given trigger appended to fire after acting.</summary>
     IEffect<TIn> Trigger(ITrigger trigger);

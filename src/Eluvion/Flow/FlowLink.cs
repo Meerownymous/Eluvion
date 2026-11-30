@@ -7,12 +7,12 @@ public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act) : IFlow<T>
 {
     /// <summary>A flow firing the given trigger after every spawned value.</summary>
     public FlowLink(IFlow<T> origin, ITrigger trigger) : this(
-        origin, async _ => await trigger.Act()
+        origin, async _ => await trigger.Fire()
     )
     { }
 
     /// <summary>A flow applying the given effect to every spawned value.</summary>
-    public FlowLink(IFlow<T> origin, IEffect<T> effect) : this(origin, effect.Fire)
+    public FlowLink(IFlow<T> origin, IEffect<T> effect) : this(origin, effect.Act)
     { }
 
     public async IAsyncEnumerable<T> Yield([EnumeratorCancellation] CancellationToken ct = default)

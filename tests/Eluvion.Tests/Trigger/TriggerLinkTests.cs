@@ -11,7 +11,7 @@ public sealed class TriggerLinkTests
     public async Task Act_FirstTriggerExecutes()
     {
         var called = false;
-        await new TriggerLink(new AsTrigger(() => called = true), new AsTrigger(() => { })).Act();
+        await new TriggerLink(new AsTrigger(() => called = true), new AsTrigger(() => { })).Fire();
         Assert.True(called);
     }
 
@@ -19,7 +19,7 @@ public sealed class TriggerLinkTests
     public async Task Act_SecondTriggerExecutes()
     {
         var called = false;
-        await new TriggerLink(new AsTrigger(() => { }), new AsTrigger(() => called = true)).Act();
+        await new TriggerLink(new AsTrigger(() => { }), new AsTrigger(() => called = true)).Fire();
         Assert.True(called);
     }
 
@@ -30,7 +30,7 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => order.Add(1)),
             new AsTrigger(() => order.Add(2))
-        ).Act();
+        ).Fire();
         Assert.Equal(1, order[0]);
     }
 
@@ -40,7 +40,7 @@ public sealed class TriggerLinkTests
         var count = 0;
         await new TriggerLink(new AsTrigger(() => count++), new AsTrigger(() => count++))
             .Trigger(new AsTrigger(() => count++))
-            .Act();
+            .Fire();
         Assert.Equal(3, count);
     }
 
@@ -50,7 +50,7 @@ public sealed class TriggerLinkTests
         var count = 0;
         await new TriggerLink(new AsTrigger(() => count++), new AsTrigger(() => count++))
             .Effect(new AsEffect<int>(_ => { }))
-            .Fire(0);
+            .Act(0);
         Assert.Equal(2, count);
     }
 
