@@ -12,6 +12,7 @@ on:
 env:
   PROJECTS_TO_BUILD: |
     src/Eluvion/Eluvion.csproj
+    src/Eluvion.Rules/Eluvion.Rules.csproj
     tests/Eluvion.Tests/Eluvion.Tests.csproj
 
 jobs:

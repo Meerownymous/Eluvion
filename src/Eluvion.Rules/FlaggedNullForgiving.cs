@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Eluvion.Analyzers;
+namespace Eluvion.Rules;
 
 /// <summary>ELV18, reported for every null-forgiving <c>!</c>.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

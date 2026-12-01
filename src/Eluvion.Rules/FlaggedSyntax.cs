@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Eluvion.Analyzers;
+namespace Eluvion.Rules;
 
 /// <summary>
 /// A rule reported wherever the compiler walks past one of the given syntax kinds.

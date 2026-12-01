@@ -24,7 +24,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
         <!-- Both an analyzer over the test code and a reference, so the rules can be tested. -->
-        <ProjectReference Include="..\..\src\Eluvion.Analyzers\Eluvion.Analyzers.csproj"
+        <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
                           OutputItemType="Analyzer" />
     </ItemGroup>
 

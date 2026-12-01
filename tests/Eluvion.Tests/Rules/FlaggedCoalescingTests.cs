@@ -1,8 +1,8 @@
-using Eluvion.Analyzers;
+using Eluvion.Rules;
 using Eluvion.Tests.Examples;
 using Xunit;
 
-namespace Eluvion.Tests.Analyzers;
+namespace Eluvion.Tests.Rules;
 
 public sealed class FlaggedCoalescingTests
 {

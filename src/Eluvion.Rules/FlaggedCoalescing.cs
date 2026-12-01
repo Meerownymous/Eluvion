@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Eluvion.Analyzers;
+namespace Eluvion.Rules;
 
 /// <summary>ELV17, reported for every <c>??</c> and <c>??=</c>.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]

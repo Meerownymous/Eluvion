@@ -12,7 +12,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Assets", "Assets", "{CFA4D4
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F39F124B-7262-4AB4-B4CB-A736FF5BDF4F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eluvion.Analyzers", "src\Eluvion.Analyzers\Eluvion.Analyzers.csproj", "{98029E64-E3F3-4CF6-B4BC-88BEB56D6AF4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eluvion.Rules", "src\Eluvion.Rules\Eluvion.Rules.csproj", "{98029E64-E3F3-4CF6-B4BC-88BEB56D6AF4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

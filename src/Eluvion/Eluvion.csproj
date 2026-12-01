@@ -36,9 +36,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <!-- The design rules fail the build here. The analyzer is never part of the package:
-           see docs/adr/0002-the-analyzer-stays-in-the-repository.md. -->
-      <ProjectReference Include="..\Eluvion.Analyzers\Eluvion.Analyzers.csproj"
+      <!-- The design rules fail the build here. This package does not carry them; they
+           are published as Eluvion.Rules, which a consumer opts into:
+           see docs/adr/0002-the-rules-ship-as-their-own-package.md. -->
+      <ProjectReference Include="..\Eluvion.Rules\Eluvion.Rules.csproj"
                         OutputItemType="Analyzer"
                         ReferenceOutputAssembly="false"
                         PrivateAssets="all" />
