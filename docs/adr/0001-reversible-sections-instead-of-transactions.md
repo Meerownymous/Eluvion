@@ -8,8 +8,8 @@ atomicity — the writes are real and visible while the section runs, and a reve
 on its own. The name says so, which is why `Transaction` was rejected.
 
 A section is built as an object and enters the chain at a `Craft` position. Opening and closing
-it through extensions on the chain itself is the second spelling we settled on; it is not built
-yet, and both are meant to produce the same object.
+it through extensions on the chain itself — `seed.Reversible(…)` … `.Settled()` — is the second
+spelling, and both build the same section.
 
 ## Considered Options
 
