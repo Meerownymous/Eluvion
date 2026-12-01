@@ -34,6 +34,10 @@ _Avoid_: notifier, publisher, hook
 An origin of nought to many values, where the whole **Chain** runs once per value.
 _Avoid_: stream, sequence, enumerable
 
+**Fact**:
+A statement about the world that holds or does not, asked rather than stored.
+_Avoid_: predicate, flag, boolean
+
 **Reversible**:
 A section of a **Chain** where an **Effect** may carry a **Reversal**; when a **Step** in it fails,
 the **Reversals** from the start of the section up to and including that **Step** run in reverse order.
