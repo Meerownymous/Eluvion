@@ -1,6 +1,5 @@
 using Eluvion.Craft;
 using Eluvion.Effect;
-using Eluvion.Fact;
 using Eluvion.Flow;
 using Eluvion.Seed;
 using Eluvion.Tests.Examples;
@@ -16,7 +15,7 @@ public sealed class TernaryTests
     {
         var acted = new List<string>();
         await new Ternary<int>(
-            new Rechecked(() => true),
+            () => true,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
         ).Act(1);
@@ -28,7 +27,7 @@ public sealed class TernaryTests
     {
         var acted = new List<string>();
         await new Ternary<int>(
-            new Rechecked(() => false),
+            () => false,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
         ).Act(1);
@@ -40,7 +39,7 @@ public sealed class TernaryTests
     {
         var fired = new List<string>();
         await new Ternary<int>(
-            new Rechecked(() => false),
+            () => false,
             new AsTrigger(() => fired.Add("true")),
             new AsTrigger(() => fired.Add("false"))
         ).Act(1);
@@ -125,7 +124,7 @@ public sealed class TernaryTests
         var acted = new List<string>();
         await new AsCraft<int, int>(ipt => ipt + 1)
             .Ternary(
-                new Rechecked(() => true),
+                () => true,
                 new InOrder<int>(acted, crafted => $"true:{crafted}"),
                 new InOrder<int>(acted, "false")
             )

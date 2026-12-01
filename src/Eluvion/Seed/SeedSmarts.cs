@@ -1,7 +1,6 @@
 using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Trigger;
-using Tonga;
 
 namespace Eluvion.Seed;
 
@@ -30,11 +29,6 @@ public static partial class SeedSmarts
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, Task<TCrafted>> craft
     ) => origin.Craft(new AsCraft<TSeed, TCrafted>(craft));
-
-    /// <summary>This seed with one of two reactions acting on its value, the one the fact picks.</summary>
-    public static ISeed<TSeed> Ternary<TSeed>(
-        this ISeed<TSeed> origin, IFact condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
-    ) => origin.Effect(new Ternary<TSeed>(condition, onTrue, onFalse));
 
     /// <summary>This seed with one of two reactions acting on its value, the one the condition picks at every yield.</summary>
     public static ISeed<TSeed> Ternary<TSeed>(

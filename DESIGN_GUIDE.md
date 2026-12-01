@@ -117,9 +117,8 @@ The compiler then asks for the other path, so no chain can quietly lack one, and
 step stays an Effect: it picks a reaction, the value travels on unchanged.
 
 The condition travels as a condition, not as the answer it had while the chain was
-written: `Ternary` asks it at every yield, as `Rechecked` does, so a chain built from
-a changing condition follows the change (see Smarts). An `IFact` says the same thing
-as an object, and `Ternary` takes one in place of the lambda.
+written: `Ternary` asks it at every yield, as `SeedSwitch` asks its cases, so a chain
+built from a changing condition follows the change (see Smarts).
 
 `if`, `bool` and `null` are not what a chain is built from. Inside one step's own
 computation they are ordinary language: a comparison handed to a branching step is
