@@ -147,7 +147,6 @@ The question that decides it: should a use case be a sequence of named things, o
 - **No error decorators.** Tonga has `RetryOnError` and friends for `IScalar`. There's no equivalent for a chain, so a failing step propagates as-is.
 - **`Cases` is only an effect.** It can't branch into a different type and carry the chain on.
 - **No concurrency guards.** Objects here aren't protected against concurrent use.
-- **`Nullable` is disabled** in the project file.
 - **No release.** CI packs and publishes on a tag, and no tag exists.
 
 </details>

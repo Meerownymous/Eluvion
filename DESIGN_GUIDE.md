@@ -122,6 +122,25 @@ how that step learns which way to go.
 
 ---
 
+## Null At The Boundary
+
+Both projects compile with nullable reference types on and nullable warnings as
+errors, so a value that might be null is a `CS` error rather than a hint. Nothing
+inside the library checks for null: its own objects are built so that null cannot
+occur, and a check would concede that it might.
+
+A third party makes no such promise. `Arrived<T>` is the one class in `src` that
+compares against null. It takes a value from outside, hands it on when it is there,
+and throws `NullArrivedException` when it is not:
+
+    new Arrived<Post>(() => JsonSerializer.Deserialize<Post>(body)).Value()
+
+JSON deserialisation goes through it, because the serialiser returns null for the
+JSON literal `null`. Anything else that takes a value from outside routes through
+this class rather than looking for null itself.
+
+---
+
 ## Naming Rules
 
 Always describe RESULT, never action.

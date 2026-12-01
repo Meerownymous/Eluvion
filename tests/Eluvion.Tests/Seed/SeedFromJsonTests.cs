@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Eluvion.Seed;
 using Xunit;
 
@@ -20,6 +21,10 @@ public sealed class SeedFromJsonTests
     [Fact]
     public async Task Yield_IsCaseInsensitive()
         => Assert.Equal(42, (await new SeedFromJson<Wrapper>("{\"VALUE\":42}").Yield()).Value);
+
+    [Fact]
+    public Task Yield_BreaksOnJsonNull()
+        => Assert.ThrowsAsync<NullArrivedException>(() => new SeedFromJson<Wrapper>("null").Yield());
 }
 
 file record Wrapper(int Value);

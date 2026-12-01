@@ -20,6 +20,10 @@ public sealed class FromJsonTests
     [Fact]
     public void Value_IsCaseInsensitive()
         => Assert.Equal(42, new DeserializedJson<TheAnswer>("{\"VALUE\":42}").Value().Value);
+
+    [Fact]
+    public void Value_BreaksOnJsonNull()
+        => Assert.Throws<NullArrivedException>(() => new DeserializedJson<TheAnswer>("null").Value());
 }
 
 file record TheAnswer(int Value);
