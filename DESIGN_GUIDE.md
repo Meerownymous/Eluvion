@@ -119,6 +119,11 @@ travels on unchanged, `CraftBranch` picks between two crafts that deliver the sa
 type, `TriggerBranch` picks between two triggers. Where the two paths deliver types of
 their own, the result is a union and `Cases` acts on it.
 
+`.Branch(…)` takes either pair wherever a step chains — on a seed, a craft, a flow, an
+effect and a trigger — and what it hands back follows the pair it was given: two crafts
+carry the chain on to the crafted type, two effects or two triggers leave the value
+where it was.
+
 A branch is strictly two-way. Where there are more cases than two, or where the origin
 itself differs, that is `SeedSwitch`, which takes the first case whose condition holds.
 

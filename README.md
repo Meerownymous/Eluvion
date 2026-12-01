@@ -93,8 +93,9 @@ await post.AsSeed()
 
 There is one branch per primitive: `EffectBranch` picks a reaction and the value
 travels on unchanged, `CraftBranch` picks between two crafts that deliver the same
-type, `TriggerBranch` picks between two triggers. A branch is two-way; more cases than
-two are `SeedSwitch`.
+type, `TriggerBranch` picks between two triggers. `.Branch(…)` takes either pair
+wherever a step chains, and two crafts carry the chain on to the crafted type. A branch
+is two-way; more cases than two are `SeedSwitch`.
 
 That is a rule about what the chain carries, not a ban on the language. Inside one step's own method an `if` or a `bool` is ordinary C# — a comparison handed to a step is how that step learns which way to go.
 
