@@ -102,19 +102,24 @@ The shape of a chain is not decided by the language around it. Where a use case
 branches, the branch is a step.
 
 Incorrect:
-    if (deletable)
-        seed.Craft(Deleted);
+    if (user.Id == post.AuthorId)
+        seed.Effect(new Deleted(repo));
     else
-        seed.Trigger(Refused);
+        seed.Effect(new Refused(log));
 
 Correct:
-    seed.Ternary(user.Id == post.AuthorId,
+    seed.Ternary(() => user.Id == post.AuthorId,
         onTrue: new Deleted(repo),
         onFalse: new Refused(log))
 
 Both reactions are parameters of the branching step, not calls that may be left off.
 The compiler then asks for the other path, so no chain can quietly lack one, and the
 step stays an Effect: it picks a reaction, the value travels on unchanged.
+
+The condition travels as a condition, not as the answer it had while the chain was
+written: `Ternary` asks it at every yield, as `Rechecked` does, so a chain built from
+a changing condition follows the change (see Smarts). An `IFact` says the same thing
+as an object, and `Ternary` takes one in place of the lambda.
 
 `if`, `bool` and `null` are not what a chain is built from. Inside one step's own
 computation they are ordinary language: a comparison handed to a branching step is

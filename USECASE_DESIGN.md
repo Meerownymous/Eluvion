@@ -1040,6 +1040,7 @@ cancelled, or when the consumer stops enumerating.
 | Signal | What it tells you | The shape that answers it |
 |---|---|---|
 | `if` inside a step that picks the return value | a branch lives inside an object | `SeedSwitch`, a union with `Cases`, or cardinality |
+| `if` around the chain that picks the next step | the chain's shape comes from the language | `Ternary`, which takes both reactions |
 | `bool` as a parameter or return value | two objects share one class | two steps, or an exception |
 | `null` as a return value | the type stays silent about absence | `IOptional<T>` or an exception |
 | more than four constructor arguments | a chain wears a class | decompose into steps |
@@ -1114,7 +1115,7 @@ Per step:
 - [ ] It takes up to four constructor arguments, all interfaces or values.
 - [ ] Its fields are its constructor parameters, and they stay as given.
 - [ ] Absence appears as `IOptional<T>` or as an exception.
-- [ ] Decisions appear as cardinality, a union or a `SeedSwitch`.
+- [ ] Decisions appear as cardinality, a union, a `Ternary` or a `SeedSwitch`.
 - [ ] Case distinctions over types go through `Cases`.
 - [ ] Imports cover the domain and the step's own ports.
 - [ ] The constructor assigns and the behaviour method computes.
