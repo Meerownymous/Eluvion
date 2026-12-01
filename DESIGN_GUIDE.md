@@ -318,6 +318,38 @@ postponing to run time what the design should have settled.
 - **ELV17** No `??`
 - **ELV18** No `!`
 
+### Enforced By The Build
+
+Some of these rules are an analyzer rather than prose, so breaking one stops the build and
+cannot be read past. `src/Eluvion.Rules` holds them, `.editorconfig` raises each id to
+`error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
+behind it is found here.
+
+The same rules are published as **`Eluvion.Rules`**, for the projects that write use cases —
+that is where the hurdle is wanted, and an agent routes around prose wherever it reads it.
+Installing `Eluvion` carries none of them: opting in is a sentence of its own, and raising an
+id to `error` is another. See [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md).
+
+Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
+
+- **ELV17** — `??` and `??=`
+- **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
+  prose: an inequality and a logical not are not touched.
+
+That the analyzer ran at all is checked too, because the way it stops working is silent:
+a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis, reports
+nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
+purpose and is expected not to compile, so a green build there is the alarm:
+
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV17 and ELV18
+
+It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
+or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
+its id in that step's list.
+
+`src/Eluvion.Rules` itself is the one place in `src` the rules are not checked by the
+compiler, because a project cannot analyze itself; there they hold by hand.
+
 ---
 
 ## Doc Comments

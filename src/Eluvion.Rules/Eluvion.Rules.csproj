@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- RS1041: a compiler extension targets netstandard2.0, never a framework. -->
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>Eluvion.Rules</RootNamespace>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- An analyzer package: the assembly ships under analyzers/, not under lib/, and
+             carries none of its build-time dependencies to whoever installs it.
+             See docs/adr/0002-the-rules-ship-as-their-own-package.md. -->
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <!-- Installing it does not pass the rules on to the consumers of whoever installs it. -->
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <!-- NU5128: no lib/ or ref/ folder, which is what an analyzer package looks like. -->
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageId>Eluvion.Rules</PackageId>
+        <Authors>Meerownymous</Authors>
+        <Description>The design rules of Eluvion as compiler diagnostics. Install it and breaking a rule becomes a build message; raise the ids to error in .editorconfig and it stops the build. ELV17 bans ?? and ELV18 the null-forgiving !.</Description>
+        <PackageTags>analyzer;roslyn;usecase;elegant-objects;design-rules</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Never newer than the compiler in the SDK that runs it: a newer
+             Microsoft.CodeAnalysis.CSharp runs no analysis at all and only warns CS9057. -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
+</Project>
