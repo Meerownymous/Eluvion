@@ -318,6 +318,22 @@ postponing to run time what the design should have settled.
 - **ELV17** No `??`
 - **ELV18** No `!`
 
+### Enforced By The Build
+
+Some of these rules are an analyzer rather than prose, so breaking one stops the build and
+cannot be read past. `src/Eluvion.Analyzers` holds them, `.editorconfig` raises each id to
+`error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
+behind it is found here.
+
+Enforced today:
+
+- **ELV17** — `??` and `??=`
+- **ELV18** — the null-forgiving `!`; an inequality and a logical not are not touched
+
+The analyzer stays in this repository and is never part of the published package:
+`ExcludeAssets="analyzers"` is ignored by the .NET 9 SDK, so a packaged analyzer would reach
+every consumer with no way to decline it.
+
 ---
 
 ## Doc Comments

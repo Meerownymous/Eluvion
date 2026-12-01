@@ -1,0 +1,8 @@
+root = true
+
+# The design rules the analyzer enforces. Severity lives here, and it is what turns a
+# diagnostic into a build failure, so an agent working in this repository cannot ignore a
+# rule the way it ignores prose. The reasoning behind each id is in DESIGN_GUIDE.md.
+[*.cs]
+dotnet_diagnostic.ELV17.severity = error
+dotnet_diagnostic.ELV18.severity = error

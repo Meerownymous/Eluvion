@@ -35,4 +35,14 @@
       <PackageReference Include="Tonga" Version="0.19.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <!-- The design rules fail the build here. The analyzer is never part of the package:
+           ExcludeAssets="analyzers" is ignored by the .NET 9 SDK, so a packaged analyzer
+           would reach every consumer with no way to decline it. -->
+      <ProjectReference Include="..\Eluvion.Analyzers\Eluvion.Analyzers.csproj"
+                        OutputItemType="Analyzer"
+                        ReferenceOutputAssembly="false"
+                        PrivateAssets="all" />
+    </ItemGroup>
+
 </Project>
