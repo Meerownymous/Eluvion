@@ -102,19 +102,34 @@ The shape of a chain is not decided by the language around it. Where a use case
 branches, the branch is a step.
 
 Incorrect:
-    if (deletable)
-        seed.Craft(Deleted);
+    if (user.Id == post.AuthorId)
+        seed.Effect(new Deleted(repo));
     else
-        seed.Trigger(Refused);
+        seed.Effect(new Refused(log));
 
 Correct:
-    seed.Ternary(user.Id == post.AuthorId,
+    seed.Branch(() => user.Id == post.AuthorId,
         onTrue: new Deleted(repo),
         onFalse: new Refused(log))
 
-Both reactions are parameters of the branching step, not calls that may be left off.
-The compiler then asks for the other path, so no chain can quietly lack one, and the
-step stays an Effect: it picks a reaction, the value travels on unchanged.
+Both paths are parameters of the branching step, not calls that may be left off. The
+compiler then asks for the other one, so no chain can quietly lack it, and the step
+keeps the primitive it stands in for: `EffectBranch` picks a reaction and the value
+travels on unchanged, `CraftBranch` picks between two crafts that deliver the same
+type, `TriggerBranch` picks between two triggers. Where the two paths deliver types of
+their own, the result is a union and `Cases` acts on it.
+
+`.Branch(…)` takes either pair wherever a step chains — on a seed, a craft, a flow, an
+effect and a trigger — and what it hands back follows the pair it was given: two crafts
+carry the chain on to the crafted type, two effects or two triggers leave the value
+where it was.
+
+A branch is strictly two-way. Where there are more cases than two, or where the origin
+itself differs, that is `SeedSwitch`, which takes the first case whose condition holds.
+
+The condition travels as a condition, not as the answer it had while the chain was
+written: a branch asks it at every yield, as `SeedSwitch` asks its cases, so a chain
+built from a changing condition follows the change (see Smarts).
 
 `if`, `bool` and `null` are not what a chain is built from. Inside one step's own
 computation they are ordinary language: a comparison handed to a branching step is
