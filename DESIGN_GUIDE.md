@@ -325,14 +325,15 @@ cannot be read past. `src/Eluvion.Analyzers` holds them, `.editorconfig` raises 
 `error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
 behind it is found here.
 
-Enforced today:
+Enforced today, over `src/Eluvion` and `tests/Eluvion.Tests`:
 
 - **ELV17** — `??` and `??=`
-- **ELV18** — the null-forgiving `!`; an inequality and a logical not are not touched
+- **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
+  prose: an inequality and a logical not are not touched.
 
-The analyzer stays in this repository and is never part of the published package:
-`ExcludeAssets="analyzers"` is ignored by the .NET 9 SDK, so a packaged analyzer would reach
-every consumer with no way to decline it.
+The analyzer is never part of the published package, and its own project is the one place in
+`src` the rules are not checked by the compiler — see
+[ADR 0002](docs/adr/0002-the-analyzer-stays-in-the-repository.md).
 
 ---
 

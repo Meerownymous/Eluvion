@@ -12,9 +12,8 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <!-- The analyzer stays in this repository. ExcludeAssets="analyzers" is ignored by
-             the .NET 9 SDK, so a packaged analyzer would reach every consumer of Eluvion
-             with no way to decline it. -->
+        <!-- The analyzer stays in this repository:
+             see docs/adr/0002-the-analyzer-stays-in-the-repository.md. -->
         <IsPackable>false</IsPackable>
         <IncludeBuildOutput>false</IncludeBuildOutput>
     </PropertyGroup>

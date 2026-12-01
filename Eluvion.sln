@@ -1,6 +1,5 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# 
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eluvion.Tests", "tests\Eluvion.Tests\Eluvion.Tests.csproj", "{132EE1DE-8FD5-4C05-9A55-B1B6DE927709}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eluvion", "src\Eluvion\Eluvion.csproj", "{5A643918-BD43-4C56-8A7C-660A3E7BC57A}"

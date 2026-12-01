@@ -1,14 +1,19 @@
-using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Eluvion.Analyzers;
 
-/// <summary>ELV17, reported for every <c>??</c> the compiler walks past.</summary>
+/// <summary>ELV17, reported for every <c>??</c> and <c>??=</c>.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedCoalescing : DiagnosticAnalyzer
+public sealed class FlaggedCoalescing() : FlaggedSyntax(
+    Elv17,
+    SyntaxKind.CoalesceExpression,
+    SyntaxKind.CoalesceAssignmentExpression
+)
 {
+    // A field, not an argument built in place: release tracking reads the descriptors
+    // off the analyzer's fields, and RS2002 asks for every tracked rule to turn up there.
     private static readonly DiagnosticDescriptor Elv17 =
         new DiagnosticDescriptor(
             id: "ELV17",
@@ -24,18 +29,4 @@ public sealed class FlaggedCoalescing : DiagnosticAnalyzer
                 + "absence is settled at run time instead of in the design.",
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects"
         );
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(Elv17);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(
-            found => found.ReportDiagnostic(Diagnostic.Create(Elv17, found.Node.GetLocation())),
-            SyntaxKind.CoalesceExpression,
-            SyntaxKind.CoalesceAssignmentExpression
-        );
-    }
 }
