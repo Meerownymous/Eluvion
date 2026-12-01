@@ -6,4 +6,4 @@ namespace Eluvion.Seed;
 public sealed class SeedFromJson<TSeed>(TextMorph txt) : SeedEnvelope<TSeed>(new AsSeed<TSeed>(() =>
         Task.FromResult(new DeserializedJson<TSeed>(txt).Value())
     )
-);
+) where TSeed : notnull;
