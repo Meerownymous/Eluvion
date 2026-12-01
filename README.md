@@ -49,7 +49,7 @@ Everything here is reachable only through `CreatePost`. Storing a post and index
 
 | | Shape | What it is |
 |---|---|---|
-| **Seed** | `() → T` | Where the flow starts |
+| **Seed** | `() → T` | Where the chain starts |
 | **Craft** | `T → T'` | Changes the value. Your actual logic lives here |
 | **Effect** | `T → T` | Acts on the world, passes the value on |
 | **Trigger** | `() → ()` | Fires without caring about the value |
@@ -60,7 +60,7 @@ Nothing runs while you build the chain. The work starts at `Yield()`.
 
 ## Decisions are counts, not booleans
 
-There are no booleans in a flow and no `null`. A decision is a difference in how many values there are, and that lives in the type.
+A chain carries objects, never a yes or no, and never `null`. A decision is a difference in how many values there are, and that lives in the type.
 
 | Type | Values |
 |---|---|
@@ -80,6 +80,8 @@ await userId.AsSeed()
 ```
 
 To pick instead of branching, `SeedSwitch` takes the first case whose fact holds.
+
+That is a rule about what the chain carries, not a ban on the language. Inside one step's own method an `if` or a `bool` is ordinary C# — a comparison handed to a step is how that step learns which way to go.
 
 ## Taking a section back
 
@@ -142,8 +144,8 @@ The question that decides it: should a use case be a sequence of named things, o
 <details>
 <summary>What's missing</summary>
 
-- **No error decorators.** Tonga has `RetryOnError` and friends for `IScalar`. There's no equivalent for a flow, so a failing step propagates as-is.
-- **`Cases` is only an effect.** It can't branch into a different type and carry the flow on.
+- **No error decorators.** Tonga has `RetryOnError` and friends for `IScalar`. There's no equivalent for a chain, so a failing step propagates as-is.
+- **`Cases` is only an effect.** It can't branch into a different type and carry the chain on.
 - **No concurrency guards.** Objects here aren't protected against concurrent use.
 - **`Nullable` is disabled** in the project file.
 - **No release.** CI packs and publishes on a tag, and no tag exists.
