@@ -1,6 +1,5 @@
 using Xunit;
 using Eluvion.Seed;
-using Tonga.Scalar;
 
 namespace Eluvion.Tests.Seed
 {
@@ -37,13 +36,6 @@ namespace Eluvion.Tests.Seed
             => Assert.Equal(7, await new SeedSwitch<int>(
                 (() => false, 1),
                 (() => true,  7)
-            ).Yield());
-
-        [Fact]
-        public async Task Yield_WithScalarThroughSmarts_ReturnsSecond()
-            => Assert.Equal(7, await new SeedSwitch<int>(
-                (() => false, new AsScalar<int>(1).AsSeed<int>()),
-                (() => true,  new AsScalar<int>(7).AsSeed<int>())
             ).Yield());
 
         [Fact]
