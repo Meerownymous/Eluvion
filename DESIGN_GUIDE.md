@@ -331,6 +331,17 @@ Enforced today, over `src/Eluvion` and `tests/Eluvion.Tests`:
 - **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
   prose: an inequality and a logical not are not touched.
 
+That the analyzer ran at all is checked too, because the way it stops working is silent:
+a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis, reports
+nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
+purpose and is expected not to compile, so a green build there is the alarm:
+
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV17 and ELV18
+
+It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
+or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
+its id in that step's list.
+
 The analyzer is never part of the published package, and its own project is the one place in
 `src` the rules are not checked by the compiler — see
 [ADR 0002](docs/adr/0002-the-analyzer-stays-in-the-repository.md).

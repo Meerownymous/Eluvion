@@ -44,6 +44,29 @@ jobs:
           done
         shell: bash
 
+      - name: Prove The Analyzer Runs
+        run: |
+          echo "Building the canary, which breaks every enforced design rule on purpose"
+          dotnet restore "$CANARY"
+          if dotnet build "$CANARY" --no-restore --configuration Release > canary.log 2>&1; then
+            echo "FAILED: the canary compiled, so the design rules did not fail the build."
+            echo "A Microsoft.CodeAnalysis.CSharp above the compiler in this SDK runs no"
+            echo "analysis at all and only warns CS9057 - check for that first."
+            cat canary.log
+            exit 1
+          fi
+          for rule in ELV17 ELV18; do
+            if ! grep -q "error $rule" canary.log; then
+              echo "FAILED: the canary build failed, but $rule was not among the errors."
+              cat canary.log
+              exit 1
+            fi
+            echo "$rule failed the canary build, as it should"
+          done
+        shell: bash
+        env:
+          CANARY: tests/Eluvion.Canary/Eluvion.Canary.csproj
+
       - name: Run Tests
         run: |
           for project in $PROJECTS_TO_BUILD; do

@@ -33,3 +33,9 @@ business failing their build over `??`.
 - `Microsoft.CodeAnalysis.CSharp` is pinned below the compiler in the SDK that runs it. A
   newer one silently runs no analysis at all and only warns `CS9057`, which would leave the
   build green and the rules unenforced — the one failure mode worth a pin.
+- Because that failure mode is silent, a pin is not enough on its own: `tests/Eluvion.Canary`
+  breaks every enforced rule on purpose, stays out of `Eluvion.sln`, and CI builds it and
+  expects the failure. A rule enforced by nothing would otherwise look exactly like a rule
+  nobody breaks. The alternative — writing a violation into `src/Eluvion` from the workflow
+  and deleting it again — was rejected: it edits the project that gets packed, and an
+  interrupted run leaves it edited.
