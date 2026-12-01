@@ -94,6 +94,16 @@ An empty flow is a normal outcome: nothing matched, so nothing runs. Where a use
 case has to react to that, the reaction is another step in the chain — one that
 breaks the run, or yields something else — not a question asked about the flow.
 
+`AtLeast` is that step where the reaction hangs on how many there are. It takes the
+bound and both reactions, so no chain can carry only one of them:
+
+    .Drained()
+    .AtLeast(1, onMet: new Stored(repo), onShort: new NothingFound(log))
+
+It is an Effect: the values travel on unchanged, and the counting happens at yield.
+Breaking the run is one reaction a caller may pick for the short case — the library
+does not decide that an empty or short flow is an error.
+
 ---
 
 ## Control Flow

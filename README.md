@@ -79,6 +79,24 @@ await userId.AsSeed()
     .Yield();
 ```
 
+Where the count itself decides what happens, `AtLeast` takes the bound and both reactions:
+
+```csharp
+await userId.AsSeed()
+    .Craft(new RecentPosts(postRepo))
+    .Spread()
+    .Effect(new InSearchIndex(index))
+    .Drained()
+    .AtLeast(1,
+        onMet: new Stored(repo),
+        onShort: new NothingFound(log))
+    .Yield();
+```
+
+It is an effect, so the values travel on unchanged. An empty or short result is a normal
+outcome: breaking the run is one reaction the caller may pick for it, not a decision the
+library makes.
+
 To pick instead of branching, `SeedSwitch` takes the first case whose condition holds.
 To go two ways on the same value, a branch step takes the condition and both paths, so
 the compiler asks for the one you left off:

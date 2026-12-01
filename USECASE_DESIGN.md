@@ -1041,6 +1041,7 @@ cancelled, or when the consumer stops enumerating.
 |---|---|---|
 | `if` inside a step that picks the return value | a branch lives inside an object | `SeedSwitch`, a union with `Cases`, or cardinality |
 | `if` around the chain that picks the next step | the chain's shape comes from the language | a branch step, which takes both paths |
+| `if` asking whether anything was found | a count is read as a question | `AtLeast`, which takes the bound and both reactions |
 | `bool` as a parameter or return value | two objects share one class | two steps, or an exception |
 | `null` as a return value | the type stays silent about absence | `IOptional<T>` or an exception |
 | more than four constructor arguments | a chain wears a class | decompose into steps |
@@ -1115,7 +1116,7 @@ Per step:
 - [ ] It takes up to four constructor arguments, all interfaces or values.
 - [ ] Its fields are its constructor parameters, and they stay as given.
 - [ ] Absence appears as `IOptional<T>` or as an exception.
-- [ ] Decisions appear as cardinality, a union, a branch step or a `SeedSwitch`.
+- [ ] Decisions appear as cardinality, a union, a branch step, a count gate or a `SeedSwitch`.
 - [ ] Case distinctions over types go through `Cases`.
 - [ ] Imports cover the domain and the step's own ports.
 - [ ] The constructor assigns and the behaviour method computes.

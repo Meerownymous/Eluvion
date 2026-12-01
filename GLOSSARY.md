@@ -45,6 +45,12 @@ stays linear whichever path ran. There is one per primitive: CraftBranch, Effect
 TriggerBranch.
 _Avoid_: fork, ternary, conditional, if/else
 
+**Gate**:
+A **Step** that takes a bound on how many values a **Chain** carries and both reactions to it,
+so that a **Chain** cannot lack one. It counts the values at every yield and acts through the
+met or the short reaction; the values travel on unchanged. `AtLeast` holds a minimum.
+_Avoid_: guard, check, ensure, require, assert
+
 **Reversible**:
 A section of a **Chain** where an **Effect** may carry a **Reversal**; when a **Step** in it fails,
 the **Reversals** from the start of the section up to and including that **Step** run in reverse order.

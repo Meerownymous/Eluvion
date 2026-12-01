@@ -47,4 +47,14 @@ public static partial class SeedSmarts
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) => origin.Trigger(new TriggerBranch(condition, onTrue, onFalse));
+
+    /// <summary>This seed with one of two reactions acting on its values — the met one where the values
+    /// are at least as many as the bound, the short one where they are fewer. The values are counted at
+    /// every yield, and they travel on unchanged whichever reaction ran.</summary>
+    public static ISeed<IEnumerable<T>> AtLeast<T>(
+        this ISeed<IEnumerable<T>> origin,
+        int bound,
+        IEffect<IEnumerable<T>> onMet,
+        IEffect<IEnumerable<T>> onShort
+    ) => origin.Effect(new AtLeast<T>(bound, onMet, onShort));
 }
