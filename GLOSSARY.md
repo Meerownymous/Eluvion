@@ -41,6 +41,13 @@ that value, and what to call it where it does not. `Validated` asks a value's fa
 and breaks the run at the first that does not hold.
 _Avoid_: predicate, flag, boolean
 
+**Select**:
+A **Step** that lets nought or one value on where one came in, so that the count carries the
+decision. `Matching` is that **Step** on a **Flow**: it narrows the **Flow** to the values a
+**Fact** holds for, which is why the same **Facts** serve validation and selection. An empty
+result is a normal outcome, and reacting to it is a later **Step**.
+_Avoid_: filter, where, query
+
 **Branch**:
 A **Step** that takes a condition and both of its two paths, so that a **Chain** cannot
 lack one. The condition is a **Fact** the **Step** asks at every yield, and the **Chain**

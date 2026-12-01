@@ -79,6 +79,22 @@ await userId.AsSeed()
     .Yield();
 ```
 
+To narrow a flow to the objects a fact holds for, `Matching` is that step:
+
+```csharp
+await userId.AsSeed()
+    .Craft(new RecentPosts(postRepo))
+    .Spread()
+    .Matching(new DeletableBy(user))     // nought or one per post
+    .Effect(new Deleted(repo))
+    .Drained()
+    .Yield();
+```
+
+It is a select, so the count carries the decision: where the fact holds for nothing, the flow
+is empty and nothing runs. The fact is the same `IFact` that `Validated` asks, and it travels
+as a function just as well.
+
 Where the count itself decides what happens, `AtLeast` takes the bound and both reactions:
 
 ```csharp
