@@ -1,7 +1,6 @@
 using Xunit;
-using Eluvion.Fact;
 using Eluvion.Seed;
-using Tonga;
+using Tonga.Scalar;
 
 namespace Eluvion.Tests.Seed
 {
@@ -34,10 +33,30 @@ namespace Eluvion.Tests.Seed
             );
 
         [Fact]
-        public async Task Yield_WithFacts_ReturnsFirstHolding()
-            => Assert.Equal(2, await new SeedSwitch<int>(
-                ((IFact)new Rechecked(() => false), (ISeed<int>)new AsSeed<int>(1)),
-                (new Rechecked(() => true), new AsSeed<int>(2))
+        public async Task Yield_WithScalars_ReturnsSecond()
+            => Assert.Equal(7, await new SeedSwitch<int>(
+                (() => false, new AsScalar<int>(1)),
+                (() => true,  new AsScalar<int>(7))
+            ).Yield());
+
+        [Fact]
+        public async Task Yield_WithCaseListOfSeeds_ReturnsSecond()
+            => Assert.Equal(9, await new SeedSwitch<int>(
+                new List<(Func<bool> condition, ISeed<int> seed)>
+                {
+                    (() => false, new AsSeed<int>(8)),
+                    (() => true,  new AsSeed<int>(9))
+                }
+            ).Yield());
+
+        [Fact]
+        public async Task Yield_WithCaseListOfAsSeeds_ReturnsSecond()
+            => Assert.Equal(5, await new SeedSwitch<int>(
+                new List<(Func<bool> condition, AsSeed<int> seed)>
+                {
+                    (() => false, new AsSeed<int>(4)),
+                    (() => true,  new AsSeed<int>(5))
+                }
             ).Yield());
 
         [Fact]
