@@ -11,7 +11,7 @@ public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(ip
 {
     foreach (var fact in facts)
         if (fact.Holds(ipt) is false)
-            throw new BrokenFactException(fact.Description());
+            throw new UnfulfilledFactException(fact.Description());
 })
 {
     /// <summary>An effect breaking the run at the first of the given conditions that does not hold.</summary>

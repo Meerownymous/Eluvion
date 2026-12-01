@@ -225,7 +225,7 @@ The description is optional and comes second. A fact of its own passes its own c
 and a bare function describes itself as `AsFact`.
 
 It is an Effect: where every fact holds, the value travels on unchanged. Where one does not,
-the break is a `BrokenFactException` (ELV19) and its message names the fact — its description
+the break is a `UnfulfilledFactException` (ELV19) and its message names the fact — its description
 where it has one, its class name otherwise.
 
 No attribute takes part in this. Nothing in the library reads attributes.

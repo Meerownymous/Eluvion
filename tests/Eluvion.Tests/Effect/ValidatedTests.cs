@@ -22,7 +22,7 @@ public sealed class ValidatedTests
 
     [Fact]
     public async Task BreaksTheRunWhereAFactDoesNotHold()
-        => await Assert.ThrowsAsync<BrokenFactException>(() =>
+        => await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
             new AsSeed<int>(0)
                 .Effect(new Validated<int>(number => number > 0))
                 .Yield());
@@ -44,7 +44,7 @@ public sealed class ValidatedTests
     public async Task NamesTheBrokenFactsDescriptionInTheMessage()
         => Assert.Contains(
             "title given",
-            (await Assert.ThrowsAsync<BrokenFactException>(() =>
+            (await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
                 new Validated<string>(new AsFact<string>(title => title.Length > 0, "title given")).Act("")
             )).Message
         );
@@ -53,7 +53,7 @@ public sealed class ValidatedTests
     public async Task NamesAFactOfItsOwnByTheNameItPasses()
         => Assert.Contains(
             nameof(Positive),
-            (await Assert.ThrowsAsync<BrokenFactException>(() =>
+            (await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
                 new Validated<int>(new Positive()).Act(0)
             )).Message
         );
@@ -62,7 +62,7 @@ public sealed class ValidatedTests
     public async Task NamesTheBrokenFactsOwnClassWhereItHasNoDescription()
         => Assert.Contains(
             nameof(AsFact<int>),
-            (await Assert.ThrowsAsync<BrokenFactException>(() =>
+            (await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
                 new Validated<int>(new AsFact<int>(number => number > 0)).Act(0)
             )).Message
         );
