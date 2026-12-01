@@ -31,7 +31,7 @@ public static partial class FlowSmarts
     ) => origin.Craft(new AsCraft<T, TSpawned>(craft));
 
     /// <summary>This flow with one of two reactions acting on every spawned value, the one the condition picks — it is asked anew for every value.</summary>
-    public static IFlow<T> Ternary<T>(
+    public static IFlow<T> Branch<T>(
         this IFlow<T> origin, Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse
-    ) => origin.Effect(new Ternary<T>(condition, onTrue, onFalse));
+    ) => origin.Effect(new EffectBranch<T>(condition, onTrue, onFalse));
 }

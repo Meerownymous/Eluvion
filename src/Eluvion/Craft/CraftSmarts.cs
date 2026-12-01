@@ -30,10 +30,10 @@ public static partial class CraftSmarts
     ) => origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(craft));
 
     /// <summary>This craft with one of two reactions acting on its output, the one the condition picks at every yield.</summary>
-    public static ICraft<TInput, TCrafted> Ternary<TInput, TCrafted>(
+    public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin,
         Func<bool> condition,
         IEffect<TCrafted> onTrue,
         IEffect<TCrafted> onFalse
-    ) => origin.Effect(new Ternary<TCrafted>(condition, onTrue, onFalse));
+    ) => origin.Effect(new EffectBranch<TCrafted>(condition, onTrue, onFalse));
 }

@@ -38,6 +38,13 @@ _Avoid_: stream, sequence, enumerable
 A statement about the world that holds or does not, asked rather than stored.
 _Avoid_: predicate, flag, boolean
 
+**Branch**:
+A **Step** that takes a condition and both of its two paths, so that a **Chain** cannot
+lack one. The condition is a **Fact** the **Step** asks at every yield, and the **Chain**
+stays linear whichever path ran. There is one per primitive: CraftBranch, EffectBranch,
+TriggerBranch.
+_Avoid_: fork, ternary, conditional, if/else
+
 **Reversible**:
 A section of a **Chain** where an **Effect** may carry a **Reversal**; when a **Step** in it fails,
 the **Reversals** from the start of the section up to and including that **Step** run in reverse order.

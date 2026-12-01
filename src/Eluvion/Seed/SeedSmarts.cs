@@ -31,7 +31,7 @@ public static partial class SeedSmarts
     ) => origin.Craft(new AsCraft<TSeed, TCrafted>(craft));
 
     /// <summary>This seed with one of two reactions acting on its value, the one the condition picks at every yield.</summary>
-    public static ISeed<TSeed> Ternary<TSeed>(
+    public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
-    ) => origin.Effect(new Ternary<TSeed>(condition, onTrue, onFalse));
+    ) => origin.Effect(new EffectBranch<TSeed>(condition, onTrue, onFalse));
 }

@@ -8,13 +8,13 @@ using Xunit;
 
 namespace Eluvion.Tests.Effect;
 
-public sealed class TernaryTests
+public sealed class EffectBranchTests
 {
     [Fact]
-    public async Task ActsThroughTheReactionForATrueFact()
+    public async Task ActsThroughTheReactionTheConditionPicks()
     {
         var acted = new List<string>();
-        await new Ternary<int>(
+        await new EffectBranch<int>(
             () => true,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
@@ -23,10 +23,10 @@ public sealed class TernaryTests
     }
 
     [Fact]
-    public async Task ActsThroughTheOtherReactionForAFalseFact()
+    public async Task ActsThroughTheOtherReactionWhereItDoesNot()
     {
         var acted = new List<string>();
-        await new Ternary<int>(
+        await new EffectBranch<int>(
             () => false,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
@@ -35,34 +35,10 @@ public sealed class TernaryTests
     }
 
     [Fact]
-    public async Task FiresTheTriggerTheFactPicks()
-    {
-        var fired = new List<string>();
-        await new Ternary<int>(
-            () => false,
-            new AsTrigger(() => fired.Add("true")),
-            new AsTrigger(() => fired.Add("false"))
-        ).Act(1);
-        Assert.Equal(["false"], fired);
-    }
-
-    [Fact]
-    public async Task FiresTheTriggerTheConditionPicks()
-    {
-        var fired = new List<string>();
-        await new Ternary<int>(
-            () => true,
-            new AsTrigger(() => fired.Add("true")),
-            new AsTrigger(() => fired.Add("false"))
-        ).Act(1);
-        Assert.Equal(["true"], fired);
-    }
-
-    [Fact]
     public async Task PicksATriggerWrappedAsAnEffect()
     {
         var acted = new List<string>();
-        await new Ternary<int>(
+        await new EffectBranch<int>(
             () => false,
             new InOrder<int>(acted, "true"),
             new AsEffect<int>(new AsTrigger(() => acted.Add("false")))
@@ -73,7 +49,7 @@ public sealed class TernaryTests
     [Fact]
     public async Task LetsTheValueTravelOnUnchanged()
         => Assert.Equal(42, await new AsSeed<int>(42)
-            .Ternary(() => true, new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
+            .Branch(() => true, new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
             .Yield());
 
     [Fact]
@@ -81,7 +57,7 @@ public sealed class TernaryTests
     {
         var asked = 0;
         await new AsSeed<int>(1)
-            .Ternary(
+            .Branch(
                 () => { asked++; return true; },
                 new AsEffect<int>(_ => { }),
                 new AsEffect<int>(_ => { })
@@ -95,7 +71,7 @@ public sealed class TernaryTests
     {
         var acted = new List<string>();
         var deletable = true;
-        var chain = new AsSeed<int>(1).Ternary(
+        var chain = new AsSeed<int>(1).Branch(
             () => deletable,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
@@ -110,7 +86,7 @@ public sealed class TernaryTests
     public void AsksNothingWhileTheChainIsBuilt()
     {
         var asked = 0;
-        new AsSeed<int>(1).Ternary(
+        new AsSeed<int>(1).Branch(
             () => { asked++; return true; },
             new AsEffect<int>(_ => { }),
             new AsEffect<int>(_ => { })
@@ -123,7 +99,7 @@ public sealed class TernaryTests
     {
         var acted = new List<string>();
         await new AsCraft<int, int>(ipt => ipt + 1)
-            .Ternary(
+            .Branch(
                 () => true,
                 new InOrder<int>(acted, crafted => $"true:{crafted}"),
                 new InOrder<int>(acted, "false")
@@ -138,7 +114,7 @@ public sealed class TernaryTests
         var acted = new List<string>();
         await new AsSeed<IEnumerable<int>>(new List<int> { 1, 2 })
             .Spread()
-            .Ternary(
+            .Branch(
                 () => true,
                 new InOrder<int>(acted, spawned => $"true:{spawned}"),
                 new InOrder<int>(acted, "false")
