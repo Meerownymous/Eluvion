@@ -26,7 +26,7 @@
     <PropertyGroup>
         <PackageId>Eluvion.Rules</PackageId>
         <Authors>Meerownymous</Authors>
-        <Description>The design rules of Eluvion as compiler diagnostics. Install it and breaking a rule becomes a build message; raise the ids to error in .editorconfig and it stops the build. ELV17 bans ?? and ELV18 the null-forgiving !.</Description>
+        <Description>The design rules of Eluvion as compiler diagnostics. Install it and breaking a rule becomes a build message; raise the ids to error in .editorconfig and it stops the build. ELV15 bans casting, ELV16 type inspection, ELV17 ?? and ELV18 the null-forgiving !.</Description>
         <PackageTags>analyzer;roslyn;usecase;elegant-objects;design-rules</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>

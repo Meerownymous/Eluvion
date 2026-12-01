@@ -6,6 +6,12 @@ namespace Eluvion.Canary;
 /// </summary>
 public sealed class Flagged
 {
+    /// <summary>ELV15.</summary>
+    public string Casted(object given) => (string)given;
+
+    /// <summary>ELV16.</summary>
+    public bool Inspected(object given) => given is string;
+
     /// <summary>ELV17.</summary>
     public string Coalesced(string? given) => given ?? "none";
 
