@@ -35,7 +35,10 @@ An origin of nought to many values, where the whole **Chain** runs once per valu
 _Avoid_: stream, sequence, enumerable
 
 **Fact**:
-A statement about the world that holds or does not, asked rather than stored.
+A statement about the world that holds or does not, asked rather than stored. Where the
+statement is about the value a **Chain** carries, `IFact` declares it: whether it holds for
+that value, and what to call it where it does not. `Validated` asks a value's facts in order
+and breaks the run at the first that does not hold.
 _Avoid_: predicate, flag, boolean
 
 **Branch**:

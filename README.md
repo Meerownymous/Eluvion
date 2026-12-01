@@ -12,7 +12,7 @@ Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Obje
 
 ```csharp
 var post = await new SeedFromJson<CreatePostCommand>(body)
-    .Effect(new Validated<CreatePostCommand>(validator))
+    .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
     .Craft(new WithAuthor(userId, userRepo))
     .Craft(new AsPost())
     .Effect(new InRepo<Post>(postRepo))

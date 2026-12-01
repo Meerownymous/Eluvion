@@ -201,11 +201,34 @@ what happened, and then says what kind of thing it is.
 
 ## Validation
 
-Attributes define rules.
+A fact is a statement about a value, asked rather than stored. `IFact<T>` declares the two
+things a fact answers: whether it holds for a value, and what to call it in the message
+where it does not.
 
-Validation is executed explicitly:
+Validation is a step of the library, not something each caller writes again. `Validated<T>`
+asks the facts in the order it was handed them and breaks the run at the first one that does
+not hold:
 
-.Effect(Validated<T>)
+    .Effect(new Validated<CreatePostCommand>(
+        new AsFact<CreatePostCommand>(cmd => cmd.Title.Length > 0, "title given"),
+        titleWithinLimit
+    ))
+
+    .Effect(new Validated<int>(number => number > 0, number => number < 100))
+
+A fact travels as a function or as an object of its own, and neither needs a cast at the call
+site: there is a constructor for each, because no implicit conversion reaches a bare lambda
+or an interface.
+
+The description is optional and comes second. A fact of its own passes its own class name —
+`nameof(TitleWithinLimit)`, a compile-time constant rather than reflection, so ELV16 holds —
+and a bare function describes itself as `AsFact`.
+
+It is an Effect: where every fact holds, the value travels on unchanged. Where one does not,
+the break is a `UnfulfilledFactException` (ELV19) and its message names the fact — its description
+where it has one, its class name otherwise.
+
+No attribute takes part in this. Nothing in the library reads attributes.
 
 ---
 
@@ -223,7 +246,7 @@ Explicit mapping:
 
 var post = await new SeedFromJson<CreatePostRequest>(body)
     .Craft(ToCreatePostCommand)
-    .Effect(Validated<CreatePostCommand>)
+    .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
     .Craft(WithAuthor)
     .Craft(AsPost)
     .Effect(new InRepo<Post>(repo))
@@ -291,7 +314,7 @@ postponing to run time what the design should have settled.
   in this sense: `(int)someLong` converts a value, and `(Action<int>)(x => ...)`
   gives a lambda the type an overload needs. Neither decides a type at run time.
 - **ELV16** No type inspection — no `is T`, no `GetType`, no switch on a type.
-  `is null` is not one: it asks about a value, not about a type.
+  `is null` and `is false` are not: they ask about a value, not about a type.
 - **ELV17** No `??`
 - **ELV18** No `!`
 
@@ -384,7 +407,7 @@ concept, and concepts are public.
 A class with behaviour implements an interface. Look for one that already
 exists before writing a new one:
 
-- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible
+- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible, IFact
 
 A reversal bound to its value needs no input any more, so it is an ITrigger.
 Reaching for an existing interface is what keeps a new step composable with
