@@ -33,10 +33,17 @@ namespace Eluvion.Tests.Seed
             );
 
         [Fact]
-        public async Task Yield_WithScalars_ReturnsSecond()
+        public async Task Yield_WithValues_ReturnsSecond()
             => Assert.Equal(7, await new SeedSwitch<int>(
-                (() => false, new AsScalar<int>(1)),
-                (() => true,  new AsScalar<int>(7))
+                (() => false, 1),
+                (() => true,  7)
+            ).Yield());
+
+        [Fact]
+        public async Task Yield_WithScalarThroughSmarts_ReturnsSecond()
+            => Assert.Equal(7, await new SeedSwitch<int>(
+                (() => false, new AsScalar<int>(1).AsSeed<int>()),
+                (() => true,  new AsScalar<int>(7).AsSeed<int>())
             ).Yield());
 
         [Fact]

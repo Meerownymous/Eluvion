@@ -1,4 +1,3 @@
-using Tonga;
 using Tonga.Enumerable;
 
 namespace Eluvion.Seed;
@@ -24,17 +23,17 @@ public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> condition, ISeed<T
     )
     { }
 
-    /// <summary>A seed selecting the first case whose condition holds, from the given scalars.</summary>
-    public SeedSwitch(params (Func<bool> condition, IScalar<TSeed> value)[] cases) : this(
-        cases.AsMapped(c => (c.condition, new AsSeed<TSeed>(c.value)))
-    )
-    { }
-
     /// <summary>A seed selecting the first case whose condition holds, from the given AsSeed instances.</summary>
     public SeedSwitch(IEnumerable<(Func<bool> condition, AsSeed<TSeed> seed)> cases) : this(
         cases.AsMapped<(Func<bool> condition, AsSeed<TSeed> seed), (Func<bool> condition, ISeed<TSeed> seed)>(
             c => (c.condition, c.seed)
         )
+    )
+    { }
+
+    /// <summary>A seed selecting the first case whose condition holds, from the given values.</summary>
+    public SeedSwitch(params (Func<bool> condition, TSeed value)[] cases) : this(
+        cases.AsMapped(c => (c.condition, new AsSeed<TSeed>(c.value)))
     )
     { }
 }
