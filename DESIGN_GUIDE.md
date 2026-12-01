@@ -77,6 +77,19 @@ the chain then runs once per object it got.
 
 The `if` sits inside the step, where the language is the language (see Design Rules).
 
+Select is the other direction: one object in, nought or one out. `Matching` is that step on a
+flow — it narrows the flow to the values a fact holds for, so the facts that validate a value
+also select it (see Validation):
+
+    seed.Spread().Matching(new DeletableBy(user))
+
+The same statement reads either way: as the Expand above, where the step itself yields nought
+or one Post, and as a fact the flow is narrowed by. Prefer the fact where the statement is one
+a chain also validates against, and the Expand where the step builds what it hands on.
+
+The count carries the decision and nothing asks whether anything was found. The fact is asked
+per value at yield time, and it travels as a function or as an object of its own.
+
 Cardinality lives in the type, not in a flag:
 
 - ISeed<T>       → exactly one value
@@ -227,6 +240,9 @@ and a bare function describes itself as `AsFact`.
 It is an Effect: where every fact holds, the value travels on unchanged. Where one does not,
 the break is a `UnfulfilledFactException` (ELV19) and its message names the fact — its description
 where it has one, its class name otherwise.
+
+The same facts serve selection, because both ask the one interface: `Matching` narrows a flow
+to the values a fact holds for (see Cardinality = Logic).
 
 No attribute takes part in this. Nothing in the library reads attributes.
 

@@ -73,6 +73,20 @@ public sealed class FlowTests
         ).Yield());
 
     [Fact]
+    public async Task Spread_HonoursTheTokenTheConsumerEnumeratesWith()
+    {
+        var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+        await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var spawned in new Spread<int>(
+                new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 })
+            ).Yield().WithCancellation(cts.Token))
+            { }
+        });
+    }
+
+    [Fact]
     public async Task LastOf_HoldsTheLastValue()
     {
         var last = await new LastOf<int>(Three()).Yield();
