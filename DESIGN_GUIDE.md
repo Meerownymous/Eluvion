@@ -2,14 +2,9 @@
 
 ## Core Model
 
-A use case is a **linear flow of objects**.
+A use case is a **linear chain of objects**.
 
 Seed → Craft → Craft → Effect → Trigger → Yield
-
-No:
-- if
-- bool
-- null
 
 All logic is expressed via **data transformation + cardinality**.
 
@@ -32,7 +27,7 @@ Pure transformation or selection.
 T → T
 
 - performs side effects (DB, cache)
-- does NOT change the flow value
+- does NOT change the value the chain carries
 - must describe resulting state
 
 Example:
@@ -56,23 +51,37 @@ Example:
 
 () → T
 
-Entry into the flow.
+Entry into the chain.
 
 ---
 
 ## Cardinality = Logic
 
-No booleans.
+A use case is always a chain of objects, and how many objects there are is the logic.
+Where procedural code asks a question and branches on the answer, a chain carries the
+answer as a count:
 
-- if → 0..1 result
-- optional → 0..1
-- collection → n
+- a condition that holds       → one object
+- a condition that does not    → no object
+- several matches              → several objects
+
+Expand is where a count comes from. The method below is the body of such a step: it
+hands back one Post where the user may delete it and none where they may not, and
+the chain then runs once per object it got.
+
+    static IEnumerable<Post> DeletableBy(User u, Post p)
+    {
+        if (p.AuthorId == u.Id || u.IsAdmin)
+            yield return p;
+    }
+
+The `if` sits inside the step, where the language is the language (see Design Rules).
 
 Cardinality lives in the type, not in a flag:
 
 - ISeed<T>       → exactly one value
 - IFlow<T>       → 0..n values, the chain runs once per value
-- IOptional<T>   → 0..1 value
+- IOptional<T>   → 0..1 value (Tonga's)
 
 Crossing between them is explicit:
 
@@ -81,13 +90,35 @@ Crossing between them is explicit:
 - LastOf     : IFlow<T> → ISeed<IOptional<T>>
 - Drained    : IFlow<T> → ISeed<IEnumerable<T>>
 
-Example:
+An empty flow is a normal outcome: nothing matched, so nothing runs. Where a use
+case has to react to that, the reaction is another step in the chain — one that
+breaks the run, or yields something else — not a question asked about the flow.
 
-static IEnumerable<Post> DeletableBy(User u, Post p)
-{
-    if (p.AuthorId == u.Id || u.IsAdmin)
-        yield return p;
-}
+---
+
+## Control Flow
+
+The shape of a chain is not decided by the language around it. Where a use case
+branches, the branch is a step.
+
+Incorrect:
+    if (deletable)
+        seed.Craft(Deleted);
+    else
+        seed.Trigger(Refused);
+
+Correct:
+    seed.Ternary(user.Id == post.AuthorId,
+        onTrue: new Deleted(repo),
+        onFalse: new Refused(log))
+
+Both reactions are parameters of the branching step, not calls that may be left off.
+The compiler then asks for the other path, so no chain can quietly lack one, and the
+step stays an Effect: it picks a reaction, the value travels on unchanged.
+
+`if`, `bool` and `null` are not what a chain is built from. Inside one step's own
+computation they are ordinary language: a comparison handed to a branching step is
+how that step learns which way to go.
 
 ---
 
@@ -108,6 +139,10 @@ Incorrect:
 - IsValid
 - StorePost
 - HandleX
+
+A name states the result and nothing else. The one addition is the `Exception`
+suffix, which every exception type carries (ELV19): `NullArrivedException` states
+what happened, and then says what kind of thing it is.
 
 ---
 
@@ -159,32 +194,62 @@ var post = await new SeedFromJson<CreatePostRequest>(body)
 
 Not algorithms.
 
-A pipeline of objects representing facts.
+A chain of objects representing facts.
 
 ---
 
 ## Design Rules
 
-1. No bool
-2. No null
-3. No hidden logic
-4. No control flow
-5. Steps are only:
-   - Transform
-   - Select
-   - Expand
-   - Effect
-   - Trigger
-6. Naming = result
-7. One interface per class
-8. Never name a class after an interface or a namespace
-9. Every class is public
-10. A class with behaviour implements an interface
-11. A class with behaviour has no properties
-12. Pure data is a record
-13. Nothing changes after it is built
-14. Smarts only wrap
-15. No casting
+There are three kinds of rule here, and which kind a rule is decides where it
+reaches. Reading a composition rule as a language ban is the most common way to
+get this library wrong.
+
+### Composing a use case
+
+How a chain comes about. These say nothing about what happens inside one step.
+
+- **ELV1** No bool in a chain's value — a chain carries objects, never a yes or
+  no: no ISeed<bool>, no ICraft<T, bool>
+- **ELV2** No null travels a chain
+- **ELV3** No hidden logic
+- **ELV4** No control flow — the chain's shape is not decided by the language
+  around it
+- **ELV5** Steps are only:
+  - Transform
+  - Select
+  - Expand
+  - Effect
+  - Trigger
+
+### Building an object
+
+How a class looks. Inside its own methods the language is the language: an `if`, a
+`bool`, a loop are ordinary there, and none of these rules reach into them.
+
+- **ELV6** Naming = result
+- **ELV7** One interface per class
+- **ELV8** Never name a class after an interface or a namespace
+- **ELV9** Every class is public
+- **ELV10** A class with behaviour implements an interface
+- **ELV11** A class with behaviour has no properties
+- **ELV12** Pure data is a record
+- **ELV13** Nothing changes after it is built
+- **ELV14** Smarts only wrap
+- **ELV19** An exception type carries the `Exception` suffix
+
+### Elegant objects
+
+These hold everywhere — inside a method as much as in a chain. They are not about
+how a run proceeds but about leaving nothing undecided: each of them is a way of
+postponing to run time what the design should have settled.
+
+- **ELV15** No casting — no reference cast, no `as`. A conversion is not a cast
+  in this sense: `(int)someLong` converts a value, and `(Action<int>)(x => ...)`
+  gives a lambda the type an overload needs. Neither decides a type at run time.
+- **ELV16** No type inspection — no `is T`, no `GetType`, no switch on a type.
+  `is null` is not one: it asks about a value, not about a type.
+- **ELV17** No `??`
+- **ELV18** No `!`
 
 ---
 
@@ -194,11 +259,11 @@ A class implements exactly one of the library's interfaces.
 
 Correct:
 - Effected : ICraft
-- Rechecked : IFact
+- Spread : IFlow
 - CraftedSeed : ISeed
 
 Incorrect:
-- Cases : IEffect, ICraft
+- StoredAndNotified : IEffect, ICraft
 
 A class that would carry two roles is two classes.
 
@@ -249,7 +314,7 @@ concept, and concepts are public.
 A class with behaviour implements an interface. Look for one that already
 exists before writing a new one:
 
-- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible, IFact
+- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible
 
 A reversal bound to its value needs no input any more, so it is an ITrigger.
 Reaching for an existing interface is what keeps a new step composable with
@@ -353,4 +418,4 @@ Incorrect:
 
 ## Summary
 
-A use case is a pipeline of objects where logic is expressed through transformation and cardinality, not control flow.
+A use case is a chain of objects where logic is expressed through transformation and cardinality, not control flow.
