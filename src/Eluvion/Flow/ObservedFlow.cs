@@ -8,9 +8,11 @@ namespace Eluvion.Flow;
 /// when the observable completes, when the token is cancelled, or when the
 /// consumer stops enumerating.
 /// </summary>
-public sealed class ObservedFlow<T>(IObservable<T> source) : IFlow<T>
+public sealed class ObservedFlow<T>(IObservable<T> source) : FlowEnvelope<T>(ct => Emitted(source, ct))
 {
-    public async IAsyncEnumerable<T> Yield([EnumeratorCancellation] CancellationToken ct = default)
+    private static async IAsyncEnumerable<T> Emitted(
+        IObservable<T> source, [EnumeratorCancellation] CancellationToken ct
+    )
     {
         var channel = Channel.CreateUnbounded<T>();
         using var subscription = source.Subscribe(new Observed<T>(channel.Writer));
@@ -18,13 +20,6 @@ public sealed class ObservedFlow<T>(IObservable<T> source) : IFlow<T>
         await foreach (var spawned in channel.Reader.ReadAllAsync(ct))
             yield return spawned;
     }
-
-    public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
-
-    public IFlow<T> Effect(IEffect<T> effect) => new FlowLink<T>(this, effect);
-
-    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
-        new CraftedFlow<T, TNewSpawn>(this, craft);
 }
 
 public static partial class FlowSmarts

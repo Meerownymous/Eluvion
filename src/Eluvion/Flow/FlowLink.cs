@@ -3,7 +3,8 @@ using System.Runtime.CompilerServices;
 namespace Eluvion.Flow;
 
 /// <summary>A flow chained with a side effect on every value it spawns.</summary>
-public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act) : IFlow<T>
+public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act)
+    : FlowEnvelope<T>(ct => Acted(origin, act, ct))
 {
     /// <summary>A flow firing the given trigger after every spawned value.</summary>
     public FlowLink(IFlow<T> origin, ITrigger trigger) : this(
@@ -15,7 +16,9 @@ public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act) : IFlow<T>
     public FlowLink(IFlow<T> origin, IEffect<T> effect) : this(origin, effect.Act)
     { }
 
-    public async IAsyncEnumerable<T> Yield([EnumeratorCancellation] CancellationToken ct = default)
+    private static async IAsyncEnumerable<T> Acted(
+        IFlow<T> origin, Func<T, Task> act, [EnumeratorCancellation] CancellationToken ct
+    )
     {
         await foreach (var spawned in origin.Yield(ct))
         {
@@ -23,11 +26,4 @@ public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act) : IFlow<T>
             yield return spawned;
         }
     }
-
-    public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
-
-    public IFlow<T> Effect(IEffect<T> effect) => new FlowLink<T>(this, effect);
-
-    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
-        new CraftedFlow<T, TNewSpawn>(this, craft);
 }

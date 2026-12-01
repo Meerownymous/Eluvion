@@ -1,13 +1,16 @@
 namespace Eluvion.Flow;
 
-/// <summary>A flow delegating to the given flow.</summary>
-public abstract class FlowEnvelope<T>(IFlow<T> origin) : IFlow<T>
+/// <summary>
+/// A flow spawning what the given function hands out. Every flow in the library is this
+/// envelope, so Trigger, Effect and Craft are written here once instead of per flow.
+/// </summary>
+public abstract class FlowEnvelope<T>(Func<CancellationToken, IAsyncEnumerable<T>> spawn) : IFlow<T>
 {
-    /// <summary>A flow delegating to the given async sequence.</summary>
-    public FlowEnvelope(Func<CancellationToken, IAsyncEnumerable<T>> spawn) : this(new AsFlow<T>(spawn))
+    /// <summary>A flow delegating to the given flow.</summary>
+    public FlowEnvelope(IFlow<T> origin) : this(origin.Yield)
     { }
 
-    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => origin.Yield(ct);
+    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => spawn(ct);
 
     public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
 

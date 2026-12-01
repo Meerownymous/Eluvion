@@ -9,25 +9,21 @@ namespace Eluvion.Flow;
 /// decision. The fact is asked per value at yield time, not while the chain is built, and a
 /// fact that holds for nothing leaves an empty flow.
 /// </summary>
-public sealed class Matching<T>(IFlow<T> origin, IFact<T> fact) : IFlow<T>
+public sealed class Matching<T>(IFlow<T> origin, IFact<T> fact)
+    : FlowEnvelope<T>(ct => Matched(origin, fact, ct))
 {
     /// <summary>A flow spawning the values the given condition holds for.</summary>
     public Matching(IFlow<T> origin, Func<T, bool> holds) : this(origin, new AsFact<T>(holds))
     { }
 
-    public async IAsyncEnumerable<T> Yield([EnumeratorCancellation] CancellationToken ct = default)
+    private static async IAsyncEnumerable<T> Matched(
+        IFlow<T> origin, IFact<T> fact, [EnumeratorCancellation] CancellationToken ct
+    )
     {
         await foreach (var spawned in origin.Yield(ct))
             if (fact.Holds(spawned))
                 yield return spawned;
     }
-
-    public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
-
-    public IFlow<T> Effect(IEffect<T> effect) => new FlowLink<T>(this, effect);
-
-    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
-        new CraftedFlow<T, TNewSpawn>(this, craft);
 }
 
 public static partial class FlowSmarts
