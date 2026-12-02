@@ -4,6 +4,8 @@ root = true
 # diagnostic into a build failure, so an agent working in this repository cannot ignore a
 # rule the way it ignores prose. The reasoning behind each id is in DESIGN_GUIDE.md.
 [*.cs]
+dotnet_diagnostic.ELV1.severity = error
+dotnet_diagnostic.ELV4.severity = error
 dotnet_diagnostic.ELV15.severity = error
 dotnet_diagnostic.ELV16.severity = error
 dotnet_diagnostic.ELV17.severity = error

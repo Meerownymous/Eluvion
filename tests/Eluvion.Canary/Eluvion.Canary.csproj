@@ -15,6 +15,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- The composition rules are about a chain, so breaking them takes the library's
+             own interfaces. -->
+        <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
         <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false"
