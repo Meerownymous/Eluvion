@@ -33,12 +33,12 @@ public sealed class CasesTests
     public async Task ThreeCases_FiresMatchingHandler()
     {
         var fired = "";
-        await new Cases<string, int, bool>(
+        await new Cases<string, int, long>(
             t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
             t1 => new AsEffect<int>(v => fired = $"t1:{v}"),
-            t2 => new AsEffect<bool>(v => fired = $"t2:{v}")
-        ).Act(OneOf<string, int, bool>.FromT2(true));
-        Assert.Equal("t2:True", fired);
+            t2 => new AsEffect<long>(v => fired = $"t2:{v}")
+        ).Act(OneOf<string, int, long>.FromT2(7L));
+        Assert.Equal("t2:7", fired);
     }
 
     [Fact]

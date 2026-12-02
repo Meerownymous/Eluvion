@@ -6,6 +6,13 @@ namespace Eluvion.Canary;
 /// </summary>
 public sealed class Flagged
 {
+    /// <summary>ELV1.</summary>
+    public ISeed<bool> Checked(ISeed<bool> given) => given;
+
+    /// <summary>ELV4.</summary>
+    public ISeed<string> Branched(bool flag, ISeed<string> seed, ICraft<string, string> craft) =>
+        flag ? seed.Craft(craft) : seed;
+
     /// <summary>ELV15.</summary>
     public string Casted(object given) => (string)given;
 

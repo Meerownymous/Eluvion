@@ -56,8 +56,10 @@ jobs:
             cat canary.log
             exit 1
           fi
-          for rule in ELV15 ELV16 ELV17 ELV18; do
-            if ! grep -q "error $rule" canary.log; then
+          for rule in ELV1 ELV4 ELV15 ELV16 ELV17 ELV18; do
+            # The colon is what the compiler prints after the id, and it keeps a look for
+            # ELV1 from being answered by ELV15.
+            if ! grep -q "error $rule:" canary.log; then
               echo "FAILED: the canary build failed, but $rule was not among the errors."
               cat canary.log
               exit 1

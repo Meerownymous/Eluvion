@@ -356,6 +356,23 @@ id to `error` is another. See [ADR 0002](docs/adr/0002-the-rules-ship-as-their-o
 
 Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
 
+- **ELV1** — `bool` as a type argument of one of the library's own interfaces: `ISeed<bool>`,
+  `ICraft<T, bool>`, a step whose envelope names `bool` as the value it yields, and a step built
+  in place on one. The question is put to the compiler and never to how a name is spelled, so a
+  `bool` inside a step's own method and a `Func<bool>` handed to `CraftBranch` are a different
+  matter and stay. So does an `IFact<bool>`: a fact is asked about a value rather than carrying
+  one, and a chain that does carry a bool is reported at the interface carrying it.
+- **ELV4** — an `if`, a `switch` or a `?:` holding a call that yields a chain, as `seed.Craft(...)`
+  and `flow.Matching(...)` do. The rule reports too little rather than too much, and both of its
+  gaps are deliberate. A branch that picks a step and hands it on passes, because that is how a
+  branching step is built: `CraftBranch`, `EffectBranch` and `TriggerBranch` each end in
+  `(condition() ? onTrue : onFalse)`, so a rule reading a picked step as a chain would flag the
+  very pattern this one asks for. A step or a chain built with `new` inside a branch passes for
+  the same reason — constructing a step to hand on and constructing a chain look alike — and
+  following the step a branch puts in a variable would need dataflow across statements on top. A
+  false alarm on correct code teaches the suppression reflex, which nothing takes away again, so
+  what is flagged is the one shape with no defence: the chain assembled inside the branch itself.
+  The library builds no chains, so this rule only ever speaks in the code that writes use cases.
 - **ELV15** — a reference cast, an unboxing and an `as`: each writes a type down and leaves the
   run to agree with it. A conversion of the value is not one, so `(int)someLong` stays, and
   neither is a cast of an expression that has no type of its own, so `(Func<int>)(() => 42)`
@@ -373,7 +390,7 @@ a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis
 nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
 purpose and is expected not to compile, so a green build there is the alarm:
 
-    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV15, ELV16, ELV17 and ELV18
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV15, ELV16, ELV17 and ELV18
 
 It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
 or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
