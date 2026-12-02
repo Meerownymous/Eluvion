@@ -167,8 +167,8 @@ errors, so a value that might be null is a `CS` error rather than a hint. Nothin
 inside the library checks for null: its own objects are built so that null cannot
 occur, and a check would concede that it might.
 
-A third party makes no such promise. `Arrived<T>` is the one class in `src` that
-compares against null. It takes a value from outside, hands it on when it is there,
+A third party makes no such promise. `Arrived<T>` is the one class in `src/Eluvion`
+that compares against null. It takes a value from outside, hands it on when it is there,
 and throws `NullArrivedException` when it is not:
 
     new Arrived<Post>(() => JsonSerializer.Deserialize<Post>(body)).Value()
@@ -176,6 +176,14 @@ and throws `NullArrivedException` when it is not:
 JSON deserialisation goes through it, because the serialiser returns null for the
 JSON literal `null`. Anything else that takes a value from outside routes through
 this class rather than looking for null itself.
+
+`src/Eluvion.Rules` stands at a boundary of its own, the only other place in `src`
+that compares against null. A rule asks the compiler for the type or the symbol
+behind a piece of syntax, and the compiler answers with nothing where there is nothing
+to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
+is an answer there rather than a failure: the rule has no violation to report and
+stays silent. `Arrived<T>` would throw instead, and throwing is the one thing an
+analyzer must not do.
 
 ---
 
@@ -348,6 +356,14 @@ id to `error` is another. See [ADR 0002](docs/adr/0002-the-rules-ship-as-their-o
 
 Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
 
+- **ELV15** — a reference cast, an unboxing and an `as`: each writes a type down and leaves the
+  run to agree with it. A conversion of the value is not one, so `(int)someLong` stays, and
+  neither is a cast of an expression that has no type of its own, so `(Func<int>)(() => 42)`
+  stays as well — that cast is what gives a lambda the type an overload asks for.
+- **ELV16** — a type test, a pattern that names a type, a case or a switch arm on a type, and a
+  `GetType` call. A pattern that asks about a value — `is null`, `is false`, `is { Length: 0 }`
+  — is a different question and is not touched, and `nameof` and `typeof` are compile-time
+  constants rather than a look at a run's types. An `as` is ELV15's to report, not this one's.
 - **ELV17** — `??` and `??=`
 - **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
   prose: an inequality and a logical not are not touched.
@@ -357,7 +373,7 @@ a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis
 nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
 purpose and is expected not to compile, so a green build there is the alarm:
 
-    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV17 and ELV18
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV15, ELV16, ELV17 and ELV18
 
 It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
 or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
