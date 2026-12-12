@@ -109,7 +109,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             Ring(
                 seedName,
                 "seed",
-                "await " + Docs.Flat(head.ToString()),
+                "await " + Docs.Laid(head),
                 asSeed ? ".AsSeed()" : seedName
             ),
             [head],
@@ -122,7 +122,11 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
         {
             var args = call.ArgumentList.Arguments.Select(argument => argument.Expression)
                 .ToList();
-            var code = Docs.Flat($".{((MemberAccessExpressionSyntax)call.Expression).Name}{call.ArgumentList}");
+            // the call as the source lays it out, from its "." on
+            var code = Docs.Laid(
+                call,
+                ((MemberAccessExpressionSyntax)call.Expression).OperatorToken
+            );
             var ring = name switch
             {
                 "Craft" => Ring(

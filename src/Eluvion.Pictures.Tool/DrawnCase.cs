@@ -29,7 +29,8 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                 .Where(j => Name(j) == "Drained")
                 .DefaultIfEmpty(i)
                 .First();
-        string Fact(int i) => Regex.Replace((string)rings[i]!["c"]!, @"^.*?\(new (\w+).*$", "$1");
+        // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
+        string Fact(int i) => Regex.Replace((string)rings[i]!["c"]!, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
         string FactDeed(string fact) =>
             new StepText(
                 Doc(

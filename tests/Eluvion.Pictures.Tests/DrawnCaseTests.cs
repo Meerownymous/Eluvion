@@ -69,6 +69,30 @@ public sealed class DrawnCaseTests
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"InRepo","deed":"Acted","value":"Post"},{"step":"CraftSwitch","deed":"Yielded","value":"Stored"}]""")["runs"]![0]!["out"]!["1"]
         );
 
+    [Fact]
+    public void NamesTheFactOfAMatchingWhoseArgumentHasALineOfItsOwn() =>
+        Assert.StartsWith(
+            "PostedIn holds",
+            (string?)new DrawnCase(
+                new JsonObject
+                {
+                    ["s"] = new JsonArray(
+                        new JsonObject { ["n"] = "posts", ["k"] = "seed", ["c"] = "await posts.AsSeed()" },
+                        new JsonObject { ["n"] = "Matching", ["k"] = "flow", ["c"] = ".Matching(\n    new PostedIn(timeline)\n)" }
+                    )
+                },
+                new JsonObject
+                {
+                    ["title"] = "posts",
+                    ["useCase"] = "Reading",
+                    ["passages"] = JsonNode.Parse("""[{"step":"Matching","deed":"Yielded","value":"Post"}]"""),
+                    ["result"] = "Post"
+                },
+                new Docs([])
+            )
+                .Case()["runs"]![0]!["out"]!["1"]
+        );
+
     private static JsonObject Verified(string passages)
     {
         var chain = new JsonObject

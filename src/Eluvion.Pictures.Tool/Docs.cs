@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -36,7 +37,7 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
                 MethodDeclarationSyntax { Identifier.Text: "AsSeed" } method when method.ParameterList.Parameters.Count == 1
                     => (".AsSeed()", Doc(
                         method,
-                        Flat($"{method.Identifier}{method.TypeParameterList}{method.ParameterList}")
+                        $"{method.Identifier}{method.TypeParameterList}{Laid(method.ParameterList)}"
                     )),
                 _ => ("", default(JsonObject))
             };
@@ -45,7 +46,8 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
         return docs;
     }
 
-    private static string Head(TypeDeclarationSyntax type) => Flat($"{type.Identifier}{type.TypeParameterList}{type.ParameterList}");
+    private static string Head(TypeDeclarationSyntax type) =>
+        $"{type.Identifier}{type.TypeParameterList}{(type.ParameterList is { } parameters ? Laid(parameters) : "")}";
 
     private static JsonObject? Doc(SyntaxNode node, string head) =>
         Summary(node) is { } text ? new JsonObject { ["sig"] = head, ["txt"] = text } : null;
@@ -88,6 +90,29 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
             _ => ""
         })
             .FirstOrDefault(text => text.Length > 0, "");
+
+    /// <summary>
+    /// The code of the given node as its source lays it out, or of the stretch from its first token on where one is
+    /// given: each line under the first moved left by the indentation of the line the code begins on.
+    /// </summary>
+    public static string Laid(SyntaxNode node, SyntaxToken? from = null)
+    {
+        var text = node.SyntaxTree.GetText();
+        var start = (from ?? node.GetFirstToken()).SpanStart;
+        var line = text.Lines
+            .GetLineFromPosition(start)
+            .ToString();
+        var indent = line.Length - line.TrimStart().Length;
+        return string.Join(
+            "\n",
+            text.ToString(
+                TextSpan.FromBounds(start, node.Span.End)
+            )
+                .Replace("\r\n", "\n")
+                .Split('\n')
+                .Select((each, at) => at == 0 ? each : each[Math.Min(indent, each.Length - each.TrimStart().Length)..])
+        );
+    }
 
     /// <summary>The given text on one line, every run of white space one blank.</summary>
     public static string Flat(string text) =>

@@ -35,6 +35,20 @@ public sealed class UseCaseChainsTests
     public void DescribesARingByItsDocComment() => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
 
     [Fact]
+    public void KeepsTheLinesOfARing() =>
+        Assert.Equal(
+            ".VerifiedAgainst(\n    new UnknownPost(branch, wish.PostId),\n    new UnlabelledTag(wish)\n)",
+            (string?)Laid()["s"]![1]!["c"]
+        );
+
+    [Fact]
+    public void KeepsTheLinesOfTheSeed() =>
+        Assert.Equal(
+            "await new Tagged(wish.PostId)\n    .AsSeed()",
+            (string?)Laid()["s"]![0]!["c"]
+        );
+
+    [Fact]
     public void ReadsTheRefusalsAsOneRing() =>
         Assert.Equal(
             ["WishedPost", "VerifiedAgainst", "InRepo"],
@@ -120,4 +134,28 @@ public sealed class UseCaseChainsTests
         )
             .All()["PostCreation"];
     }
+
+    // a use case laid out by the layout rules, its chain broken at every call
+    private static System.Text.Json.Nodes.JsonObject Laid() =>
+        new UseCaseChains(
+            [
+                CSharpSyntaxTree.ParseText(
+                    """
+                    public sealed class Tagging(Wish wish, IBranch branch) : SeedEnvelope<Tag>(
+                        new Tagged(wish.PostId)
+                            .AsSeed()
+                            .VerifiedAgainst(
+                                new UnknownPost(branch, wish.PostId),
+                                new UnlabelledTag(wish)
+                            )
+                            .Effect(
+                                new InBranch<Tag>(branch)
+                            )
+                    );
+                    """
+                )
+            ],
+            new Docs([])
+        )
+            .All()["Tagging"];
 }
