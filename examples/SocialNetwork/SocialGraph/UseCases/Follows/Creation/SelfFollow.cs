@@ -9,5 +9,5 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 public sealed class SelfFollow(FollowCreation.Wish wish)
     : CaseEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
         () => wish.FollowerId == wish.FollowedId,
-        new Unacceptable("A member follows others.")
+        new Unacceptable("Members cannot follow themselves.")
     );

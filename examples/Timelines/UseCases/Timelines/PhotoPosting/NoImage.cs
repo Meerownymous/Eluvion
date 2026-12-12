@@ -10,5 +10,5 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 public sealed class NoImage(IReadOnlyList<IBlob<string>> pictures)
     : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
         () => pictures.Any(picture => !picture.Details().StartsWith("image/", StringComparison.Ordinal)),
-        new Unacceptable("A photo can only be remembered from the raw data of an image.")
+        new Unacceptable("Every picture of a photo post must be an image.")
     );
