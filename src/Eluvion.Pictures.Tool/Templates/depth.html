@@ -12,7 +12,7 @@
    TYPE Figtree + JetBrains Mono
    LAYOUT title and use cases on top, the profile across the full width; on a phone it scrolls sideways */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
+--bg:light-dark(#f7f7fa,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
 --seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);
 --w:light-dark(#fff,#15132b);--k:#15132b;--soft:light-dark(#6d6b80,#9a98ad);--pale:9%}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pale:13%}}
@@ -64,6 +64,21 @@ svg text{font-family:Figtree,system-ui,sans-serif}svg .mono{font-family:"JetBrai
 footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
 @media(max-width:900px){header{grid-template-columns:minmax(0,1fr)}.make{justify-items:start}.cases{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){header{padding-top:18px;gap:14px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
+
+/* cards: rounded, a fine rule and a soft shadow on a page a touch off white; no heavy black frames */
+:root{--card:light-dark(#fff,#17172a);--lift:0 1px 2px rgb(0 0 0/.05),0 6px 18px -10px rgb(0 0 0/.18)}
+.case,.go,.tick,.tab,.call,.cap,.kids button,.add{border:1px solid var(--rule);border-radius:10px;background:var(--card);box-shadow:var(--lift);transition:border-color .15s,background .15s,transform .15s}
+.case:hover,.go:hover,.tick:hover,.tab:hover,.call:hover,.kids button:hover,.add:hover{border-color:var(--ink);background:var(--card)}
+.case:hover,.go:hover,.tab:hover{transform:translateY(-1px)}
+.case[aria-pressed=true],.case[aria-pressed=true]:hover,.call[aria-pressed=true],.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.call{margin-top:6px}
+.add{box-shadow:inset 6px 0 0 var(--c,var(--ink)),var(--lift);padding-left:16px}
+.seg{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--lift)}
+.seg label+label{border-left:1px solid var(--rule)}
+.deck{border-radius:14px}
+.doc{border-left:3px solid var(--rule);padding-left:12px}
+.about code,code.val{background:var(--card);border:1px solid var(--rule);border-radius:6px}
+#tcard{filter:drop-shadow(0 8px 14px rgb(0 0 0/.16))}
 </style></head><body>
 <header>
 <div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p></div>
@@ -96,7 +111,7 @@ function pretty(s){s=String(s);if(!/\{/.test(s))return[];const L=[];let cur='',d
   push();return L}
 function card(full){const g=$('tcardin'),L=pretty(full);if(!L.length){g.innerHTML='';return}
   const cw=Math.max(...L.map(l=>l.length))*6.7+18,ch=L.length*15+12,mono='font-family:&quot;JetBrains Mono&quot;,ui-monospace,monospace;white-space:pre';
-  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>`
+  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="10" fill="var(--card)" stroke="var(--rule)" stroke-width="1"/>`
     +L.map((l,i)=>`<text x="9" y="${18+i*15}" font-size="11" fill="var(--ink)" style="${mono}">${esc(l)}</text>`).join('');
   if(Tok.at)seat(...Tok.at)}
 // the card keeps one side of the token, right, and never jumps to another: near an edge of the picture it only slides in

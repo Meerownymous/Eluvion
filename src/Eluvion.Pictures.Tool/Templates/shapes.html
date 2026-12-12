@@ -11,7 +11,7 @@
    COLOUR mint field going in, apricot field coming out; one flat colour per kind of step. TYPE Jost + JetBrains Mono
    LAYOUT disc on the seam, use cases in the corners of their own field; on a phone title, disc, controls */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0d0d17);--ink:light-dark(#15132b,#f3f0ff);--line:light-dark(#fff,#0d0d17);--card:light-dark(#fff,#17172a);--rule:light-dark(#d9d8e4,#33324d);
+--bg:light-dark(#f7f7fa,#0d0d17);--ink:light-dark(#15132b,#f3f0ff);--line:light-dark(#fff,#0d0d17);--card:light-dark(#fff,#17172a);--rule:light-dark(#d9d8e4,#33324d);
 --left:light-dark(#b9e4d3,#0a2c25);--right:light-dark(#ffd9a3,#40280a);--mix:light-dark(#fff,#16162a);--bad:light-dark(#e0001b,#ff5a5a);
 --seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);--fact:light-dark(#6a35c9,#b898ff);
 --w:light-dark(#fff,#15132b);--k:#15132b;--pale:17%}
@@ -142,6 +142,21 @@ pre{padding:16px 0}.ln.on{background:color-mix(in oklab,var(--bg) 22%,transparen
 .make .row{justify-content:flex-end}.add{border:2px solid var(--ink);background:var(--card);min-height:44px;padding:0 12px;font:500 14px "JetBrains Mono",monospace;border-left:10px solid var(--c,var(--ink))}
 .add:hover{background:color-mix(in oklab,var(--ink) 10%,var(--card))}.add:disabled{opacity:.45;cursor:default}.add.run{background:var(--ink);color:var(--bg)}
 @media(max-width:600px){.make .row{justify-content:flex-start}}
+
+/* cards: rounded, a fine rule and a soft shadow on a page a touch off white; no heavy black frames */
+:root{--card:light-dark(#fff,#17172a);--lift:0 1px 2px rgb(0 0 0/.05),0 6px 18px -10px rgb(0 0 0/.18)}
+.case,.go,.tick,.tab,.call,.cap,.kids button,.add{border:1px solid var(--rule);border-radius:10px;background:var(--card);box-shadow:var(--lift);transition:border-color .15s,background .15s,transform .15s}
+.case:hover,.go:hover,.tick:hover,.tab:hover,.call:hover,.kids button:hover,.add:hover{border-color:var(--ink);background:var(--card)}
+.case:hover,.go:hover,.tab:hover{transform:translateY(-1px)}
+.case[aria-pressed=true],.case[aria-pressed=true]:hover,.call[aria-pressed=true],.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.call{margin-top:6px}
+.add{box-shadow:inset 6px 0 0 var(--c,var(--ink)),var(--lift);padding-left:16px}
+.seg{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--lift)}
+.seg label+label{border-left:1px solid var(--rule)}
+.deck{border:1px solid var(--rule);border-radius:14px;box-shadow:0 -4px 24px -12px rgb(0 0 0/.18)}
+.doc{border-left:3px solid var(--rule);padding-left:12px}
+.about code,code.val{background:var(--card);border:1px solid var(--rule);border-radius:6px}
+#tcard{filter:drop-shadow(0 8px 14px rgb(0 0 0/.16))}
 </style></head><body>
 <header class="hero"><div>
 <div class="title"><h1>{{TITLE}}</h1><p class="ucdoc">{{DOC}}</p><p>A use case, seen from above. The seed lies in the middle, and every step lays a ring around it. Yield asks its way in on the left, and the value comes out on the right. Where a ring wants another value, it pulls one in on the right along a dashed leash. What travels is square while it asks and round once it is something.</p></div>
@@ -181,7 +196,7 @@ function pretty(s){s=String(s);if(!/\{/.test(s))return[];const L=[];let cur='',d
   push();return L}
 function card(full){const g=$('tcardin'),L=pretty(full);if(!L.length){g.innerHTML='';return}
   const cw=Math.max(...L.map(l=>l.length))*6.7+18,ch=L.length*15+12,mono='font-family:&quot;JetBrains Mono&quot;,ui-monospace,monospace;white-space:pre';
-  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>`
+  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="10" fill="var(--card)" stroke="var(--rule)" stroke-width="1"/>`
     +L.map((l,i)=>`<text x="9" y="${18+i*15}" font-size="11" fill="var(--ink)" style="${mono}">${esc(l)}</text>`).join('');
   if(Tok.at)seat(...Tok.at)}
 // the card keeps one side of the token, below, and never jumps to another: near an edge of the picture it only slides in
