@@ -273,9 +273,23 @@ function label(p,i,j){
   if(p.d==='out'&&!p.on&&C.s[i].n===p.name&&p.a1===180)[a,b]=[4,88];
   return rad(b-a)*mid(i)*R>=p.name.length*7.2+6?curved('t'+i+'-'+j,p.name,a,b,mid(i),13,fill,500,cls):'';
 }
+// what the rings take from outside the use case: a box for every parameter, the caller's values on the left where
+// Yield comes in, the memory on the right, and a dashed line to every ring that takes from it, pointing the way the data goes
+const DEEDS={takes:'takes',reads:'reads',stages:'stages in',commits:'commits',uses:'uses'};
+function outside(){
+  const src=[];C.s.forEach((x,i)=>(x.src||[]).forEach(t=>src.push({...t,i})));if(!src.length)return'';
+  const names=[...new Map(src.map(t=>[t.p,t.mem])).entries()],at={};let s='';
+  [[names.filter(([,m])=>!m),'l'],[names.filter(([,m])=>m),'r']].forEach(([ns,side])=>ns.forEach(([p,m],k)=>{
+    const label=`${p} · ${m?'memory':'caller'}`,w=label.length*7+22,x=side==='l'?10:W-10-w,y=10+k*34;at[p]={x:side==='l'?x+w:x,y:y+13,side};
+    s+=`<rect x="${f(x)}" y="${y}" width="${f(w)}" height="26" rx="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="${m?2:1.5}"${m?'':' stroke-dasharray="4 3"'}/><text x="${f(x+w/2)}" y="${y+17}" text-anchor="middle" font-size="12" font-weight="${m?700:500}" fill="var(--ink)">${esc(label)}</text>`}));
+  // the lines of one box fan out, so lines to rings that lie one behind the other do not run on top of each other
+  const fan={};src.forEach(t=>{(fan[t.p]=fan[t.p]||[]).push(t)});
+  src.forEach(t=>{const b=at[t.p],all=fan[t.p],k=all.indexOf(t),spread=(k-(all.length-1)/2)*14,[x,y]=P(b.side==='l'?325-spread:35+spread,mid(t.i)),out=t.how==='stages'||t.how==='commits',a=out?[x,y]:[b.x,b.y],z=out?[b.x,b.y]:[x,y];
+    s+=`<path class="src-line" d="M${f(a[0])} ${f(a[1])}L${f(z[0])} ${f(z[1])}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah)" opacity=".75"><title>${esc(C.s[t.i].n+' '+DEEDS[t.how]+' '+t.p)}</title></path>`});
+  return s}
 function draw(){
   const svg=$('disc');W=svg.clientWidth;H=svg.clientHeight;if(!W)return;
-  X=W/2;Y=H/2;R=Math.min(W,H)/2-34;defs='';C=now();const n=C.s.length;
+  X=W/2;Y=H/2;R=Math.min(W,H)/2-34;defs='<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker>';C=now();const n=C.s.length;
   LW=Math.min(.14,(1-CORE)/Math.max(1,n-1));if(state.call!=='own')LW=(1-CORE)/(n-1);RT=CORE+LW*(n-1);
   legs=route();way=legs.flatMap((g,i)=>g.ws.map(w=>({...w,leg:i})));ends=legs.map((g,i)=>way.reduce((m,w,j)=>w.leg===i?j:m,0));
   let g='',t='';
@@ -292,7 +306,7 @@ function draw(){
       d+=z;ld[w.leg]+=z}
     prev=w;pts.push(d)});
   defs+=lz.map((z,i)=>z?`<mask id="lz${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><path class="leash" d="${z}"/></mask>`:'').join('');
-  svg.innerHTML=`<defs>${defs}</defs>${g}${t}`+(d?`<path id="trail" d="${d}" fill="none"/>${ld.map((x,i)=>`<g class="leg-g" data-leg="${i}"${lz[i]?` mask="url(#lz${i})"`:''}><path class="trail" d="${x}"/><path class="trail in${legs[i].bad?' bad':''}" d="${x}"/></g>`).join('')}<g id="nums"></g><g id="left"></g>${TOK}`:'');
+  svg.innerHTML=`<defs>${defs}</defs>${g}${t}${outside()}`+(d?`<path id="trail" d="${d}" fill="none"/>${ld.map((x,i)=>`<g class="leg-g" data-leg="${i}"${lz[i]?` mask="url(#lz${i})"`:''}><path class="trail" d="${x}"/><path class="trail in${legs[i].bad?' bad':''}" d="${x}"/></g>`).join('')}<g id="nums"></g><g id="left"></g>${TOK}`:'');
   if(!d)return;
   const tr=$('trail');total=tr.getTotalLength();
   const ns='http://www.w3.org/2000/svg';

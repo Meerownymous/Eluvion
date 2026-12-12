@@ -36,7 +36,7 @@ var steps = options.TryGetValue("with", out var with)
     : [];
 var docs = new Docs(trees.Concat(steps).Concat(new Sources().Trees()));
 var shapes = new ClassShapes(trees.Concat(steps), docs);
-var useCases = new UseCaseChains(trees, docs).All();
+var useCases = new UseCaseChains(trees, docs, new Outside(trees.Concat(steps))).All();
 var pictures = Directory.Exists(passages)
     ? Directory.GetFiles(passages, "*.json").OrderBy(File.GetLastWriteTimeUtc).Select(path => JsonNode.Parse(File.ReadAllText(path))!.AsObject()).ToList()
     : [];

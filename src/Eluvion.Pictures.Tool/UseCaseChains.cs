@@ -7,17 +7,23 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>
 /// Every use case in the given sources, by the name of its class: a class whose primary constructor
 /// hands a chain to SeedEnvelope. Each use case is its rings, from the seed outwards, each ring
-/// described by the given docs.
+/// described by the given docs, and by what it takes from outside the use case, where an outside is given.
 /// </summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outside? outside = null)
 {
     /// <summary>Every use case, by the name of its class.</summary>
     public IReadOnlyDictionary<string, JsonObject> All() =>
         trees.SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
-            .Select(type => (type.Identifier.Text, Chain: Handed(type)))
+            .Select(type => (type.Identifier.Text, Type: type, Chain: Handed(type)))
             .Where(useCase => useCase.Chain is not null)
             .GroupBy(useCase => useCase.Text)
-            .ToDictionary(group => group.Key, group => Rings(group.First().Chain!));
+            .ToDictionary(group => group.Key, group => Rings(group.First().Chain!, Parameters(group.First().Type), Outside.Namespace(group.First().Type)));
+
+    // the parameters of the use case's constructor, by name, each with its type
+    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
+        (type.ParameterList?.Parameters ?? [])
+            .Where(parameter => parameter.Type is not null)
+            .ToDictionary(parameter => parameter.Identifier.Text, parameter => parameter.Type!.ToString());
 
     // the chain the primary constructor hands to SeedEnvelope, its await and its Yield left off
     private static ExpressionSyntax? Handed(ClassDeclarationSyntax type) =>
@@ -36,7 +42,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
         _ => expression
     };
 
-    private JsonObject Rings(ExpressionSyntax chain)
+    private JsonObject Rings(ExpressionSyntax chain, IReadOnlyDictionary<string, string> parameters, string home)
     {
         var steps = new List<(string Name, InvocationExpressionSyntax Call)>();
         var head = chain;
@@ -53,7 +59,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
             InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax value } => value.Expression.ToString(),
             _ => head.ToString()
         };
-        var rings = new JsonArray { Ring(seedName, "seed", "await " + Docs.Flat(head.ToString()), asSeed ? ".AsSeed()" : seedName) };
+        var rings = new JsonArray { Touching(Ring(seedName, "seed", "await " + Docs.Flat(head.ToString()), asSeed ? ".AsSeed()" : seedName), [head], parameters, home) };
         var section = new JsonArray();
         foreach (var (name, call) in steps)
         {
@@ -81,7 +87,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
                 rings[^1]!["after"] = code;
                 section.Add(name == "Reversible" ? rings.Count : rings.Count - 1);
             }
-            if (ring is not null) rings.Add(ring);
+            if (ring is not null) rings.Add(Touching(ring, args, parameters, home));
         }
         var useCase = new JsonObject { ["s"] = rings };
         // every class the chain makes, from the seed outwards, refusals and values included
@@ -93,6 +99,13 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
         );
         if (section.Count > 0) useCase["sec"] = section;
         return useCase;
+    }
+
+    // the ring, with what the given expressions it is made of take from outside the use case
+    private JsonObject Touching(JsonObject ring, IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home)
+    {
+        if (outside?.Of(made, parameters, home) is { Count: > 0 } touches) ring["src"] = touches;
+        return ring;
     }
 
     private JsonObject Ring(string name, string kind, string code, string described = "", string step = "")
