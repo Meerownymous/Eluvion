@@ -23,29 +23,45 @@ public sealed class UseCaseChainsTests
     public void ReadsTheRingsOfAUseCase() =>
         Assert.Equal(
             ["SeedFromJson", "AsPost", "InRepo", "Published"],
-            Chain()["s"]!
-                .AsArray()
-                .Select(ring => (string?)ring!["n"])
+            Chain()
+                .Rings
+                .Select(ring => ring.Name)
         );
 
     [Fact]
-    public void ReadsTheReversalOfAnEffect() => Assert.Equal("OutOfRepo", (string?)Chain()["s"]![2]!["back"]);
+    public void ReadsTheReversalOfAnEffect() =>
+        Assert.Equal(
+            "OutOfRepo",
+            Chain()
+                .Rings[2]
+                .Back
+        );
 
     [Fact]
-    public void DescribesARingByItsDocComment() => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
+    public void DescribesARingByItsDocComment() =>
+        Assert.Equal(
+            "An effect that adds the post it is given to the given repo.",
+            Chain()
+                .Rings[2]
+                .Doc?.Txt
+        );
 
     [Fact]
     public void KeepsTheLinesOfARing() =>
         Assert.Equal(
             ".VerifiedAgainst(\n    new UnknownPost(branch, wish.PostId),\n    new UnlabelledTag(wish)\n)",
-            (string?)Laid()["s"]![1]!["c"]
+            Laid()
+                .Rings[1]
+                .Code
         );
 
     [Fact]
     public void KeepsTheLinesOfTheSeed() =>
         Assert.Equal(
             "await new Tagged(wish.PostId)\n    .AsSeed()",
-            (string?)Laid()["s"]![0]!["c"]
+            Laid()
+                .Rings[0]
+                .Code
         );
 
     [Fact]
@@ -58,9 +74,9 @@ public sealed class UseCaseChainsTests
                 ],
                 new Docs([])
             )
-                .All()["Posting"]["s"]!
-                .AsArray()
-                .Select(ring => (string?)ring!["n"])
+                .All()["Posting"]
+                .Rings
+                .Select(ring => ring.Name)
         );
 
     [Fact]
@@ -73,9 +89,8 @@ public sealed class UseCaseChainsTests
                 ],
                 new Docs([])
             )
-                .All()["Posting"]["yields"]!
-                .AsArray()
-                .Select(value => (string?)value)
+                .All()["Posting"]
+                .Yields
         );
 
     [Fact]
@@ -88,9 +103,8 @@ public sealed class UseCaseChainsTests
                 ],
                 new Docs([])
             )
-                .All()["Comments"]["yields"]!
-                .AsArray()
-                .Select(value => (string?)value)
+                .All()["Comments"]
+                .Yields
         );
 
     [Fact]
@@ -103,9 +117,8 @@ public sealed class UseCaseChainsTests
                 ],
                 new Docs([])
             )
-                .All()["Posting"]["uses"]!
-                .AsArray()
-                .Select(use => (string?)use)
+                .All()["Posting"]
+                .Uses
         );
 
     [Fact]
@@ -118,12 +131,12 @@ public sealed class UseCaseChainsTests
                 ],
                 new Docs([])
             )
-                .All()["Reading"]["s"]!
-                .AsArray()
-                .Select(ring => (string?)ring!["n"])
+                .All()["Reading"]
+                .Rings
+                .Select(ring => ring.Name)
         );
 
-    private static System.Text.Json.Nodes.JsonObject Chain()
+    private static Chain Chain()
     {
         SyntaxTree[] trees = [
             CSharpSyntaxTree.ParseText(USE_CASE)
@@ -136,7 +149,7 @@ public sealed class UseCaseChainsTests
     }
 
     // a use case laid out by the layout rules, its chain broken at every call
-    private static System.Text.Json.Nodes.JsonObject Laid() =>
+    private static Chain Laid() =>
         new UseCaseChains(
             [
                 CSharpSyntaxTree.ParseText(

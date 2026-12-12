@@ -6,53 +6,48 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>
 /// A use case as the overview shows it: the entity it is about, which is the first folder under UseCases in its
 /// place, and the part of the application above that folder; its doc, whether it writes, the steps of its chain, every
-/// outcome it can yield with those the given runs reach, and how many runs there are.
+/// outcome it can yield with those the given ends of its runs reach, and how many runs there are.
 /// </summary>
-public sealed class UseCaseCard(string name, string place, string doc, JsonObject chain, JsonObject cases)
+public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends)
 {
     /// <summary>The card as the overview page reads it.</summary>
     public JsonObject Card()
     {
         var folders = place.Length == 0 ? [] : place.Split('.');
         var at = Array.IndexOf(folders, "UseCases");
-        var rings = chain["s"]?.AsArray() ?? [];
-        var yields = (chain["yields"]?.AsArray() ?? [])
-            .Select(outcome => (string)outcome!)
+        var reached = ends.Select(Brief)
             .ToList();
-        var ends = cases
-            .Select(run => Brief((string?)run.Value!["end"] ?? ""))
-            .ToList();
-        var plain = yields
+        var plain = chain.Yields
             .Where(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
             .ToList();
         // a run that ends in none of the plain outcomes ends in one that holds many: 2 Comments
-        var many = ends.Any(end => !plain.Contains(end));
+        var many = reached.Any(end => !plain.Contains(end));
         return new JsonObject
         {
             ["n"] = name,
             ["ctx"] = at > 0 ? string.Join('.', folders[..at]) : "",
             ["ent"] = at >= 0
                 ? (at + 1 < folders.Length ? folders[at + 1] : "")
-                : folders.FirstOrDefault() ?? "",
+                : folders.FirstOrDefault(""),
             ["doc"] = doc,
-            ["writes"] = rings.Any(ring => (string?)ring!["k"] == "effect"),
+            ["writes"] = chain.Rings.Any(ring => ring.Kind == "effect"),
             ["rings"] = new JsonArray(
-                rings
-                    .Select(ring => (JsonNode)new JsonObject { ["n"] = ring!["n"]!.DeepClone(), ["k"] = ring["k"]!.DeepClone() })
-                    .ToArray()
+                chain.Rings
+                    .Select(ring => new JsonObject { ["n"] = ring.Name, ["k"] = ring.Kind })
+                    .ToArray<JsonNode>()
             ),
             ["outs"] = new JsonArray(
-                yields
+                chain.Yields
                     .Select(outcome =>
-                        (JsonNode)new JsonObject
+                        new JsonObject
                         {
                             ["y"] = outcome,
-                            ["hit"] = ends.Contains(outcome) || yields.Count == 1 || many && !plain.Contains(outcome)
+                            ["hit"] = reached.Contains(outcome) || chain.Yields.Count == 1 || many && !plain.Contains(outcome)
                         }
                     )
-                    .ToArray()
+                    .ToArray<JsonNode>()
             ),
-            ["runs"] = cases.Count
+            ["runs"] = ends.Count
         };
     }
 

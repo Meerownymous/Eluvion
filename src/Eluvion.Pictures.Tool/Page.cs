@@ -30,19 +30,19 @@ public sealed class Page(string template, string title, string footer, JsonObjec
             .Replace(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={Json(JsonValue.Create(DrawnCase.NOTHING))};\n"
+                + $"const NOTHING={JsonSerializer.Serialize(DrawnCase.NOTHING, OPTIONS)};\n"
                 + $"const CASES={Json(cases)};\n"
                 + $"const USES={Json(uses)};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"
             );
 
-    private static string Json(JsonNode? node) =>
-        node!.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping })
+    private static readonly JsonSerializerOptions OPTIONS = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static string Json(JsonNode node) =>
+        node.ToJsonString(OPTIONS)
             .Replace("</", "<\\/");
 
     private static string Template(string name) =>
-        new StreamReader(
-            typeof(Page).Assembly.GetManifestResourceStream($"templates/{name}.html")!
-        )
-            .ReadToEnd();
+        new EmbeddedText($"templates/{name}.html")
+            .Text();
 }

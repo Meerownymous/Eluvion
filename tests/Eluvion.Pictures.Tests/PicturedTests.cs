@@ -1,6 +1,7 @@
-using System.Text.Json.Nodes;
 using Eluvion.Craft;
 using Eluvion.Effect;
+using Eluvion.Misc;
+using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
 using Xunit;
 
@@ -42,7 +43,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "Like { Id = 7 }",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -59,7 +60,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "2 Strings",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -67,11 +68,16 @@ public sealed class PicturedTests
     public async Task CountsAListOfANameThatEndsInSWithoutAnotherS()
     {
         var folder = Folder();
-        await new Pictured<IReadOnlyList<PostAndLabels>>("lists", ((IReadOnlyList<PostAndLabels>)[new(), new()]).AsSeed(), folder)
+        await new Pictured<IReadOnlyList<PostAndLabels>>(
+            "lists",
+            new List<PostAndLabels> { new(), new() }
+                .AsSeed<IReadOnlyList<PostAndLabels>>(),
+            folder
+        )
             .Yield();
         Assert.Equal(
             "2 PostAndLabels",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -88,7 +94,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "Boxed<PostAndLabels>",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -100,7 +106,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "Post { PostId = 92d6… }",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -116,7 +122,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "Stale { Changes = Changed[], Answers = ChangedAnswer[] }",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -132,7 +138,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "doubles",
-            (string?)Picture(folder)["title"]
+            Written(folder).Title
         );
     }
 
@@ -148,7 +154,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             typeof(Doubling).FullName,
-            (string?)Picture(folder)["useCase"]
+            Written(folder).UseCase
         );
     }
 
@@ -164,9 +170,8 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
-            Picture(folder)["passages"]!
-                .AsArray()
-                .Select(p => $"{p!["step"]} {p["deed"]} {p["value"]}")
+            Written(folder).Passages
+                .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
         );
     }
 
@@ -182,7 +187,7 @@ public sealed class PicturedTests
             .Yield();
         Assert.Equal(
             "42",
-            (string?)Picture(folder)["result"]
+            Written(folder).Result
         );
     }
 
@@ -196,7 +201,7 @@ public sealed class PicturedTests
         );
         Assert.Equal(
             "InvalidOperationException",
-            (string?)Picture(folder)["escaped"]
+            Written(folder).Escaped
         );
     }
 
@@ -233,9 +238,8 @@ public sealed class PicturedTests
                 .Yield();
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
-            Picture(folder)["passages"]!
-                .AsArray()
-                .Select(passage => $"{passage!["step"]} {passage["deed"]} {passage["value"]}")
+            Written(folder).Passages
+                .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
         );
     }
 
@@ -248,7 +252,7 @@ public sealed class PicturedTests
                 .Yield();
         Assert.Equal(
             "doubles",
-            (string?)Picture(folder)["title"]
+            Written(folder).Title
         );
     }
 
@@ -261,8 +265,7 @@ public sealed class PicturedTests
         await new Doubling(21)
             .Yield();
         Assert.Empty(
-            Picture(folder)["passages"]!
-                .AsArray()
+            Written(folder).Passages
         );
     }
 
@@ -283,13 +286,14 @@ public sealed class PicturedTests
             Path.Combine(Path.GetTempPath(), "eluvion-pictures-" + Guid.NewGuid())
         ).FullName;
 
-    private static JsonNode Picture(string folder) =>
-        JsonNode.Parse(
+    private static Picture Written(string folder) =>
+        new DeserializedJson<Picture>(
             File.ReadAllText(
                 Directory.GetFiles(folder)
                     .Single()
             )
-        )!;
+        )
+            .Value();
 }
 
 /// <summary>A craft that hands on twice the number it is given.</summary>

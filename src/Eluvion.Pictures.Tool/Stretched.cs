@@ -1,5 +1,3 @@
-using System.Text.Json.Nodes;
-
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>
@@ -8,10 +6,10 @@ namespace Eluvion.Pictures.Tool;
 /// one makes it in its chain, and what that yielded or threw comes out. A picture that names its use case is taken as
 /// it is.
 /// </summary>
-public sealed class Stretched(JsonObject picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases)
+public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases)
 {
     /// <summary>A picture of the runs of the given use cases, none of which makes another.</summary>
-    public Stretched(JsonObject picture, IEnumerable<string> useCases)
+    public Stretched(Picture picture, IEnumerable<string> useCases)
         : this(
             picture,
             useCases.ToDictionary(useCase => useCase, IReadOnlyCollection<string> (_) => [])
@@ -19,33 +17,37 @@ public sealed class Stretched(JsonObject picture, IReadOnlyDictionary<string, IR
     { }
 
     /// <summary>The picture of the run; none where no use case ends in the stretch.</summary>
-    public JsonObject? Picture()
+    public IEnumerable<Picture> Run()
     {
-        if (picture.ContainsKey("useCase")) return picture;
-        var passages = picture["passages"]?.AsArray() ?? [];
-        bool Ends(JsonNode? passage, Func<string, bool> of) =>
-            (string?)passage!["step"] is { } step && useCases.ContainsKey(step) && of(step) && (string?)passage["deed"] is "Yielded" or "Threw";
+        if (picture.UseCase.Length > 0) return [picture];
+        var passages = picture.Passages;
+        bool Ends(PicturedPassage passage, Func<string, bool> of) =>
+            useCases.ContainsKey(passage.Step) && of(passage.Step) && passage.Deed is "Yielded" or "Threw";
         var end = passages.ToList()
             .FindIndex(passage => Ends(passage, _ => true));
-        if (end < 0) return null;
+        if (end < 0) return [];
         // a use case made in the chain of another ends inside it: the run is the one of the use case around it
         for (var outer = end + 1; outer < passages.Count; outer++)
-            if (Ends(passages[outer], step => useCases[step].Contains((string)passages[end]!["step"]!)))
+            if (Ends(passages[outer], step => useCases[step].Contains(passages[end].Step)))
                 end = outer;
-        var last = passages[end]!;
-        var run = new JsonObject
+        var last = passages[end];
+        var run = picture with
         {
-            ["title"] = picture["title"]?.DeepClone(),
-            ["useCase"] = (string?)last["type"] ?? (string?)last["step"],
-            ["passages"] = new JsonArray(
-                passages.Take(end + 1)
-                    .Select(passage => passage!.DeepClone())
-                    .ToArray()
-            )
+            UseCase = last.Type.Length > 0 ? last.Type : last.Step,
+            Passages = passages.Take(end + 1)
+                .ToList()
         };
         // a step that threw is written as the name of what it threw and its message
-        if ((string?)last["deed"] == "Threw") run["escaped"] = ((string?)last["value"] ?? "").Split(':')[0];
-        else run["result"] = last["value"]?.DeepClone();
-        return run;
+        return [
+            last.Deed == "Threw"
+                ? run with
+                {
+                    Escaped = last.Value.Split(':')[0]
+                }
+                : run with
+                {
+                    Result = last.Value
+                }
+        ];
     }
 }

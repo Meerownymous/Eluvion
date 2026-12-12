@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -7,209 +6,304 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>
 /// Every use case in the given sources, by the name of its class: a class whose primary constructor
 /// hands a chain to SeedEnvelope. Each use case is its rings, from the seed outwards, each ring
-/// described by the given docs, and by what it takes from outside the use case, where an outside is given.
+/// described by the given docs, and by what it takes from outside the use case, as the given outside reads it.
 /// </summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outside? outside = null)
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outside outside)
 {
+    /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs) : this(
+        trees,
+        docs,
+        new Outside(trees)
+    )
+    { }
+
     /// <summary>Every use case, by the name of its class.</summary>
-    public IReadOnlyDictionary<string, JsonObject> All() =>
+    public IReadOnlyDictionary<string, Chain> All() =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
         )
-            .Select(type => (type.Identifier.Text, Type: type, Chain: Handed(type)))
-            .Where(useCase => useCase.Chain is not null)
-            .GroupBy(useCase => useCase.Text)
+            .SelectMany(type =>
+                Envelopes(type)
+                    .SelectMany(envelope =>
+                        envelope.ArgumentList.Arguments
+                            .Take(1)
+                    )
+                    .Select(argument => Unwrapped(argument.Expression))
+                    .OfType<InvocationExpressionSyntax>()
+                    .Take(1)
+                    .Select(chain => (Name: type.Identifier.Text, Type: type, Chain: chain))
+            )
+            .GroupBy(useCase => useCase.Name)
             .ToDictionary(
                 group => group.Key,
                 group =>
-                    Yields(
-                        Rings(
-                            group.First().Chain!,
-                            Parameters(group.First().Type),
-                            Outside.Namespace(group.First().Type)
+                    Rings(
+                        group.First()
+                            .Chain,
+                        Parameters(
+                            group.First()
+                                .Type
                         ),
-                        group.First().Type
+                        Outside.Namespace(
+                            group.First()
+                                .Type
+                        ),
+                        Yields(
+                            group.First()
+                                .Type
+                        )
                     )
             );
 
-    // the use case with every value it can yield: the cases of the union it hands out, or its one type
-    private static JsonObject Yields(JsonObject useCase, ClassDeclarationSyntax type)
-    {
-        var yielded = type.BaseList?.Types
+    // the SeedEnvelope the class wears and hands its chain
+    private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax type) =>
+        type.ChildNodes()
+            .OfType<BaseListSyntax>()
+            .SelectMany(list => list.Types)
             .OfType<PrimaryConstructorBaseTypeSyntax>()
-            .Select(baseType => baseType.Type)
-            .OfType<GenericNameSyntax>()
-            .FirstOrDefault(generic => generic.Identifier.Text == "SeedEnvelope")?
-            .TypeArgumentList.Arguments
-                .FirstOrDefault();
-        if (yielded is null) return useCase;
-        var cases = yielded is GenericNameSyntax { Identifier.Text: "OneOf" } union ? union.TypeArgumentList.Arguments.ToList() : [yielded];
-        useCase["yields"] = new JsonArray(
-            cases.Select(each => (JsonNode)Written(each))
-                .ToArray()
-        );
-        return useCase;
-    }
+            .Where(baseType =>
+                baseType.ChildNodes()
+                    .OfType<GenericNameSyntax>()
+                    .Any(envelope => envelope.Identifier.Text == "SeedEnvelope")
+            );
 
-    // a type as a picture writes it: a list as what it holds, Comment[], another generic type with what it is of
-    private static readonly HashSet<string> LISTS = ["IReadOnlyList", "IReadOnlyCollection", "IEnumerable", "IList", "List", "ICollection"];
-
-    private static string Written(TypeSyntax type) => type switch
-    {
-        GenericNameSyntax generic when LISTS.Contains(generic.Identifier.Text) => $"{Written(generic.TypeArgumentList.Arguments[0])}[]",
-        GenericNameSyntax generic => $"{generic.Identifier.Text}<{string.Join(", ", generic.TypeArgumentList.Arguments.Select(Written))}>",
-        QualifiedNameSyntax qualified => Written(qualified.Right),
-        _ => type.ToString()
-    };
+    // every value the use case can yield: the cases of the union it hands out, or its one type
+    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax type) =>
+        Envelopes(type)
+            .SelectMany(envelope =>
+                envelope.ChildNodes()
+                    .OfType<GenericNameSyntax>()
+            )
+            .SelectMany(envelope =>
+                envelope.TypeArgumentList.Arguments
+                    .Take(1)
+            )
+            .Take(1)
+            .SelectMany(yielded =>
+                new[] { yielded }
+                    .OfType<GenericNameSyntax>()
+                    .Where(union => union.Identifier.Text == "OneOf")
+                    .SelectMany(union => union.TypeArgumentList.Arguments)
+                    .DefaultIfEmpty(yielded)
+            )
+            .Select(each =>
+                new WrittenType()
+                    .Of(each)
+            )
+            .ToList();
 
     // the parameters of the use case's constructor, by name, each with its type
     private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
-        (type.ParameterList?.Parameters ?? [])
-            .Where(parameter => parameter.Type is not null)
-            .ToDictionary(parameter => parameter.Identifier.Text, parameter => parameter.Type!.ToString());
+        type.ChildNodes()
+            .OfType<ParameterListSyntax>()
+            .SelectMany(list => list.Parameters)
+            .SelectMany(parameter =>
+                parameter.ChildNodes()
+                    .OfType<TypeSyntax>()
+                    .Select(written => (parameter.Identifier.Text, written.ToString()))
+            )
+            .ToDictionary();
 
-    // the chain the primary constructor hands to SeedEnvelope, its await and its Yield left off
-    private static ExpressionSyntax? Handed(ClassDeclarationSyntax type) =>
-        type.BaseList?.Types
-            .OfType<PrimaryConstructorBaseTypeSyntax>()
-            .Where(baseType => baseType.Type is GenericNameSyntax { Identifier.Text: "SeedEnvelope" })
-            .Select(baseType => baseType.ArgumentList.Arguments.FirstOrDefault()?.Expression)
+    // the chain the primary constructor hands to SeedEnvelope, its lambda, its await and its Yield left off
+    private static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
+        new[] { expression }
+            .OfType<LambdaExpressionSyntax>()
+            .Select(lambda => lambda.ExpressionBody)
+            .OfType<ExpressionSyntax>()
+            .Concat(
+                new[] { expression }
+                    .OfType<AwaitExpressionSyntax>()
+                    .Select(awaited => awaited.Expression)
+            )
             .Select(Unwrapped)
-            .FirstOrDefault(chain => chain is InvocationExpressionSyntax);
+            .Concat(
+                Called(expression)
+                    .Where(call => call.Name == "Yield")
+                    .Select(call => call.On)
+            )
+            .DefaultIfEmpty(expression)
+            .First();
 
-    private static ExpressionSyntax? Unwrapped(ExpressionSyntax? expression) => expression switch
-    {
-        LambdaExpressionSyntax { ExpressionBody: { } body } => Unwrapped(body),
-        AwaitExpressionSyntax awaited => Unwrapped(awaited.Expression),
-        InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "Yield" } access } => access.Expression,
-        _ => expression
-    };
+    // the given expression where it is a call on a member of what stands before it: the name of the member, the call,
+    // the "." it is called by, and what it is called on
+    private static IEnumerable<(string Name, InvocationExpressionSyntax Call, SyntaxToken Dot, ExpressionSyntax On)> Called(ExpressionSyntax expression) =>
+        new[] { expression }
+            .OfType<InvocationExpressionSyntax>()
+            .SelectMany(call =>
+                call.ChildNodes()
+                    .OfType<MemberAccessExpressionSyntax>()
+                    .Select(access => (access.Name.Identifier.Text, call, access.OperatorToken, access.Expression))
+            );
 
-    private JsonObject Rings(ExpressionSyntax chain, IReadOnlyDictionary<string, string> parameters, string home)
+    // the calls of a chain from its seed outwards; the chain begins where no call is made on a member, or where a
+    // value is made a seed
+    private static IEnumerable<(string Name, InvocationExpressionSyntax Call, SyntaxToken Dot, ExpressionSyntax On)> Steps(ExpressionSyntax chain) =>
+        Called(chain)
+            .Where(call => call.Name != "AsSeed")
+            .SelectMany(call =>
+                Steps(call.On)
+                    .Append(call)
+            );
+
+    // the seed of a chain: the expression its first call is made on, or a value made a seed
+    private static ExpressionSyntax Seed(ExpressionSyntax chain) =>
+        Called(chain)
+            .Where(call => call.Name != "AsSeed")
+            .Select(call => Seed(call.On))
+            .DefaultIfEmpty(chain)
+            .First();
+
+    private Chain Rings(ExpressionSyntax chain, IReadOnlyDictionary<string, string> parameters, string home, IReadOnlyList<string> yields)
     {
-        var steps = new List<(string Name, InvocationExpressionSyntax Call)>();
-        var head = chain;
-        while (head is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call
-               && access.Name.Identifier.Text != "AsSeed"
-        )
+        var head = Seed(chain);
+        var asSeed = Called(head)
+            .Any(call => call.Name == "AsSeed");
+        var seedName = new[] { head }
+            .OfType<ObjectCreationExpressionSyntax>()
+            .Select(made =>
+                new MadeClass()
+                    .Of(made.Type)
+            )
+            .Concat(
+                Called(head)
+                    .Select(call => call.On.ToString())
+            )
+            .Append(
+                head.ToString()
+            )
+            .First();
+        var rings = new List<Ring>
         {
-            steps.Insert(0, (access.Name.Identifier.Text, call));
-            head = access.Expression;
-        }
-        var asSeed = head is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "AsSeed" } };
-        var seedName = head switch
-        {
-            BaseObjectCreationExpressionSyntax made => Named(made),
-            InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax value } => value.Expression.ToString(),
-            _ => head.ToString()
+            Touching(
+                Ring(
+                    seedName,
+                    "seed",
+                    "await " + Docs.Laid(head),
+                    asSeed ? ".AsSeed()" : seedName
+                ),
+                [head],
+                parameters,
+                home
+            )
         };
-        var rings = new JsonArray { Touching(
-            Ring(
-                seedName,
-                "seed",
-                "await " + Docs.Laid(head),
-                asSeed ? ".AsSeed()" : seedName
-            ),
-            [head],
-            parameters,
-            home
-        ) };
-        if (outside?.Built(head, home) is { Count: > 0 } built) rings[0]!["parts"] = built;
-        var section = new JsonArray();
-        foreach (var (name, call) in steps)
+        var built = outside.Built(head, home);
+        if (built.Count > 0) rings[0] = rings[0] with { Parts = built };
+        var section = new List<int>();
+        foreach (var (name, call, dot, _) in Steps(chain))
         {
             var args = call.ArgumentList.Arguments.Select(argument => argument.Expression)
                 .ToList();
             // the call as the source lays it out, from its "." on
-            var code = Docs.Laid(
-                call,
-                ((MemberAccessExpressionSyntax)call.Expression).OperatorToken
-            );
+            var code = Docs.Laid(call, dot);
             var ring = name switch
             {
-                "Craft" => Ring(
-                    Named(args[0]),
-                    "craft",
-                    code
-                ),
-                "Effect" => Ring(
-                    Named(args[0]),
-                    "effect",
-                    code
-                ),
-                "Trigger" => Ring(
-                    Named(args[0]),
-                    "trigger",
-                    code
-                ),
-                "Spread" or "Drained" or "Matching" => Ring(name, "flow", code),
+                "Craft" => [
+                    Ring(
+                        Named(args[0]),
+                        "craft",
+                        code
+                    )
+                ],
+                "Effect" => [
+                    Ring(
+                        Named(args[0]),
+                        "effect",
+                        code
+                    )
+                ],
+                "Trigger" => [
+                    Ring(
+                        Named(args[0]),
+                        "trigger",
+                        code
+                    )
+                ],
+                "Spread" or "Drained" or "Matching" => [
+                    Ring(name, "flow", code)
+                ],
                 // the refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that
-                "VerifiedAgainst" => Ring(name, "craft", code, step: "CraftSwitch"),
-                "AtLeast" => Ring("AtLeast", "effect", code),
-                _ => null
+                "VerifiedAgainst" => [
+                    Ring(name, "craft", code) with
+                    {
+                        Step = "CraftSwitch",
+                        Conditions = outside.Conditions(args, home)
+                    }
+                ],
+                "AtLeast" => [
+                    Ring("AtLeast", "effect", code) with
+                    {
+                        Branches = args.Skip(1)
+                            .Select(Named)
+                            .ToList()
+                    }
+                ],
+                _ => new List<Ring>()
             };
             if (name == "Effect" && args.Count > 1)
-            {
-                ring!["back"] = Named(args[1]);
-                if (docs.Of(
-                    Named(args[1])
-                ) is { Count: > 0 } back
-                ) ring["bdoc"] = back;
-            }
-            if (name == "VerifiedAgainst" && outside is not null) ring!["if"] = outside.Conditions(args, home);
-            if (name == "AtLeast") ring!["br"] = new JsonArray(
-                args.Skip(1)
-                    .Select(arg => (JsonNode)Named(arg))
-                    .ToArray()
-            );
+                ring = ring.Select(effect =>
+                    effect with
+                    {
+                        Back = Named(args[1]),
+                        BackDoc = docs.Of(
+                            Named(args[1])
+                        )
+                            .FirstOrDefault()
+                    }
+                )
+                    .ToList();
             if (name is "Reversible" or "Settled")
             {
-                rings[^1]!["after"] = code;
+                rings[^1] = rings[^1] with { After = code };
                 section.Add(name == "Reversible" ? rings.Count : rings.Count - 1);
             }
-            if (ring is not null) rings.Add(
-                Touching(ring, args, parameters, home)
+            rings.AddRange(
+                ring.Select(made => Touching(made, args, parameters, home))
             );
         }
-        var useCase = new JsonObject { ["s"] = rings };
-        // every class the chain makes, from the seed outwards, refusals and values included
-        useCase["uses"] = new JsonArray(
+        return new Chain(
+            rings,
+            // every class the chain makes, from the seed outwards, refusals and values included
             chain.DescendantNodesAndSelf()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .Select(made => (JsonNode)Named((ExpressionSyntax)made))
+                .Select(made =>
+                    new MadeClass()
+                        .Of(made.Type)
+                )
                 .Distinct()
-                .ToArray()
+                .ToList(),
+            section,
+            yields
         );
-        if (section.Count > 0) useCase["sec"] = section;
-        return useCase;
     }
 
     // the ring, with what the given expressions it is made of take from outside the use case
-    private JsonObject Touching(JsonObject ring, IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home)
-    {
-        if (outside?.Of(made, parameters, home) is { Count: > 0 } touches) ring["src"] = touches;
-        return ring;
-    }
+    private Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home) =>
+        outside.Of(made, parameters, home) is { Count: > 0 } touches ? ring with { Touches = touches } : ring;
 
-    private JsonObject Ring(string name, string kind, string code, string described = "", string step = "")
-    {
-        var ring = new JsonObject { ["n"] = name, ["k"] = kind, ["c"] = code };
-        if (step.Length > 0) ring["step"] = step;
-        if (docs.Of(described.Length > 0 ? described : name) is { Count: > 0 } doc) ring["doc"] = doc;
-        return ring;
-    }
+    private Ring Ring(string name, string kind, string code) => Ring(name, kind, code, name);
 
-    // the class a step is made of, where it is made in place
-    private static string Named(ExpressionSyntax expression) => expression switch
-    {
-        ObjectCreationExpressionSyntax { Type: GenericNameSyntax generic } => generic.Identifier.Text,
-        ObjectCreationExpressionSyntax { Type: QualifiedNameSyntax qualified } => qualified.Right.Identifier.Text,
-        ObjectCreationExpressionSyntax made => made.Type.ToString(),
-        _ => expression.ToString()
-    };
+    private Ring Ring(string name, string kind, string code, string described) =>
+        new(
+            name,
+            kind,
+            code,
+            Doc: docs.Of(described)
+                .FirstOrDefault()
+        );
 
-    private static string Named(BaseObjectCreationExpressionSyntax made) =>
-        made is ObjectCreationExpressionSyntax created ? Named((ExpressionSyntax)created) : made.ToString();
+    // the class a step is made of, where it is made in place; the step as it stands otherwise
+    private static string Named(ExpressionSyntax expression) =>
+        new[] { expression }
+            .OfType<ObjectCreationExpressionSyntax>()
+            .Select(made =>
+                new MadeClass()
+                    .Of(made.Type)
+            )
+            .Append(
+                expression.ToString()
+            )
+            .First();
 }

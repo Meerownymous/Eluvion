@@ -67,7 +67,7 @@ public sealed class OutsideTests
                     new Dictionary<string, string> { ["branch"] = "IBranch" },
                     "App.Posting"
                 )
-                .Select(touch => $"{touch!["p"]} {touch["how"]}")
+                .Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class OutsideTests
                     SyntaxFactory.ParseExpression("new WishedTag(wish)"),
                     "App"
                 )
-                .Select(part => $"{part!["p"]}: {part["t"]} {{ {string.Join(", ", part["f"]!.AsArray().Select(field => (string?)field))} }}")
+                .Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );
 
@@ -124,7 +124,7 @@ public sealed class OutsideTests
                     ],
                     "App.Tagging"
                 )
-                .Select(condition => $"{condition!["n"]}: {condition["y"]}, {((string)condition["txt"]!).Split(", ", 2)[1]}")
+                .Select(condition => $"{condition.Name}: {condition.Answer}, {$"{condition.Txt}".Split(", ", 2)[1]}")
         );
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class OutsideTests
                     ],
                     USE_CASE
                 )
-                .Select(touch => (bool)touch!["mem"]!)
+                .Select(touch => touch.Memory)
         );
 
     private static IEnumerable<string> Touches(string made) =>
@@ -157,5 +157,5 @@ public sealed class OutsideTests
                 ],
                 USE_CASE
             )
-            .Select(touch => $"{touch!["p"]} {touch["how"]}");
+            .Select(touch => $"{touch.Parameter} {touch.How}");
 }

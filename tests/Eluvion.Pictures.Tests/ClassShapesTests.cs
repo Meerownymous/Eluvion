@@ -19,21 +19,21 @@ public sealed class ClassShapesTests
     public void ShapesAClassByTheEnvelopeItWears() =>
         Assert.Equal(
             "IEffect",
-            (string?)Shapes(["InRepo"])[0]![1]
+            (string?)Shapes(["InRepo"])[0]?[1]
         );
 
     [Fact]
     public void ShapesACaseOnTheValueAsACraft() =>
         Assert.Equal(
             "ICraft",
-            (string?)Shapes(["BlankPost"])[0]![1]
+            (string?)Shapes(["BlankPost"])[0]?[1]
         );
 
     [Fact]
     public void WritesTheInterfaceOfTheTypesItIsOf() =>
         Assert.Equal(
             "ICraft<Post, Refusal>",
-            (string?)Shapes(["BlankPost"])[0]![8]
+            (string?)Shapes(["BlankPost"])[0]?[8]
         );
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ClassShapesTests
                 ],
                 new Docs([])
             )
-                .Of(["Committed"])[0]![7]
+                .Of(["Committed"])[0]?[7]
         );
 
     [Fact]
@@ -64,10 +64,12 @@ public sealed class ClassShapesTests
                 ],
                 new Docs([])
             )
-                .Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])[0]!
-                .AsArray()
-                .Skip(7)
-                .Select(type => (string?)type)
+                .Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])
+                .Take(1)
+                .SelectMany(shape =>
+                    Enumerable.Range(7, 2)
+                        .Select(at => (string?)shape?[at])
+                )
         );
 
     [Fact]
@@ -115,7 +117,7 @@ public sealed class ClassShapesTests
                 ],
                 new Docs([])
             )
-                .Of(["UnknownPost"], [], "PostLiking")[0]![8]
+                .Of(["UnknownPost"], [], "PostLiking")[0]?[8]
         );
 
     private static IEnumerable<string?> Switched(string sources, string[] code)
@@ -128,19 +130,19 @@ public sealed class ClassShapesTests
             new Docs(trees)
         )
             .Of([], code)
-            .Single(shape => (string?)shape![0] == "CraftSwitch")!
-            .AsArray()
-            .Skip(7)
-            .Select(type => (string?)type);
+            .Where(shape => (string?)shape?[0] == "CraftSwitch")
+            .SelectMany(shape =>
+                Enumerable.Range(7, 2)
+                    .Select(at => (string?)shape?[at])
+            );
     }
 
     [Fact]
     public void TakesWhatTheConstructorTakes() =>
         Assert.Equal(
-            ["Store repo", "Log log"],
-            Shapes(["InRepo"])[0]![3]!
-                .AsArray()
-                .Select(parameter => (string?)parameter)
+            """["Store repo","Log log"]""",
+            Shapes(["InRepo"])[0]?[3]
+                ?.ToJsonString()
         );
 
     [Fact]
@@ -148,7 +150,7 @@ public sealed class ClassShapesTests
         Assert.Equal(
             ["BlankPost"],
             Shapes(["Refusal", "BlankPost", "Unknown"])
-                .Select(shape => (string?)shape![0])
+                .Select(shape => (string?)shape?[0])
         );
 
     private static System.Text.Json.Nodes.JsonArray Shapes(string[] names)

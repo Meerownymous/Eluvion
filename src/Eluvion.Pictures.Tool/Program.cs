@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
+using Eluvion.Misc;
 using Eluvion.Pictures;
 using Eluvion.Pictures.Tool;
 
@@ -31,7 +32,8 @@ if (!options.ContainsKey("passages"))
         ]
     );
     test.Environment[Pictured<object>.FOLDER_VARIABLE] = passages;
-    using var run = Process.Start(test)!;
+    using var run = new Arrived<Process>(() => Process.Start(test))
+        .Value();
     await run.WaitForExitAsync();
     if (run.ExitCode != 0) Console.Error.WriteLine($"The tests failed (exit {run.ExitCode}); the pictures show the runs they made.");
 }
@@ -75,9 +77,12 @@ var tests = new TestSources(
         ? new Sources(
             Directory.Exists(testProject)
                 ? Path.GetFullPath(testProject)
-                : Path.GetDirectoryName(
-                    Path.GetFullPath(testProject)
-                )!
+                : new Arrived<string>(() =>
+                    Path.GetDirectoryName(
+                        Path.GetFullPath(testProject)
+                    )
+                )
+                    .Value()
         )
             .Trees()
         : []
@@ -86,23 +91,19 @@ var tests = new TestSources(
 var pictures = Directory.Exists(passages)
     ? Directory.GetFiles(passages, "*.json")
         .OrderBy(File.GetLastWriteTimeUtc)
-        .Select(path =>
+        .SelectMany(path =>
             new Stretched(
-                JsonNode.Parse(
+                new DeserializedJson<Picture>(
                     File.ReadAllText(path)
-                )!
-                    .AsObject(),
+                )
+                    .Value(),
                 useCases.ToDictionary(
                     useCase => useCase.Key,
-                    IReadOnlyCollection<string> (useCase) =>
-                        useCase.Value["uses"]!.AsArray()
-                            .Select(use => (string)use!)
-                            .ToList()
+                    IReadOnlyCollection<string> (useCase) => useCase.Value.Uses
                 )
             )
-                .Picture()
+                .Run()
         )
-        .OfType<JsonObject>()
         .ToList()
     : [];
 var appName = Path.GetFileName(
@@ -114,27 +115,27 @@ var places = new Dictionary<string, string>();
 var cards = new JsonArray();
 foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
 {
-    var cases = new JsonObject();
     // the runs that went as planned first, each side in the order the tests ran
-    foreach (var picture in
-        pictures
-            .Where(picture => ((string)picture["useCase"]!).Split('.', '+')[^1] == name)
-            .OrderBy(picture => picture.ContainsKey("escaped"))
-            .DistinctBy(picture => (string?)picture["title"])
-    )
+    var runs = pictures
+        .Where(picture => Named(picture) == name)
+        .OrderBy(picture => picture.Escaped is not null)
+        .DistinctBy(picture => picture.Title)
+        .ToList();
+    if (runs.Count == 0) continue;
+    var cases = new JsonObject();
+    foreach (var picture in runs)
     {
         var drawnCase = new DrawnCase(chain, picture, docs)
             .Case();
-        if (tests.Of(name, (string?)picture["title"] ?? "") is { } test) drawnCase["test"] = test;
-        if (tests.Stretch(name, (string?)picture["title"] ?? "") is var (from, to)) drawnCase["lit"] = new JsonArray(from, to);
+        foreach (var test in tests.Of(name, picture.Title)) drawnCase["test"] = test;
+        foreach (var (from, to) in tests.Stretch(name, picture.Title)) drawnCase["lit"] = new JsonArray(from, to);
+        // every value the use case can yield, for the pages to show which the tests reach
+        drawnCase["yields"] = new PageJson<IReadOnlyList<string>>(chain.Yields)
+            .Node();
         cases[$"c{cases.Count}"] = drawnCase;
     }
-    // every value the use case can yield, for the pages to show which the tests reach
-    foreach (var (_, drawnCase) in cases)
-        if (chain["yields"] is { } yields) drawnCase!["yields"] = yields.DeepClone();
-    if (cases.Count == 0) continue;
     places[name] = Place(
-        pictures.First(picture => ((string)picture["useCase"]!).Split('.', '+')[^1] == name),
+        pictures.First(picture => Named(picture) == name),
         appName
     );
     File.WriteAllText(
@@ -145,14 +146,12 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             $"The shapes are read from the sources of Eluvion, the rings from the sources of {appName}, the runs from its tests. Pure helper objects such as envelopes, morphs and adapters are left out.",
             cases,
             shapes.Of(
-                chain["uses"]!.AsArray()
-                    .Select(use => (string)use!),
-                chain["s"]!.AsArray()
-                    .Select(ring => (string)ring!["c"]!),
+                chain.Uses,
+                chain.Rings.Select(ring => ring.Code),
                 name
             ),
             name,
-            (string?)docs.Of(name)["txt"] ?? ""
+            docs.Text(name)
         )
             .Html()
     );
@@ -164,14 +163,12 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
             cases,
             shapes.Of(
-                chain["uses"]!.AsArray()
-                    .Select(use => (string)use!),
-                chain["s"]!.AsArray()
-                    .Select(ring => (string)ring!["c"]!),
+                chain.Uses,
+                chain.Rings.Select(ring => ring.Code),
                 name
             ),
             name,
-            (string?)docs.Of(name)["txt"] ?? ""
+            docs.Text(name)
         )
             .Html()
     );
@@ -183,14 +180,12 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
             cases,
             shapes.Of(
-                chain["uses"]!.AsArray()
-                    .Select(use => (string)use!),
-                chain["s"]!.AsArray()
-                    .Select(ring => (string)ring!["c"]!),
+                chain.Uses,
+                chain.Rings.Select(ring => ring.Code),
                 name
             ),
             name,
-            (string?)docs.Of(name)["txt"] ?? ""
+            docs.Text(name)
         )
             .Html()
     );
@@ -199,9 +194,14 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
         new UseCaseCard(
             name,
             places[name],
-            (string?)docs.Of(name)["txt"] ?? "",
+            docs.Text(name),
             chain,
-            cases
+            runs.Select(picture =>
+                new DrawnCase(chain, picture, docs)
+                    .End()
+                    .FirstOrDefault("")
+            )
+                .ToList()
         )
             .Card()
     );
@@ -233,8 +233,13 @@ Console.WriteLine($"{drawn.Count} use cases drawn into {output}" + (unpictured.C
 return 0;
 
 // the namespace a use case sits in, the app's own name left off: its folders, by the convention C# keeps
-static string Place(JsonObject picture, string app)
+static string Place(Picture picture, string app)
 {
-    var parts = ((string)picture["useCase"]!).Split('+')[0].Split('.')[..^1];
+    var parts = picture.UseCase.Split('+')[0]
+        .Split('.')[..^1];
     return string.Join('.', parts.Length > 0 && parts[0] == app ? parts[1..] : parts);
 }
+
+// the name of the class of the use case a picture shows
+static string Named(Picture picture) =>
+    picture.UseCase.Split('.', '+')[^1];

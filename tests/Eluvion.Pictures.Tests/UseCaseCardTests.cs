@@ -11,17 +11,16 @@ public sealed class UseCaseCardTests
             "PostTagging",
             place,
             "Labels a post.",
-            new JsonObject
-            {
-                ["s"] = new JsonArray(
-                    new JsonObject { ["n"] = "WishedTag", ["k"] = "seed" },
-                    new JsonObject { ["n"] = "InBranch", ["k"] = "effect" }
-                ),
-                ["yields"] = new JsonArray("Tag", "NoSuchPost", "Stale")
-            },
-            new JsonObject(
-                ends.Select((end, i) => KeyValuePair.Create($"c{i}", (JsonNode?)new JsonObject { ["end"] = end }))
-            )
+            new Chain(
+                [
+                    new Ring("WishedTag", "seed", ""),
+                    new Ring("InBranch", "effect", "")
+                ],
+                [],
+                [],
+                ["Tag", "NoSuchPost", "Stale"]
+            ),
+            ends
         )
             .Card();
 
@@ -41,17 +40,23 @@ public sealed class UseCaseCardTests
 
     [Fact]
     public void WritesWhereAStepActs() =>
-        Assert.True(
-            (bool)Card("UseCases.Posts.Tagging", [])["writes"]!
+        Assert.Equal(
+            true,
+            (bool?)Card("UseCases.Posts.Tagging", [])["writes"]
+        );
+
+    [Fact]
+    public void CountsTheRuns() =>
+        Assert.Equal(
+            2,
+            (int?)Card("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "Stale"])["runs"]
         );
 
     [Fact]
     public void MarksTheOutcomesTheRunsReach() =>
         Assert.Equal(
-            ["Tag", "NoSuchPost"],
-            Card("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "NoSuchPost { PostId = 0a1c… }"])["outs"]!
-                .AsArray()
-                .Where(outcome => (bool)outcome!["hit"]!)
-                .Select(outcome => (string?)outcome!["y"])
+            """[{"y":"Tag","hit":true},{"y":"NoSuchPost","hit":true},{"y":"Stale","hit":false}]""",
+            Card("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "NoSuchPost { PostId = 0a1c… }"])["outs"]
+                ?.ToJsonString()
         );
 }

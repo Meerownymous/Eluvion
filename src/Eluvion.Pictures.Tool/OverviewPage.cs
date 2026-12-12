@@ -13,10 +13,8 @@ public sealed class OverviewPage(string title, JsonArray apps)
 {
     /// <summary>The page as HTML.</summary>
     public string Html() =>
-        new StreamReader(
-            typeof(OverviewPage).Assembly.GetManifestResourceStream("templates/overview.html")!
-        )
-            .ReadToEnd()
+        new EmbeddedText("templates/overview.html")
+            .Text()
             .Replace(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)

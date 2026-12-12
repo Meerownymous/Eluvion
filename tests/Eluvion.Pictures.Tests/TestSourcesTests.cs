@@ -28,7 +28,7 @@ public sealed class TestSourcesTests
     [Fact]
     public void ReadsTheTestThatPicturesTheUseCase() =>
         Assert.Equal(
-            "[Fact]\npublic async Task IsStaleWhereTheCommitIsStale()\n    => Assert.True((await new PostTagging(wish, branch).Pictured(\"Is stale where the commit is stale\").Yield()).IsT3);",
+            ["[Fact]\npublic async Task IsStaleWhereTheCommitIsStale()\n    => Assert.True((await new PostTagging(wish, branch).Pictured(\"Is stale where the commit is stale\").Yield()).IsT3);"],
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(TESTS)
@@ -41,18 +41,21 @@ public sealed class TestSourcesTests
     public void TellsTestsOfTheSameTitleApartByTheirUseCase() =>
         Assert.Contains(
             "var memory = new StandInMemory();",
+            string.Concat(
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(TESTS)
                 ]
             )
                 .Of("PostDeletion", "Is stale where the commit is stale")
+            )
         );
 
     [Fact]
     public void ReadsTheTestThatPicturesAStretch() =>
         Assert.Contains(
             "using (new Pictured(\"Keeps the tag\"))",
+            string.Concat(
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(
@@ -71,12 +74,14 @@ public sealed class TestSourcesTests
                 ]
             )
                 .Of("PostTagging", "Keeps the tag")
+            )
         );
 
     [Fact]
     public void TellsStretchesOfTheSameTitleApartByTheUseCaseTheyMake() =>
         Assert.Contains(
             "new PostDeletion(",
+            string.Concat(
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(
@@ -102,12 +107,13 @@ public sealed class TestSourcesTests
                 ]
             )
                 .Of("PostDeletion", "Is stale")
+            )
         );
 
     [Fact]
     public void PicturesAUsingDeclarationToTheEndOfItsBlock() =>
         Assert.Equal(
-            (4, 7),
+            [(4, 7)],
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(
@@ -134,7 +140,7 @@ public sealed class TestSourcesTests
     [Fact]
     public void PicturesTheStatementOfAUsingStatement() =>
         Assert.Equal(
-            (4, 5),
+            [(4, 5)],
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(
@@ -159,7 +165,7 @@ public sealed class TestSourcesTests
 
     [Fact]
     public void HasNoTestForATitleNoTestPictures() =>
-        Assert.Null(
+        Assert.Empty(
             new TestSources(
                 [
                     CSharpSyntaxTree.ParseText(TESTS)

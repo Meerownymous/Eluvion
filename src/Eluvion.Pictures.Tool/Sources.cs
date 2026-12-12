@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -32,9 +31,7 @@ public sealed class Sources(Func<IEnumerable<string>> texts)
             .GetManifestResourceNames()
             .Where(name => name.StartsWith("eluvion/"))
             .Select(name =>
-                new StreamReader(
-                    typeof(Sources).Assembly.GetManifestResourceStream(name)!
-                )
-                    .ReadToEnd()
+                new EmbeddedText(name)
+                    .Text()
             );
 }

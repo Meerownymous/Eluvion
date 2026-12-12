@@ -7,20 +7,25 @@ namespace Eluvion.Pictures.Tool;
 /// One pictured run of a use case, as the pages draw it: the rings of the given chain, and the runs
 /// the passages of the given picture make on them, told in words from the given docs.
 /// </summary>
-public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
+public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
 {
     /// <summary>What every case says before its first run.</summary>
     public const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
 
-    private sealed record Ev(int Ring, string Kind, string? V = null, string? X = null);
+    private sealed record Ev(int Ring, string Kind, string? V = null, string X = "");
+
+    /// <summary>What came out of the run, or what escaped it; none where the picture tells neither.</summary>
+    public IEnumerable<string> End() =>
+        new[] { picture.Result, picture.Escaped }
+            .OfType<string>()
+            .Take(1);
 
     /// <summary>The case: its title, its side, its rings, its runs and what came out.</summary>
     public JsonObject Case()
     {
-        var rings = (JsonArray)chain["s"]!.DeepClone();
+        var rings = chain.Rings;
         var n = rings.Count;
-        string Name(int i) => (string)rings[i]!["n"]!;
-        string Doc(JsonNode? doc) => doc?["txt"] is { } txt ? (string)txt! : "";
+        string Name(int i) => rings[i].Name;
         int Collector(int i) =>
             Enumerable.Range(
                 i + 1,
@@ -30,25 +35,23 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                 .DefaultIfEmpty(i)
                 .First();
         // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
-        string Fact(int i) => Regex.Replace((string)rings[i]!["c"]!, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
+        string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
         string FactDeed(string fact) =>
             new StepText(
-                Doc(
-                    docs.Of(fact)
-                )
+                docs.Text(fact)
             )
                 .Deed(fact);
-        var result = picture["result"] is { } r ? (string?)r : null;
+        var result = picture.Result;
+        var picks = new Dictionary<int, int>();
 
         var runs = new List<List<Ev>>();
         var revs = new List<Ev>();
-        List<Ev>? cur = null;
         var prev = n + 1;
         foreach (var e in Passed(rings))
         {
             if (e.Kind == "rev") { revs.Add(e); continue; }
-            if (cur is null || e.Ring <= prev) { cur = []; runs.Add(cur); }
-            cur.Add(e);
+            if (runs.Count == 0 || e.Ring <= prev) runs.Add([]);
+            runs[^1].Add(e);
             prev = e.Ring;
         }
         for (var k = 0; k < runs.Count; k++)
@@ -81,62 +84,89 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
         }
 
         var outs = new JsonArray();
+        // the ring each run starts from: the outside for the first, the ring the run before it went back up to after
+        var froms = new List<int>();
+        var up = n;
         for (var ui = 0; ui < runs.Count; ui++)
         {
             var evs = runs[ui];
             var (first, last, final) = (evs[0], evs[^1], ui == runs.Count - 1);
             var v = new JsonObject();
+            // the values v writes, each at its ring
+            var held = new Dictionary<int, string>();
             var said = new JsonObject();
             var pulled = new JsonObject();
             var idle = new JsonObject();
-            var from = ui == 0 ? n : (int)outs[^1]!["up"]!;
+            var from = up;
+            froms.Add(from);
             var u = new JsonObject { ["from"] = from, ["to"] = first.Ring, ["v"] = v, ["out"] = said, ["in"] = pulled, ["idle"] = idle };
             // the rings above a Spread that spawned nothing, up to the next ring that acts, get no value
+            var idling = new List<int>();
             for (var at = 0; at + 1 < evs.Count; at++)
                 if (evs[at].Kind == "end")
-                    for (var j = evs[at].Ring + 1; j < evs[at + 1].Ring; j++) idle[$"{j}"] = "does not run, for no value arrives";
-            string? carried = null;
+                    for (var j = evs[at].Ring + 1; j < evs[at + 1].Ring; j++)
+                    {
+                        idle[$"{j}"] = "does not run, for no value arrives";
+                        idling.Add(j);
+                    }
+            // the values the run carried, the one it carries now last
+            var carried = new List<string>();
             foreach (var e in evs)
             {
                 var (i, value, x) = (e.Ring, e.V, e.X);
-                var ring = rings[i]!.AsObject();
-                var kind = (string)ring["k"]!;
+                var ring = rings[i];
                 var does = new StepText(
-                    Doc(ring["doc"])
+                    Words(ring.Doc)
                 )
-                    .Deed(kind is "effect" ? "acts" : kind is "trigger" ? "fires" : "yields");
-                if (e.Kind == "end") { v[$"{i}"] = 0; said[$"{i}"] = "spawns nothing"; continue; }
-                if (e.Kind is "out" or "stays" && value != carried) v[$"{i}"] = value;
-                if (e.Kind == "throw") { said[$"{i}"] = $"throws {x}"; value = carried; }
+                    .Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
+                if (e.Kind == "end")
+                {
+                    v[$"{i}"] = 0;
+                    held[i] = "0";
+                    said[$"{i}"] = "spawns nothing";
+                    continue;
+                }
+                if (e.Kind is "out" or "stays" && value != carried.LastOrDefault())
+                {
+                    v[$"{i}"] = value;
+                    held.Remove(i);
+                    if (value is not null) held[i] = value;
+                }
+                if (e.Kind == "throw") { said[$"{i}"] = $"throws {x}"; value = carried.LastOrDefault(); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{x} does not hold ({FactDeed(x!)}), {value} stays here";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{x} does not hold ({FactDeed(x)}), {value} stays here";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDeed(Fact(i))}), {value} travels on";
                 else if (x == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
-                else if (ring["br"] is JsonArray branches)
+                else if (ring.Branches is { } branches)
                 {
-                    ring["pick"] = int.Parse(x!);
-                    said[$"{i}"] = $"{does}, and {branches[int.Parse(x!)]} runs";
+                    picks[i] = int.Parse(x);
+                    said[$"{i}"] = $"{does}, and {branches[int.Parse(x)]} runs";
                 }
-                else if (kind is "effect" or "trigger") said[$"{i}"] = does;
+                else if (ring.Kind is "effect" or "trigger") said[$"{i}"] = does;
                 else said[$"{i}"] = $"{does}: {value}";
-                if (value is not null) carried = value;
+                if (value is not null) carried.Add(value);
             }
-            int up;
-            if (last.Kind == "throw") { up = last.Ring; u[revs.Count > 0 ? "hit" : "esc"] = 1; }
-            else if (last.Kind == "stays") { up = last.Ring; u["stays"] = 1; }
+            if (last.Kind is "throw" or "stays") up = last.Ring;
             else if (final && result is not null) up = n;
-            else { up = Collector(last.Ring); said[$"{up}"] = $"gathers {carried}"; }
+            else
+            {
+                up = Collector(last.Ring);
+                said[$"{up}"] = $"gathers {carried.LastOrDefault()}";
+            }
+            if (last.Kind == "throw") u[revs.Count > 0 ? "hit" : "esc"] = 1;
+            if (last.Kind == "stays") u["stays"] = 1;
             u["up"] = up;
             // the single value of a flow this run carries, where the run carries one
-            var item = v.Where(entry =>
-                Name(
-                    int.Parse(entry.Key)
-                ) == "Spread" && entry.Value is JsonValue value && value.ToString() != "0"
-            )
-                .OrderBy(entry => int.Parse(entry.Key))
-                .Select(entry => entry.Value!.ToString())
-                .FirstOrDefault(v[$"{first.Ring}"]?.ToString());
+            var item = held.Where(entry => Name(entry.Key) == "Spread" && entry.Value != "0")
+                .OrderBy(entry => entry.Key)
+                .Select(entry => entry.Value)
+                .Concat(
+                    held.Where(entry => entry.Key == first.Ring)
+                        .Select(entry => entry.Value)
+                )
+                .Take(1)
+                .ToList();
             if (ui == 0)
             {
                 for (var j = 0; j < n; j++)
@@ -144,34 +174,34 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
             }
             else pulled[$"{from}"] = "pulls the next";
             var lead = ui == 0 ? "" : $"{Name(from)} pulls again. ";
-            var say = u.ContainsKey("hit") || u.ContainsKey("esc")
-                ? $"{carried} gets as far as {Name(up)}, which throws."
-                : u.ContainsKey("stays")
-                    ? $"{Name(up)} does not let {carried} through."
-                    : idle.Count > 0
-                        ? $"{Name(idle.Select(entry => int.Parse(entry.Key)).Min() - 1)} spawns no value, so {string.Join(", ", idle.Select(entry => Name(int.Parse(entry.Key))))} does not run. Out comes {result}."
+            var say = last.Kind == "throw"
+                ? $"{carried.LastOrDefault()} gets as far as {Name(up)}, which throws."
+                : last.Kind == "stays"
+                    ? $"{Name(up)} does not let {carried.LastOrDefault()} through."
+                    : idling.Count > 0
+                        ? $"{Name(idling.Min() - 1)} spawns no value, so {string.Join(", ", idling.Distinct().Select(Name))} does not run. Out comes {result}."
                         : up == n && runs.Count == 1
                             ? $"Every ring does its part, and out comes {result}."
                             : up == n
-                                ? $"{item ?? carried} runs through, and out comes {result}."
-                                : $"{item ?? carried} runs as far as {Name(up)}.";
+                                ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs through, and out comes {result}."
+                                : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs as far as {Name(up)}.";
             var says = new JsonArray();
             if (ui == 0) says.Add(NOTHING);
             says.Add(lead + say);
-            if (u.ContainsKey("esc")) says.Add("The exception goes out.");
+            if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
             u["say"] = says;
-            u["t"] = runs.Count > 1 && item is not null ? item : "asks";
+            u["t"] = runs.Count > 1 && item.Count > 0 ? item[0] : "asks";
             outs.Add(u);
         }
         if (revs.Count > 0)
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring]!["back"]} {new StepText(Doc(rings[e.Ring]!["bdoc"])).Deed("takes it back")}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(Words(rings[e.Ring].BackDoc)).Deed("takes it back")}";
             outs.Add(
                 new JsonObject
                 {
-                    ["from"] = (int)outs[^1]!["up"]!, ["to"] = revs[^1].Ring, ["up"] = revs[^1].Ring, ["rev"] = 1, ["esc"] = 1,
+                    ["from"] = up, ["to"] = revs[^1].Ring, ["up"] = revs[^1].Ring, ["rev"] = 1, ["esc"] = 1,
                     ["t"] = "takes everything back",
                     ["say"] = new JsonArray("Everything goes back in reverse, to the start of the section.", "The exception goes out as it came."),
                     ["in"] = back, ["out"] = new JsonObject()
@@ -180,41 +210,56 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
         }
         var drawn = new JsonObject
         {
-            ["side"] = result is null ? "w" : "r", ["t"] = (string?)picture["title"], ["s"] = rings,
-            ["end"] = result ?? (string?)picture["escaped"], ["runs"] = outs
+            ["side"] = result is null ? "w" : "r", ["t"] = picture.Title,
+            ["s"] = new PageJson<IEnumerable<Ring>>(
+                rings.Select((ring, i) => picks.TryGetValue(i, out var pick) ? ring with { Pick = pick } : ring)
+            )
+                .Node(),
+            ["end"] = End()
+                .FirstOrDefault(),
+            ["runs"] = outs
         };
         if (result is null) drawn["bad"] = 1;
-        if (chain["sec"] is { } sec) drawn["sec"] = sec.DeepClone();
-        var heap = outs.Skip(1)
-            .Where(run => run!["rev"] is null && Name((int)run["from"]!) == "Drained")
-            .Select(run => (int?)run!["from"])
-            .FirstOrDefault();
-        if (heap is { } gathered) drawn["heap"] = gathered;
+        if (chain.Section.Count > 0)
+            drawn["sec"] = new PageJson<IReadOnlyList<int>>(chain.Section)
+                .Node();
+        // a later run that a Drained pulls: the values it gathers heap up there
+        foreach (var gathered in
+            froms.Skip(1)
+                .Where(at => Name(at) == "Drained")
+                .Take(1)
+        )
+            drawn["heap"] = gathered;
         return drawn;
     }
 
+    // the words of the given doc, where there is one
+    private static string Words(Doc? doc) =>
+        new[] { doc }
+            .OfType<Doc>()
+            .Select(given => given.Txt)
+            .FirstOrDefault("");
+
     // the passages of the picture, each placed on its ring; steps that are no ring of the chain are left out
-    private List<Ev> Passed(JsonArray rings)
+    private List<Ev> Passed(IReadOnlyList<Ring> rings)
     {
-        var names = rings.Select(ring => (string)(ring!["step"] ?? ring["n"])!)
-            .ToList();
         var backs = new Dictionary<string, int>();
         var branches = new Dictionary<string, (int Ring, int At)>();
         for (var i = 0; i < rings.Count; i++)
         {
-            if (rings[i]!["back"] is { } back) backs[(string)back!] = i;
-            if (rings[i]!["br"] is JsonArray br)
-                for (var j = 0; j < br.Count; j++) branches[(string)br[j]!] = (i, j);
+            if (rings[i].Back is { } back) backs[back] = i;
+            if (rings[i].Branches is { } branched)
+                for (var j = 0; j < branched.Count; j++) branches[branched[j]] = (i, j);
         }
         var evs = new List<Ev>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
         // a ring that holds the steps after it, entered and not yet passed: the value it took
         (int Ring, string? Value)? entered = null;
-        foreach (var passage in picture["passages"]!.AsArray())
+        foreach (var passage in picture.Passages)
         {
-            var (step, deed) = ((string)passage!["step"]!, (string)passage["deed"]!);
-            var value = deed == "Fired" ? null : (string?)passage["value"];
+            var (step, deed) = (passage.Step, passage.Deed);
+            var value = deed == "Fired" ? null : passage.Value;
             if (backs.TryGetValue(step, out var undone))
             {
                 if (deed == "Acted") evs.Add(
@@ -223,12 +268,13 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                 continue;
             }
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
-            var candidates = Enumerable.Range(0, names.Count)
-                .Where(i => names[i] == step)
+            // a ring that holds the steps after it is passed as the step it runs in
+            var candidates = Enumerable.Range(0, rings.Count)
+                .Where(i => rings[i].Step == step || rings[i].Step is null && rings[i].Name == step)
                 .ToList();
             if (candidates.Count == 0) continue;
             // a ring that holds the steps after it yields last; the step that yielded before it was the run's way out
-            if (candidates.All(i => i < last) && rings[candidates[0]]!["step"] is not null) continue;
+            if (candidates.All(i => i < last) && rings[candidates[0]].Step is not null) continue;
             var r = candidates.Where(i => i >= last)
                 .DefaultIfEmpty(candidates[0])
                 .First();
@@ -240,8 +286,8 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                 );
                 entered = null;
             }
-            if (rings[r]!["step"] is not null && deed == "Took") entered = (r, value);
-            if (rings[r]!["step"] is not null && deed == "Yielded") entered = null;
+            if (rings[r].Step is not null && deed == "Took") entered = (r, value);
+            if (rings[r].Step is not null && deed == "Yielded") entered = null;
             last = r;
             // a seed that wears no envelope hands its value to the first step
             if (!seed && r > 0 && deed is "Took" or "Acted") evs.Add(
@@ -252,7 +298,7 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
             if (deed == "Threw")
             {
                 if (!threw) evs.Add(
-                    new Ev(r, "throw", X: value)
+                    new Ev(r, "throw", X: passage.Value)
                 );
                 threw = true;
                 continue;
@@ -262,7 +308,7 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                     r,
                     deed == "Fired" ? "fire" : "out",
                     value,
-                    picked.TryGetValue(r, out var at) ? $"{at}" : null
+                    picked.TryGetValue(r, out var at) ? $"{at}" : ""
                 )
             );
         }

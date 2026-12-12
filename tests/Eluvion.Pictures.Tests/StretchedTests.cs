@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Eluvion.Pictures.Tool;
 using Xunit;
 
@@ -6,82 +5,91 @@ namespace Eluvion.Pictures.Tests;
 
 public sealed class StretchedTests
 {
-    private static JsonObject Stretch(params (string step, string deed, string value)[] passages) =>
-        new()
-        {
-            ["title"] = "Keeps the tag",
-            ["passages"] = new JsonArray(
-                passages.Select(passage => (JsonNode)new JsonObject
-                {
-                    ["step"] = passage.step, ["type"] = $"App.Tagging.{passage.step}", ["deed"] = passage.deed, ["value"] = passage.value
-                })
-                    .ToArray()
-            )
-        };
-
     [Fact]
     public void TakesTheUseCaseThatEndsInTheStretch() =>
         Assert.Equal(
-            "App.Tagging.PostTagging",
-            (string?)new Stretched(
-                Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag")),
+            ["App.Tagging.PostTagging"],
+            new Stretched(
+                new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"))
+                    .Picture(),
                 ["PostTagging"]
             )
-                .Picture()!["useCase"]
+                .Run()
+                .Select(run => run.UseCase)
         );
 
     [Fact]
     public void TakesWhatTheUseCaseYieldedAsTheResult() =>
         Assert.Equal(
-            "Tag { Label = travel }",
-            (string?)new Stretched(
-                Stretch(("PostTagging", "Yielded", "Tag { Label = travel }")),
+            ["Tag { Label = travel }"],
+            new Stretched(
+                new Stretch(("PostTagging", "Yielded", "Tag { Label = travel }"))
+                    .Picture(),
                 ["PostTagging"]
             )
-                .Picture()!["result"]
+                .Run()
+                .Select(run => run.Result)
         );
 
     [Fact]
     public void TakesWhatTheUseCaseThrewAsWhatEscaped() =>
         Assert.Equal(
-            "InvalidOperationException",
-            (string?)new Stretched(
-                Stretch(("PostTagging", "Threw", "InvalidOperationException: broken")),
+            ["InvalidOperationException"],
+            new Stretched(
+                new Stretch(("PostTagging", "Threw", "InvalidOperationException: broken"))
+                    .Picture(),
                 ["PostTagging"]
             )
-                .Picture()!["escaped"]
+                .Run()
+                .Select(run => run.Escaped)
         );
 
     [Fact]
     public void LeavesOutWhatRanAfterTheUseCase() =>
         Assert.Equal(
-            2,
+            [2],
             new Stretched(
-                Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag")),
+                new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag"))
+                    .Picture(),
                 ["PostTagging", "TagsByPost"]
             )
-                .Picture()!["passages"]!
-                .AsArray().Count
+                .Run()
+                .Select(run => run.Passages.Count)
         );
 
     [Fact]
     public void TakesTheUseCaseAroundAUseCaseItMakes() =>
         Assert.Equal(
-            "App.Tagging.FeedByMember",
-            (string?)new Stretched(
-                Stretch(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts")),
+            ["App.Tagging.FeedByMember"],
+            new Stretched(
+                new Stretch(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts"))
+                    .Picture(),
                 new Dictionary<string, IReadOnlyCollection<string>> { ["FollowedIds"] = [], ["FeedByMember"] = ["FollowedIds", "Listed"] }
             )
-                .Picture()!["useCase"]
+                .Run()
+                .Select(run => run.UseCase)
+        );
+
+    [Fact]
+    public void TakesAPictureThatNamesItsUseCaseAsItIs() =>
+        Assert.Equal(
+            ["App.Tagging.PostTagging"],
+            new Stretched(
+                new Picture("Keeps the tag", [], "App.Tagging.PostTagging", "Tag"),
+                ["TagsByPost"]
+            )
+                .Run()
+                .Select(run => run.UseCase)
         );
 
     [Fact]
     public void HasNoRunWhereNoUseCaseEndsInTheStretch() =>
-        Assert.Null(
+        Assert.Empty(
             new Stretched(
-                Stretch(("WishedTag", "Yielded", "Tag")),
+                new Stretch(("WishedTag", "Yielded", "Tag"))
+                    .Picture(),
                 ["PostTagging"]
             )
-                .Picture()
+                .Run()
         );
 }

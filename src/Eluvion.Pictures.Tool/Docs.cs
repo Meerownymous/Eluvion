@@ -1,7 +1,5 @@
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -13,100 +11,89 @@ namespace Eluvion.Pictures.Tool;
 /// </summary>
 public sealed class Docs(IEnumerable<SyntaxTree> trees)
 {
-    private readonly Lazy<Dictionary<string, JsonObject>> described = new(() => Described(trees));
+    private readonly Lazy<Dictionary<string, Doc>> described = new(() => Described(trees));
 
-    /// <summary>The doc of the class with the given name, as sig and txt; an empty object where it has none.</summary>
-    public JsonObject Of(string name) =>
-        described.Value.TryGetValue(name, out var doc) ? (JsonObject)doc.DeepClone() : new JsonObject();
+    /// <summary>The doc of the class with the given name; none where it has none.</summary>
+    public IEnumerable<Doc> Of(string name) =>
+        described.Value.TryGetValue(name, out var doc) ? [doc] : [];
 
-    private static Dictionary<string, JsonObject> Described(IEnumerable<SyntaxTree> trees)
+    /// <summary>The words of the doc of the class with the given name; an empty text where it has none.</summary>
+    public string Text(string name) =>
+        Of(name)
+            .Select(doc => doc.Txt)
+            .FirstOrDefault("");
+
+    private static Dictionary<string, Doc> Described(IEnumerable<SyntaxTree> trees)
     {
-        var docs = new Dictionary<string, JsonObject>();
-        foreach (var node in trees.SelectMany(tree =>
+        var nodes = trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
-        ))
-        {
-            var (name, doc) = node switch
-            {
-                TypeDeclarationSyntax type => (type.Identifier.Text, Doc(
+        )
+            .ToList();
+        return nodes.OfType<TypeDeclarationSyntax>()
+            .SelectMany(type =>
+                Doc(
                     type,
                     Head(type)
-                )),
-                // the smart that makes a seed of a value stands for the seed it makes
-                MethodDeclarationSyntax { Identifier.Text: "AsSeed" } method when method.ParameterList.Parameters.Count == 1
-                    => (".AsSeed()", Doc(
-                        method,
-                        $"{method.Identifier}{method.TypeParameterList}{Laid(method.ParameterList)}"
-                    )),
-                _ => ("", default(JsonObject))
-            };
-            if (doc is not null && !docs.ContainsKey(name)) docs[name] = doc;
-        }
-        return docs;
+                )
+                    .Select(doc => (Name: type.Identifier.Text, Doc: doc))
+            )
+            // the smart that makes a seed of a value stands for the seed it makes
+            .Concat(
+                nodes.OfType<MethodDeclarationSyntax>()
+                    .Where(method => method.Identifier.Text == "AsSeed" && method.ParameterList.Parameters.Count == 1)
+                    .SelectMany(method =>
+                        Doc(
+                            method,
+                            $"{method.Identifier}{method.TypeParameterList}{Laid(method.ParameterList)}"
+                        )
+                            .Select(doc => (Name: ".AsSeed()", Doc: doc))
+                    )
+            )
+            .GroupBy(described => described.Name)
+            .ToDictionary(
+                group => group.Key,
+                group =>
+                    group.First()
+                        .Doc
+            );
     }
 
     private static string Head(TypeDeclarationSyntax type) =>
-        $"{type.Identifier}{type.TypeParameterList}{(type.ParameterList is { } parameters ? Laid(parameters) : "")}";
+        $"{type.Identifier}{type.TypeParameterList}{string.Concat(type.ChildNodes().OfType<ParameterListSyntax>().Select(Laid))}";
 
-    private static JsonObject? Doc(SyntaxNode node, string head) =>
-        Summary(node) is { } text ? new JsonObject { ["sig"] = head, ["txt"] = text } : null;
+    private static IEnumerable<Doc> Doc(SyntaxNode node, string head) =>
+        Summary(node)
+            .Select(text => new Doc(head, text));
 
     /// <summary>The words of the summary the given node is documented with; none where it has no summary.</summary>
-    public static string? Summary(SyntaxNode node)
-    {
-        var summary = node.GetLeadingTrivia()
+    public static IEnumerable<string> Summary(SyntaxNode node) =>
+        node.GetLeadingTrivia()
             .Select(trivia => trivia.GetStructure())
             .OfType<DocumentationCommentTriviaSyntax>()
             .SelectMany(comment => comment.Content.OfType<XmlElementSyntax>())
-            .FirstOrDefault(element => element.StartTag.Name.ToString() == "summary");
-        return summary is null ? null : Text(summary.Content);
-    }
+            .Where(element => element.StartTag.Name.ToString() == "summary")
+            .Take(1)
+            .Select(summary =>
+                new DocWords()
+                    .Of(summary)
+            );
 
-    // the words of a summary, a reference standing for the last part of its name
-    private static string Text(SyntaxList<XmlNodeSyntax> content) =>
-        Flat(
-            string.Concat(
-                content.Select(part =>
-                    part switch
-                    {
-                        XmlTextSyntax text => string.Concat(
-                            text.TextTokens.Select(token => token.Text)
-                        ),
-                        XmlEmptyElementSyntax reference => Referenced(reference),
-                        XmlElementSyntax inner => Text(inner.Content),
-                        _ => ""
-                    }
-                )
-            )
-        );
+    /// <summary>The code of the given node as its source lays it out: each line under the first moved left by the indentation of the line the code begins on.</summary>
+    public static string Laid(SyntaxNode node) => Laid(node, node.GetFirstToken());
 
-    private static string Referenced(XmlEmptyElementSyntax reference) =>
-        reference.Attributes.Select(attribute => attribute switch
-        {
-            XmlCrefAttributeSyntax cref => cref.Cref.ToString()
-                .Split('.')[^1],
-            XmlNameAttributeSyntax name => name.Identifier.ToString(),
-            _ => ""
-        })
-            .FirstOrDefault(text => text.Length > 0, "");
-
-    /// <summary>
-    /// The code of the given node as its source lays it out, or of the stretch from its first token on where one is
-    /// given: each line under the first moved left by the indentation of the line the code begins on.
-    /// </summary>
-    public static string Laid(SyntaxNode node, SyntaxToken? from = null)
+    /// <summary>The code of the given node from the given token on, laid out as <see cref="Laid(SyntaxNode)"/> lays it out.</summary>
+    public static string Laid(SyntaxNode node, SyntaxToken from)
     {
         var text = node.SyntaxTree.GetText();
-        var start = (from ?? node.GetFirstToken()).SpanStart;
         var line = text.Lines
-            .GetLineFromPosition(start)
+            .GetLineFromPosition(from.SpanStart)
             .ToString();
         var indent = line.Length - line.TrimStart().Length;
         return string.Join(
             "\n",
             text.ToString(
-                TextSpan.FromBounds(start, node.Span.End)
+                TextSpan.FromBounds(from.SpanStart, node.Span.End)
             )
                 .Replace("\r\n", "\n")
                 .Split('\n')
