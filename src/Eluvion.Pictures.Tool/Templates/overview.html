@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7fa,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--card:light-dark(#fff,#17172a);--soft:light-dark(#6d6b80,#9a98ad);
+--lift:0 1px 2px rgb(0 0 0/.05),0 6px 18px -10px rgb(0 0 0/.18);
+--seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:48px max(3vw,16px) 96px}
+h1{font-size:clamp(40px,5vw,64px);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0}
+.lead{color:var(--soft);font-size:18px;margin:10px 0 22px;max-width:60ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.stats span{background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-weight:600;box-shadow:var(--lift)}
+.stats b{font-size:20px;margin-right:4px}
+/* the entities first: the folders right under UseCases are what the application is about */
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}
+.jump a{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:800;font-size:18px;background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--h);border-radius:12px;padding:8px 14px 8px 10px;box-shadow:var(--lift)}
+.jump a:hover{border-color:var(--h)}
+.jump small{font:500 11px/1 "JetBrains Mono",monospace;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.badge{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--h);color:#fff;font-size:14px;font-weight:800;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--soft);font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.app{margin-top:56px}
+.app>h2{font-size:32px;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+h2 small,h3 small{font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0}
+.ctx{margin:30px 0 -6px;font:600 12px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--soft)}
+.ent{margin-top:28px;scroll-margin-top:16px}
+.ent>h3{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 14px}
+.ent>h3 .badge{width:40px;height:40px;border-radius:12px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.uc{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 14px;box-shadow:var(--lift);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.uc::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--h)}
+.uc:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(0 0 0/.06),0 14px 30px -14px rgb(0 0 0/.3)}
+.uc header{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--soft)}
+.kind{font:600 11px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:5px 8px;border-radius:6px}
+.kind.w{background:color-mix(in oklab,var(--effect) 14%,transparent);color:var(--effect)}
+.kind.r{background:color-mix(in oklab,var(--flow) 14%,transparent);color:var(--flow)}
+.uc h4{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.uc p{margin:0;color:var(--soft);font-size:14.5px;flex:1}
+.chain{display:flex;align-items:center}
+.chain i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--card);margin-right:-3px}
+.chain span{margin-left:12px;font-size:12px;color:var(--soft)}
+.outs{display:flex;flex-wrap:wrap;gap:6px}
+.out{font:12px/1 "JetBrains Mono",monospace;padding:5px 8px;border-radius:999px;border:1px dashed var(--rule);color:var(--soft)}
+.out.hit{border:1px solid var(--ink);color:var(--ink)}
+.uc nav{display:flex;gap:6px;margin-top:4px}
+.uc nav a{flex:1;text-align:center;text-decoration:none;color:inherit;font-weight:600;font-size:14px;padding:7px 0;border-radius:9px;background:color-mix(in oklab,var(--h) 9%,transparent)}
+.uc nav a:hover,.uc nav a:focus-visible{background:var(--h);color:#fff}
+.none{margin-top:18px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Use cases</h1>
+<p class="lead">Every use case by the entity it is about: what it does, the steps of its chain, and which of its outcomes the tests reach.</p>
+<div class="stats" id="stats"></div>
+<nav class="jump" id="jump" aria-label="Entities"></nav>
+<div class="legend"><span><i style="--c:var(--seed)"></i>seed</span><span><i style="--c:var(--craft)"></i>craft</span><span><i style="--c:var(--effect)"></i>effect</span><span><i style="--c:var(--flow)"></i>flow</span><span><i style="--c:var(--trigger)"></i>trigger</span></div>
+<div id="apps"></div>
+</main>
+<script>
+/*OVERVIEW*/
+const HUES=['#1b3fd0','#007a75','#d62a16','#8b4fd8','#c27c00','#0f7ab8','#b0306a'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const by=(xs,key)=>{const m=new Map();xs.forEach(x=>{const k=key(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return[...m].sort((a,b)=>a[0].localeCompare(b[0]))};
+const plural=(n,word)=>`${n} ${word}${n===1?'':'s'}`;
+// a list of a type reads as what it holds: IReadOnlyList<Comment> is Comment[]
+const said=y=>y.replace(/^I?(?:ReadOnly)?(?:List|Enumerable|Collection)<(.*)>$/,'$1[]');
+let hue=0,jump='',apps='',useCases=0,entities=0,runs=0;
+for(const a of OVERVIEW){
+  let body='';
+  for(const [ctx,inCtx] of by(a.cards,c=>c.ctx)){
+    body+=ctx?`<h5 class="ctx">${esc(ctx)}</h5>`:'';
+    for(const [ent,cards] of by(inCtx,c=>c.ent)){
+      const h=HUES[hue++%HUES.length],id=`${a.app}-${ctx}-${ent}`.replace(/\W+/g,'-');
+      entities++;
+      jump+=`<a href="#${id}" style="--h:${h}"><span class="badge">${esc((ent||a.app)[0])}</span>${esc(ent||a.app)}<small>${esc(a.app)}</small></a>`;
+      body+=`<section class="ent" id="${id}" style="--h:${h}"><h3><span class="badge">${esc((ent||a.app)[0])}</span>${esc(ent||a.app)}<small>${plural(cards.length,'use case')}</small></h3><div class="grid">`
+        +cards.sort((x,y)=>x.n.localeCompare(y.n)).map(c=>{
+          useCases++;runs+=c.runs;
+          const hit=c.outs.filter(o=>o.hit).length;
+          return `<article class="uc">
+            <header><span class="kind ${c.writes?'w':'r'}">${c.writes?'writes':'reads'}</span><span>${plural(c.runs,'run')} · ${hit}/${c.outs.length} outcomes</span></header>
+            <h4>${esc(c.n)}</h4>
+            <p>${esc(c.doc)}</p>
+            <div class="chain" aria-label="Its steps">${c.rings.map(r=>`<i style="--c:var(--${esc(r.k)})" title="${esc(r.n)}"></i>`).join('')}<span>${plural(c.rings.length,'step')}</span></div>
+            <div class="outs">${c.outs.map(o=>`<span class="out${o.hit?' hit':''}" title="${o.hit?'reached by a test':'reached by no test'}">${esc(said(o.y))}</span>`).join('')}</div>
+            <nav aria-label="${esc(c.n)}"><a href="${a.href}${esc(c.n)}.flow.html">Flow</a><a href="${a.href}${esc(c.n)}.depth.html">Table</a><a href="${a.href}${esc(c.n)}.shapes.html">Shapes</a></nav>
+          </article>`}).join('')+'</div></section>';
+    }
+  }
+  if(a.unpictured.length)body+=`<p class="none">No test pictures ${esc(a.unpictured.join(', '))}.</p>`;
+  apps+=OVERVIEW.length>1?`<section class="app"><h2>${esc(a.app)}<small>${plural(a.cards.length,'use case')}</small></h2>${body}</section>`:`<section class="app">${body}</section>`;
+}
+document.getElementById('stats').innerHTML=`<span><b>${useCases}</b>use cases</span><span><b>${entities}</b>entities</span><span><b>${runs}</b>pictured runs</span>`;
+document.getElementById('jump').innerHTML=jump;
+document.getElementById('apps').innerHTML=apps;
+if(OVERVIEW.length===1)document.querySelector('h1').textContent=`${OVERVIEW[0].app} use cases`;
+</script>
+</body>
+</html>
