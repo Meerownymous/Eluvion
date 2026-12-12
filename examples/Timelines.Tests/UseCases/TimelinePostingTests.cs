@@ -49,8 +49,9 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
-        Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a link that is no web address").Yield()).IsT2
+        Assert.Equal(
+            "A link needs a web address, and \"not a link\" is none.",
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a link that is no web address").Yield()).AsT2.Reason
         );
     }
 
@@ -60,8 +61,9 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
-        Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a photo without its picture").Yield()).IsT2
+        Assert.Equal(
+            "A photo comes with its picture, so it is posted through photo posting.",
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a photo without its picture").Yield()).AsT2.Reason
         );
     }
 
