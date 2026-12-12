@@ -54,6 +54,9 @@ header{padding:28px max(3vw,16px) 12px;display:grid;gap:14px}
 .if.ok .mk{background:var(--good);border:0;transform:scale(1)}.if.ok .mk::after{content:"✓"}
 .if.hit .mk{background:var(--bad);border:0;transform:scale(1.15)}.if.hit .mk::after{content:"✗"}
 .if.hit b{color:var(--bad)}
+.o.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+#tok.bad .tp{background:var(--bad);color:#fff}#tok.bad .tc{border-color:var(--bad)}
+.end.bad{border-color:var(--bad)}.end.bad h2{color:var(--bad)}
 .o{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;border:1.5px dashed var(--ink);border-radius:999px;padding:0 9px;opacity:.55}
 .o.on{background:var(--ink);color:var(--bg);border-style:solid;opacity:1}
 .o.leaves::after{content:" ↘"}
@@ -202,6 +205,11 @@ function show(time){t=Math.max(0,Math.min(total,time));$('at').value=Math.round(
     // a condition the value has been checked against: passed, or the one that holds and ends the use case here
     e.querySelectorAll('.if').forEach((o,j)=>{const c=steps.find(x=>x.k==='check'&&x.i===i&&x.j===j&&x.t0<=t);o.classList.toggle('ok',!!c&&!c.hit);o.classList.toggle('hit',!!c&&c.hit)})});
   joins.forEach((j,i)=>j.classList.toggle('wait',!open.has(i)));end.classList.toggle('wait',!ended);
+  // what a condition that holds answers with is red, wherever it goes from there
+  const hit=steps.find(x=>x.k==='check'&&x.hit&&x.t0<=t);
+  st.forEach((e,i)=>e.querySelectorAll('.o.on').forEach(o=>o.classList.toggle('bad',!!hit&&hit.i===i)));
+  document.querySelectorAll('.stage .o:not(.on)').forEach(o=>o.classList.remove('bad'));
+  $('tok').classList.toggle('bad',!!hit&&t>=hit.t0+hit.d);end.classList.toggle('bad',!!hit&&ended);
   let pos=s.pos||s.to,v=s.v,fold=0;
   if(s.k==='move'){const e=ease(q);pos=[s.from[0]+(s.to[0]-s.from[0])*e,s.from[1]+(s.to[1]-s.from[1])*e]}
   if(s.k==='fold'){fold=Math.sin(Math.PI*q);v=q<.5?s.from:s.v}
