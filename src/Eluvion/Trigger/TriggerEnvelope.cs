@@ -1,3 +1,5 @@
+using Eluvion.Watch;
+
 namespace Eluvion.Trigger;
 
 /// <summary>A trigger delegating to the given trigger.</summary>
@@ -11,7 +13,7 @@ public abstract class TriggerEnvelope(ITrigger origin) : ITrigger
     public TriggerEnvelope(Func<Task> act) : this(new AsTrigger(act))
     { }
 
-    public Task Fire() => origin.Fire();
+    public Task Fire() => Watching.Fired(this, origin.Fire);
 
     public ITrigger Trigger(ITrigger trigger) => origin.Trigger(trigger);
 

@@ -1,3 +1,5 @@
+using Eluvion.Watch;
+
 namespace Eluvion.Craft;
 
 /// <summary>A craft delegating to the given weave.</summary>
@@ -11,7 +13,7 @@ public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> origin) : ICraft
     public CraftEnvelope(Func<TIn, TOut> act) : this(new AsCraft<TIn, TOut>(act))
     { }
     
-    public Task<TOut> Yield(TIn ipt) => origin.Yield(ipt);
+    public Task<TOut> Yield(TIn ipt) => Watching.Crafted(this, ipt, () => origin.Yield(ipt));
     
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) => origin.Trigger(trigger);
 

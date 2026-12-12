@@ -1,5 +1,8 @@
 # Examples
 
+`Blog/` is the small app `eluvion-pictures` draws its use cases from, with its tests in `Blog.Tests/`. The other
+examples port Apia's own.
+
 ## Timelines
 
 The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage abstraction for .NET, with its

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="A depth profile of the Eluvion library. While a use case is built, its steps settle as coloured strata over the seed and nothing runs; then Yield dives as one line down to the seed, and on its way up every stratum does its work. Choose a use case, a flow of several values, a failure or a reversal, or play the line. Also: cross-section, seabed diagram, sequence diagram.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday, exact as a transit map
+   IDEA sediment and a dive: steps settle layer on layer, then one line goes down to the seed and works on its way up
+   PICTURE a staircase of strata on the left, the seed as the yellow seabed, one thick line
+   COLOUR white, ink line; one flat colour per kind of step, pale where it stays out of it
+   TYPE Figtree + JetBrains Mono
+   LAYOUT title and use cases on top, the profile across the full width; on a phone it scrolls sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
+--seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);
+--w:light-dark(#fff,#15132b);--k:#15132b;--soft:light-dark(#6d6b80,#9a98ad);--pale:9%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pale:13%}}
+:root[data-theme=dark]{--pale:13%}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,p{margin:0}
+h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+button,label{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{padding:28px max(3vw,16px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
+header p{max-width:60ch;margin-top:10px}
+.make{display:grid;gap:8px;justify-items:end}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:2px solid var(--ink)}
+.seg label{position:relative;min-height:44px;padding:9px 14px;font-weight:500}
+.seg label+label{border-left:2px solid var(--ink)}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);font-weight:500}
+.tick input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.tick:has(:disabled){opacity:.55;cursor:default}
+.cases{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.case{display:grid;align-content:space-between;gap:8px;text-align:left;border:2px solid var(--ink);background:none;padding:10px 12px;font-weight:600;line-height:1.25}
+.case svg{display:block;width:100%;height:34px;overflow:visible}
+.case path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.case:hover,.seg label:hover,.tick:hover,.go:hover{background:color-mix(in oklab,var(--ink) 10%,var(--bg))}
+.case[aria-pressed=true],.seg label:has(:checked):hover{background:var(--ink);color:var(--bg)}
+.deck{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:0 max(3vw,16px) 12px}
+.go{min-height:44px;min-width:118px;padding:0 18px;border:2px solid var(--ink);background:none;font-weight:600}
+.deck input{flex:1 1 180px;max-width:380px;min-height:44px;accent-color:var(--ink)}
+.deck p{flex:1 1 320px}
+.sea{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--ink)}
+.sea svg{display:block}
+svg text{font-family:Figtree,system-ui,sans-serif}svg .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.line{fill:none;stroke:var(--bg);stroke-width:13;stroke-linejoin:round}.line.in{stroke:var(--ink);stroke-width:6}
+.col{transition:opacity .25s}.runs .col:not(.now){opacity:.3}
+.key{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);vertical-align:-1px;margin-right:4px}
+.line.bad{stroke:var(--bad);stroke-width:6}
+.leash{fill:none;stroke:#000;stroke-width:18;stroke-dasharray:0 9 6 0;stroke-linecap:butt}
+#left{pointer-events:none}#left>g{opacity:0;transition:opacity .35s}#left>g.shown{opacity:1}.kept>g{opacity:.6}.kept rect{stroke-dasharray:4 3}.heap .hback{opacity:.55}
+.heap text{paint-order:stroke;stroke:var(--flow);stroke-width:4px}.heap g text{stroke:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-weight:500;font-size:15px}.leg li{display:flex;align-items:center;gap:7px}.leg i{width:15px;height:15px;background:var(--c)}
+.band.on{stroke:var(--ink);stroke-width:5}.band{cursor:pointer}.ln{transition:opacity .2s}.col[data-way=dn] .ln.up,.col[data-way=up] .ln.dn{opacity:.35}.col[data-way=dn] .ln.dn,.col[data-way=up] .ln.up{font-weight:700}
+.doc{display:grid;gap:3px;margin:0 max(3vw,16px) 12px;border-left:4px solid var(--ink);padding:2px 0 2px 10px}.doc code{font-size:13px;font-weight:600;overflow-wrap:anywhere}.doc p{margin:0;font-size:15px;line-height:1.35;max-width:70ch}
+footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
+@media(max-width:900px){header{grid-template-columns:minmax(0,1fr)}.make{justify-items:start}.cases{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){header{padding-top:18px;gap:14px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
+</style></head><body>
+<header>
+<div><h1>How deep does a Yield dive?</h1><p>Every step lays itself as a layer over the seed, and nothing runs yet. Only Yield dives down. On the way up, every layer does its work.</p></div>
+<ul class="leg"><li style="--c:var(--seed)"><i></i>Seed</li><li style="--c:var(--craft)"><i></i>Craft</li><li style="--c:var(--effect)"><i></i>Effect</li><li style="--c:var(--trigger)"><i></i>Trigger</li><li style="--c:var(--flow)"><i></i>Flow</li><li style="--c:var(--rev)"><i></i>Reversal</li></ul>
+<div class="cases" id="cases"></div>
+</header>
+<div class="deck"><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value.</p></div>
+<div class="doc" id="doc" hidden><code lang="en"></code><p lang="en"></p></div><div class="sea" id="sea" tabindex="0" role="region" aria-label="Depth profile"></div>
+<footer><p>{{FOOTER}}</p></footer>
+<script>{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- the chains: s steps from the seed outward [name, kind, code, {br, back}], runs of Yield through them ---------- */
+/*CASES*/
+const state={k:Object.keys(CASES)[0]};
+/* what a run carries once step i has worked: [label, look, kind] */
+const ASKS=['Yield','ask'],NEXT=['next?','ask'],BACK=['back','thing','rev'],FAIL=['exception','bad'],GONE=['nothing','ask'],made={};
+const what=(C,u,i)=>{if(!(u.out||{})[i])return;if((u.hit||u.esc&&!u.rev)&&i===u.up)return FAIL;const x=C.s[i],v=u.v&&i in u.v?u.v[i]:x.v;return v===0?GONE:v?made[v+x.k]??=[v,'thing',x.k]:undefined};
+/* ---------- drawing ---------- */
+const DARK={seed:1,trigger:1},sat=f=>`var(--${f})`,pale=f=>`color-mix(in oklab,var(--${f}) var(--pale),var(--mix))`,on=f=>DARK[f]?'var(--k)':'var(--w)';
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---------- what travels: square while it asks, round once it is something; where an object makes something else of it, it changes shape ---------- */
+const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g></g>';
+const Tok={v:null,w:0,r:0,n:0},LOOKS={ask:()=>['var(--bg)','var(--ink)','var(--ink)',2],thing:c=>[sat(c),on(c),'var(--ink)',14],end:()=>['var(--ink)','var(--bg)','var(--bg)',14],bad:()=>['#e0001b','#fff','var(--bg)',14]};
+const set=(id,o)=>{for(const a in o)$(id).setAttribute(a,o[a])};
+function shape(w,r){Tok.w=w;Tok.r=r;set('tbox',{x:(-w/2).toFixed(1),width:w.toFixed(1),rx:r.toFixed(1)})}
+function become(v,jump){
+  if(!v||Tok.v===v)return 0;
+  const[t,k,c]=v,[fill,ink,line,r]=LOOKS[k](c),w=t.length*7.4+22,w0=Tok.w||w,q0=Tok.r||r,first=!Tok.v,me=++Tok.n;Tok.v=v;
+  const dress=()=>{set('tbox',{fill,stroke:line});set('ttext',{fill:ink});$('ttext').textContent=t};
+  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
+  let t0=0,half=0;set('tburst',{stroke:k==='thing'?sat(c):k==='bad'?'#e0001b':'var(--ink)'});
+  const step=now=>{if(me!==Tok.n)return;t0=t0||now;const p=Math.min(1,(now-t0)/620),e=p<.5?2*p*p:1-2*(1-p)**2,s=Math.sin(Math.PI*p);
+    if(p>=.5&&!half){half=1;dress()}
+    shape(w0+(w-w0)*e,q0+(r-q0)*e);set('tbody',{transform:`rotate(${(s*-8).toFixed(1)}) scale(${(1-.62*s).toFixed(3)} ${(1+.18*s).toFixed(3)})`});
+    set('ttext',{opacity:Math.abs(1-2*p).toFixed(2)});set('tburst',{r:(12+42*e).toFixed(1),opacity:(1-p).toFixed(2)});
+    if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);return 1;
+}
+const HEAD=78,STRIP=50,SURF=HEAD+STRIP/2,TOP=HEAD+STRIP,PASS=30,GAP=2,FLOOR=96;
+let bands=[],total=0,len=0,run=0,wide=0,CW=0,W0=0,X0=0,cols=1;
+const f=n=>n.toFixed(1);
+function wrapped(s,max){const out=[''];for(const w of s.split(' ')){const z=out[out.length-1];if(z&&(z+' '+w).length>max)out.push(w);else out[out.length-1]=z?z+' '+w:w}return out}
+function rounded(p,r){let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+  for(let i=1;i<p.length-1;i++){const[a,b,c]=[p[i-1],p[i],p[i+1]],u=(q,w)=>{const l=Math.hypot(w[0]-q[0],w[1]-q[1]),k=Math.min(r,l/2)/(l||1);return[b[0]+(q===b?w[0]-b[0]:q[0]-b[0])*k,b[1]+(q===b?w[1]-b[1]:q[1]-b[1])*k]},s=u(a,b),e=u(b,c);d+=`L${f(s[0])} ${f(s[1])}Q${f(b[0])} ${f(b[1])} ${f(e[0])} ${f(e[1])}`}
+  const z=p[p.length-1];return d+`L${f(z[0])} ${f(z[1])}`}
+function draw(){
+  wide=$('sea').clientWidth;if(!wide)return;
+  const k=CASES[state.k],S=k.s,n=S.length,runs=k.runs,m=cols=runs.length,SW=wide<600?24:wide<1000?32:40,tail=k.end.length*8+66;
+  X0=n*SW;CW=Math.max(312,Math.min(m<2?520:420,(wide-tail-X0)/m));W0=Math.max(wide,X0+m*CW+tail);
+  const max=Math.floor((CW-104)/7);
+  // one height per layer, so that the strata run through from side to side
+  const lines=(s,d)=>wrapped(s,max).map(t=>({t,d}));
+  const rows=S.map((x,i)=>({x,i,cells:runs.map(u=>{const v=(u.in||{})[i],w=(u.out||{})[i];return[...(v?lines('↓ '+v,'dn'):[]),...(w?lines('↑ '+w,'up'):[])]}),idle:runs.map(u=>(u.idle||{})[i]?lines('○ '+u.idle[i],'idle'):[])}));
+  rows.forEach(r=>{const l=Math.max(0,...r.cells.map((c,j)=>c.length+r.idle[j].length)),gate=runs.some((u,j)=>u.from===r.i||u.up===r.i&&!u.esc||u.hit&&u.up===r.i);r.h=(r.i?l?32+l*18:PASS:FLOOR)+(gate?26:0);r.gate=gate});
+  let y=TOP;for(let i=n-1;i>=0;i--){rows[i].y=y;y+=rows[i].h+GAP}
+  const H=y+6;let g='',t='',pills='';bands=[];
+  // the building: a layer a step, nothing runs
+  g+='<g class="col" data-c="-1">';for(let b=0;b<n;b++)for(let i=0;i<=b;i++)g+=`<rect x="${f(b*SW)}" y="${rows[i].y}" width="${f(SW+.5)}" height="${i?rows[i].h:H-rows[i].y}" fill="${sat(S[i].k)}"/>`;g+='</g>';
+  t+=`<text x="16" y="32" font-size="18" font-weight="800" fill="var(--ink)">Build</text><text x="16" y="56" font-size="14" fill="var(--ink)">${wide<600?'still quiet':'nothing runs yet'}</text>`;
+  const pts=[[X0+47,SURF]],ch=[[X0+47,SURF,ASKS]];let red=null,stops=[],hit='',leash='',marks=[];
+  const dot=(cx,cy,c)=>stops.push(`<circle cx="${f(cx)}" cy="${f(cy)}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/>`),
+    cross=(cx,cy)=>hit+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="13" fill="var(--bad)" stroke="var(--bg)" stroke-width="3"/><path d="M${f(cx-5)} ${f(cy-5)}l10 10m0-10l-10 10" stroke="var(--bg)" stroke-width="3"/>`,
+    half=r=>r.y+r.h/2,gateOf=r=>r.y+r.h-17;
+  runs.forEach((u,ci)=>{const x=X0+ci*CW,xd=x+CW-84,xu=x+CW-34,surf=u.from===n,top=u.up===n,seed=rows[0];
+    t+=`<path d="M${f(x)} 14V${HEAD-12}" stroke="var(--rule)" stroke-width="2"/><text x="${f(x+16)}" y="32" font-size="18" font-weight="800" fill="var(--ink)">${esc(u.t)}</text><text class="mono" x="${f(x+16)}" y="56" font-size="13" fill="var(--ink)">${surf?'.Yield()':u.rev?'Reversal':'next value'}</text>`;
+    g+=`<g class="col" data-c="${ci}">`;
+    rows.forEach(r=>{const i=r.i,c=r.cells[ci],act=c.length>0,met=i>=u.to&&i<=Math.min(n-1,Math.max(surf?n-1:u.from,u.up)),h=i?r.h:H-r.y,w=ci===m-1?W0-x:CW,back=u.rev&&act;
+      bands.push({x,y:r.y,h,ci,act});
+      g+=`<rect class="band" data-b="${bands.length-1}" data-i="${i}" data-r="${back?1:0}" x="${f(x)}" y="${r.y}" width="${f(w)}" height="${h}" fill="${act?sat(back?'rev':r.x.k):pale(r.x.k)}"/>`;
+      const ink=act?on(back?'rev':r.x.k):'var(--soft)';
+      const idle=r.idle[ci];
+      g+=`<text x="${f(x+16)}" y="${r.y+(act?23:20)}" font-size="14" font-weight="${act?600:400}" fill="${act?ink:idle.length?'var(--ink)':ink}"${met||act||idle.length?'':' opacity=".6"'}>${esc(r.x.n)}</text>`;
+      [...c,...idle].forEach((s,j)=>g+=`<text class="ln ${s.d}" x="${f(x+16)}" y="${r.y+42+j*18}" font-size="14" fill="${s.d==='idle'?'var(--ink)':ink}"${s.d==='idle'?' font-style="italic"':''}>${esc(s.t)}</text>`)});
+    g+='</g>';
+    const lo=rows[u.to],yb=u.to?lo.gate?gateOf(lo):half(lo):lo.y+30;
+    const pull=!surf&&!u.rev,was=pts[pts.length-1];
+    if(!surf)ch.push(pull?[...was,NEXT]:[xd-34,gateOf(rows[u.from]),BACK]);
+    if(!surf)pts.push([xd,gateOf(rows[u.from])]);else pts.push([xd,SURF]);
+    // a ring that wants one more value pulls it in along a dashed leash
+    if(pull)leash+=`M${f(was[0])} ${f(was[1])}L${xd} ${f(gateOf(rows[u.from]))}L${xd} ${f(yb)}`;
+    if(pull&&k.heap===u.from){const v=vals0(k,ci);if(v)marks.push({heap:1,x:xu,y:half(rows[k.heap]),v,at:was})}
+    pts.push([xd,yb],[xu,yb]);
+    if(u.esc){const s=u.rev?yb-18:half(rows[u.up]);red=[[xu,s]];if(!u.rev)cross(xu,s)}
+    const yt=top||u.esc?SURF:gateOf(rows[u.up]);pts.push([xu,yt]);if(red)red.push([xu,yt]);
+    if(u.hit)cross(xu,yt);
+    for(let i=u.to;i<=Math.min(u.up,n-1);i++){const v=what(k,u,i);if(v)ch.push(i===u.to?[(xd+xu)/2,yb,v]:i===u.up&&!u.esc?[xu,yt+18,v]:[xu,half(rows[i]),v])}
+    if(u.rev)ch.push([xu,yb-18,FAIL]);
+    if(u.stays){const v=what(k,u,u.to);if(v)marks.push({x:xd-v[0].length*3.7-36,y:yt,v,at:[xu,yt]})}
+    marks.forEach(q=>{if(q.heap&&!q.till&&ci>0&&u.up>k.heap-1&&(u.out||{})[k.heap])q.till=[xu,k.heap===u.up?yt+18:half(rows[k.heap])]});
+    for(const i in u.in||{}){const r=rows[i];+i===u.to?dot((xd+xu)/2,yb):+i===u.from?dot(xd-34,gateOf(r)):dot(xd,half(r))}
+    for(const i in u.out||{}){const r=rows[i];if(+i===u.up&&(u.hit||u.esc))continue;+i===u.to?dot((xd+xu)/2,yb):+i===u.up?dot(xu+17,yt):dot(xu,half(r))}
+  });
+  const ends=X0+m*CW+16;ch.push([ends+k.end.length*4+11,SURF,[k.end,k.bad?'bad':'end']]);pts.push([ends+k.end.length*4+11,SURF]);if(red)red.push([ends+10,SURF]);
+  const pill=(x,s,c,r=15)=>`<rect x="${f(x)}" y="${SURF-15}" width="${s.length*8+22}" height="30" rx="${r}" fill="${c}" stroke="${c}" stroke-width="2.5"/><text x="${f(x+s.length*4+11)}" y="${SURF+5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--bg)">${esc(s)}</text>`;
+  pills=pill(X0+16,'Yield','var(--ink)',2)+pill(ends,k.end,k.bad?'var(--bad)':'var(--ink)');
+  const d=rounded(pts,16);
+  $('sea').innerHTML=`<svg width="${f(W0)}" height="${H}" viewBox="0 0 ${f(W0)} ${H}" role="img" aria-label="${esc(k.t)}: ${S.map(x=>x.n).join(', ')}. ${runs.map(u=>esc(u.t)).join(', ')}. Result: ${esc(k.end)}."><g>${g}</g>${t}<g${leash?' mask="url(#leash)"':''}><path class="line" d="${d}"/><path class="line in" id="line" d="${d}"/></g>${red?`<path class="line bad" d="${rounded(red,16)}"/>`:''}${stops.join('')}${hit}${pills}<g id="left"></g>${TOK}</svg>`;Tok.v=null;
+  if(leash)$('sea').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><mask id="leash" maskUnits="userSpaceOnUse" x="0" y="0" width="${f(W0)}" height="${H}"><rect width="${f(W0)}" height="${H}" fill="#fff"/><path class="leash" d="${leash}"/></mask></defs>`);
+  total=$('line').getTotalLength();
+  $('left').innerHTML=marks.map(q=>{const a=changes([[...q.at,0]])[0][0],b=q.till?changes([[...q.till,0]])[0][0]:'';
+    return`<g class="${q.heap?'heap':'kept'}" data-a="${a}" data-b="${b}">${q.heap?`<text x="${f(q.x)}" y="${f(q.y-20)}" text-anchor="middle" font-size="12" font-weight="600" fill="${on(S[k.heap].k)}">gathered</text>${tag(q.v,q.x+4,q.y+4,'hback')}`:''}${tag(q.v,q.x,q.y,'',q.heap?'':' ✕')}</g>`}).join('');
+  document.querySelectorAll('.case').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===state.k));
+  vals=changes(ch);rest();
+}
+// a value drawn as the pill it travels as
+function tag(v,x,y,cls,mark=''){const[t,,c]=v,w=t.length*7.4+22+(mark?16:0);return`<g class="${cls}" transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="-12" width="${f(w)}" height="24" rx="12" fill="${sat(c)}" stroke="var(--ink)" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on(c)}">${esc(t)}${mark}</text></g>`}
+// what the run before column ci carried at its end
+function vals0(k,ci){let v=null;const u=k.runs[ci-1];if(!u)return v;for(let i=u.to;i<=Math.min(u.up,k.s.length-1);i++){const x=what(k,u,i);if(x)v=x}return v&&v[1]==='thing'?v:null}
+// where along the line each change happens, one after another
+function changes(list){let l=0;return list.map(([x,y,v])=>{let best=1e9,at=l;for(let q=l;q<=total;q+=4){const p=$('line').getPointAtLength(q),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;at=q}if(d<3||best<9&&d>best+12)break}l=at;return[at,v]})}
+let vals=[],held=0;
+function shown(l){$('sea').querySelectorAll('#left>g').forEach(e=>e.classList.toggle('shown',l>=+e.dataset.a-.5&&(e.dataset.b===''||l<+e.dataset.b-.5)))}
+function rest(){len=total;shown(total);$('sea').querySelectorAll('.col').forEach(e=>e.dataset.way='');$('sea').classList.toggle('runs',false);$('at').value=1000;$('tok').style.visibility='hidden';light(-1)}
+function light(i){$('sea').querySelectorAll('.band').forEach(e=>e.classList.toggle('on',+e.dataset.b===i))}
+function place(l,follow,live){
+  len=l;$('at').value=Math.round(l/total*1000);shown(l);
+  const p=$('line').getPointAtLength(l),hit=become((vals.filter(q=>q[0]<=l+.5).pop()||[])[1],!live);set('tok',{transform:`translate(${f(p.x)} ${f(p.y)})`});$('tok').style.visibility='visible';if(hit)held=performance.now()+750;
+  light(bands.findIndex(b=>b.act&&p.x>=b.x&&p.x<b.x+CW&&p.y>=b.y&&p.y<b.y+b.h));
+  const now=Math.max(0,Math.min(cols-1,Math.floor((p.x-X0)/CW))),xd=X0+now*CW+CW-84,xu=xd+50;$('sea').classList.toggle('runs',true);
+  // the lines of the way the run goes in stand out in its column, the lines of the other way step back
+  const way=p.x<X0+now*CW+16?'':Math.abs(p.x-xd)<Math.abs(p.x-xu)?'dn':'up';
+  $('sea').querySelectorAll('.col').forEach(e=>{e.classList.toggle('now',+e.dataset.c===now);e.dataset.way=+e.dataset.c===now?way:''});
+  if(follow){const s=$('sea'),aim=p.x-s.clientWidth*.6;if(aim>s.scrollLeft)s.scrollLeft=aim}
+}
+const stop=()=>{run++;$('go').textContent='Play'};
+function play(){
+  const me=++run;held=0;if(len>=total-1){len=0;place(0);$('sea').scrollLeft=0}
+  $('go').textContent='Pause';let t0=0;
+  const step=now=>{if(me!==run)return;const dt=t0?Math.min(60,now-t0):0;t0=now;if(now>=held)place(Math.min(total,len+dt*.3),1,1);if(len<total)requestAnimationFrame(step);else{stop();setTimeout(()=>{if(len>=total-1&&run===me+1)rest()},1500)}};
+  requestAnimationFrame(step);
+}
+const mini=k=>{const n=k.s.length,q=v=>2+(n-v)/n*30;let x=0,s='M0 2';const w=100/k.runs.length;k.runs.forEach(u=>{s+=`H${f(x+w*.4)}V${f(q(u.to))}H${f(x+w*.65)}V${f(q(u.esc?n:u.up))}`;x+=w});return s+'H100'};
+$('cases').innerHTML=Object.keys(CASES).map(k=>`<button type="button" class="case" data-k="${k}" aria-pressed="false"><span>${esc(CASES[k].t)}</span><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path d="${mini(CASES[k])}"/></svg></button>`).join('');
+$('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;stop();state.k=b.dataset.k;$('doc').hidden=true;draw();$('sea').scrollLeft=0});
+// what a ring says of itself: the head of its constructor and its doc comment
+function docOf(x,back){const d=back?x.bdoc:x.doc,box=$('doc');box.hidden=!d;if(!d)return;box.querySelector('code').textContent=d.sig;box.querySelector('p').textContent=d.txt}
+$('sea').addEventListener('click',e=>{const b=e.target.closest('.band');if(!b)return;docOf(CASES[state.k].s[+b.dataset.i],b.dataset.r==='1');light(+b.dataset.b)});
+$('go').addEventListener('click',()=>{$('go').textContent==='Pause'?stop():play()});
+$('at').addEventListener('input',()=>{const v=+$('at').value;stop();place(v/1000*total,1);$('at').value=v});
+draw();
+const ro=new ResizeObserver(()=>{if($('sea').clientWidth!==wide)draw()});ro.observe($('sea'));
+}</script></body></html>

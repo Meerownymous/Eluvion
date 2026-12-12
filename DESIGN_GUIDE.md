@@ -196,6 +196,21 @@ analyzer must not do.
 
 ---
 
+## Watching A Run
+
+A run is seen from the outside. `Watched<T>` wraps a seed and hands a watch a `Passage` for every
+deed a step does while the seed yields: a craft took and yielded, an effect acted, a trigger fired,
+a flow spawned, a step threw.
+
+    await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield();
+
+The envelopes note the passages, so every step that wears one is seen, and a chain is written
+without any of this. The watch reaches the envelopes through `Watching`, the one ambient state of
+the library; [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says why.
+`Watching` holds the second null check of `src/Eluvion`: an unwatched run finds no watch.
+
+---
+
 ## Naming Rules
 
 Always describe RESULT, never action.
