@@ -79,7 +79,8 @@ public sealed class StandInBranch(Kept kept) : IBranch
 
     public Task Save<T>(T entity)
     {
-        var some = (object)entity!;
+        // an entity to save is there: a branch of Apia never saves nothing
+        var some = entity is { } there ? there : throw new ArgumentNullException(nameof(entity));
         staged.Add(
             ((typeof(T), kept.IdOf(some)), some)
         );
@@ -129,11 +130,16 @@ public sealed class StandInEntities<T>(Func<IReadOnlyDictionary<(Type, Guid), ob
     public Task<OneOf<T, NotFound>> Entity(Guid id) =>
         Task.FromResult(
             entries()
-                .TryGetValue((typeof(T), id), out var entity)
-                    ? OneOf<T, NotFound>.FromT0((T)entity)
-                    : OneOf<T, NotFound>.FromT1(
+                .Where(entry => entry.Key == (typeof(T), id))
+                .Select(entry => entry.Value)
+                .OfType<T>()
+                .Select(OneOf<T, NotFound>.FromT0)
+                .DefaultIfEmpty(
+                    OneOf<T, NotFound>.FromT1(
                         new NotFound(id)
                     )
+                )
+                .First()
         );
 
     public IAsyncEnumerable<T> All() => Matching();
@@ -145,7 +151,8 @@ public sealed class StandInEntities<T>(Func<IReadOnlyDictionary<(Type, Guid), ob
         return entries()
             .Where(entry => entry.Key.Item1 == typeof(T))
             .OrderBy(entry => entry.Key.Item2.ToString("N"))
-            .Select(entry => (T)entry.Value)
+            .Select(entry => entry.Value)
+            .OfType<T>()
             .Where(entity => compiled.All(holds => holds(entity)))
             .ToList()
             .ToAsyncEnumerable();
