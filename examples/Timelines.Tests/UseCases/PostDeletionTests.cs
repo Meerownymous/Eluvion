@@ -66,4 +66,16 @@ public sealed class PostDeletionTests
         => Assert.True(
             (await new PostDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Pictured("Is no such post for an unknown post").Yield()).IsT1
         );
+
+    [Fact]
+    public async Task IsStaleWhereTheCommitIsStale()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
+        Assert.True(
+            (await new PostDeletion(new(travel.OwnerId, postId), new StaleBranches(memory.Branches()).Branch()).Pictured("Is stale where the commit is stale").Yield()).IsT2
+        );
+    }
 }

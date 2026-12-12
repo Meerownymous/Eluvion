@@ -64,4 +64,15 @@ public sealed class TimelineDeletionTests
         => Assert.True(
             (await new TimelineDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
         );
+
+    [Fact]
+    public async Task IsStaleWhereTheCommitIsStale()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost("Arrived")).Plant(memory);
+        Assert.True(
+            (await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), new StaleBranches(memory.Branches()).Branch()).Pictured("Is stale where the commit is stale").Yield()).IsT2
+        );
+    }
 }

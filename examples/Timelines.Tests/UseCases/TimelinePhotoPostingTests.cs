@@ -90,4 +90,15 @@ public sealed class TimelinePhotoPostingTests
         => Assert.True(
             (await new TimelinePhotoPosting(new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset")]).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
         );
+
+    [Fact]
+    public async Task IsStaleWhereTheCommitIsStale()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
+        Assert.True(
+            (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Sunset"), new StaleBranches(memory.Branches()).Branch(), () => Noon.On(1), [Jpeg.Of("sunset")]).Pictured("Is stale where the commit is stale").Yield()).IsT3
+        );
+    }
 }

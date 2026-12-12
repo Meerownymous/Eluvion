@@ -56,4 +56,15 @@ public sealed class PostCommentingTests
         => Assert.True(
             (await new PostCommenting(new(Guid.NewGuid(), Guid.NewGuid(), " "), new StandInMemory(SocialNetworkIds.Of).Branches().Branch(), () => Noon.On(2)).Pictured("Names the missing post before the blank text").Yield()).IsT1
         );
+
+    [Fact]
+    public async Task IsStaleWhereTheCommitIsStale()
+    {
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
+        Assert.True(
+            (await new PostCommenting(new(Guid.NewGuid(), postId, "Hi"), new StaleBranches(memory.Branches()).Branch(), () => Noon.On(2)).Pictured("Is stale where the commit is stale").Yield()).IsT3
+        );
+    }
 }
