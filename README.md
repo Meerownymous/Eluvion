@@ -173,6 +173,39 @@ There `Settled()` hands back an `ISeed`, so the chain carries on where the secti
 
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why this is not called a transaction.
 
+## Watching a run
+
+Wrap a seed in `Watched` and every step that wears an envelope hands the watch what it did:
+what a craft took and yielded, what an effect acted on, that a trigger fired, every value a flow
+spawned, what a step threw. The chain itself stays as it was written.
+
+```csharp
+var passages = new List<Passage>();
+await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield();
+```
+
+## Pictures of a use case
+
+`eluvion-pictures` draws every use case of an app twice: as a disc, the seed in the middle and a ring for every step, and as a depth table that shows how deep a `Yield` dives and what every step does on the way back up. The rings come from the chain in the use case's class, the words from the doc comments of its steps, and the runs from the app's own tests.
+
+A use case is a class that hands its chain to `SeedEnvelope`. A test that wraps it in `Pictured` names one run the pictures show; a test without `Pictured` adds nothing to them.
+
+```csharp
+[Fact]
+public async Task RefusesAPostWithoutTitle()
+    => Assert.NotNull(
+        await Record.ExceptionAsync(
+            () => new Pictured<Post>("Post without a title", new PostCreation(body, users, posts)).Yield()
+        )
+    );
+```
+
+```bash
+dotnet eluvion-pictures --app src/Blog --tests tests/Blog.Tests --out pictures
+```
+
+The command comes with the `Eluvion.Pictures.Tool` package (`dotnet tool install Eluvion.Pictures.Tool`); inside this repository, `dotnet run --project src/Eluvion.Pictures.Tool --` runs it. It runs the tests, then writes `<UseCase>.shapes.html`, `<UseCase>.depth.html` and an `index.html` into `pictures`. `--passages <folder>` draws from passages already recorded and skips the tests. `examples/Blog` is a small app that shows it all.
+
 ## When it doesn't fit
 
 A use case of three lines doesn't need this. Four objects to store one row is worse than one method. The gain starts when reading a use case means separating what belongs together from what is incidental.

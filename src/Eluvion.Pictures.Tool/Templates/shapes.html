@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="An interactive picture of the Eluvion library. A use case chain is drawn as a disc of rings, one ring per step around its seed; Yield goes in on the left, where nothing happens, and the value comes out on the right, where every ring does its work. Choose a use case, build a chain yourself, see flows, failures and reversals. Also: every class as a foil whose leaves are its methods, architecture diagram, class map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday, close to an art print
+   IDEA a disc of rings around a seed: pale where Yield only asks its way in, full where the value comes out
+   PICTURE one use case, seen from above, with the call as a line through its rings
+   COLOUR mint field going in, apricot field coming out; one flat colour per kind of step. TYPE Jost + JetBrains Mono
+   LAYOUT disc on the seam, use cases in the corners of their own field; on a phone title, disc, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d0d17);--ink:light-dark(#15132b,#f3f0ff);--line:light-dark(#fff,#0d0d17);--card:light-dark(#fff,#17172a);--rule:light-dark(#d9d8e4,#33324d);
+--left:light-dark(#b9e4d3,#0a2c25);--right:light-dark(#ffd9a3,#40280a);--mix:light-dark(#fff,#16162a);--bad:light-dark(#e0001b,#ff5a5a);
+--seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);--fact:light-dark(#6a35c9,#b898ff);
+--w:light-dark(#fff,#15132b);--k:#15132b;--pale:17%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pale:28%}}
+:root[data-theme=dark]{--pale:28%}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4vw,50px);line-height:1.02;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h3{font-size:20px;font-weight:600;line-height:1.2}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{background:linear-gradient(90deg,var(--left) 50%,var(--right) 50%);padding:24px max(2.6vw,16px) 22px}
+.hero>div{max-width:1360px;margin:auto;display:grid;gap:8px 12px;grid-template-columns:250px minmax(0,1fr) 250px;grid-template-rows:auto 1fr auto;grid-template-areas:"title fig make" "read fig write" "cap cap cap"}
+.title{grid-area:title}.title p{margin-top:12px}
+.figw{grid-area:fig;position:relative;height:clamp(440px,calc(100svh - 270px),760px)}
+.figw svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.read{grid-area:read;align-self:end}.write{grid-area:write;align-self:end}.make{grid-area:make}
+.make{display:grid;gap:8px;justify-items:end;align-content:start}
+.read h3,.write h3{margin-bottom:8px}.write h3,.make h3{text-align:right}
+.call{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:0;padding:7px 12px 8px;margin-top:-2px;line-height:1.25;font-weight:500}
+.call code{display:block;font-weight:400;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.call:hover,.seg label:hover,.tick:hover{background:color-mix(in oklab,var(--ink) 10%,var(--card))}
+.call[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;border:2px solid var(--ink);background:var(--card);margin:0;padding:0}
+.seg label{position:relative;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.seg label+label{border-left:2px solid var(--ink)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg)}.seg label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-weight:500}
+.tick input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.cap{grid-area:cap;background:var(--card);border:2px solid var(--ink);padding:10px 16px 12px;display:grid;gap:8px}
+.say{font-size:19px;line-height:1.3;min-height:1.3em}.say b{font-weight:700}
+.way{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;list-style:none;margin:0;padding:0}
+.way li{display:grid;align-content:start;gap:6px}.way li>div{display:flex;flex-wrap:wrap;gap:4px}
+.leg{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;border:0;background:none;padding:4px 0;text-align:left;line-height:1.3;min-height:34px}
+.leg b{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;line-height:1}
+.leg:hover span,.leg[aria-pressed=true] span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.chip{border:0;padding:3px 8px;font-size:14px;line-height:1.35;background:var(--p);color:var(--ink)}
+.chip.act{background:var(--c);color:var(--t)}
+.chip.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.ring{cursor:pointer;stroke:var(--line);stroke-width:1.2}.ring.on{stroke:var(--ink);stroke-width:3}
+.ring.off{opacity:.15}.ring.off.on{opacity:.7}.faint{opacity:.42}
+svg text{font-family:Jost,Futura,sans-serif;pointer-events:none}
+.trail{fill:none;stroke:var(--line);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.trail.in{stroke:var(--ink);stroke-width:3.2}
+.leg-g.past{opacity:.28}.num.past{opacity:.35}.num{pointer-events:none}.num circle{fill:var(--bg);stroke:var(--ink);stroke-width:2.4}.num text{fill:var(--ink)}
+.bead{stroke:var(--ink);stroke-width:2;cursor:pointer}
+.band{padding:clamp(40px,5vw,72px) max(4vw,16px)}.band>div{max-width:1240px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px;align-items:start}
+pre{margin:16px 0 0;overflow-x:auto;background:var(--ink);color:var(--bg);padding:18px 20px;line-height:1.6}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;margin:20px 0 0}
+.rules>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.rules svg{width:84px;height:84px}.rules p{line-height:1.4}
+.fam{margin-left:calc(var(--d,0)*clamp(18px,4.5vw,64px));display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 28px;padding:22px 0;border-top:2px solid var(--ink)}
+.fold{display:block;width:100%;text-align:left;border:0;background:none;padding:0;align-self:start}.fold b{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:500;font-size:15px}.fold b::before{content:'';flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.fold[aria-expanded=true] b::before{transform:rotate(225deg) translate(-2px,-2px)}.fold:hover h3,.fold:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.fam p{font-size:15px;line-height:1.35;margin-top:4px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:14px 8px}
+.cell{background:none;border:0;padding:6px 4px;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.cell svg{width:82px;height:82px;overflow:visible}.cell span{font-size:14px;line-height:1.2}.cell.if span{font-weight:700}
+.cell:hover,.cell.on{background:color-mix(in oklab,var(--ink) 8%,transparent)}
+footer{padding:0 max(4vw,16px) 96px}footer p{max-width:1240px;margin:auto;font-size:15px}
+.lead{max-width:62ch;margin:10px 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{background:var(--card);border:2px solid var(--ink);min-height:44px;padding:0 16px;font-weight:500}
+.tab:hover{background:color-mix(in oklab,var(--ink) 10%,var(--card))}.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{position:relative;margin:18px 0 14px}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;width:var(--nw);margin-left:calc(var(--nw)/-2);margin-top:calc(var(--gw)/-2);background:none;border:0;padding:0;display:grid;justify-items:center;text-align:center;transition:opacity .25s}
+.node svg{width:var(--gw);height:var(--gw);overflow:visible;display:block}
+.node span,.node code{background:var(--bg);padding:0 4px;line-height:1.2}.node span{font-size:14px;font-weight:500}
+.node.dim{opacity:.22}.node.live span{font-weight:700}
+.node svg>.hot{stroke:var(--ink);stroke-width:3.4;stroke-dasharray:none}
+.edge{fill:none;stroke:var(--rule);stroke-width:2.5}.edge.seen{stroke:var(--ink);stroke-width:2}.edge.live{stroke:var(--ink);stroke-width:5}
+.pill{position:absolute;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);border:2px solid var(--bg);border-radius:20px;padding:3px 12px;font:500 13px/1.4 "JetBrains Mono",monospace;white-space:nowrap;pointer-events:none;z-index:2}
+.deck{border:2px solid var(--ink);background:var(--card);padding:12px 16px;display:grid;gap:10px;position:sticky;bottom:0;z-index:3}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctl input{flex:1 1 160px;min-height:44px;accent-color:var(--ink)}.ctl output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.nest{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;align-items:center}
+.nest>svg{width:100%;aspect-ratio:1;display:block;max-height:88svh}
+.ob{cursor:pointer}.same{fill:none;stroke:var(--ink);stroke-width:7;display:none;pointer-events:none}.same.on{display:block}
+.crumb{display:flex;flex-wrap:wrap;gap:2px 4px;margin-bottom:14px}.crumb button{border:0;background:none;padding:4px 6px;text-decoration:underline;text-underline-offset:3px}.crumb button:last-child{font-weight:700;text-decoration:none}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.kids button{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);background:var(--card);padding:4px 14px 4px 6px;min-height:52px;text-align:left;font-weight:500}.kids svg{width:40px;height:40px;flex:none}.kids span{overflow-wrap:anywhere}
+.lens{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+.lens::backdrop{background:none}
+.lbar{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px max(3vw,16px);background:var(--bg);border-bottom:2px solid var(--ink)}
+.lbar .crumb{margin:0;align-items:center}.lbar .crumb button{min-height:44px;overflow-wrap:anywhere;text-align:left}.lbar .crumb [aria-current]{font-weight:700;text-decoration:none}
+.lin{position:relative;max-width:1240px;margin:auto;padding:28px max(3vw,16px) 64px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"fig head" "fig side";grid-template-rows:auto 1fr;gap:0 clamp(32px,7vw,110px);align-items:start}.lhead{grid-area:head}.lfig{grid-area:fig}.lside{grid-area:side}
+.lfig{position:static}#lcode{margin-top:28px;font-size:12px;line-height:1.55;white-space:pre;tab-size:4}.lfig svg{display:block;width:100%;max-width:min(520px,calc(100svh - 150px));margin:auto;overflow:visible;transform-origin:0 0}
+#lbig text{font-size:calc(2.9px*var(--k,1));font-weight:500}
+.lhead>*,.lside h3{width:fit-content}
+#lwires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#lwires path{fill:none;stroke:var(--ink);stroke-width:2.5}#lwires .halo{stroke:var(--bg);stroke-width:7}#lwires circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}#lwires .lab{font-weight:500;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+.lhead h2{overflow-wrap:anywhere}.lhead>p{margin-top:8px;max-width:56ch}.lside h3{margin:26px 0 8px}
+.as{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.sat{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;width:fit-content;max-width:100%;text-align:left;border:0;background:none;padding:6px 0;font:inherit;color:inherit;line-height:1.35}
+.sat svg{width:84px;height:84px}.sat span{display:grid;gap:2px}.sat b{font-size:20px;font-weight:600}.sat code{opacity:.8;overflow-wrap:anywhere}
+button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button.sat:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:820px){.lin{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "fig" "side";grid-template-rows:none;padding-top:18px}.lfig{position:static;margin-top:18px}#lcode{margin-left:38px;font-size:12px}.lfig svg{max-width:300px}#lbig text{font-size:calc(3.7px*var(--k,1))}.sat{grid-template-columns:76px minmax(0,1fr);padding-left:38px}.sat svg{width:76px;height:76px}#lsats>h3{padding-left:38px}}
+@media(max-width:1060px){
+.hero>div{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-template-areas:"title make" "fig fig" "cap cap" "read write";gap:10px 24px}
+.figw{height:min(94vw,620px)}.read,.write{align-self:start}.write h3{text-align:left}
+}
+@media(max-width:820px){.two,.nest{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.hero>div{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "fig" "cap" "make" "read" "write"}
+.hero{padding-top:18px}.title p{margin-top:6px}.figw{height:94vw}
+.make{justify-items:start}.make h3{text-align:left}.row{justify-content:flex-start}
+.rules{grid-template-columns:minmax(0,1fr)}.fam{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+.leash{fill:none;stroke:#000;stroke-width:14;stroke-dasharray:0 7 5 0;stroke-linecap:butt}
+#left{pointer-events:none}#left>g{opacity:0;transition:opacity .35s}#left>g.shown{opacity:1}
+.kept .kpill{opacity:.6}.kept rect{stroke-dasharray:4 3}
+.heap .hback{opacity:.55}
+
+.doc{display:grid;gap:3px;border-left:4px solid var(--ink);padding:2px 0 2px 10px}.doc code{font-size:13px;font-weight:600;overflow-wrap:anywhere}.doc p{margin:0;font-size:15px;line-height:1.35}
+
+.trail.bad{stroke:var(--bad)}
+.ln{display:block;padding:2px 10px 2px 12px;border-left:6px solid var(--c,transparent);white-space:pre}
+pre{padding:16px 0}.ln.on{background:color-mix(in oklab,var(--bg) 22%,transparent)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none;font-weight:500}.key li{display:flex;align-items:center;gap:8px}.key i{width:16px;height:16px;background:var(--c)}
+.make .row{justify-content:flex-end}.add{border:2px solid var(--ink);background:var(--card);min-height:44px;padding:0 12px;font:500 14px "JetBrains Mono",monospace;border-left:10px solid var(--c,var(--ink))}
+.add:hover{background:color-mix(in oklab,var(--ink) 10%,var(--card))}.add:disabled{opacity:.45;cursor:default}.add.run{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.make .row{justify-content:flex-start}}
+</style></head><body>
+<header class="hero"><div>
+<div class="title"><h1>{{TITLE}}</h1><p>A use case, seen from above. The seed lies in the middle, and every step lays a ring around it. Yield asks its way in on the left, and the value comes out on the right. Where a ring wants another value, it pulls one in on the right along a dashed leash. What travels is square while it asks and round once it is something.</p></div>
+<div class="make"><h3>Build your own</h3><div class="row"><button type="button" class="add" style="--c:var(--craft)" data-k="craft">.Craft(…)</button><button type="button" class="add" style="--c:var(--effect)" data-k="effect">.Effect(…)</button><button type="button" class="add" style="--c:var(--trigger)" data-k="trigger">.Trigger(…)</button></div><div class="row"><button type="button" class="add" data-k="new">start over</button><button type="button" class="add run" data-k="yield">.Yield()</button></div></div>
+<div class="figw"><svg id="disc" role="img" aria-label="A use case as a disc: the seed in the middle, a ring around it for every step."></svg></div>
+<div class="read"><h3>It works out</h3><div id="readcalls"></div></div>
+<div class="write"><h3>It turns out otherwise</h3><div id="writecalls"></div></div>
+<div class="cap"><p class="say" id="say" aria-live="polite"></p><div class="doc" id="doc" hidden><code lang="en"></code><p lang="en"></p></div><ol class="way" id="way"></ol></div>
+</div></header>
+<section class="band"><div class="two">
+<div><h2>How it reads in code</h2><ul class="key"><li style="--c:var(--seed)"><i></i>Seed</li><li style="--c:var(--craft)"><i></i>Craft</li><li style="--c:var(--effect)"><i></i>Effect</li><li style="--c:var(--trigger)"><i></i>Trigger</li><li style="--c:var(--flow)"><i></i>Flow</li><li style="--c:var(--rev)"><i></i>Reversal</li></ul><pre><code id="code"></code></pre></div>
+<div><h2>How a class becomes a shape</h2><div class="rules" id="rules"></div></div>
+</div></section>
+<section class="band" style="padding-top:0"><div><h2 style="margin-bottom:26px">Eight interfaces give 30 classes their shape</h2><div id="fams"></div></div></section>
+<footer><p>{{FOOTER}}</p></footer>
+<dialog class="lens" id="lens" aria-labelledby="ln"><div class="lbar"><div class="crumb" id="lcrumb"></div><button type="button" class="tab" id="lx">Close</button></div><div class="lin" id="lin"><div class="lhead"><h2 id="ln"></h2><p id="ld"></p><p id="le" lang="en"></p></div><div class="lfig" id="lfig"><svg id="lbig" viewBox="0 0 84 84" aria-hidden="true"></svg><pre id="lcode" lang="en"><code></code></pre></div><div class="lside"><div id="lsats"></div><div id="lmore"></div></div><svg id="lwires" aria-hidden="true"></svg></div></dialog>
+<script>{
+const IFS={"ICraft":["Yield","Trigger","Effect","Craft"],"IEffect":["Act","Trigger","Effect","Craft"],"IFact":["Holds","Description"],"IFlow":["Yield","Trigger","Effect","Craft"],"IReversible":["Effect","Effect with reversal","Craft","Settled"],"IReversibleSeed":["Effect","Effect with reversal","Craft","Settled"],"ISeed":["Yield","Trigger","Effect","Craft"],"ITrigger":["Fire","Trigger","Effect","Craft"]};
+const CLS=[["CraftBranch","ICraft","1000",["Func<bool> condition","ICraft<TIn, TOut> onTrue","ICraft<TIn, TOut> onFalse"],"A craft that yields through one of two crafts: the first where the condition holds, the second where it does not. Both deliver the same type, so the chain carries one value onwards; where the two paths deliver types of their own, the result is a union and Cases acts on it. The condition is asked at every yield.",0],["CraftLink","ICraft","1111",["ICraft<TIn,TInAndOut> first","ICraft<TInAndOut,TOut> second"],"Two crafts whose transformations are composed in sequence.",0],["Effected","ICraft","1111",["IEffect<TIn> effect","ICraft<TIn, TOut> craft"],"A craft whose input has been given to an effect before being transformed.",0],["Settled","ICraft","1000",["Func<TOrigin, Task<Noted<T>>> forward"],"A finished section, as a craft from the value the section is entered with.",0],["Triggered","ICraft","1111",["ITrigger trigger","ICraft<TIn, TOut> craft"],"A craft that has fired a trigger before transforming its input.",0],["Unchanged","ICraft","1111",["Func<T, Task> act"],"A craft whose output is its input, unchanged by the effect or trigger it fires.",0],["AtLeast","IEffect","1000",["int bound","IEffect<IEnumerable<T>> onMet","IEffect<IEnumerable<T>> onShort"],"An effect that acts through one of two reactions: the first where the values it is given are at least as many as the bound, the second where they are fewer. The values are walked once when the chain yields, and they travel on unchanged whichever reaction ran.",0],["Cases","IEffect","1000",["Func<T0, IEffect<T0>> on0","Func<T1, IEffect<T1>> on1"],"An effect that acts through the matching handler for a 2-case union.",0],["EffectBranch","IEffect","1000",["Func<bool> condition","IEffect<T> onTrue","IEffect<T> onFalse"],"An effect that acts through one of two reactions: the first where the condition holds, the second where it does not. The condition is asked when the chain yields, and the value travels on unchanged whichever reaction ran.",0],["EffectLink","IEffect","1111",["IEffect<TIn> first","IEffect<TIn> second"],"Two effects that act on the same input in sequence.",0],["Kept","IEffect","1000",[],"A reversal that leaves what its effect did in place.",0],["Reported","IEffect","1000",["IEffect<ReversalFailure<T>> failureEffect"],"A failure effect whose own failure is kept, so that an unwind always runs to its end.",0],["Validated","IEffect","1000",["params IFact<T>[] facts"],"An effect that asks the facts about the value it is given, in the order it was handed them, and breaks the run at the first one that does not hold. Where they all hold, the value travels on unchanged. The facts are asked at every yield, not while the chain is built.",0],["CraftedFlow","IFlow","1000",["IFlow<TIn> origin","ICraft<TIn, TOut> craft"],"A flow whose every value has been transformed by a craft.",0],["FlowLink","IFlow","1000",["IFlow<T> origin","Func<T, Task> act"],"A flow chained with a side effect on every value it spawns.",0],["Matching","IFlow","1000",["IFlow<T> origin","IFact<T> fact"],"A flow spawning the values a fact holds for and leaving out the rest. It is a Select: every value the origin spawned goes in and nought or one comes out, so the count carries the decision. The fact is asked per value at yield time, not while the chain is built, and a fact that holds for nothing leaves an empty flow.",0],["ObservedFlow","IFlow","1000",["IObservable<T> source"],"A flow spawning every value an observable emits. The subscription is released when the observable completes, when the token is cancelled, or when the consumer stops enumerating.",0],["Spread","IFlow","1000",["ISeed<IEnumerable<T>> origin"],"A flow spawning every item a seed yielded, one after another.",0],["ReversibleSection","IReversible","1111",["IEffect<ReversalFailure<TOrigin>> failureEffect","Func<TOrigin, Task<Noted<T>>> forward"],"A section under construction, running the steps gathered so far.",0],["SeedSection","IReversibleSeed","1111",["ISeed<TOrigin> origin","IReversible<TOrigin, T> section"],"A section under construction on the seed it was opened on.",0],["CraftedSeed","ISeed","1111",["ISeed<TSeed> origin","ICraft<TSeed, TCrafted> craft"],"A seed whose value has been transformed by a craft.",0],["Drained","ISeed","1000",["IFlow<T> flow"],"A seed holding everything a flow spawned.",0],["FirstOf","ISeed","1000",["IFlow<T> flow"],"A seed holding the first value a flow spawned, if it spawned one.",0],["LastOf","ISeed","1000",["IFlow<T> flow"],"A seed holding the last value a flow spawned, if it spawned one.",0],["SeedFromJson","ISeed","1000",["TextMorph txt"],"A seed whose value is deserialized from the given JSON text.",0],["SeedLink","ISeed","1111",["ISeed<TSeed> first","Func<TSeed, Task> second"],"A seed chained with a side effect on its yielded value.",0],["SeedSwitch","ISeed","1000",["IEnumerable<(Func<bool> condition, ISeed<TSeed> seed)> cases"],"A seed whose value comes from the first case whose condition holds.",0],["Taken","ITrigger","1000",["IEffect<ReversalFailure<TOrigin>> failureEffect","TOrigin origin","IEffect<T> reversal","T value"],"A reversal bound to the value it takes back, reporting its own failure instead of raising it.",0],["TriggerBranch","ITrigger","1000",["Func<bool> condition","ITrigger onTrue","ITrigger onFalse"],"A trigger that fires one of two triggers: the first where the condition holds, the second where it does not. The condition is asked at every fire, and neither path touches the value.",0],["TriggerLink","ITrigger","1111",["ITrigger first","ITrigger second"],"Two triggers that fire in sequence.",0]];
+const CODE={"ICraft":"public interface ICraft<in TIn, TOut>\n{\n    Task<TOut> Yield(TIn ipt);\n\n    ICraft<TIn, TOut> Trigger(ITrigger trigger);\n\n    ICraft<TIn, TOut> Effect(IEffect<TOut> effect);\n\n    ICraft<TIn, TOutNext> Craft<TOutNext>(ICraft<TOut, TOutNext> craft);\n}","IEffect":"public interface IEffect<TIn>\n{\n    Task Act(TIn ipt);\n\n    IEffect<TIn> Trigger(ITrigger trigger);\n\n    IEffect<TIn> Effect(IEffect<TIn> effect);\n\n    ICraft<TIn, TCrafted> Craft<TCrafted>(ICraft<TIn, TCrafted> craft);\n}","IFact":"public interface IFact<TIn>\n{\n    bool Holds(TIn ipt);\n\n    string Description();\n}","IFlow":"public interface IFlow<TSpawned>\n{\n    IAsyncEnumerable<TSpawned> Yield(CancellationToken ct = default);\n\n    IFlow<TSpawned> Trigger(ITrigger trigger);\n\n    IFlow<TSpawned> Effect(IEffect<TSpawned> effect);\n\n    IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<TSpawned, TNewSpawn> craft);\n}","IReversible":"public interface IReversible<TOrigin, T>\n{\n    IReversible<TOrigin, T> Effect(IEffect<T> fire);\n\n    IReversible<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal);\n\n    IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft);\n\n    ICraft<TOrigin, T> Settled();\n}","IReversibleSeed":"public interface IReversibleSeed<TOrigin, T>\n{\n    IReversibleSeed<TOrigin, T> Effect(IEffect<T> fire);\n\n    IReversibleSeed<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal);\n\n    IReversibleSeed<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft);\n\n    ISeed<T> Settled();\n}","ISeed":"public interface ISeed<TSpawned>\n{\n    Task<TSpawned> Yield();\n\n    ISeed<TSpawned> Trigger(ITrigger trigger);\n\n    ISeed<TSpawned> Effect(IEffect<TSpawned> effect);\n\n    ISeed<TNewSpawn> Craft<TNewSpawn>(ICraft<TSpawned, TNewSpawn> craft);\n}","ITrigger":"public interface ITrigger\n{\n    Task Fire();\n\n    ITrigger Trigger(ITrigger trigger);\n\n    IEffect<TIn> Effect<TIn>(IEffect<TIn> effect);\n\n    ICraft<TIn, TOut> Craft<TIn,TOut>(ICraft<TIn, TOut> craft);\n}","CraftBranch":"public sealed class CraftBranch<TIn, TOut>(\n    Func<bool> condition,\n    ICraft<TIn, TOut> onTrue,\n    ICraft<TIn, TOut> onFalse\n) : CraftEnvelope<TIn, TOut>(ipt =>\n    (condition() ? onTrue : onFalse).Yield(ipt)\n)\n{\n}","CraftLink":"public sealed class CraftLink<TIn,TInAndOut,TOut>(\n    ICraft<TIn,TInAndOut> first,\n    ICraft<TInAndOut,TOut> second\n) : ICraft<TIn, TOut>\n{\n    …\n}","Effected":"public sealed class Effected<TIn, TOut>(IEffect<TIn> effect, ICraft<TIn, TOut> craft) : ICraft<TIn, TOut>\n{\n    …\n}","Settled":"public sealed class Settled<TOrigin, T>(Func<TOrigin, Task<Noted<T>>> forward)\n    : CraftEnvelope<TOrigin, T>(async origin => (await forward(origin)).Value)\n{\n}","Triggered":"public sealed class Triggered<TIn, TOut>(ITrigger trigger, ICraft<TIn, TOut> craft) : ICraft<TIn, TOut>\n{\n    …\n}","Unchanged":"public sealed class Unchanged<T>(Func<T, Task> act) : ICraft<T, T>\n{\n    …\n}","AtLeast":"public sealed class AtLeast<T>(int bound, IEffect<IEnumerable<T>> onMet, IEffect<IEnumerable<T>> onShort)\n    : EffectEnvelope<IEnumerable<T>>(async ipt =>\n    {\n        var counted = ipt.ToList();\n        await (counted.Count >= bound ? onMet : onShort).Act(counted);","Cases":"public sealed class Cases<T0, T1>(\n    Func<T0, IEffect<T0>> on0,\n    Func<T1, IEffect<T1>> on1\n) : EffectEnvelope<OneOf<T0, T1>>(\n    oneOf => oneOf.Match(\n        t0 => on0(t0).Act(t0),\n        t1 => on1(t1).Act(t1)\n    )\n)\n{\n}","EffectBranch":"public sealed class EffectBranch<T>(Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse)\n    : EffectEnvelope<T>(ipt =>\n        (condition() ? onTrue : onFalse).Act(ipt)\n    )\n{\n}","EffectLink":"public sealed class EffectLink<TIn>(\n    IEffect<TIn> first,\n    IEffect<TIn> second\n) : IEffect<TIn>\n{\n    …\n}","Kept":"public sealed class Kept<T>() : EffectEnvelope<T>(_ => { })\n{\n}","Reported":"public sealed class Reported<T>(IEffect<ReversalFailure<T>> failureEffect)\n    : EffectEnvelope<ReversalFailure<T>>(async failure =>\n    {\n        try\n        {\n            await failureEffect.Act(failure);\n        }\n        catch\n        {\n            // the failure effect is the last route a failed reversal has; there is none behind it\n        }\n    })\n{\n}","Validated":"public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(ipt =>\n{\n    foreach (var fact in facts)\n        if (fact.Holds(ipt) is false)\n            throw new UnfulfilledFactException(fact.Description());\n})\n{\n    …\n}","CraftedFlow":"public sealed class CraftedFlow<TIn, TOut>(IFlow<TIn> origin, ICraft<TIn, TOut> craft)\n    : FlowEnvelope<TOut>(ct => Crafted(origin, craft, ct))\n{\n    …\n}","FlowLink":"public sealed class FlowLink<T>(IFlow<T> origin, Func<T, Task> act)\n    : FlowEnvelope<T>(ct => Acted(origin, act, ct))\n{\n    …\n}","Matching":"public sealed class Matching<T>(IFlow<T> origin, IFact<T> fact)\n    : FlowEnvelope<T>(ct => Matched(origin, fact, ct))\n{\n    …\n}","ObservedFlow":"public sealed class ObservedFlow<T>(IObservable<T> source) : FlowEnvelope<T>(ct => Emitted(source, ct))\n{\n    …\n}","Spread":"public sealed class Spread<T>(ISeed<IEnumerable<T>> origin) : FlowEnvelope<T>(ct => Spawned(origin, ct))\n{\n    …\n}","ReversibleSection":"public sealed class ReversibleSection<TOrigin, T>(\n    IEffect<ReversalFailure<TOrigin>> failureEffect,\n    Func<TOrigin, Task<Noted<T>>> forward\n) : IReversible<TOrigin, T>\n{\n    …\n}","SeedSection":"public sealed class SeedSection<TOrigin, T>(ISeed<TOrigin> origin, IReversible<TOrigin, T> section)\n    : IReversibleSeed<TOrigin, T>\n{\n    …\n}","CraftedSeed":"public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> origin, ICraft<TSeed, TCrafted> craft) : ISeed<TCrafted>\n{\n    …\n}","Drained":"public sealed class Drained<T>(IFlow<T> flow, CancellationToken ct = default) : SeedEnvelope<IEnumerable<T>>(async () =>\n{\n    var drained = new List<T>();\n    await foreach (var spawned in flow.Yield(ct))\n        drained.Add(spawned);\n    return drained;\n})\n{\n}","FirstOf":"public sealed class FirstOf<T>(IFlow<T> flow, CancellationToken ct = default) : SeedEnvelope<IOptional<T>>(async () =>\n{\n    await foreach (var spawned in flow.Yield(ct))\n        return new OptFull<T>(spawned);\n    return new OptEmpty<T>();\n})\n{\n}","LastOf":"public sealed class LastOf<T>(IFlow<T> flow, CancellationToken ct = default) : SeedEnvelope<IOptional<T>>(async () =>\n{\n    IOptional<T> last = new OptEmpty<T>();\n    await foreach (var spawned in flow.Yield(ct))\n        last = new OptFull<T>(spawned);\n    return last;\n})\n{\n}","SeedFromJson":"public sealed class SeedFromJson<TSeed>(TextMorph txt) : SeedEnvelope<TSeed>(new AsSeed<TSeed>(() =>\n        Task.FromResult(new DeserializedJson<TSeed>(txt).Value())\n    )\n) where TSeed : notnull;","SeedLink":"public class SeedLink<TSeed>(ISeed<TSeed> first, Func<TSeed, Task> second) : ISeed<TSeed>\n{\n    …\n}","SeedSwitch":"public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> condition, ISeed<TSeed> seed)> cases) : SeedEnvelope<TSeed>(() =>\n    cases.FirstOne(\n        cse => cse.condition(),\n        new InvalidOperationException(\"No matching case found\")\n    ).Value().seed\n)\n{\n    …\n}","Taken":"public sealed class Taken<TOrigin, T>(\n    IEffect<ReversalFailure<TOrigin>> failureEffect,\n    TOrigin origin,\n    IEffect<T> reversal,\n    T value\n) : TriggerEnvelope(async () =>\n{\n    try\n    {\n        await reversal.Act(value);\n    }\n    catch (Exception cause)\n    {\n        await new Reported<TOrigin>(failureEffect).Act(new ReversalFailure<TOrigin>(origin, cause));\n    }\n})\n{\n}","TriggerBranch":"public sealed class TriggerBranch(Func<bool> condition, ITrigger onTrue, ITrigger onFalse)\n    : TriggerEnvelope(() =>\n        (condition() ? onTrue : onFalse).Fire()\n    )\n{\n}","TriggerLink":"public sealed class TriggerLink(ITrigger first, ITrigger second) : ITrigger\n{\n    …\n}"},ARGS={"ICraft":{"Yield":"(…)","Trigger":"(…)","Effect":"(…)","Craft":"(…)"},"IEffect":{"Act":"(…)","Trigger":"(…)","Effect":"(…)","Craft":"(…)"},"IFact":{"Holds":"(…)","Description":"()"},"IFlow":{"Yield":"(…)","Trigger":"(…)","Effect":"(…)","Craft":"(…)"},"IReversible":{"Effect":"(…)","Effect with reversal":"(…)","Craft":"(…)","Settled":"()"},"IReversibleSeed":{"Effect":"(…)","Effect with reversal":"(…)","Craft":"(…)","Settled":"()"},"ISeed":{"Yield":"()","Trigger":"(…)","Effect":"(…)","Craft":"(…)"},"ITrigger":{"Fire":"()","Trigger":"(…)","Effect":"(…)","Craft":"(…)"}};
+// a method written as a call, so it reads as one
+const call=(i,m)=>m.includes(' ')?m.split(' ')[0]+'(…, …)':m+((ARGS[i]||{})[m]||'(…)');
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DARKTEXT={seed:1,trigger:1};
+const sat=f=>`var(--${f})`,pale=f=>`color-mix(in oklab,var(--${f}) var(--pale),var(--mix))`,on=f=>DARKTEXT[f]?'var(--k)':'var(--w)';
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---------- what travels: square while it asks, round once it is something; where an object makes something else of it, it changes shape ---------- */
+const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g></g>';
+const Tok={v:null,w:0,r:0,n:0},LOOKS={ask:()=>['var(--bg)','var(--ink)','var(--ink)',2],thing:c=>[sat(c),on(c),'var(--ink)',14],end:()=>['var(--ink)','var(--bg)','var(--bg)',14],bad:()=>['#e0001b','#fff','var(--bg)',14]};
+const set=(id,o)=>{for(const a in o)$(id).setAttribute(a,o[a])};
+function shape(w,r){Tok.w=w;Tok.r=r;set('tbox',{x:(-w/2).toFixed(1),width:w.toFixed(1),rx:r.toFixed(1)})}
+function become(v,jump){
+  if(!v||Tok.v===v)return 0;
+  const[t,k,c]=v,[fill,ink,line,r]=LOOKS[k](c),w=t.length*7.4+22,w0=Tok.w||w,q0=Tok.r||r,first=!Tok.v,me=++Tok.n;Tok.v=v;
+  const dress=()=>{set('tbox',{fill,stroke:line});set('ttext',{fill:ink});$('ttext').textContent=t};
+  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
+  let t0=0,half=0;set('tburst',{stroke:k==='thing'?sat(c):k==='bad'?'#e0001b':'var(--ink)'});
+  const step=now=>{if(me!==Tok.n)return;t0=t0||now;const p=Math.min(1,(now-t0)/620),e=p<.5?2*p*p:1-2*(1-p)**2,s=Math.sin(Math.PI*p);
+    if(p>=.5&&!half){half=1;dress()}
+    shape(w0+(w-w0)*e,q0+(r-q0)*e);set('tbody',{transform:`rotate(${(s*-8).toFixed(1)}) scale(${(1-.62*s).toFixed(3)} ${(1+.18*s).toFixed(3)})`});
+    set('ttext',{opacity:Math.abs(1-2*p).toFixed(2)});set('tburst',{r:(12+42*e).toFixed(1),opacity:(1-p).toFixed(2)});
+    if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);return 1;
+}
+/*CASES*/
+/* what a run carries once step i has worked: [label, look, kind] */
+const ASKS=['Yield','ask'],NEXT=['next?','ask'],BACK=['back','thing','rev'],FAIL=['exception','bad'],GONE=['nothing','ask'],made={};
+const what=(C,u,i)=>{if(!(u.out||{})[i])return;if((u.hit||u.esc&&!u.rev)&&i===u.up)return FAIL;const x=C.s[i],v=u.v&&i in u.v?u.v[i]:x.v;return v===0?GONE:v?made[v+x.k]??=[v,'thing',x.k]:undefined};
+
+/* ---------- a chain of one's own: built first, run by Yield ---------- */
+const OWN=[st('Seed','seed','await value.AsSeed()',{v:'value'})],DOES={seed:'hands out the value',craft:'turns the value into another',effect:'acts in the world, the value stays',trigger:'sets something off'};
+const state={call:Object.keys(CASES)[0],ran:false};
+const now=()=>state.call==='own'?{t:'Your chain',s:OWN,end:'value',runs:state.ran?[{from:OWN.length,to:0,up:OWN.length,say:[NOTHING,'The value comes out, and every ring does its part.'],out:Object.fromEntries(OWN.map((x,i)=>[i,DOES[x.k]]))}]:[]}:CASES[state.call];
+/* ---------- the way of Yield through the rings ---------- */
+const CORE=.2;let C=now(),LW=.1,RT=1;
+const mid=i=>i?CORE+LW*(i-.5):.05,r0=i=>i?CORE+LW*(i-1):0,r1=i=>CORE+LW*i;
+function route(){
+  const legs=[],n=C.s.length,rim=RT+7/R;let last=94,loop=0;
+  C.runs.forEach((u,ui)=>{
+    const surf=u.from===n,ain=u.rev?108:surf?264:250-12*loop,pull=!surf&&!u.rev,al=last+14,aout=u.rev?174:pull?last+28:94-12*ui,dir=u.rev?'rev':'in',sh=u.rev?-.36*LW:surf?0:(loop?.2:-.2)*LW;
+    const I=[],O=[],say=[...u.say],e=(i,a,d,r)=>{const o={i,a,r:r??mid(i),d,txt:(d==='out'?u.out:u.in||{})[i]};if(d==='out')o.v=what(C,u,i);return o};
+    if(surf)I.push({a:ain,r:rim,v:ASKS});
+    else if(pull)I.push({a:last,r:mid(u.from),i:u.from,d:'x',v:NEXT,ui,start:1},{...e(u.from,al,'pull'),pull:1});
+    else{const q=mid(u.from);I.push({a:last,r:q,i:u.from,d:'x',v:BACK},e(u.from,ain,dir,q))}
+    for(let i=u.from-1;i>=Math.max(u.to,1);i--)I.push(pull?{...e(i,al,'pull'),pull:1}:e(i,ain,dir,i===u.to?mid(i)+sh:undefined));
+    if(!u.to)I.push({a:ain,r:.05});
+    if(!u.rev){O.push(e(u.to,aout,'out',u.to?mid(u.to)+(pull?0:sh):.05));for(let i=u.to+1;i<=Math.min(u.up,n-1);i++)O.push(e(i,aout,'out'))}
+    if(u.up===n)O.push({a:aout,r:rim});
+    O.forEach(o=>o.ui=ui);if(u.stays&&O.length)O[O.length-1].stays=1;
+    const esc=u.esc&&say.pop();
+    if(say.length===2)legs.push({t:say[0],ws:I},{t:say[1],ws:O});else legs.push({t:say[0],ws:[...I,...O]});
+    if(esc)legs.push({t:esc,bad:1,ws:u.rev?[{a:aout,r:mid(u.to)+sh,v:FAIL},{a:aout,r:rim}]:[{a:aout,r:rim}]});
+    last=aout;if(!surf)loop++;
+  });
+  return legs;
+}
+function parts(i){
+  const x=C.s[i],out=(a0,a1,o={})=>({d:'out',a0,a1,act:1,fam:x.k,...o}),hit=d=>way.some(w=>w.i===i&&w.d===d&&(d!=='out'||w.txt)),all=!way.length;
+  if(!i)return[{...out(0,360),on:1,name:x.n}];
+  const ps=[{d:'in',a0:180,a1:360,fam:x.k,on:all||hit('in')}];
+  if(x.br)ps[0].name=x.n;
+  if(x.br)x.br.forEach((b,j)=>ps.push(out(90*j,90+90*j,{on:hit('out')&&x.pick===j,name:b})));
+  else if(C.sec&&i>=C.sec[0]&&i<=C.sec[1])ps.push(out(0,100,{on:hit('out'),name:x.n}),{d:'rev',a0:100,a1:180,fam:'rev',act:!!x.back,on:hit('rev'),name:x.back||''});
+  else ps.push(out(0,180,{on:all||hit('out'),name:x.n}));
+  return ps;
+}
+/* ---------- drawing ---------- */
+const rad=a=>a*Math.PI/180;let W=0,H=0,R=0,X=0,Y=0,way=[],legs=[],ends=[],pts=[],total=0,run=0;
+const P=(a,r)=>[X+R*r*Math.sin(rad(a)),Y-R*r*Math.cos(rad(a))];
+const f=n=>n.toFixed(1);
+function sector(a0,a1,r0,r1){
+  if(a1-a0>=359.9)return`M${f(X-R*r1)} ${f(Y)}a${f(R*r1)} ${f(R*r1)} 0 1 1 ${f(2*R*r1)} 0a${f(R*r1)} ${f(R*r1)} 0 1 1 ${f(-2*R*r1)} 0z`+(r0>0?`M${f(X-R*r0)} ${f(Y)}a${f(R*r0)} ${f(R*r0)} 0 1 0 ${f(2*R*r0)} 0a${f(R*r0)} ${f(R*r0)} 0 1 0 ${f(-2*R*r0)} 0z`:'');
+  const b=a1-a0>180?1:0,p=P(a0,r1),q=P(a1,r1),s=P(a1,r0),t=P(a0,r0);
+  return`M${f(p[0])} ${f(p[1])}A${f(R*r1)} ${f(R*r1)} 0 ${b} 1 ${f(q[0])} ${f(q[1])}L${f(s[0])} ${f(s[1])}A${f(R*r0)} ${f(R*r0)} 0 ${b} 0 ${f(t[0])} ${f(t[1])}z`;
+}
+let defs='';
+function curved(id,text,a0,a1,r,size,fill,w=500,cls=''){
+  const m=(a0+a1)/2,low=m>98&&m<262,rr=r+(low?size*.34:-size*.34)/R,[x1,y1]=P(low?a1:a0,rr),[x2,y2]=P(low?a0:a1,rr),b=a1-a0>180?1:0;
+  defs+=`<path id="${id}" d="M${f(x1)} ${f(y1)}A${f(R*rr)} ${f(R*rr)} 0 ${b} ${low?0:1} ${f(x2)} ${f(y2)}"/>`;
+  return`<text ${cls?`class="${cls}" `:''}font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${text}</textPath></text>`;
+}
+function label(p,i,j){
+  if(!p.name||r1(i)*R-r0(i)*R<14.5)return'';
+  const fill=p.on&&p.act?on(p.fam):'var(--ink)',cls=p.on?'':'faint';
+  if(!i)return p.name.length*7.4>CORE*R*1.86?'':`<text x="${f(X)}" y="${f(Y-CORE*R*.36)}" text-anchor="middle" font-size="14" font-weight="600" fill="${fill}">${p.name}</text>`;
+  let[a,b]=p.d==='in'?[272,356]:p.d==='rev'?[112,170]:p.a1-p.a0>95?[4,88]:p.a0>=90?[98,178]:[2,88];
+  if(p.d==='out'&&!p.on&&C.s[i].n===p.name&&p.a1===180)[a,b]=[4,88];
+  return rad(b-a)*mid(i)*R>=p.name.length*7.2+6?curved('t'+i+'-'+j,p.name,a,b,mid(i),13,fill,500,cls):'';
+}
+function draw(){
+  const svg=$('disc');W=svg.clientWidth;H=svg.clientHeight;if(!W)return;
+  X=W/2;Y=H/2;R=Math.min(W,H)/2-34;defs='';C=now();const n=C.s.length;
+  LW=Math.min(.14,(1-CORE)/Math.max(1,n-1));if(state.call!=='own')LW=(1-CORE)/(n-1);RT=CORE+LW*(n-1);
+  legs=route();way=legs.flatMap((g,i)=>g.ws.map(w=>({...w,leg:i})));ends=legs.map((g,i)=>way.reduce((m,w,j)=>w.leg===i?j:m,0));
+  let g='',t='';
+  C.s.forEach((x,i)=>parts(i).forEach((p,j)=>{
+    g+=`<path class="ring${p.on?'':' off'}" data-l="${i}" data-d="${p.d}" d="${sector(p.a0,p.a1,r0(i),i?r1(i):CORE)}" fill="${p.act?sat(p.fam):pale(p.fam)}" fill-rule="evenodd"/>`;t+=label(p,i,j)}));
+  const ow=RT+22/R;
+  if(n>1)t+=curved('mi','in',280,350,ow,15,'var(--ink)',600)+curved('mo','out',10,80,ow,15,'var(--ink)',600)+(C.sec?curved('mr','back',110,165,ow,15,'var(--ink)',600,way.some(w=>w.d==='rev')?'':'faint'):'');
+  let d='',prev;pts=[];const ld=legs.map(()=>''),lz=legs.map(()=>'');
+  way.forEach(w=>{const[x,y]=P(w.a,w.r);
+    if(!prev)ld[0]=d=`M${f(x)} ${f(y)}`;
+    else{let z='';const n=Math.max(1,Math.ceil(Math.abs(w.a-prev.a)/4));for(let i=1;i<=n;i++){const q=P(prev.a+(w.a-prev.a)*i/n,prev.r+(w.r-prev.r)*i/n);z+=`L${f(q[0])} ${f(q[1])}`}
+      if(!ld[w.leg]){const q=P(prev.a,prev.r);ld[w.leg]=`M${f(q[0])} ${f(q[1])}`}
+      if(w.pull){const q=P(prev.a,prev.r);lz[w.leg]+=`M${f(q[0])} ${f(q[1])}`+z}
+      d+=z;ld[w.leg]+=z}
+    prev=w;pts.push(d)});
+  defs+=lz.map((z,i)=>z?`<mask id="lz${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><path class="leash" d="${z}"/></mask>`:'').join('');
+  svg.innerHTML=`<defs>${defs}</defs>${g}${t}`+(d?`<path id="trail" d="${d}" fill="none"/>${ld.map((x,i)=>`<g class="leg-g" data-leg="${i}"${lz[i]?` mask="url(#lz${i})"`:''}><path class="trail" d="${x}"/><path class="trail in${legs[i].bad?' bad':''}" d="${x}"/></g>`).join('')}<g id="nums"></g><g id="left"></g>${TOK}`:'');
+  if(!d)return;
+  const tr=$('trail');total=tr.getTotalLength();
+  const ns='http://www.w3.org/2000/svg';
+  pts=pts.map(s=>{const e=document.createElementNS(ns,'path');e.setAttribute('d',s);return s.includes('L')?e.getTotalLength():0});
+  $('nums').innerHTML=legs.map((g,i)=>{const q=tr.getPointAtLength((start(i)+pts[ends[i]])/2);return`<g class="num" data-leg="${i}"><circle cx="${f(q.x)}" cy="${f(q.y)}" r="12"/><text x="${f(q.x)}" y="${f(q.y+5.2)}" text-anchor="middle" font-size="15" font-weight="700">${i+1}</text></g>`}).join('');
+  $('left').innerHTML=leftovers();
+  Tok.v=null;place(total);focusLeg(-1);
+}
+const start=i=>i?pts[ends[i-1]]:0;
+// the leg that is spoken of stands out, every other fades; -1 shows them all
+function focusLeg(i){
+  $('disc').querySelectorAll('.leg-g,.num').forEach(e=>e.classList.toggle('past',i>=0&&+e.dataset.leg!==i));
+  $('way').querySelectorAll('.leg').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.leg===i));
+}
+// the traveller stands at len, as what the way has made of it by then
+function travel(len,live){
+  let v=null;way.forEach((w,i)=>{if(w.v&&pts[i]<=len+.5)v=w.v});const hit=become(v,!live);
+  const q=$('trail').getPointAtLength(len),h=Tok.w/2+6;set('tok',{transform:`translate(${f(Math.max(h,Math.min(W-h,q.x)))} ${f(Math.max(18,Math.min(H-18,q.y)))})`});
+  if(hit)held=performance.now()+750;
+}
+let held=0;
+function place(len,live){
+  if(!legs.length)return;
+  const svg=$('disc');svg.querySelectorAll('.leg-g').forEach(e=>{const i=+e.dataset.leg,a=start(i),n=Math.max(1,pts[ends[i]]-a),v=Math.max(0,Math.min(n,len-a));
+    e.style.visibility=v?'visible':'hidden';e.querySelectorAll('path').forEach(p=>{p.style.strokeDasharray=n+' '+n;p.style.strokeDashoffset=n-v})});
+  svg.querySelectorAll('.num').forEach(e=>e.style.visibility=len>=(start(+e.dataset.leg)+pts[ends[+e.dataset.leg]])/2-1?'visible':'hidden');
+  svg.querySelectorAll('#left [data-a]').forEach(e=>e.classList.toggle('shown',len>=pts[+e.dataset.a]-.5&&(e.dataset.b===undefined||len<pts[+e.dataset.b]-.5)));
+  travel(len,live);
+}
+// what a run leaves behind: a value a step kept back, and the values a step gathers until it hands them out together
+function leftovers(){
+  const pill=(t,c,x,y,cls,mark='')=>{const w=t.length*7.4+22+(mark?16:0);return`<g class="${cls}" transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="-12" width="${f(w)}" height="24" rx="12" fill="${sat(c)}" stroke="var(--ink)" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on(c)}">${esc(t)}${mark}</text></g>`};
+  const carried=j=>{let v=null;for(let k=0;k<=j;k++)if(way[k].v)v=way[k].v;return v};
+  let s='';
+  way.forEach((w,j)=>{if(!w.stays)return;const v=carried(j);if(!v||v[1]!=='thing')return;const[x,y]=P(w.a,w.r);
+    s+=`<g class="kept" data-a="${j}">${pill(v[0],v[2],x,y,'kpill',' ✕')}</g>`});
+  if(C.heap!==undefined)way.forEach((w,j)=>{if(!w.start||C.runs[w.ui].from!==C.heap)return;const v=carried(j-1);if(!v||v[1]!=='thing')return;
+    const b=way.findIndex((o,k)=>k>j&&o.i===C.heap&&o.d==='out'&&o.v),[x,y]=P(170,mid(C.heap));
+    s+=`<g class="heap" data-a="${j}"${b<0?'':` data-b="${b}"`}><text x="${f(x)}" y="${f(y-22)}" text-anchor="middle" font-size="12" font-weight="600" fill="${on(C.s[C.heap].k)}" stroke="${sat(C.s[C.heap].k)}" stroke-width="4" paint-order="stroke">gathered</text>${pill(v[0],v[2],x+5,y+5,'hback')}${pill(v[0],v[2],x,y,'hfront')}</g>`});
+  return s;
+}
+// what a ring says of itself: the head of its constructor and its doc comment
+function docOf(x,back){const d=back?x.bdoc:x.doc,box=$('doc');box.hidden=!d;if(!d)return;box.querySelector('code').textContent=d.sig;box.querySelector('p').textContent=d.txt}
+// why a ring no run reached stays pale, where a run says so
+const idleOf=i=>C.runs.map(u=>(u.idle||{})[i]).find(Boolean);
+const sayOf=w=>`<b>${C.s[w.i].n}</b> ${w.txt?esc(w.txt)+'.':'passes Yield on inwards.'}`;
+function mark(w){
+  $('disc').querySelectorAll('.ring').forEach(e=>e.classList.toggle('on',!!w&&+e.dataset.l===w.i&&(!w.i||e.dataset.d===(w.d==='pull'?'out':w.d))));
+  $('way').querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',!!w&&way[+e.dataset.i]===w));
+  $('code').querySelectorAll('.ln').forEach(e=>e.classList.toggle('on',!!w&&+e.dataset.l===w.i));
+}
+function list(){
+  const chip=(w,i)=>{const x=C.s[w.i],c=w.d==='rev'?'rev':x.k;return`<button type="button" data-i="${i}" class="chip act" style="--c:${sat(c)};--t:${on(c)}">${w.d==='rev'?x.back||x.n:x.n}</button>`};
+  $('way').innerHTML=legs.map((g,i)=>`<li><button type="button" class="leg" data-leg="${i}" aria-pressed="false"><b>${i+1}</b><span>${g.t}</span></button><div>${way.map((w,j)=>w.leg===i&&w.txt?chip(w,j):'').join('')}</div></li>`).join('');
+  const n=C.s.length;
+  $('say').innerHTML=legs.length?`<b>${esc(C.t)}:</b> ${n} ${n===1?'object':'objects'}, one inside the other. Out comes ${esc(C.end)}.`:`<b>Built:</b> ${n===1?'a seed':n+' objects, one inside the other'}. Nothing has run yet.`;
+  for(const k in CASES)$('c-'+k).setAttribute('aria-pressed',k===state.call);
+  document.querySelectorAll('.add').forEach(b=>b.disabled=OWN.length>8&&/craft|effect|trigger/.test(b.dataset.k));
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(only=-1){
+  const me=++run;$('doc').hidden=true;draw();list();code();mark();if(!legs.length)return;
+  const lo=only>0?ends[only-1]:0,hi=only<0?way.length-1:ends[only];
+  if(still.matches){focusLeg(only);if(only>=0)tellLeg(only);return}
+  place(pts[lo]);
+  for(let i=lo+1,cur=-1;i<=hi;i++){
+    const w=way[i];
+    if(w.leg!==cur){cur=w.leg;mark();focusLeg(cur);tellLeg(cur);await wait(i===lo+1?400:800);if(me!==run)return}
+    const a=pts[i-1],b=pts[i],ms=Math.max(160,Math.min(900,(b-a)*2.6)),t0=performance.now();
+    await new Promise(done=>{const step=now=>{if(me!==run)return done();const p=Math.min(1,(now-t0)/ms),e=p<.5?2*p*p:1-2*(1-p)**2;place(a+(b-a)*e,1);p<1?requestAnimationFrame(step):done()};requestAnimationFrame(step)});
+    if(me!==run)return;
+    await wait(Math.max(0,held-performance.now()));if(me!==run)return;
+    if(w.i!==undefined&&w.d!=='x')mark(w);
+    if(w.txt)$('say').innerHTML=sayOf(w);
+    await wait(w.txt?600:0);if(me!==run)return;
+  }
+  await wait(1100);if(me!==run)return;
+  mark();if(only<0){focusLeg(-1);list()}
+}
+function tellLeg(i){$('say').innerHTML=`<b>${i+1}</b> ${legs[i].t}`}
+function show(){run++;$('doc').hidden=true;draw();list();code()}
+function code(){
+  const ln=(s,x={},i='')=>`<span class="ln" data-l="${i}" style="--c:${x.k?sat(x.k):'transparent'}">${esc(s)}</span>`,tab=s=>'    '+s.replace(/^(\.AtLeast\(1,) (.*), (onShort.*)\)$/,'$1\n        $2,\n        $3\n    )');
+  $('code').innerHTML=C.s.map((x,i)=>ln(i?tab(x.c):x.c,x,i)+(x.after?ln(tab(x.after)):'')).join('')+(state.call==='own'&&!state.ran?'':ln('    .Yield();'));
+}
+for(const k in CASES){const c=CASES[k],b=document.createElement('button');b.type='button';b.className='call';b.id='c-'+k;b.innerHTML=`${esc(c.t)}<code>${esc(c.end)}</code>`;b.onclick=()=>{state.call=k;play()};$(c.side==='r'?'readcalls':'writecalls').append(b)}
+document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{const k=b.dataset.k,own=state.call==='own';
+  if(k==='yield'){if(own)state.ran=true;play();return}
+  if(k==='new'||!own)OWN.length=1;
+  state.call='own';state.ran=false;
+  if(k!=='new')OWN.push(st({craft:'Craft',effect:'Effect',trigger:'Trigger'}[k],k,{craft:'.Craft(new WithDetails())',effect:'.Effect(new InRepo(repo))',trigger:'.Trigger(new Published(bus))'}[k],k==='craft'?{v:'value '+(OWN.filter(x=>x.k==='craft').length+2)}:{}));
+  show()});
+$('disc').addEventListener('click',e=>{const t=e.target;if(t.dataset.l===undefined)return;const i=+t.dataset.l,d=t.dataset.d;run++;focusLeg(-1);place(total);
+  const w=way.find(w=>w.i===i&&w.d===d&&w.txt)||{i,d};mark(w);docOf(C.s[i],d==='rev');$('say').innerHTML=w.txt||d==='in'?sayOf(w):d==='rev'?`<b>${C.s[i].back||C.s[i].n}</b> ${C.s[i].back?'would take this back, should something fail later.':'has nothing to take back.'}`:`<b>${C.s[i].n}</b> ${idleOf(i)||'stays untouched here'}.`});
+$('way').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.leg){play(+b.dataset.leg).then(()=>{const x=$('way').querySelector(`[data-leg="${b.dataset.leg}"]`);if(x)x.focus({preventScroll:true})});return}const i=+b.dataset.i;run++;focusLeg(-1);place(pts[i]);mark(way[i]);docOf(C.s[way[i].i],way[i].d==='rev');$('say').innerHTML=sayOf(way[i])});
+
+/* ---------- every class as a foil ---------- */
+const FAM=[['Seed','seed','The start. Holds exactly one value.',['ISeed']],['Craft','craft','Turns the value into another.',['ICraft']],['Effect','effect','Acts in the world and passes the value on.',['IEffect']],['Trigger','trigger','Acts without the value.',['ITrigger']],['Flow','flow','None, one or many values. The chain runs for each.',['IFlow']],['Fact','fact','A statement about a value. Validated and Matching ask it.',['IFact'],'Effect'],['Reversal','rev','A section whose effects can be taken back. Finished, it is a craft.',['IReversible','IReversibleSeed'],'Craft']];
+const famOf={};FAM.forEach(x=>x[3].forEach(i=>famOf[i]=x[1]));
+const spec=n=>CLS.find(x=>x[0]===n);
+// a foil of n leaves, kind 0 solid, 1 envelope, 2 interface
+function foil(n,acts,c,rad0,cx,cy,kind,two){
+  const fill=i=>{const k=two?['rec','bra'][i]:c;return kind?`fill="none" stroke="${sat(k)}" stroke-width="${kind===2?3:2}"${kind===2?'':' stroke-dasharray="4 3"'}`:`fill="${acts[i]==='1'?sat(k):pale(k)}" stroke="var(--line)" stroke-width="1.2"`};
+  const r=rad0;let s='';
+  if(n===1)return`<circle cx="${cx}" cy="${cy}" r="${f(r)}" ${fill(0)}/>`;
+  if(n===2){const o=r*.13;return`<path d="M${f(cx)} ${f(cy-r+o)}a${f(r)} ${f(r)} 0 0 0 0 ${f(2*r)}z" ${fill(0)}/><path d="M${f(cx)} ${f(cy-r-o)}a${f(r)} ${f(r)} 0 0 1 0 ${f(2*r)}z" ${fill(1)}/>`}
+  const sn=Math.sin(Math.PI/n)*1.04,d=r/(1+sn),p=d*sn;
+  for(let i=0;i<n;i++){const a=rad(i*360/n);s+=`<circle cx="${f(cx+d*Math.sin(a))}" cy="${f(cy-d*Math.cos(a))}" r="${f(p)}" ${fill(i)}/>`}
+  return s;
+}
+const coreR=(n,r)=>n===1?r*.6:n===2?r*.52:n===3?r*.4:n===4?r*.44:r*.47;
+const SAYS={"ISeed":"The start of a chain. Holds exactly one value.","ICraft":"Turns one value into another.","IEffect":"Acts in the world, and the value stays.","ITrigger":"Acts without the value.","IFlow":"None, one or many values, one after another.","IFact":"A statement about a value that holds or does not.","IReversible":"A section whose effects can be taken back.","IReversibleSeed":"Such a section, right on a seed."};
+const TWO=i=>false;
+// what a form holds: where each inner form and each dot sits in it
+function inside(iface,params){
+  const n=IFS[iface].length,k=coreR(n,39),comp=[],vals=[];
+  params.forEach(p=>{const m=(p.match(/\bI[A-Z]\w+/g)||[]).filter(x=>IFS[x]);
+    if(m.length&&!/^Action/.test(p)){const many=/^params|^IEnumerable|\[\]|ReadOnlyCollection/.test(p),x=/^Func/.test(p)?m[m.length-1]:m[0];for(let i=0;i<(many?2:1);i++)comp.push({x,p,twin:i})}else vals.push({p})});
+  comp.sort((a,b)=>(b.x===iface)-(a.x===iface));
+  const m=comp.length;
+  comp.forEach((c,i)=>{c.q=k*.84;c.px=c.py=42;
+    if(m===2){c.q=k*.46;c.px+=(i?1:-1)*k*.46}
+    else if(m>2){c.q=k*(m>4?.3:.38);const a=rad(i*360/m);c.px+=k*.56*Math.sin(a);c.py-=k*.56*Math.cos(a)}});
+  vals.forEach((v,i)=>{const l=Math.min(5,vals.length),z=m?rad(180+(i-(l-1)/2)*16):rad(i*360/l),q=m?39*(n<3?.8:.86):l>1?k*.45:0;v.q=m?2.6:4;v.px=42+q*Math.sin(z);v.py=42-q*Math.cos(z)});
+  return{comp,vals:vals.slice(0,5),k,own:m};
+}
+function glyph(name,iface,acts,params,kind){
+  let s=foil(IFS[iface].length,acts,famOf[iface],39,42,42,kind,TWO(iface));
+  const z=kind===2?null:inside(iface,params);
+  if(!z||!z.comp.length&&!z.vals.length)return s;
+  s+=`<circle cx="42" cy="42" r="${f(z.k)}" fill="var(--bg)"/>`;
+  z.comp.forEach(c=>{const n=IFS[c.x].length;s+=foil(n,'1'.repeat(n),famOf[c.x],c.q,c.px,c.py,0,TWO(c.x))});
+  z.vals.forEach(v=>{s+=`<circle cx="${f(v.px)}" cy="${f(v.py)}" r="${v.q}" fill="var(--ink)"${z.own?' stroke="var(--bg)" stroke-width="1.2"':''}/>`});
+  return s;
+}
+const soft=s=>esc(s).replace(/([a-z])([A-Z])/g,'$1<wbr>$2');
+const svgOf=g=>`<svg viewBox="0 0 84 84" aria-hidden="true">${g}</svg>`;
+const fam=([n,c,t,is],d=0)=>{const k=FAM.filter(x=>x[4]===n);return`<div class="fam"${d?` style="--d:${d}"`:''}>${k.length?`<button type="button" class="fold" aria-expanded="false" data-of="${n}"><h3>${n}</h3><p>${t}</p><b>${k.map(x=>x[0]).join(', ')}</b></button>`:`<div><h3>${n}</h3><p>${t}</p></div>`}<div class="cells">${is.map(i=>
+  `<button type="button" class="cell if" data-n="${i}">${svgOf(glyph('',i,'',[],2))}<span>${soft(i)}</span></button>`+CLS.map((x,j)=>x[1]===i?`<button type="button" class="cell" data-n="${x[0]}">${svgOf(glyph(x[0],i,x[2],x[3],x[5]))}<span>${soft(x[0])}</span></button>`:'').join('')).join('')}</div></div>${k.length?`<div id="of-${n}" hidden>${k.map(x=>fam(x,d+1)).join('')}</div>`:''}`};
+$('fams').innerHTML=FAM.filter(x=>!x[4]).map(x=>fam(x)).join('');
+const cls=n=>{if(IFS[n])return svgOf(glyph('',n,'',[],2));const x=CLS.find(x=>x[0]===n);return svgOf(glyph(x[0],x[1],x[2],x[3],x[5]))};
+const unfold=(n,y)=>{$('of-'+n).hidden=!y;$('fams').querySelector(`[data-of="${n}"]`).setAttribute('aria-expanded',y)};
+$('fams').addEventListener('click',e=>{const o=e.target.closest('.fold');if(o)unfold(o.dataset.of,o.getAttribute('aria-expanded')!=='true')});
+/* ---------- a form looked at closely: what it works with stands at the end of a line, and can be looked at in turn ---------- */
+const takes=(p,i)=>new RegExp('\\b'+i+'\\b').test(p.join(' '));
+const cellOf=n=>`<button type="button" class="cell${IFS[n]?' if':''}" data-go="${n}">${cls(n)}<span>${soft(n)}</span></button>`;
+const group=(t,ns)=>ns.length?`<h3>${t}</h3><div class="cells">${ns.map(cellOf).join('')}</div>`:'';
+let trail=[],wires=[],home=null,leaving=false;
+// the form flies between its place on the page and the large view; back runs the same way in reverse
+function fly(r,all,back,fade){
+  const dlg=$('lens'),big=$('lbig'),o={duration:back?650:800,direction:back?'reverse':'normal',fill:back?'forwards':'none'};
+  dlg.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const now=big.getBoundingClientRect(),late=[{opacity:0},{opacity:0,offset:.6},{opacity:1}],soon=[{opacity:0},{opacity:1,offset:.6},{opacity:1}],as=['lwires','lsats'].map(i=>$(i).animate(late,o));
+  if(r&&r.width&&now.width)as.push(big.animate([{transform:`translate(${r.left-now.left}px,${r.top-now.top}px) scale(${r.width/now.width})`,opacity:fade?0:1,easing:'cubic-bezier(.3,0,.1,1)'},{transform:'none',opacity:1,offset:.6},{transform:'none',opacity:1}],o));
+  else if(all)as.push(big.animate(soon,o));
+  if(all)as.push(dlg.animate([{backgroundColor:'transparent'},{backgroundColor:'var(--bg)',offset:.6},{backgroundColor:'var(--bg)'}],o),...[...dlg.querySelectorAll('.lbar,.lhead,#lmore,#lcode')].map(e=>e.animate(late,o)));
+  return Promise.all(as.map(a=>a.finished)).catch(()=>{});
+}
+function bare(){if(home)home.el.style.visibility=''}
+function shut(){
+  const dlg=$('lens');if(leaving||!dlg.open)return;
+  if(still.matches){dlg.close();return}
+  leaving=true;
+  const back=home&&home.el.isConnected,same=back&&home.n===$('ln').textContent;
+  if(!same)bare();
+  fly(back?home.el.getBoundingClientRect():null,true,true,!same).then(()=>{bare();dlg.close()});
+}
+// the methods, each written on its leaf
+function leaves(i,acts,dots){
+  const ms=IFS[i],n=ms.length;
+  return ms.map((m,j)=>{const a=rad(n===2?(j?90:270):n===1?(dots?0:180):j*360/n),d=n===1?31:n===2?30:dots&&Math.abs(Math.cos(a)+1)<.2?26:30.5,act=acts[j]==='1';
+    return`<text x="${f(42+d*Math.sin(a))}" y="${f(42-d*Math.cos(a)+.9)}" text-anchor="middle" data-b="${acts?(act?sat:pale)(TWO(i)?['rec','bra'][j]:famOf[i]):'var(--bg)'}" fill="${act?on(TWO(i)?['rec','bra'][j]:famOf[i]):'var(--ink)'}" style="--k:${f(Math.min(1,10/call(i,m).length))}">${esc(call(i,m))}</text>`}).join('');
+}
+function detail(n,from,keep){
+  const x=IFS[n]?null:spec(n),i=x?x[1]:n,z=x?inside(i,x[3]):{comp:[],vals:[]},was=from&&from.getBoundingClientRect(),dlg=$('lens');
+  document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));
+  const cell=document.querySelector(`#fams .cell[data-n="${n}"]`);
+  if(cell){cell.classList.add('on');const u=cell.closest('[id^="of-"]');if(u)unfold(u.id.slice(3),true)}
+  const fresh=!dlg.open;
+  if(fresh){trail=[];home=from?{el:from,n}:null;dlg.showModal()}
+  if(!keep)trail=[...trail.filter(t=>t!==n),n].slice(-8);
+  $('lcrumb').innerHTML=trail.map(t=>`<button type="button" data-go="${t}"${t===n?' aria-current="true"':''}>${t}</button>`).join('<span aria-hidden="true">›</span>');
+  $('lbig').innerHTML=(x?glyph(x[0],i,x[2],x[3],x[5]):glyph('',n,'',[],2))+leaves(i,x?x[2]:'',z.vals.length&&z.own);
+  $('ln').textContent=n;
+  $('lcode').firstChild.textContent=CODE[n]||'';$('lcode').hidden=!CODE[n];
+  $('ld').innerHTML=x?`<button type="button" class="as" data-go="${i}">${i}</button> ${esc(SAYS[i])}`:esc(SAYS[n]);
+  $('le').textContent=x?x[4]:'';
+  // one line each: the inner forms first, then the dots
+  const sats=[...z.comp.filter(c=>!c.twin),...z.vals].sort((a,b)=>a.py-b.py||b.px-a.px),name=p=>p.replace(/ =.*/,'').split(' ').pop(),type=p=>p.replace(/ =.*/,'').replace(/ \w+$/,'');
+  $('lsats').innerHTML=sats.length?`<h3>Works with</h3>`+sats.map((s,j)=>s.x?`<button type="button" class="sat" data-go="${s.x}" data-j="${j}">${svgOf(foil(IFS[s.x].length,'1'.repeat(IFS[s.x].length),famOf[s.x],39,42,42,0,TWO(s.x)))}<span><b>${s.x}</b><code>${esc(name(s.p))}</code>${esc(SAYS[s.x])}</span></button>`
+    :`<div class="sat" data-j="${j}">${svgOf('<circle cx="42" cy="42" r="15" fill="var(--ink)"/>')}<span><b>${esc(name(s.p))}</b><code>${esc(type(s.p))}</code>${/^(Func|Action)\b/.test(s.p)?'A function.':'A value.'}</span></div>`).join(''):x?'<p>Works entirely on its own.</p>':'';
+  $('lmore').innerHTML=(x?'':group('These classes fill the shape',CLS.filter(c=>c[1]===n).map(c=>c[0])))+group(x?`Sits as ${i} in`:'Sits in',CLS.filter(c=>c[0]!==n&&takes(c[3],i)).map(c=>c[0]));
+  wires=sats.map(s=>[s.px,s.py]);
+  dlg.scrollTop=0;wire();
+  if(!still.matches){if(fresh&&home)home.el.style.visibility='hidden';fly(was,fresh)}
+}
+function wire(){
+  const o=$('lin').getBoundingClientRect(),g=$('lfig').getBoundingClientRect(),bw=$('lbig').clientWidth,b={left:g.left+(g.width-bw)/2,top:g.top,width:bw,height:bw,right:g.left+(g.width+bw)/2},below=$('lsats').getBoundingClientRect().left<b.right-20;
+  $('lwires').innerHTML=wires.map(([x,y],j)=>{const e=$('lsats').querySelector(`[data-j="${j}"] svg`);if(!e)return'';
+    const r=e.getBoundingClientRect(),x0=b.left-o.left+x/84*b.width,y0=b.top-o.top+y/84*b.height,x1=r.left-o.left+r.width*(below?.06:.02),y1=r.top-o.top+r.height/2,q=($('lcode').hidden?$('lsats'):$('lcode')).getBoundingClientRect().top-o.top-6,lane=6+(wires.length-1-j)*5;
+    const d=below?`M${f(x0)} ${f(y0)}C${f(x0)} ${f(q-10)} ${f(lane)} ${f(q-50)} ${f(lane)} ${f(q)}V${f(y1-14)}Q${f(lane)} ${f(y1)} ${f(lane+14)} ${f(y1)}H${f(x1)}`:`M${f(x0)} ${f(y0)}C${f((x0+x1)/2)} ${f(y0)} ${f((x0+x1)/2)} ${f(y1)} ${f(x1)} ${f(y1)}`;
+    return`<path class="halo" d="${d}"/><path d="${d}"/><circle cx="${f(x0)}" cy="${f(y0)}" r="5.5"/>`}).join('')
+    // the method names stay readable where a line crosses their leaf
+    +[...$('lbig').querySelectorAll('text')].map(t=>{const k=b.width/84,z=parseFloat(getComputedStyle(t).fontSize)*k;
+      return`<text class="lab" x="${f(b.left-o.left+t.getAttribute('x')*k)}" y="${f(b.top-o.top+t.getAttribute('y')*k)}" text-anchor="middle" font-size="${f(z)}" fill="${t.getAttribute('fill')}" stroke="${t.dataset.b}">${esc(t.textContent)}</text>`}).join('');
+}
+$('fams').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)detail(b.dataset.n,b.firstElementChild)});
+$('lens').addEventListener('click',e=>{if(leaving)return;const b=e.target.closest('[data-go]');if(!b){if(!e.target.closest('button,p,h2,h3,span,b,#lbig *')&&getSelection().isCollapsed)shut();return}const n=b.dataset.go,c=b.closest('.crumb');if(c)trail=trail.slice(0,trail.indexOf(n)+1);detail(n,c?null:b.querySelector('svg'),!!c)});
+$('lx').onclick=shut;
+$('lens').addEventListener('cancel',e=>{e.preventDefault();shut()});
+$('lens').addEventListener('close',()=>{leaving=false;bare();$('lens').getAnimations({subtree:true}).forEach(a=>a.cancel())});
+new ResizeObserver(wire).observe($('lin'));
+$('lens').addEventListener('scroll',wire,{passive:true});
+
+$('rules').innerHTML=[['SeedLink','<b>One leaf, one method.</b> A seed has four: Yield, Trigger, Effect and Craft.'],['Validated','<b>Full colour is its own, pale comes from the envelope.</b> Validated brings only Act.'],['TriggerLink','<b>The core is the constructor.</b> TriggerLink is made of two triggers.'],['IFlow','<b>An outline is an interface.</b> Its classes fill it.'],['CraftBranch','<b>A dot is a value or a function.</b> CraftBranch knows a condition and two crafts.'],['Effected','<b>Two colours are two kinds.</b> Effected is a craft in which an effect runs first.']].map(([n,t])=>`<div>${cls(n)}<p>${t}</p></div>`).join('');
+show();
+const ro=new ResizeObserver(()=>{if($('disc').clientWidth!==W||$('disc').clientHeight!==H)show()});ro.observe($('disc'));
+}</script></body></html>

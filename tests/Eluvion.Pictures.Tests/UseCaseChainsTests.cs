@@ -1,0 +1,52 @@
+using Eluvion.Pictures.Tool;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Xunit;
+
+namespace Eluvion.Pictures.Tests;
+
+public sealed class UseCaseChainsTests
+{
+    private const string USE_CASE = """
+        /// <summary>A post taken from the given body and stored.</summary>
+        public sealed class PostCreation(string body, Store repo) : SeedEnvelope<Post>(
+            new SeedFromJson<Command>(body)
+                .Craft(new AsPost())
+                .Effect(new InRepo<Post>(repo), new OutOfRepo(repo))
+                .Trigger(new Published(bus))
+        );
+        /// <summary>An effect that adds the post it is given to the given repo.</summary>
+        public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });
+        """;
+
+    [Fact]
+    public void ReadsTheRingsOfAUseCase()
+        => Assert.Equal(
+            ["SeedFromJson", "AsPost", "InRepo", "Published"],
+            Chain()["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+        );
+
+    [Fact]
+    public void ReadsTheReversalOfAnEffect()
+        => Assert.Equal("OutOfRepo", (string?)Chain()["s"]![2]!["back"]);
+
+    [Fact]
+    public void DescribesARingByItsDocComment()
+        => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
+
+    [Fact]
+    public void ReadsAUseCaseThatAwaitsItsChain()
+        => Assert.Equal(
+            ["id", "Loaded"],
+            new UseCaseChains(
+                [CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")],
+                new Docs([])
+            ).All()["Reading"]["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+        );
+
+    private static System.Text.Json.Nodes.JsonObject Chain()
+    {
+        SyntaxTree[] trees = [CSharpSyntaxTree.ParseText(USE_CASE)];
+        return new UseCaseChains(trees, new Docs(trees)).All()["PostCreation"];
+    }
+}
