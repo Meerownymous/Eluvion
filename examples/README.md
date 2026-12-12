@@ -14,7 +14,9 @@ them.
 - `Apia.Steps/` holds the Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`,
   `InBranch`, `CommittedChanges`, `CommittedFirst`, `Answers`, `Projected`, `Listed`.
 - `Timelines.Tests/` runs the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process
-  for the tests alone.
+  for the tests alone. A test plants what it starts from with Apia's seeding, copied into `Apia.StandIn/Seeding`:
+  a `Seed` of an entity with what belongs to it, and a `Scenario` of several, as in
+  `new Seed<Timeline>(travel, new BelongingPost("Coast", new BelongingTags("sea"))).Plant(memory)`.
 
 A writing use case reads the same way throughout:
 
@@ -40,8 +42,9 @@ Apia's own version scoped every use case to the person who wished it, through a 
 backend's work and lies outside the interfaces copied here, so the wishes still carry the owner but nothing narrows
 the memory by it.
 
-A photo post holds any number of photos. Each sits at a position in its post, and its id comes from the post and the
-position, so it is read and deleted by id: Apia reads no blob by a condition. The post keeps how many it holds.
+A photo post holds any number of photos. Each picture is kept as a blob under an id of its own, and beside it a
+`PostPhoto` names the post it belongs to and its position there. A post's photos are found through those: Apia reads
+a blob by its id alone, never by a condition.
 
 ## SocialNetwork
 

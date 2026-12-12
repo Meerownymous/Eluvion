@@ -1,3 +1,5 @@
+using Timelines.Tests.Scenarios;
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
@@ -14,12 +16,12 @@ public sealed class PostsByTimelineTests
     public async Task ListsThePostsNewestFirstWithTheirLabels()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var arrived = new Post(Guid.NewGuid(), travel.TimelineId, travel.OwnerId, PostKind.Text, "Arrived", Noon.On(1));
-        var left = new Post(Guid.NewGuid(), travel.TimelineId, travel.OwnerId, PostKind.Text, "Left", Noon.On(5));
-        var memory = await (await (await new StandInMemory(TimelinesIds.Of).With(travel)).With(arrived, left)).With(
-            new Tag(Guid.NewGuid(), arrived.PostId, travel.OwnerId, "vienna"),
-            new Tag(Guid.NewGuid(), arrived.PostId, travel.OwnerId, "austria")
-        );
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(Noon.On(1), "Arrived", new BelongingTags("vienna", "austria")),
+            new BelongingPost(Noon.On(5), "Left")
+        ).Plant(memory);
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],
             (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall()).Yield()).AsT0

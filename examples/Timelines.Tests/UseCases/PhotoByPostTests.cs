@@ -1,3 +1,6 @@
+using Timelines.UseCases.Timelines;
+using Timelines.Tests.Scenarios;
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Photos.ByPost;
@@ -13,9 +16,12 @@ public sealed class PhotoByPostTests
     [Fact]
     public async Task IsNoSuchPhotoForAPostWithoutOne()
     {
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived", Noon.On(1));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
         Assert.True(
-            (await new PhotoByPost(new(post.OwnerId, post.PostId, 0), (await new StandInMemory(TimelinesIds.Of).With(post)).Recall()).Yield()).IsT1
+            (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall()).Yield()).IsT1
         );
     }
 
@@ -28,10 +34,12 @@ public sealed class PhotoByPostTests
     [Fact]
     public async Task IsNoSuchPhotoBeyondTheLastOne()
     {
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), PostKind.Photo, "Sunset", Noon.On(1), 1);
-        var memory = await (await new StandInMemory(TimelinesIds.Of).With(post)).With(new AsBlob<Photo>(new Photo(post.PostId, 0, "image/jpeg"), new PictureOf("sunset")));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Sunset", new BelongingPhoto(Guid.NewGuid(), 0, "sunset"))).Plant(memory);
         Assert.True(
-            (await new PhotoByPost(new(post.OwnerId, post.PostId, 1), memory.Recall()).Yield()).IsT1
+            (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall()).Yield()).IsT1
         );
     }
 }

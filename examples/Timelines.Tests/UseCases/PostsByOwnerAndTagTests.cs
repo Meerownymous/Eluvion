@@ -1,3 +1,6 @@
+using Timelines.UseCases.Timelines;
+using Timelines.Tests.Scenarios;
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
@@ -13,14 +16,18 @@ public sealed class PostsByOwnerAndTagTests
     public async Task FindsTheTaggedPostsAcrossTimelines()
     {
         var owner = Guid.NewGuid();
-        var vienna = new Post(Guid.NewGuid(), Guid.NewGuid(), owner, PostKind.Place, "Vienna", Noon.On(1));
-        var schnitzel = new Post(Guid.NewGuid(), Guid.NewGuid(), owner, PostKind.Text, "Schnitzel", Noon.On(2));
-        var garden = new Post(Guid.NewGuid(), Guid.NewGuid(), owner, PostKind.Text, "Garden", Noon.On(3));
-        var memory = await (await new StandInMemory(TimelinesIds.Of).With(vienna, schnitzel, garden)).With(
-            new Tag(Guid.NewGuid(), vienna.PostId, owner, "austria"),
-            new Tag(Guid.NewGuid(), schnitzel.PostId, owner, "austria"),
-            new Tag(Guid.NewGuid(), garden.PostId, owner, "home")
-        );
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Scenario(
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), owner, "Travel"),
+                new BelongingPost(Noon.On(1), "Vienna", new BelongingTags("austria"))
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), owner, "Recipes"),
+                new BelongingPost(Noon.On(2), "Schnitzel", new BelongingTags("austria")),
+                new BelongingPost(Noon.On(3), "Garden", new BelongingTags("home"))
+            )
+        ).Plant(memory);
         Assert.Equal(
             ["Schnitzel", "Vienna"],
             (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall()).Yield()).Select(listed => listed.Post.Content)

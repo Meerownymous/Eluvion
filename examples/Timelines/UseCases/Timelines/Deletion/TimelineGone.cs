@@ -4,6 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Eluvion.Effect;
 using Timelines.UseCases.Photos;
+using Timelines.UseCases.Photos.SharedQueries;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
@@ -17,27 +18,29 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
     await branch.Delete<Timeline>(gone.Id);
     await PostsGone(
         branch,
-        await Posts(branch.Recall(), gone.Id)
+        await PostIds(branch.Recall(), gone.Id)
     );
 })
 {
-    /// <summary>Every post in the timeline, gathered before anything is deleted.</summary>
-    private static async Task<IReadOnlyList<Post>> Posts(IRecall recall, Guid timelineId) => await
+    /// <summary>The id of every post in the timeline, gathered before anything is deleted.</summary>
+    private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
         )
+            .Select(post => post.PostId)
             .ToListAsync();
 
-    /// <summary>Deletes each of the posts with its photos, then every tag on any of them.</summary>
-    private static async Task PostsGone(IBranch branch, IReadOnlyList<Post> posts)
+    /// <summary>Deletes each of the posts, then every tag and every photo of any of them.</summary>
+    private static async Task PostsGone(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
-        foreach (var post in posts)
-        {
-            await branch.Delete<Post>(post.PostId);
-            foreach (var position in Enumerable.Range(0, post.Photos))
-                await branch.Delete<AsBlob<Photo>>(new PhotoPlaceIdentity().Of(new PhotoPlace(post.PostId, position)));
-        }
-        await foreach (var tag in branch.Aggregate(new TagsByPostsQuery(posts.Select(post => post.PostId).ToList())))
+        foreach (var postId in postIds)
+            await branch.Delete<Post>(postId);
+        await foreach (var tag in branch.Aggregate(new TagsByPostsQuery(postIds)))
             await branch.Delete<Tag>(tag.TagId);
+        await foreach (var photo in branch.Aggregate(new PostPhotosByPostsQuery(postIds)))
+        {
+            await branch.Delete<PostPhoto>(photo.PhotoId);
+            await branch.Delete<AsBlob<Photo>>(photo.PhotoId);
+        }
     }
 }

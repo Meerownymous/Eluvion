@@ -1,5 +1,7 @@
 using Apia;
 using Apia.StandIn;
+using Apia.Test.Shared.Seeding;
+using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
 using SocialNetwork.Discussion.UseCases.Comments;
@@ -19,12 +21,11 @@ public sealed class CommentsByPostTests
     public async Task ListsTheCommentsOnThePostOldestFirst()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
-        await memory.With(
-            new Comment(Guid.NewGuid(), postId, Guid.NewGuid(), "later", Noon.On(3)),
-            new Comment(Guid.NewGuid(), postId, Guid.NewGuid(), "sooner", Noon.On(2)),
-            new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "elsewhere", Noon.On(2))
-        );
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(
+            new GreetingPost(postId, new BelongingComment("later", Noon.On(3)), new BelongingComment("sooner", Noon.On(2))),
+            new GreetingPost(Guid.NewGuid(), new BelongingComment("elsewhere", Noon.On(2)))
+        ).Plant(memory);
         Assert.Equal(
             ["sooner", "later"],
             (await new CommentsByPost(new(postId), memory.Recall()).Yield()).AsT0.Select(comment => comment.Text)
@@ -42,11 +43,11 @@ public sealed class LikeCountByPostTests
     public async Task CountsTheLikesOfThePost()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(
-            new Like(Guid.NewGuid(), Guid.NewGuid(), postId),
-            new Like(Guid.NewGuid(), Guid.NewGuid(), postId),
-            new Like(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid())
-        );
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(
+            new GreetingPost(postId, new BelongingLikes(2)),
+            new GreetingPost(Guid.NewGuid(), new BelongingLikes(1))
+        ).Plant(memory);
         Assert.Equal(2, await new LikeCountByPost(new(postId), memory.Recall()).Yield());
     }
 }
@@ -57,11 +58,12 @@ public sealed class FollowerCountByMemberTests
     public async Task CountsEveryFollowerOfTheMember()
     {
         var ada = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(
-            new Follow(Guid.NewGuid(), Guid.NewGuid(), ada),
-            new Follow(Guid.NewGuid(), Guid.NewGuid(), ada),
-            new Follow(Guid.NewGuid(), ada, Guid.NewGuid())
-        );
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(
+            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, Guid.NewGuid()))
+        ).Plant(memory);
         Assert.Equal(2, await new FollowerCountByMember(new(ada), memory.Recall()).Yield());
     }
 }
@@ -74,14 +76,13 @@ public sealed class FeedByMemberTests
         var reader = Guid.NewGuid();
         var ada = Guid.NewGuid();
         var grace = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(
-            new Follow(Guid.NewGuid(), reader, ada),
-            new Follow(Guid.NewGuid(), reader, grace)
-        );
-        await memory.With(
-            new Post(Guid.NewGuid(), ada, "ada's", Noon.On(2)),
-            new Post(Guid.NewGuid(), grace, "grace's", Noon.On(3))
-        );
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(
+            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, grace)),
+            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", Noon.On(2))),
+            new Seed<Post>(new Post(Guid.NewGuid(), grace, "grace's", Noon.On(3)))
+        ).Plant(memory);
         Assert.Equal(
             ["grace's", "ada's"],
             (await new FeedByMember(new(reader), memory.Recall()).Yield()).Select(post => post.Text)
@@ -92,7 +93,8 @@ public sealed class FeedByMemberTests
     public async Task LeavesOutThePostsOfEveryoneElse()
     {
         var reader = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(new Post(Guid.NewGuid(), Guid.NewGuid(), "other's", Noon.On(2)));
+var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "other's", Noon.On(2))).Plant(memory);
         Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Yield());
     }
 
@@ -101,8 +103,11 @@ public sealed class FeedByMemberTests
     {
         var reader = Guid.NewGuid();
         var ada = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(new Follow(Guid.NewGuid(), ada, reader));
-        await memory.With(new Post(Guid.NewGuid(), ada, "ada's", Noon.On(2)));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(
+            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
+            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", Noon.On(2)))
+        ).Plant(memory);
         Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Yield());
     }
 }

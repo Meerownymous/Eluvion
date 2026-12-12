@@ -1,3 +1,4 @@
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
@@ -14,7 +15,8 @@ public sealed class TimelinePostingTests
     public async Task RemembersAPlace()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = await new StandInMemory(TimelinesIds.Of).With(travel);
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
         await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"), memory.Branches().Branch(), () => Noon.On(1)).Yield();
         Assert.Equal(
             ["Café Central, Vienna"],
@@ -26,9 +28,11 @@ public sealed class TimelinePostingTests
     public async Task KeepsTheMomentOfPosting()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
         Assert.Equal(
             Noon.On(3),
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), (await new StandInMemory(TimelinesIds.Of).With(travel)).Branches().Branch(), () => Noon.On(3)).Yield()).AsT0.PostedAt
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), memory.Branches().Branch(), () => Noon.On(3)).Yield()).AsT0.PostedAt
         );
     }
 
@@ -42,8 +46,10 @@ public sealed class TimelinePostingTests
     public async Task IsUnacceptableForALinkThatIsNoWebAddress()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), (await new StandInMemory(TimelinesIds.Of).With(travel)).Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), memory.Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
         );
     }
 
@@ -51,8 +57,10 @@ public sealed class TimelinePostingTests
     public async Task IsUnacceptableForAPhotoWithoutItsPicture()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), (await new StandInMemory(TimelinesIds.Of).With(travel)).Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), memory.Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
         );
     }
 
@@ -66,8 +74,10 @@ public sealed class TimelinePostingTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), new StaleBranches((await new StandInMemory(TimelinesIds.Of).With(travel)).Branches()).Branch(), () => Noon.On(1)).Yield()).IsT3
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), new StaleBranches(memory.Branches()).Branch(), () => Noon.On(1)).Yield()).IsT3
         );
     }
 }

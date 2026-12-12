@@ -1,5 +1,7 @@
 using Apia;
 using Apia.StandIn;
+using Apia.Test.Shared.Seeding;
+using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
 using SocialNetwork.Membership.UseCases.Members;
@@ -15,7 +17,8 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var follower = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         await new FollowCreation(new(follower, ada.MemberId), memory.Branches().Branch()).Yield();
         Assert.Equal(
             [(follower, ada.MemberId)],
@@ -28,7 +31,8 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada, grace);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(new Seed<Member>(ada), new Seed<Member>(grace)).Plant(memory);
         await new FollowCreation(new(grace.MemberId, ada.MemberId), memory.Branches().Branch()).Yield();
         Assert.True((await new FollowCreation(new(ada.MemberId, grace.MemberId), memory.Branches().Branch()).Yield()).IsT0);
     }
@@ -51,7 +55,8 @@ public sealed class FollowCreationTests
     public async Task IsUnacceptableWhenMembersFollowThemselves()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         Assert.True((await new FollowCreation(new(ada.MemberId, ada.MemberId), memory.Branches().Branch()).Yield()).IsT2);
     }
 
@@ -59,7 +64,8 @@ public sealed class FollowCreationTests
     public async Task LeavesNoFollowWhenMembersFollowThemselves()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         await new FollowCreation(new(ada.MemberId, ada.MemberId), memory.Branches().Branch()).Yield();
         Assert.Empty(await memory.All<Follow>().ToListAsync());
     }
@@ -68,7 +74,8 @@ public sealed class FollowCreationTests
     public async Task AnswersAlreadyFollowedWhenTheMemberFollowsAgain()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
         await new FollowCreation(wish, memory.Branches().Branch()).Yield();
         Assert.True((await new FollowCreation(wish, memory.Branches().Branch()).Yield()).IsT3);
@@ -78,7 +85,8 @@ public sealed class FollowCreationTests
     public async Task KeepsOneFollowWhenTheMemberFollowsAgain()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
         await new FollowCreation(wish, memory.Branches().Branch()).Yield();
         await new FollowCreation(wish, memory.Branches().Branch()).Yield();
@@ -89,7 +97,8 @@ public sealed class FollowCreationTests
     public async Task AnswersAlreadyFollowedWhereAnotherRunCommittedTheFollowFirst()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(ada);
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Seed<Member>(ada).Plant(memory);
         Assert.True(
             (await new FollowCreation(new(Guid.NewGuid(), ada.MemberId), new StaleBranches(memory.Branches()).Branch()).Yield()).IsT3
         );

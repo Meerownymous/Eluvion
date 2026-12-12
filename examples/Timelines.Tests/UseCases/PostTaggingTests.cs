@@ -1,3 +1,6 @@
+using Timelines.UseCases.Timelines;
+using Timelines.Tests.Scenarios;
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
@@ -13,19 +16,24 @@ public sealed class PostTaggingTests
     [Fact]
     public async Task KeepsTheSameLabelOnTheSamePostAsOneTag()
     {
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived", Noon.On(1));
-        var memory = await new StandInMemory(TimelinesIds.Of).With(post);
-        await new PostTagging(new(post.OwnerId, post.PostId, "travel"), memory.Branches().Branch()).Yield();
-        await new PostTagging(new(post.OwnerId, post.PostId, "travel"), memory.Branches().Branch()).Yield();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
+        await new PostTagging(new(travel.OwnerId, postId, "travel"), memory.Branches().Branch()).Yield();
+        await new PostTagging(new(travel.OwnerId, postId, "travel"), memory.Branches().Branch()).Yield();
         Assert.Single(await memory.All<Tag>().ToListAsync());
     }
 
     [Fact]
     public async Task IsUnacceptableWithoutALabel()
     {
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived", Noon.On(1));
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
         Assert.True(
-            (await new PostTagging(new(post.OwnerId, post.PostId, " "), (await new StandInMemory(TimelinesIds.Of).With(post)).Branches().Branch()).Yield()).IsT2
+            (await new PostTagging(new(travel.OwnerId, postId, " "), memory.Branches().Branch()).Yield()).IsT2
         );
     }
 

@@ -22,16 +22,6 @@ public sealed class StandInMemory(Func<object, Guid> idOf) : IMemory
     public IRecall Recall() => new StandInRecall(() => kept.Entries());
 
     public IBranches Branches() => new StandInBranches(kept);
-
-    /// <summary>The memory with the given entities committed.</summary>
-    public async Task<StandInMemory> With<T>(params T[] entities)
-    {
-        var branch = Branches().Branch();
-        foreach (var entity in entities)
-            await branch.Save(entity);
-        await branch.Commit();
-        return this;
-    }
 }
 
 /// <summary>Every entity committed so far, by its type and id.</summary>

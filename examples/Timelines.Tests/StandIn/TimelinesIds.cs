@@ -16,6 +16,7 @@ public static class TimelinesIds
             Post post => new PostIdentity().Of(post),
             Tag tag => new TagIdentity().Of(tag),
             AsBlob<Photo> photo => new PhotoIdentity().Of(photo.Details()),
+            PostPhoto photo => new PostPhotoIdentity().Of(photo),
             _ => throw new InvalidOperationException($"No identity for {entity.GetType().Name}.")
         };
 }

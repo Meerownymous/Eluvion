@@ -1,5 +1,7 @@
 using Apia;
 using Apia.StandIn;
+using Apia.Test.Shared.Seeding;
+using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
 using SocialNetwork.Discussion.UseCases.Likes;
@@ -14,7 +16,8 @@ public sealed class PostLikingTests
     {
         var postId = Guid.NewGuid();
         var member = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         await new PostLiking(new(member, postId), memory.Branches().Branch()).Yield();
         Assert.Equal(
             [(member, postId)],
@@ -26,7 +29,8 @@ public sealed class PostLikingTests
     public async Task AnswersAlreadyLikedWhenTheMemberLikesThePostAgain()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await new PostLiking(wish, memory.Branches().Branch()).Yield();
         Assert.True((await new PostLiking(wish, memory.Branches().Branch()).Yield()).IsT2);
@@ -36,7 +40,8 @@ public sealed class PostLikingTests
     public async Task KeepsOneLikeWhenTheMemberLikesThePostAgain()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await new PostLiking(wish, memory.Branches().Branch()).Yield();
         await new PostLiking(wish, memory.Branches().Branch()).Yield();
@@ -49,7 +54,8 @@ public sealed class PostLikingTests
         var first = Guid.NewGuid();
         var second = Guid.NewGuid();
         var member = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(first), Greeting.Post(second));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new Scenario(new GreetingPost(first), new GreetingPost(second)).Plant(memory);
         await new PostLiking(new(member, first), memory.Branches().Branch()).Yield();
         Assert.True((await new PostLiking(new(member, second), memory.Branches().Branch()).Yield()).IsT0);
     }
@@ -72,7 +78,8 @@ public sealed class PostLikingTests
     public async Task AnswersAlreadyLikedWhereAnotherRunCommittedTheLikeFirst()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         Assert.True(
             (await new PostLiking(new(Guid.NewGuid(), postId), new StaleBranches(memory.Branches()).Branch()).Yield()).IsT2
         );

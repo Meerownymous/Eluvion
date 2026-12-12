@@ -16,7 +16,7 @@ public sealed class TimelinePhotoPosting(
     TimelinePhotoPosting.Wish wish, IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
 )
     : SeedEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        new WishedPhotoPost(wish, now, pictures.Count)
+        new WishedPhotoPost(wish, now)
             .VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new NoPicture(pictures),

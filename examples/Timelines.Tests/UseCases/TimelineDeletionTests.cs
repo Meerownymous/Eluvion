@@ -1,3 +1,5 @@
+using Timelines.Tests.Scenarios;
+using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Apia;
 using Apia.Memory.Blobs;
@@ -17,20 +19,28 @@ public sealed class TimelineDeletionTests
     public async Task ForgetsThePostsTagsAndPhotosWithTheTimeline()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var post = new Post(Guid.NewGuid(), travel.TimelineId, travel.OwnerId, PostKind.Photo, "Coast", Noon.On(1), 2);
-        var memory = await (await (await (await new StandInMemory(TimelinesIds.Of).With(travel)).With(post)).With(new Tag(Guid.NewGuid(), post.PostId, travel.OwnerId, "sea"))).With(
-            new AsBlob<Photo>(new Photo(post.PostId, 0, "image/jpeg"), new PictureOf("sunset")),
-            new AsBlob<Photo>(new Photo(post.PostId, 1, "image/jpeg"), new PictureOf("beach"))
-        );
+        var sunset = Guid.NewGuid();
+        var beach = Guid.NewGuid();
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(
+                "Coast",
+                new BelongingTags("sea"),
+                new BelongingPhoto(sunset, 0, "sunset"),
+                new BelongingPhoto(beach, 1, "beach")
+            )
+        ).Plant(memory);
         await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
         Assert.Equal(
-            (0, 0, 0, 0),
+            (0, 0, 0, 0, 0),
             (
                 await memory.All<Timeline>().CountAsync(),
                 await memory.All<Post>().CountAsync(),
                 await memory.All<Tag>().CountAsync(),
-                (await memory.Entity<AsBlob<Photo>>(PhotoAt.Id(post.PostId, 0))).Match(_ => 1, _ => 0)
-                    + (await memory.Entity<AsBlob<Photo>>(PhotoAt.Id(post.PostId, 1))).Match(_ => 1, _ => 0)
+                await memory.All<PostPhoto>().CountAsync(),
+                (await memory.Entity<AsBlob<Photo>>(sunset)).Match(_ => 1, _ => 0)
+                    + (await memory.Entity<AsBlob<Photo>>(beach)).Match(_ => 1, _ => 0)
             )
         );
     }
@@ -39,11 +49,11 @@ public sealed class TimelineDeletionTests
     public async Task KeepsThePostsOfOtherTimelines()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var recipes = new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes");
-        var memory = await (await new StandInMemory(TimelinesIds.Of).With(travel, recipes)).With(
-            new Post(Guid.NewGuid(), travel.TimelineId, travel.OwnerId, PostKind.Text, "Arrived", Noon.On(1)),
-            new Post(Guid.NewGuid(), recipes.TimelineId, travel.OwnerId, PostKind.Text, "Two eggs", Noon.On(1))
-        );
+        var memory = new StandInMemory(TimelinesIds.Of);
+        await new Scenario(
+            new Seed<Timeline>(travel, new BelongingPost("Arrived")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
+        ).Plant(memory);
         await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
         Assert.Equal(["Two eggs"], await memory.All<Post>().Select(post => post.Content).ToListAsync());
     }

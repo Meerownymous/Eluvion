@@ -1,5 +1,7 @@
 using Apia;
 using Apia.StandIn;
+using Apia.Test.Shared.Seeding;
+using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
 using SocialNetwork.Discussion.UseCases.Comments;
@@ -14,7 +16,8 @@ public sealed class PostCommentingTests
     {
         var postId = Guid.NewGuid();
         var author = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         await new PostCommenting(new(author, postId, "Hi"), memory.Branches().Branch(), () => Noon.On(2)).Yield();
         Assert.Equal(
             [(postId, author, "Hi")],
@@ -40,7 +43,8 @@ public sealed class PostCommentingTests
     public async Task IsUnacceptableWhenTheTextIsBlank()
     {
         var postId = Guid.NewGuid();
-        var memory = await new StandInMemory(SocialNetworkIds.Of).With(Greeting.Post(postId));
+        var memory = new StandInMemory(SocialNetworkIds.Of);
+        await new GreetingPost(postId).Plant(memory);
         Assert.True(
             (await new PostCommenting(new(Guid.NewGuid(), postId, " "), memory.Branches().Branch(), () => Noon.On(2)).Yield()).IsT2
         );
