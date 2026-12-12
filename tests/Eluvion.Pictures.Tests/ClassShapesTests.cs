@@ -24,6 +24,20 @@ public sealed class ClassShapesTests
         => Assert.Equal("ICraft", (string?)Shapes(["BlankPost"])[0]![1]);
 
     [Fact]
+    public void WritesTheInterfaceOfTheTypesItIsOf()
+        => Assert.Equal("ICraft<Post, Refusal>", (string?)Shapes(["BlankPost"])[0]![8]);
+
+    [Fact]
+    public void WritesTheTypeParametersOfTheClass()
+        => Assert.Equal(
+            "Committed<T, TRefusal>",
+            (string?)new ClassShapes(
+                [CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")],
+                new Docs([])
+            ).Of(["Committed"])[0]![7]
+        );
+
+    [Fact]
     public void TakesWhatTheConstructorTakes()
         => Assert.Equal(
             ["Store repo", "Log log"],

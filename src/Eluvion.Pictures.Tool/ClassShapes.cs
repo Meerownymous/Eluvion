@@ -6,7 +6,8 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>
 /// The classes of the given names that wear an envelope of Eluvion in the given sources, each as the
-/// shapes page draws a class: its name, its interface, what acts, what its constructor takes, its doc.
+/// shapes page draws a class: its name, its interface, what acts, what its constructor takes, its doc, and then its
+/// name with its type parameters and its interface with the types it is of.
 /// A name that is no such class, a record or a value, is left out.
 /// </summary>
 public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
@@ -38,10 +39,21 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                     new JsonArray((type.ParameterList?.Parameters ?? []).Select(parameter => (JsonNode)$"{parameter.Type} {parameter.Identifier}").ToArray()),
                     (string?)docs.Of(name)["txt"] ?? "",
                     0,
-                    1
+                    1,
+                    $"{name}{type.TypeParameterList}",
+                    Typed(type, iface)
                 ));
         return shapes;
     }
+
+    // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
+    private static string Typed(ClassDeclarationSyntax type, string iface) =>
+        type.BaseList!.Types
+            .Select(baseType => baseType.Type)
+            .OfType<GenericNameSyntax>()
+            .Where(generic => INTERFACES.ContainsKey((generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)))
+            .Select(generic => $"{iface}{generic.TypeArgumentList}")
+            .FirstOrDefault(iface);
 
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments
     private static string? Interface(ClassDeclarationSyntax type) =>

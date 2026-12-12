@@ -317,9 +317,12 @@ function detail(n,from,keep){
   if(!keep)trail=[...trail.filter(t=>t!==n),n].slice(-8);
   $('lcrumb').innerHTML=trail.map(t=>`<button type="button" data-go="${t}"${t===n?' aria-current="true"':''}>${t}</button>`).join('<span aria-hidden="true">›</span>');
   $('lbig').innerHTML=(x?glyph(x[0],i,x[2],x[3],x[5]):glyph('',n,'',[],2))+leaves(i,x?x[2]:'',z.vals.length&&z.own);
-  $('ln').textContent=n;
+  // a class with its type parameters, an interface as it is declared: the generic types stay in sight
+  const typed=x?x[7]||n:((CODE[n]||'').match(/interface\s+(\w+(?:<[^>]*>)?)/)||[0,n])[1].replace(/\b(?:in|out) /g,'');
+  $('ln').textContent=typed;
   $('lcode').firstChild.innerHTML=CODE[n]?cs(CODE[n]):'';$('lcode').hidden=!CODE[n];
-  $('ld').innerHTML=x?`<button type="button" class="as" data-go="${i}">${i}</button> ${esc(SAYS[i])}`:esc(SAYS[n]);
+  const as=x?x[8]||((CODE[i]||'').match(/interface\s+(\w+(?:<[^>]*>)?)/)||[0,i])[1].replace(/\b(?:in|out) /g,''):'';
+  $('ld').innerHTML=x?`<button type="button" class="as" data-go="${i}"><code>${esc(as)}</code></button> ${esc(SAYS[i])}`:esc(SAYS[n]);
   $('le').textContent=x?x[4]:'';
   // one line each: the inner forms first, then the dots
   const sats=[...z.comp.filter(c=>!c.twin),...z.vals].sort((a,b)=>a.py-b.py||b.px-a.px),name=p=>p.replace(/ =.*/,'').split(' ').pop(),type=p=>p.replace(/ =.*/,'').replace(/ \w+$/,'');
