@@ -203,6 +203,13 @@ it, and `??` and `!` stay out there as everywhere. What the tool needs from outs
 it carries, a process it starts, a picture it reads — comes through `Arrived<T>`, and its absence
 stops the tool.
 
+One line in the pictures asks an object for its type, and `ELV16` is switched off around it alone.
+A step, a use case and an exception reach a picture as an object: a step hands itself on as
+`this`, so the class behind it is known only to the object. `ClassName` calls `GetType()` for the
+name of that class, writes the name down and decides nothing by it. A step that names itself
+through an interface of its own would break `ELV7`, and its text is no name: a step may write
+itself as anything.
+
 ---
 
 ## Watching A Run

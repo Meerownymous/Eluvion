@@ -1,18 +1,19 @@
-using System.Text.RegularExpressions;
-
 namespace Eluvion.Pictures;
 
 /// <summary>
-/// The name of the class of the given object, as the object writes it: an object that writes nothing of its own
-/// writes the full name of its class, and an exception writes it ahead of its message. A step and a use case write
-/// nothing of their own, so a picture names them by what they write.
+/// The name of the class of the given object, read from the object at run time: a step, a use case and an exception
+/// reach a picture as an object, and the name of their class is known only from the object itself.
 /// </summary>
-public sealed class ClassName(object written)
+public sealed class ClassName(object named)
 {
-    /// <summary>The class as its object writes it, its type arguments included: Eluvion.Craft.AsCraft`2[System.Int32,System.Int32].</summary>
+    /// <summary>The full name of the class, its type arguments included: Eluvion.Craft.AsCraft`2[System.Int32,System.Int32].</summary>
     public string Text() =>
-        Regex.Match($"{written}", @"^[^\s:]+")
-            .Value;
+        // the one place the pictures ask an object for its type: they write the name down and decide nothing by it,
+        // and nothing but the object knows the class behind a step it hands on (see Watching A Run in the design guide)
+#pragma warning disable ELV16
+        named.GetType()
+#pragma warning restore ELV16
+            .ToString();
 
     /// <summary>The full name of the class, its type parameters left off: Eluvion.Craft.AsCraft.</summary>
     public string Full() =>

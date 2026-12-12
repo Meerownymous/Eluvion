@@ -238,6 +238,14 @@ public sealed class ClassNameTests
         );
 
     [Fact]
+    public void NamesTheClassOfAStepThatWritesItselfOtherwise() =>
+        Assert.Equal(
+            "Spoken",
+            new ClassName(new Spoken())
+                .Short()
+        );
+
+    [Fact]
     public void NamesTheClassOfAnException() =>
         Assert.Equal(
             "InvalidOperationException",

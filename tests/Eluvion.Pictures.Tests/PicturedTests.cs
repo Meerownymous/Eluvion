@@ -321,3 +321,8 @@ public sealed class Union
 public sealed record PostAndLabels;
 
 public sealed class Boxed<T>;
+
+public sealed class Spoken() : CraftEnvelope<int, int>(number => number)
+{
+    public override string ToString() => "a step that speaks of itself";
+}
