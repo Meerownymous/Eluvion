@@ -76,6 +76,23 @@ public sealed class PicturedTests
     }
 
     [Fact]
+    public async Task WritesAGenericValueThatWritesNothingOfItsOwnByItsNameAndTypes()
+    {
+        var folder = Folder();
+        await new Pictured<Boxed<PostAndLabels>>(
+            "boxed",
+            new Boxed<PostAndLabels>()
+                .AsSeed(),
+            folder
+        )
+            .Yield();
+        Assert.Equal(
+            "Boxed<PostAndLabels>",
+            (string?)Picture(folder)["result"]
+        );
+    }
+
+    [Fact]
     public async Task CutsAnIdToItsFirstDigits()
     {
         var folder = Folder();
@@ -298,3 +315,5 @@ public sealed class Union
 }
 
 public sealed record PostAndLabels;
+
+public sealed class Boxed<T>;

@@ -143,8 +143,15 @@ internal static class Noting
         OneOf.IOneOf union => Label(union.Value),
         string text => Readable(text),
         IEnumerable items => Counted(items, value.GetType()),
+        // a generic value that writes nothing of its own is written by its name and its types: AsBlob<Photo>
+        _ when value.GetType() is { IsGenericType: true } type && $"{value}" == type.ToString() => Named(type),
         _ => Readable($"{value}")
     };
+
+    private static string Named(Type type) =>
+        type.IsGenericType
+            ? $"{type.Name.Split('`')[0]}<{string.Join(", ", type.GetGenericArguments().Select(Named))}>"
+            : type.Name;
 
     // a union writes its value behind the full name of its type, as OneOf does, and the value alone tells it;
     // an id is cut to its first four digits, which tell ids apart on a picture and leave it readable;
