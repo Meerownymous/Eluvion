@@ -186,13 +186,22 @@ JSON deserialisation goes through it, because the serialiser returns null for th
 JSON literal `null`. Anything else that takes a value from outside routes through
 this class rather than looking for null itself.
 
-`src/Eluvion.Rules` stands at a boundary of its own, the only other place in `src`
-that compares against null. A rule asks the compiler for the type or the symbol
+`src/Eluvion.Rules` stands at a boundary of its own, the first of two other places in `src`
+that compare against null. A rule asks the compiler for the type or the symbol
 behind a piece of syntax, and the compiler answers with nothing where there is nothing
 to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
 is an answer there rather than a failure: the rule has no violation to report and
 stays silent. `Arrived<T>` would throw instead, and throwing is the one thing an
 analyzer must not do.
+
+The pictures are the second. `src/Eluvion.Pictures` writes whatever a use case yields, null
+included, into a folder an environment variable may leave unnamed; its tool reads syntax as the
+rules do, and the JSON of the pictures, where a ring may have no doc and no reversal. Where an
+absence can be a count, they read it as one: the parameter list a class declares is none or one,
+selected with `OfType` rather than looked for. Where it is an answer, `is null` or `is { }` takes
+it, and `??` and `!` stay out there as everywhere. What the tool needs from outside — a resource
+it carries, a process it starts, a picture it reads — comes through `Arrived<T>`, and its absence
+stops the tool.
 
 ---
 
@@ -423,7 +432,8 @@ that is where the hurdle is wanted, and an agent routes around prose wherever it
 Installing `Eluvion` carries none of them: opting in is a sentence of its own, and raising an
 id to `error` is another. See [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md).
 
-Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
+Enforced here, over `src/Eluvion`, `src/Eluvion.Pictures`, `src/Eluvion.Pictures.Tool`, the
+examples, and the tests of each:
 
 - **ELV1** — `bool` as a type argument of one of the library's own interfaces: `ISeed<bool>`,
   `ICraft<T, bool>`, a step whose envelope names `bool` as the value it yields, and a step built
