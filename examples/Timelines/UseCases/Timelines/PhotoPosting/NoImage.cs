@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Eluvion.Seed;
 using OneOf;
@@ -5,9 +6,9 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.PhotoPosting;
 
-/// <summary>Unacceptable, where the raw data of the wish is not an image.</summary>
-public sealed class NoImage(TimelinePhotoPosting.Wish wish)
+/// <summary>Unacceptable, where the raw data of a picture is not an image.</summary>
+public sealed class NoImage(IReadOnlyList<IBlob<string>> pictures)
     : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        () => !wish.MediaType.StartsWith("image/", StringComparison.Ordinal),
-        new Unacceptable($"A photo cannot be remembered from raw data in {wish.MediaType}.")
+        () => pictures.Any(picture => !picture.Details().StartsWith("image/", StringComparison.Ordinal)),
+        new Unacceptable("A photo can only be remembered from the raw data of an image.")
     );

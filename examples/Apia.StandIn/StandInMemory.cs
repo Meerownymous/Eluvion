@@ -7,20 +7,17 @@ using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Apia.Query;
 using OneOf;
-using Timelines.UseCases.Photos;
-using Timelines.UseCases.Posts;
-using Timelines.UseCases.Tags;
-using Timelines.UseCases.Timelines;
 
-namespace Timelines.Tests.StandIn;
+namespace Apia.StandIn;
 
 /// <summary>
 /// A memory for the tests, kept in the process: no backend of Apia's, only enough of its behaviour for a use case to
-/// read, stage and commit. Its commits always succeed; <see cref="StaleBranches"/> answers Stale instead.
+/// read, stage and commit. Its commits always succeed; <see cref="StaleBranches"/> answers Stale instead. The id an
+/// entity is kept under comes from the given function, which plays the blueprint of the example under test.
 /// </summary>
-public sealed class StandInMemory : IMemory
+public sealed class StandInMemory(Func<object, Guid> idOf) : IMemory
 {
-    private readonly Kept kept = new();
+    private readonly Kept kept = new(idOf);
 
     public IRecall Recall() => new StandInRecall(() => kept.Entries());
 
@@ -38,7 +35,7 @@ public sealed class StandInMemory : IMemory
 }
 
 /// <summary>Every entity committed so far, by its type and id.</summary>
-public sealed class Kept
+public sealed class Kept(Func<object, Guid> idOf)
 {
     private readonly Dictionary<(Type, Guid), object> entries = new();
 
@@ -53,16 +50,8 @@ public sealed class Kept
                 entries[key] = entity;
     }
 
-    /// <summary>The id the entity is kept under, as the Timelines blueprint names it.</summary>
-    public static Guid IdOf(object entity) =>
-        entity switch
-        {
-            Timeline timeline => new TimelineIdentity().Of(timeline),
-            Post post => new PostIdentity().Of(post),
-            Tag tag => new TagIdentity().Of(tag),
-            AsBlob<Photo> photo => new PhotoIdentity().Of(photo.Details()),
-            _ => throw new InvalidOperationException($"No identity for {entity.GetType().Name}.")
-        };
+    /// <summary>The id the entity is kept under.</summary>
+    public Guid IdOf(object entity) => idOf(entity);
 }
 
 public sealed class StandInBranches(Kept kept) : IBranches
@@ -95,7 +84,7 @@ public sealed class StandInBranch(Kept kept) : IBranch
     public Task Save<T>(T entity)
     {
         var some = (object)entity!;
-        staged.Add(((typeof(T), Kept.IdOf(some)), some));
+        staged.Add(((typeof(T), kept.IdOf(some)), some));
         return Task.CompletedTask;
     }
 

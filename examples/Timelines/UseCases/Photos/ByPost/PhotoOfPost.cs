@@ -8,11 +8,9 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Photos.ByPost;
 
-/// <summary>The photo kept under the post that was found, or <see cref="NoSuchPhoto"/> where it has none.</summary>
-public sealed class PhotoOfPost(IRecall recall, Guid postId)
+/// <summary>The photo at the position of the post that was found, or <see cref="NoSuchPhoto"/> where it has none there.</summary>
+public sealed class PhotoOfPost(IRecall recall, Guid postId, int position)
     : CraftEnvelope<OneOf<Post, NotFound>, OneOf<AsBlob<Photo>, NoSuchPhoto>>(async _ =>
-        (await recall.Entity<AsBlob<Photo>>(postId)).Match(
-            OneOf<AsBlob<Photo>, NoSuchPhoto>.FromT0,
-            _ => new NoSuchPhoto(postId)
-        )
+        (await recall.Entity<AsBlob<Photo>>(new PhotoPlaceIdentity().Of(new PhotoPlace(postId, position))))
+            .MapT1(_ => new NoSuchPhoto(postId, position))
     );

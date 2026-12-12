@@ -17,27 +17,27 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
     await branch.Delete<Timeline>(gone.Id);
     await PostsGone(
         branch,
-        await PostIds(branch.Recall(), gone.Id)
+        await Posts(branch.Recall(), gone.Id)
     );
 })
 {
-    /// <summary>The id of every post in the timeline, gathered before anything is deleted.</summary>
-    private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
+    /// <summary>Every post in the timeline, gathered before anything is deleted.</summary>
+    private static async Task<IReadOnlyList<Post>> Posts(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
         )
-            .Select(post => post.PostId)
             .ToListAsync();
 
-    /// <summary>Deletes each of the posts with its photo, then every tag on any of them.</summary>
-    private static async Task PostsGone(IBranch branch, IReadOnlyCollection<Guid> postIds)
+    /// <summary>Deletes each of the posts with its photos, then every tag on any of them.</summary>
+    private static async Task PostsGone(IBranch branch, IReadOnlyList<Post> posts)
     {
-        foreach (var postId in postIds)
+        foreach (var post in posts)
         {
-            await branch.Delete<Post>(postId);
-            await branch.Delete<AsBlob<Photo>>(postId);
+            await branch.Delete<Post>(post.PostId);
+            foreach (var position in Enumerable.Range(0, post.Photos))
+                await branch.Delete<AsBlob<Photo>>(new PhotoPlaceIdentity().Of(new PhotoPlace(post.PostId, position)));
         }
-        await foreach (var tag in branch.Aggregate(new TagsByPostsQuery(postIds)))
+        await foreach (var tag in branch.Aggregate(new TagsByPostsQuery(posts.Select(post => post.PostId).ToList())))
             await branch.Delete<Tag>(tag.TagId);
     }
 }

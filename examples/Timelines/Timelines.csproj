@@ -10,7 +10,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Apia\Apia.csproj" />
+        <ProjectReference Include="..\Apia.Steps\Apia.Steps.csproj" />
         <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
         <!-- The design rules fail the build here as they do in the library. -->
         <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"

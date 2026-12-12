@@ -21,6 +21,7 @@
          and keeps its entities as objects of any type. -->
     <ItemGroup>
         <ProjectReference Include="..\Timelines\Timelines.csproj" />
+        <ProjectReference Include="..\Apia.StandIn\Apia.StandIn.csproj" />
     </ItemGroup>
 
 </Project>

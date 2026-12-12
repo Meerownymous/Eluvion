@@ -3,7 +3,7 @@ using Apia.Memory.Branch.Commit;
 using Eluvion.Craft;
 using OneOf;
 
-namespace Timelines.Memory;
+namespace Apia.Steps;
 
 /// <summary>The value once the changes staged in the branch are committed, or <see cref="Stale"/> where the commit wrote nothing.</summary>
 public sealed class CommittedChanges<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal, Stale>>(async value =>

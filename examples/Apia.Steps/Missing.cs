@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 using Eluvion.Fact;
 using OneOf;
 
-namespace Timelines.Memory;
+namespace Apia.Steps;
 
 /// <summary>That an id holds no entity.</summary>
 public sealed class Missing<T>() : FactEnvelope<OneOf<T, NotFound>>(

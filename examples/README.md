@@ -11,7 +11,10 @@ them.
 - `Timelines/` holds the entities and queries as Apia's example has them, and the ten use cases rewritten. Each use
   case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes, and the design rules
   fail its build as they fail the library's.
-- `Timelines.Tests/` runs the use cases against `StandInMemory`, a memory kept in the process for the tests alone.
+- `Apia.Steps/` holds the Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`,
+  `InBranch`, `CommittedChanges`, `CommittedFirst`, `Answers`, `Projected`, `Listed`.
+- `Timelines.Tests/` runs the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process
+  for the tests alone.
 
 A writing use case reads the same way throughout:
 
@@ -36,3 +39,29 @@ asked in the order Apia's version asked its requirements.
 Apia's own version scoped every use case to the person who wished it, through a `ScopedMemory`. Scoping is a
 backend's work and lies outside the interfaces copied here, so the wishes still carry the owner but nothing narrows
 the memory by it.
+
+A photo post holds any number of photos. Each sits at a position in its post, and its id comes from the post and the
+position, so it is read and deleted by id: Apia reads no blob by a condition. The post keeps how many it holds.
+
+## SocialNetwork
+
+The SocialNetwork example of Apia, with its nine use cases written the same way: members register under a username,
+follow one another, post, comment and like, and read a feed of whom they follow.
+
+- `SocialNetwork/` holds the entities, outcomes and queries as Apia's example has them, and the use cases rewritten.
+- `SocialNetwork.Tests/` runs them against `StandInMemory`.
+
+Where a stale commit means that another run took what this one read as free — the same like, the same follow, the
+same username — the use case answers that refusal instead of `Stale`, as Apia's version does:
+
+```csharp
+new WishedLike(wish)
+    .VerifiedAgainst(new UnknownPost(discussion, wish.PostId), new LikedBefore(discussion, wish))
+    .Effect(new InBranch<Like>(discussion))
+    .Craft(new CommittedFirst<Like, NoSuchPost, AlreadyLiked>(discussion, new AlreadyLiked(wish.PostId)))
+```
+
+Apia's version gives each bounded context — discussion, membership, social graph — a scope over one memory, which
+lets it write its own entities and read the others'. That is a backend's work as well; here each use case is handed
+the branch or recall of the context it belongs to, by name. The races Apia's tests run against its backends are left
+out, because the stand-in memory commits one run at a time; a stale commit is played by `StaleBranches`.

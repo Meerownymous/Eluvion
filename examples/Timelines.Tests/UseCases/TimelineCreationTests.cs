@@ -1,3 +1,4 @@
+using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Timelines;
@@ -11,7 +12,7 @@ public sealed class TimelineCreationTests
     [Fact]
     public async Task KeepsTheTimelineUnderItsTitle()
     {
-        var memory = new StandInMemory();
+        var memory = new StandInMemory(TimelinesIds.Of);
         var owner = Guid.NewGuid();
         await new TimelineCreation(new(owner, "Travel"), memory.Branches().Branch()).Yield();
         Assert.Equal(["Travel"], await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner).Select(timeline => timeline.Title).ToListAsync());
@@ -20,19 +21,19 @@ public sealed class TimelineCreationTests
     [Fact]
     public async Task IsUnacceptableWithoutATitle()
         => Assert.True(
-            (await new TimelineCreation(new(Guid.NewGuid(), "  "), new StandInMemory().Branches().Branch()).Yield()).IsT1
+            (await new TimelineCreation(new(Guid.NewGuid(), "  "), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Yield()).IsT1
         );
 
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
         => Assert.True(
-            (await new TimelineCreation(new(Guid.NewGuid(), "Travel"), new StaleBranches(new StandInMemory().Branches()).Branch()).Yield()).IsT2
+            (await new TimelineCreation(new(Guid.NewGuid(), "Travel"), new StaleBranches(new StandInMemory(TimelinesIds.Of).Branches()).Branch()).Yield()).IsT2
         );
 
     [Fact]
     public async Task WritesNothingWhenRefused()
     {
-        var memory = new StandInMemory();
+        var memory = new StandInMemory(TimelinesIds.Of);
         await new TimelineCreation(new(Guid.NewGuid(), ""), memory.Branches().Branch()).Yield();
         Assert.Empty(await memory.All<Timeline>().ToListAsync());
     }

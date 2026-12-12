@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Eluvion steps over Apia's memory, shared by the examples: reading by id, staging, committing. -->
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Apia\Apia.csproj" />
+        <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
+        <!-- The design rules fail the build here as they do in the library. -->
+        <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>
