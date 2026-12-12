@@ -11,3 +11,8 @@ ELV15 | Eluvion | Warning | FlaggedCast, [Documentation](https://github.com/Meer
 ELV16 | Eluvion | Warning | FlaggedTypeInspection, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)
 ELV17 | Eluvion | Warning | FlaggedCoalescing, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)
 ELV18 | Eluvion | Warning | FlaggedNullForgiving, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)
+ELV20 | Eluvion | Warning | FlaggedUnlevelParenthesis, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#layout)
+ELV21 | Eluvion | Warning | FlaggedMisplacedChainCall, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#layout)
+ELV22 | Eluvion | Warning | FlaggedMisplacedConditionalSign, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#layout)
+ELV23 | Eluvion | Warning | FlaggedMisplacedExpressionBody, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#layout)
+ELV24 | Eluvion | Warning | FlaggedCrowdedLine, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#layout)
