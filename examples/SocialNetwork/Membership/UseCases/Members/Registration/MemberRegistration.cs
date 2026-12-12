@@ -13,7 +13,7 @@ public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch mem
             .VerifiedAgainst(new BlankUsername(wish), new HeldUsername(membership, wish))
             .Effect(new InBranch<Member>(membership))
             // The branch read the username as free, so a stale commit met another registration of it.
-            .Craft(new CommittedFirst<Member, Unacceptable, UsernameTaken>(membership, new UsernameTaken(wish.Username.Trim())))
+            .Craft(new Claimed<Member, Unacceptable, UsernameTaken>(membership, new UsernameTaken(wish.Username.Trim())))
     )
 {
     /// <summary>A person's wish to join the network under a username.</summary>

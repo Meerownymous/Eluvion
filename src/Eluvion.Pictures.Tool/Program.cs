@@ -37,6 +37,10 @@ var steps = options.TryGetValue("with", out var with)
 var docs = new Docs(trees.Concat(steps).Concat(new Sources().Trees()));
 var shapes = new ClassShapes(trees.Concat(steps), docs);
 var useCases = new UseCaseChains(trees, docs, new Outside(trees.Concat(steps))).All();
+// the tests, for every run to show the test it comes from
+var tests = new TestSources(options.TryGetValue("tests", out var testProject)
+    ? new Sources(Directory.Exists(testProject) ? Path.GetFullPath(testProject) : Path.GetDirectoryName(Path.GetFullPath(testProject))!).Trees()
+    : []);
 var pictures = Directory.Exists(passages)
     ? Directory.GetFiles(passages, "*.json").OrderBy(File.GetLastWriteTimeUtc).Select(path => JsonNode.Parse(File.ReadAllText(path))!.AsObject()).ToList()
     : [];
@@ -51,7 +55,11 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
                  .Where(picture => ((string)picture["useCase"]!).Split('.', '+')[^1] == name)
                  .OrderBy(picture => picture.ContainsKey("escaped"))
                  .DistinctBy(picture => (string?)picture["title"]))
-        cases[$"c{cases.Count}"] = new DrawnCase(chain, picture, docs).Case();
+    {
+        var drawnCase = new DrawnCase(chain, picture, docs).Case();
+        if (tests.Of(name, (string?)picture["title"] ?? "") is { } test) drawnCase["test"] = test;
+        cases[$"c{cases.Count}"] = drawnCase;
+    }
     // every value the use case can yield, for the pages to show which the tests reach
     foreach (var (_, drawnCase) in cases)
         if (chain["yields"] is { } yields) drawnCase!["yields"] = yields.DeepClone();

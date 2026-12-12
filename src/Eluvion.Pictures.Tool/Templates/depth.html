@@ -82,6 +82,11 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
 .grp{display:contents}
 .glab{justify-self:start;align-self:start;margin-top:8px;font:600 12px/1.4 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:2px 10px;white-space:nowrap}
 @media(max-width:600px){.cases{grid-template-columns:minmax(0,1fr)}.glab{margin-top:0}}
+.test{margin:0 max(3vw,16px) 14px;border:1px solid var(--rule);border-radius:12px;background:var(--card,#fff);box-shadow:var(--lift,none);overflow:hidden}
+.test summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;gap:8px;align-items:center}
+.test summary::-webkit-details-marker{display:none}.test summary::before{content:"›";display:inline-block;transition:transform .2s;font-size:18px;line-height:1}
+.test[open] summary::before{transform:rotate(90deg)}.test summary:hover{background:color-mix(in oklab,var(--ink) 5%,transparent)}
+.test pre{margin:0;padding:12px 16px 16px;border-top:1px solid var(--rule);overflow-x:auto;font:12.5px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
 </style></head><body>
 <header>
 <div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p></div>
@@ -90,6 +95,7 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
 <div class="cases" id="cases"></div>
 </header>
 <div class="deck"><button type="button" class="go" id="back" style="min-width:44px;width:44px;padding:0;font-size:18px" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value. Behind a ring's name stands what it takes from outside: framed, the memory; dashed, a value of the caller.</p></div>
+<details class="test" id="test" hidden><summary>The test behind this run</summary><pre><code lang="en"></code></pre></details>
 <div class="doc" id="doc" hidden><code lang="en"></code><p lang="en"></p></div><div class="sea" id="sea" tabindex="0" role="region" aria-label="Depth profile"></div>
 <footer><p>{{FOOTER}}</p></footer>
 <script>{
@@ -170,7 +176,9 @@ function about(){const k=CASES[state.k],x=k.s[0],ys=k.yields||[],reached=new Set
   $('about').innerHTML=(x.parts?`<div><b>Into the seed</b>${x.parts.map(q=>`<code>${esc(q.p)}: ${esc(q.t)}${q.f.length?' { '+q.f.map(esc).join(', ')+' }':''}</code>`).join('')}</div>`:'')
     +(x.parts&&ys.length?'<b class="to" aria-hidden="true">→</b>':'')
     +(ys.length?`<div><b>Can yield</b><span>${ys.map(y=>`<span class="yo${y===brief(k.end)?' on':''}${reached.has(y)?'':' untested'}" title="${reached.has(y)?'a test reaches it':'no test reaches it'}">${esc(y)}${reached.has(y)?'':' · no test'}</span>`).join('')}</span></div>`:'')}
-function draw(){about();
+// the test the run comes from, kept open or shut as the reader left it
+const testOf=k=>{const t=CASES[k]&&CASES[k].test;$('test').hidden=!t;$('test').querySelector('code').textContent=t||''};
+function draw(){about();testOf(state.k);
   wide=$('sea').clientWidth;if(!wide)return;
   const k=CASES[state.k],S=k.s,n=S.length,runs=k.runs,m=cols=runs.length,SW=wide<600?24:wide<1000?32:40,tail=brief(k.end).length*8+66;
   X0=n*SW;CW=Math.max(312,Math.min(m<2?520:420,(wide-tail-X0)/m));W0=Math.max(wide,X0+m*CW+tail);
