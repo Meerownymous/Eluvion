@@ -96,6 +96,9 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}
 #lwires path{fill:none;stroke:var(--ink);stroke-width:2.5}#lwires .halo{stroke:var(--bg);stroke-width:7}#lwires circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}#lwires .lab{font-weight:500;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
 .lhead h2{overflow-wrap:anywhere;font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-.02em;font-weight:700;margin:0}.lens h3{margin:0;font-size:18px}.lhead>p{margin-top:8px;max-width:56ch}.lside h3{margin:26px 0 8px}
 .as{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+/* under the name, small: the interface of the class, of the types the use case gives it */
+.lhead>.lt{margin-top:6px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;color:color-mix(in oklab,var(--ink) 72%,transparent);overflow-wrap:anywhere}
+.lt:empty{display:none}.lt .as{font:inherit;font-weight:600;color:inherit;min-height:0;text-align:left;text-decoration-thickness:1px}
 .sat{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;width:fit-content;max-width:100%;text-align:left;border:0;background:none;padding:6px 0;font:inherit;color:inherit;line-height:1.35}
 .sat svg{width:84px;height:84px}.sat span{display:grid;gap:2px}.sat b{font-size:20px;font-weight:600}.sat code{opacity:.8;overflow-wrap:anywhere}
 button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button.sat:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -121,7 +124,7 @@ button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button
 <details class="test" id="test" hidden><summary>The test behind this run</summary><pre><code lang="en"></code></pre></details>
 <main class="flow" id="flow"></main>
 <footer><p>{{FOOTER}}</p></footer>
-<dialog class="lens" id="lens" aria-labelledby="ln"><div class="lbar"><div class="crumb" id="lcrumb"></div><button type="button" class="tab" id="lx">Close</button></div><div class="lin" id="lin"><div class="lhead"><h2 id="ln"></h2><p id="ld"></p><p id="le" lang="en"></p></div><div class="lfig" id="lfig"><svg id="lbig" viewBox="0 0 84 84" aria-hidden="true"></svg><pre id="lcode" lang="en"><code></code></pre></div><div class="lside"><div id="lsats"></div><div id="lmore"></div></div><svg id="lwires" aria-hidden="true"></svg></div></dialog>
+<dialog class="lens" id="lens" aria-labelledby="ln"><div class="lbar"><div class="crumb" id="lcrumb"></div><button type="button" class="tab" id="lx">Close</button></div><div class="lin" id="lin"><div class="lhead"><h2 id="ln"></h2><p id="lt" class="lt"></p><p id="ld"></p><p id="le" lang="en"></p></div><div class="lfig" id="lfig"><svg id="lbig" viewBox="0 0 84 84" aria-hidden="true"></svg><pre id="lcode" lang="en"><code></code></pre></div><div class="lside"><div id="lsats"></div><div id="lmore"></div></div><svg id="lwires" aria-hidden="true"></svg></div></dialog>
 <script>{
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // the type of a value written as a record, or the value itself, cut
@@ -213,7 +216,7 @@ function draw(){testOf(at);
   const p=paths[at],c=CASES[at];let h='';
   S.forEach((x,i)=>{const on=p[i]!=null;
     h+=`<div class="src">${(x.src||[]).map(t=>`<span class="pill${t.mem?' mem':''}">${esc(DEEDS[t.how]+' '+t.p)}</span>`).join('')}</div>`;
-    h+=`<section class="stage${on?'':' off'}" data-i="${i}" style="--c:var(--${x.k})" title="${esc(x.doc?x.doc.txt:x.c)}"><div><h3>${esc(x.n)}</h3><span class="kind">${esc(x.k)}</span></div>${glyphOf(x.n)}`
+    h+=`<section class="stage${on?'':' off'}" data-i="${i}" style="--c:var(--${x.k})" title="${esc(x.doc?x.doc.txt:x.c)}"><div><h3>${esc(x.n)}</h3><span class="kind">${esc(x.k)}</span></div>${glyphOf(CLS.some(c=>c[0]===x.n)?x.n:x.step||x.n)}`
       +(x.parts?`<div class="parts">${x.parts.map(q=>`${esc(q.p)}: ${esc(q.t)}${q.f.length?' { '+q.f.map(f=>esc(f.split(' ').pop())).join(', ')+' }':''}`).join(' · ')}</div>`:'')
       +(x.if?`<ol class="ifs">${x.if.map(q=>`<li class="if" data-y="${esc(q.y||'')}"><span class="mk" aria-hidden="true"></span><span><b>${esc(q.n)}</b>${q.txt?' '+esc(q.txt):q.y?' answers '+esc(q.y):''}</span></li>`).join('')}</ol>`:'')
       +`<div class="outs">${outs[i].map(([t,leaves])=>`<span class="o${leaves?' leaves':''}" data-t="${esc(t)}" title="${leaves?'ends the use case here':'passes on'}">${esc(t)}</span>`).join('')}</div>`
@@ -323,12 +326,12 @@ function detail(n,from,keep){
   if(!keep)trail=[...trail.filter(t=>t!==n),n].slice(-8);
   $('lcrumb').innerHTML=trail.map(t=>`<button type="button" data-go="${t}"${t===n?' aria-current="true"':''}>${t}</button>`).join('<span aria-hidden="true">›</span>');
   $('lbig').innerHTML=(x?glyph(x[0],i,x[2],x[3],x[5]):glyph('',n,'',[],2))+leaves(i,x?x[2]:'',z.vals.length&&z.own);
-  // a class with its type parameters, an interface as it is declared: the generic types stay in sight
-  const typed=x?x[7]||n:((CODE[n]||'').match(/interface\s+(\w+(?:<[^>]*>)?)/)||[0,n])[1].replace(/\b(?:in|out) /g,'');
-  $('ln').textContent=typed;
+  // the name large; under it, small, the interface with its types: of a class the types the use case gives it
+  const declared=k=>((CODE[k]||'').match(/interface\s+(\w+(?:<[^>]*>)?)/)||[0,k])[1].replace(/\b(?:in|out) /g,'');
+  $('ln').textContent=n;
   $('lcode').firstChild.innerHTML=CODE[n]?cs(CODE[n]):'';$('lcode').hidden=!CODE[n];
-  const as=x?x[8]||((CODE[i]||'').match(/interface\s+(\w+(?:<[^>]*>)?)/)||[0,i])[1].replace(/\b(?:in|out) /g,''):'';
-  $('ld').innerHTML=x?`<button type="button" class="as" data-go="${i}"><code>${esc(as)}</code></button> ${esc(SAYS[i])}`:esc(SAYS[n]);
+  $('lt').innerHTML=x?`<button type="button" class="as" data-go="${i}">${esc(x[8]||declared(i))}</button>`:declared(n)!==n?esc(declared(n)):'';
+  $('ld').textContent=x?SAYS[i]:SAYS[n];
   $('le').textContent=x?x[4]:'';
   // one line each: the inner forms first, then the dots
   const sats=[...z.comp.filter(c=>!c.twin),...z.vals].sort((a,b)=>a.py-b.py||b.px-a.px),name=p=>p.replace(/ =.*/,'').split(' ').pop(),type=p=>p.replace(/ =.*/,'').replace(/ \w+$/,'');

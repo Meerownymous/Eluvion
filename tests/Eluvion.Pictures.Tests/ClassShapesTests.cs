@@ -54,6 +54,56 @@ public sealed class ClassShapesTests
         );
 
     [Fact]
+    public void WritesTheSwitchOfARefusalOfTheValueOfTheSeedAndTheOutcome()
+        => Assert.Equal(
+            ["CraftSwitch<Tag, OneOf<Tag, Unacceptable>>", "ICraft<Tag, OneOf<Tag, Unacceptable>>"],
+            Switched(
+                """
+                public sealed class WishedTag(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
+                public sealed class UnlabelledTag(Wish wish) : CaseEnvelope<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable());
+                """,
+                ["await new WishedTag(wish)", ".VerifiedAgainst(new UnlabelledTag(wish))"]
+            )
+        );
+
+    [Fact]
+    public void WritesTheSwitchOfARefusalOfTheValueTheRefusalSees()
+        => Assert.Equal(
+            ["CraftSwitch<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>", "ICraft<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>"],
+            Switched(
+                "public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());",
+                ["await new RecalledEntity<Post>(recall, id)", ".VerifiedAgainst(new UnknownPost(id))"]
+            )
+        );
+
+    [Fact]
+    public void TakesOfClassesOfOneNameTheOneBesideTheUseCase()
+        => Assert.Equal(
+            "ISeed<OneOf<Like, NoSuchPost>>",
+            (string?)new ClassShapes(
+                [
+                    CSharpSyntaxTree.ParseText("""
+                        namespace Discussion.Comments;
+                        public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Comment, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
+                        """),
+                    CSharpSyntaxTree.ParseText("""
+                        namespace Discussion.Liking;
+                        public sealed class UnknownPost(IBranch branch, Guid id) : CaseEnvelope<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost());
+                        public sealed class PostLiking(Wish wish) : SeedEnvelope<OneOf<Like, NoSuchPost>>(new WishedLike(wish));
+                        """)
+                ],
+                new Docs([])
+            ).Of(["UnknownPost"], [], "PostLiking")[0]![8]
+        );
+
+    private static IEnumerable<string?> Switched(string sources, string[] code)
+    {
+        SyntaxTree[] trees = [CSharpSyntaxTree.ParseText(sources)];
+        return new ClassShapes(trees, new Docs(trees)).Of([], code)
+            .Single(shape => (string?)shape![0] == "CraftSwitch")!.AsArray().Skip(7).Select(type => (string?)type);
+    }
+
+    [Fact]
     public void TakesWhatTheConstructorTakes()
         => Assert.Equal(
             ["Store repo", "Log log"],
