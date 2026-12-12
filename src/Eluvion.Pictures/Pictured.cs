@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Eluvion.Effect;
@@ -31,24 +30,34 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
     private static async Task<T> Drawn(string title, ISeed<T> useCase, string folder)
     {
         var passages = new JsonArray();
-        var picture = new JsonObject { ["title"] = title, ["useCase"] = useCase.GetType().FullName, ["passages"] = passages };
+        var picture = new JsonObject
+        {
+            ["title"] = title,
+            ["useCase"] = new ClassName(useCase)
+                .Text(),
+            ["passages"] = passages
+        };
         try
         {
             var value = await new Watched<T>(
                 useCase,
                 new AsEffect<Passage>(passage =>
                     passages.Add(
-                        Noting.Noted(passage)
+                        new NotedPassage(passage)
+                            .Json()
                     )
                 )
             )
                 .Yield();
-            picture["result"] = Noting.Label(value);
+            picture["result"] = new ValueLabel()
+                .Written(value)
+                .First();
             return value;
         }
         catch (Exception cause)
         {
-            picture["escaped"] = cause.GetType().Name;
+            picture["escaped"] = new ClassName(cause)
+                .Short();
             throw;
         }
         finally
@@ -98,7 +107,8 @@ public sealed class Pictured : IDisposable
             : Watching.Over(
                 new AsEffect<Passage>(passage =>
                     passages.Add(
-                        Noting.Noted(passage)
+                        new NotedPassage(passage)
+                            .Json()
                     )
                 )
             );
@@ -121,76 +131,5 @@ public sealed class Pictured : IDisposable
     {
         public void Dispose()
         { }
-    }
-}
-
-/// <summary>A passage of a run, and a value on it, as a picture writes them.</summary>
-internal static class Noting
-{
-    public static JsonObject Noted(Passage passage) => new()
-    {
-        ["step"] = passage.Step.GetType().Name
-            .Split('`')[0],
-        ["type"] = passage.Step.GetType().FullName?.Split('`')[0],
-        ["deed"] = passage.Deed.ToString(),
-        ["value"] = passage.Value is Exception thrown ? $"{thrown.GetType().Name}: {thrown.Message}" : Label(passage.Value)
-    };
-
-    // a collection is shown by how many it holds and of what, a union by the value it holds, everything else by its text
-    public static string Label(object? value) => value switch
-    {
-        null => "",
-        OneOf.IOneOf union => Label(union.Value),
-        string text => Readable(text),
-        IEnumerable items => Counted(items, value.GetType()),
-        // a generic value that writes nothing of its own is written by its name and its types: AsBlob<Photo>
-        _ when value.GetType() is { IsGenericType: true } type && $"{value}" == type.ToString() => Named(type),
-        _ => Readable($"{value}")
-    };
-
-    private static string Named(Type type) =>
-        type.IsGenericType
-            ? $"{type.Name.Split('`')[0]}<{string.Join(", ", type.GetGenericArguments().Select(Named))}>"
-            : type.Name;
-
-    // a union writes its value behind the full name of its type, as OneOf does, and the value alone tells it;
-    // an id is cut to its first four digits, which tell ids apart on a picture and leave it readable;
-    // a list inside a record writes the full name of its own type, which says only what it holds: Changed[]
-    private static string Readable(string text) =>
-        System.Text.RegularExpressions.Regex.Replace(
-            System.Text.RegularExpressions.Regex.Replace(
-                System.Text.RegularExpressions.Regex.Replace(
-                    System.Text.RegularExpressions.Regex.Replace(text, @"^(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*: ", ""),
-                    @"[^\s,{}=\[\]]*`\d+\[([^\[\]]*)\]",
-                    list =>
-                        string.Join(
-                            ", ",
-                            list.Groups[1].Value.Split(',')
-                                .Select(held =>
-                                    held.Trim()
-                                        .Split('.')[^1]
-                                )
-                        ) is var held && held.Contains(',')
-                                ? $"({held})[]"
-                                : $"{held}[]"
-                ),
-                @"\b(?:[A-Za-z_]\w*\.)+([A-Za-z_]\w*)\[\]",
-                "$1[]"
-            ),
-            @"\b([0-9a-fA-F]{4})[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b",
-            "$1…"
-        );
-
-    private static string Counted(IEnumerable items, Type collection)
-    {
-        var count = items.Cast<object>()
-            .Count();
-        var item = collection.GetInterfaces()
-            .Append(collection)
-            .Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-            .Select(face => face.GetGenericArguments()[0].Name)
-            .FirstOrDefault("value");
-        // a name that ends in s already reads as many
-        return count == 1 ? $"1 {item}" : item.EndsWith('s') ? $"{count} {item}" : $"{count} {item}s";
     }
 }
