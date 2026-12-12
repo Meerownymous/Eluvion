@@ -131,6 +131,32 @@ type, `TriggerBranch` picks between two triggers. `.Branch(…)` takes either pa
 wherever a step chains, and two crafts carry the chain on to the crafted type. A branch
 is two-way; more cases than two are `SeedSwitch`.
 
+Where a wish may be refused, `.VerifiedAgainst(…)` names the refusals that may answer, wherever
+the chain stands — at its start or after any craft. That opens a section, an `ISection`: the steps after it
+run only where no refusal answers, and `Settled()` finishes it with the outcome — the refusal's,
+or what the steps made. A seed envelope handed the section finishes it itself. A refusal is an object of its own — a case, the outcome where its condition
+holds and nothing where it does not. A craft case sees the value the section is opened on; a seed
+case asks the wish or the memory it was built with:
+
+```csharp
+await new WishedPost(wish, now)
+    .VerifiedAgainst(new UnknownTimeline(branch, timelineId), new UnpostableContent(wish))
+    .Effect(new InBranch<Post>(branch))
+    .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+    .Settled()
+    .Yield();
+
+public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
+    : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        async () => new Missing<Timeline>().Holds(await branch.Entity<Timeline>(timelineId)),
+        new NoSuchTimeline(timelineId));
+```
+
+It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
+section whose steps never reach the outcome is no seed, so it does not compile. Underneath is
+`CraftSwitch`, which takes cases and an `otherwise` craft where a choice is a real switch rather
+than a guard. [examples/](examples/README.md) is built from it.
+
 That is a rule about what the chain carries, not a ban on the language. Inside one step's own method an `if` or a `bool` is ordinary C# — a comparison handed to a step is how that step learns which way to go.
 
 ## Taking a section back
