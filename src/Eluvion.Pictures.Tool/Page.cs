@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given template with the given title, footer and cases filled in.</summary>
-public sealed class Page(string template, string title, string footer, JsonObject cases)
+/// <summary>The given template with the given title, footer, cases and the classes of the use case filled in.</summary>
+public sealed class Page(string template, string title, string footer, JsonObject cases, JsonArray uses)
 {
     /// <summary>The page as HTML.</summary>
     public string Html() =>
@@ -16,7 +16,9 @@ public sealed class Page(string template, string title, string footer, JsonObjec
             .Replace("/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
                 + $"const NOTHING={Json(JsonValue.Create(DrawnCase.NOTHING))};\n"
-                + $"const CASES={Json(cases)};\n");
+                + $"const CASES={Json(cases)};\n"
+                + $"const USES={Json(uses)};\n"
+                + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n");
 
     private static string Json(JsonNode? node) =>
         node!.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("</", "<\\/");

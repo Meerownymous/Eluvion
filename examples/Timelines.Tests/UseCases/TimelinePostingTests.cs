@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
@@ -20,7 +21,7 @@ public sealed class TimelinePostingTests
         await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"), memory.Branches().Branch(), () => Noon.On(1)).Yield();
         Assert.Equal(
             ["Café Central, Vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall()).Yield()).AsT0.Select(listed => listed.Post.Content)
+            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall()).Pictured("Remembers a place").Yield()).AsT0.Select(listed => listed.Post.Content)
         );
     }
 
@@ -32,14 +33,14 @@ public sealed class TimelinePostingTests
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.Equal(
             Noon.On(3),
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), memory.Branches().Branch(), () => Noon.On(3)).Yield()).AsT0.PostedAt
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), memory.Branches().Branch(), () => Noon.On(3)).Pictured("Keeps the moment of posting").Yield()).AsT0.PostedAt
         );
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
         => Assert.True(
-            (await new TimelinePosting(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1)).Yield()).IsT1
+            (await new TimelinePosting(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1)).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
         );
 
     [Fact]
@@ -49,7 +50,7 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), memory.Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a link that is no web address").Yield()).IsT2
         );
     }
 
@@ -60,14 +61,14 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), memory.Branches().Branch(), () => Noon.On(1)).Yield()).IsT2
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"), memory.Branches().Branch(), () => Noon.On(1)).Pictured("Is unacceptable for a photo without its picture").Yield()).IsT2
         );
     }
 
     [Fact]
     public async Task NamesTheMissingTimelineBeforeTheUnacceptableContent()
         => Assert.True(
-            (await new TimelinePosting(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1)).Yield()).IsT1
+            (await new TimelinePosting(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1)).Pictured("Names the missing timeline before the unacceptable content").Yield()).IsT1
         );
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), new StaleBranches(memory.Branches()).Branch(), () => Noon.On(1)).Yield()).IsT3
+            (await new TimelinePosting(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"), new StaleBranches(memory.Branches()).Branch(), () => Noon.On(1)).Pictured("Is stale where the commit is stale").Yield()).IsT3
         );
     }
 }

@@ -4,14 +4,14 @@ using System.Text.Json.Nodes;
 using Eluvion.Pictures;
 using Eluvion.Pictures.Tool;
 
-// eluvion-pictures --app <folder> --tests <project> --out <folder> [--passages <folder>]
+// eluvion-pictures --app <folder> --tests <project> --out <folder> [--passages <folder>] [--with <folder>,…]
 // Runs the tests with a folder for their pictures, then draws every use case of the app that a test pictured.
 var options = args.Select((arg, at) => (arg, at))
     .Where(pair => pair.arg.StartsWith("--") && pair.at + 1 < args.Length)
     .ToDictionary(pair => pair.arg[2..], pair => args[pair.at + 1]);
 if (!options.ContainsKey("app") || !options.ContainsKey("out") || !(options.ContainsKey("tests") || options.ContainsKey("passages")))
 {
-    Console.Error.WriteLine("usage: eluvion-pictures --app <folder> --tests <test project> --out <folder> [--passages <folder>]");
+    Console.Error.WriteLine("usage: eluvion-pictures --app <folder> --tests <test project> --out <folder> [--passages <folder>] [--with <folder>,…]");
     return 2;
 }
 var app = Path.GetFullPath(options["app"]);
@@ -30,13 +30,19 @@ if (!options.ContainsKey("passages"))
 }
 
 var trees = new Sources(app).Trees().ToList();
-var docs = new Docs(trees.Concat(new Sources().Trees()));
+// folders whose steps the app's use cases make, such as shared steps: read for their classes, not for use cases
+var steps = options.TryGetValue("with", out var with)
+    ? with.Split(',').SelectMany(folder => new Sources(Path.GetFullPath(folder)).Trees()).ToList()
+    : [];
+var docs = new Docs(trees.Concat(steps).Concat(new Sources().Trees()));
+var shapes = new ClassShapes(trees.Concat(steps), docs);
 var useCases = new UseCaseChains(trees, docs).All();
 var pictures = Directory.Exists(passages)
     ? Directory.GetFiles(passages, "*.json").OrderBy(File.GetLastWriteTimeUtc).Select(path => JsonNode.Parse(File.ReadAllText(path))!.AsObject()).ToList()
     : [];
 var appName = Path.GetFileName(app.TrimEnd(Path.DirectorySeparatorChar));
 var drawn = new List<string>();
+var places = new Dictionary<string, string>();
 foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
 {
     var cases = new JsonObject();
@@ -47,27 +53,53 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
                  .DistinctBy(picture => (string?)picture["title"]))
         cases[$"c{cases.Count}"] = new DrawnCase(chain, picture, docs).Case();
     if (cases.Count == 0) continue;
+    places[name] = Place(pictures.First(picture => ((string)picture["useCase"]!).Split('.', '+')[^1] == name), appName);
     File.WriteAllText(Path.Combine(output, $"{name}.shapes.html"), new Page(
         "shapes", $"{name} in Shapes",
         $"The shapes are read from the sources of Eluvion, the rings from the sources of {appName}, the runs from its tests. Pure helper objects such as envelopes, morphs and adapters are left out.",
-        cases).Html());
+        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!))).Html());
     File.WriteAllText(Path.Combine(output, $"{name}.depth.html"), new Page(
         "depth", $"{name} in Depth",
         $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
-        cases).Html());
+        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!))).Html());
     drawn.Add(name);
 }
 var unpictured = useCases.Keys.Except(drawn).Order().ToList();
-File.WriteAllText(Path.Combine(output, "index.html"), Index(appName, drawn, unpictured));
+File.WriteAllText(Path.Combine(output, "index.html"), Index(appName, drawn, places, unpictured));
 Console.WriteLine($"{drawn.Count} use cases drawn into {output}" + (unpictured.Count > 0 ? $"; no test pictures {string.Join(", ", unpictured)}" : ""));
 return 0;
 
-static string Index(string app, List<string> drawn, List<string> unpictured) =>
+// the namespace a use case sits in, the app's own name left off: its folders, by the convention C# keeps
+static string Place(JsonObject picture, string app)
+{
+    var parts = ((string)picture["useCase"]!).Split('+')[0].Split('.')[..^1];
+    return string.Join('.', parts.Length > 0 && parts[0] == app ? parts[1..] : parts);
+}
+
+static string Index(string app, List<string> drawn, Dictionary<string, string> places, List<string> unpictured) =>
     $"""
     <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{WebUtility.HtmlEncode(app)} use cases</title>
-    <style>body{"{"}font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem;color:#1d1d2b{"}"}a{"{"}color:inherit{"}"}li{"{"}margin:.3rem 0{"}"}</style></head>
-    <body><h1>{WebUtility.HtmlEncode(app)} use cases</h1><ul>
-    {string.Concat(drawn.Select(name => $"<li><b>{name}</b>: <a href=\"{name}.shapes.html\">shapes</a> · <a href=\"{name}.depth.html\">depth</a></li>"))}
-    </ul>{(unpictured.Count > 0 ? $"<p>No test pictures {string.Join(", ", unpictured)}.</p>" : "")}</body></html>
+    <style>body{"{"}font:16px/1.5 system-ui,sans-serif;max-width:48rem;margin:3rem auto;padding:0 1rem;color:#1d1d2b{"}"}a{"{"}color:inherit{"}"}ul{"{"}list-style:none;padding-left:1.25rem;margin:.2rem 0{"}"}body>ul{"{"}padding-left:0{"}"}li{"{"}margin:.25rem 0{"}"}.folder{"{"}color:#6b6b7b{"}"}.case b{"{"}margin-right:.5rem{"}"}</style></head>
+    <body><h1>{WebUtility.HtmlEncode(app)} use cases</h1>
+    {Tree(drawn.Select(name => (Folders: places[name].Length == 0 ? [] : places[name].Split('.'), Name: name)).ToList(), 0)}
+    {(unpictured.Count > 0 ? $"<p>No test pictures {string.Join(", ", unpictured)}.</p>" : "")}</body></html>
     """;
+
+// the use cases as nested lists, one level for every folder they share
+static string Tree(List<(string[] Folders, string Name)> cases, int depth) =>
+    "<ul>"
+    + string.Concat(
+        cases.Where(useCase => useCase.Folders.Length == depth)
+            .OrderBy(useCase => useCase.Name)
+            .Select(useCase =>
+                $"<li class=\"case\"><b>{useCase.Name}</b><a href=\"{useCase.Name}.shapes.html\">shapes</a> · <a href=\"{useCase.Name}.depth.html\">table</a></li>"
+            )
+    )
+    + string.Concat(
+        cases.Where(useCase => useCase.Folders.Length > depth)
+            .GroupBy(useCase => useCase.Folders[depth])
+            .OrderBy(folder => folder.Key)
+            .Select(folder => $"<li><span class=\"folder\">{WebUtility.HtmlEncode(folder.Key)}/</span>{Tree(folder.ToList(), depth + 1)}</li>")
+    )
+    + "</ul>";

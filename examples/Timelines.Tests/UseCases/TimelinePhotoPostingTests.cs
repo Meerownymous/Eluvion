@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Apia.Test.Shared.Seeding;
 using Apia;
 using Apia.Memory.Blobs;
@@ -22,7 +23,7 @@ public sealed class TimelinePhotoPostingTests
         var post = (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Sunset"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset")]).Yield()).AsT0;
         Assert.Equal(
             "sunset",
-            await new StreamReader(await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 0), memory.Recall()).Yield()).AsT0.Stream()).ReadToEndAsync()
+            await new StreamReader(await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 0), memory.Recall()).Pictured("Keeps the picture under the post").Yield()).AsT0.Stream()).ReadToEndAsync()
         );
     }
 
@@ -35,7 +36,7 @@ public sealed class TimelinePhotoPostingTests
         var post = (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Coast"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), Jpeg.Of("beach")]).Yield()).AsT0;
         Assert.Equal(
             "beach",
-            await new StreamReader(await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 1), memory.Recall()).Yield()).AsT0.Stream()).ReadToEndAsync()
+            await new StreamReader(await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 1), memory.Recall()).Pictured("Keeps every picture at its position").Yield()).AsT0.Stream()).ReadToEndAsync()
         );
     }
 
@@ -45,7 +46,7 @@ public sealed class TimelinePhotoPostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
-        var post = (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Coast"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), Jpeg.Of("beach"), Jpeg.Of("dunes")]).Yield()).AsT0;
+        var post = (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Coast"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), Jpeg.Of("beach"), Jpeg.Of("dunes")]).Pictured("Places every picture in the post").Yield()).AsT0;
         Assert.Equal(
             [(post.PostId, 0), (post.PostId, 1), (post.PostId, 2)],
             await memory.All<PostPhoto>().Select(photo => (photo.PostId, photo.Position)).OrderBy(place => place.Position).ToListAsync()
@@ -59,7 +60,7 @@ public sealed class TimelinePhotoPostingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Sunset"), memory.Branches().Branch(), () => Noon.On(1), []).Yield()).IsT2
+            (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Sunset"), memory.Branches().Branch(), () => Noon.On(1), []).Pictured("Is unacceptable without a picture").Yield()).IsT2
         );
     }
 
@@ -70,7 +71,7 @@ public sealed class TimelinePhotoPostingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
         Assert.True(
-            (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Notes"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), new AsBlob<string>("text/plain", new PictureOf("notes"))]).Yield()).IsT2
+            (await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Notes"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), new AsBlob<string>("text/plain", new PictureOf("notes"))]).Pictured("Is unacceptable where one picture is no image").Yield()).IsT2
         );
     }
 
@@ -80,13 +81,13 @@ public sealed class TimelinePhotoPostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel).Plant(memory);
-        await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Notes"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), new AsBlob<string>("text/plain", new PictureOf("notes"))]).Yield();
+        await new TimelinePhotoPosting(new(travel.OwnerId, travel.TimelineId, "Notes"), memory.Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset"), new AsBlob<string>("text/plain", new PictureOf("notes"))]).Pictured("Keeps no photo where one picture is no image").Yield();
         Assert.Empty(await memory.All<Timelines.UseCases.Posts.Post>().ToListAsync());
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
         => Assert.True(
-            (await new TimelinePhotoPosting(new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset")]).Yield()).IsT1
+            (await new TimelinePhotoPosting(new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"), new StandInMemory(TimelinesIds.Of).Branches().Branch(), () => Noon.On(1), [Jpeg.Of("sunset")]).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
         );
 }

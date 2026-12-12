@@ -80,6 +80,8 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
                 else if (e.Kind == "fire") said[$"{i}"] = does;
                 else if (e.Kind == "stays") said[$"{i}"] = $"{x} does not hold ({FactDeed(x!)}), {value} stays here";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDeed(Fact(i))}), {value} travels on";
+                else if (x == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
+                else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring["br"] is JsonArray branches)
                 {
                     ring["pick"] = int.Parse(x!);
@@ -152,7 +154,7 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
     // the passages of the picture, each placed on its ring; steps that are no ring of the chain are left out
     private List<Ev> Passed(JsonArray rings)
     {
-        var names = rings.Select(ring => (string)ring!["n"]!).ToList();
+        var names = rings.Select(ring => (string)(ring!["step"] ?? ring["n"])!).ToList();
         var backs = new Dictionary<string, int>();
         var branches = new Dictionary<string, (int Ring, int At)>();
         for (var i = 0; i < rings.Count; i++)
@@ -164,6 +166,8 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
         var evs = new List<Ev>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
+        // a ring that holds the steps after it, entered and not yet passed: the value it took
+        (int Ring, string? Value)? entered = null;
         foreach (var passage in picture["passages"]!.AsArray())
         {
             var (step, deed) = ((string)passage!["step"]!, (string)passage["deed"]!);
@@ -176,7 +180,17 @@ public sealed class DrawnCase(JsonObject chain, JsonObject picture, Docs docs)
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
             var candidates = Enumerable.Range(0, names.Count).Where(i => names[i] == step).ToList();
             if (candidates.Count == 0) continue;
+            // a ring that holds the steps after it yields last; the step that yielded before it was the run's way out
+            if (candidates.All(i => i < last) && rings[candidates[0]]!["step"] is not null) continue;
             var r = candidates.Where(i => i >= last).DefaultIfEmpty(candidates[0]).First();
+            // a later ring runs, so no refusal answered: the value passed the holding ring
+            if (entered is { } through && r > through.Ring)
+            {
+                evs.Add(new Ev(through.Ring, "out", through.Value, "pass"));
+                entered = null;
+            }
+            if (rings[r]!["step"] is not null && deed == "Took") entered = (r, value);
+            if (rings[r]!["step"] is not null && deed == "Yielded") entered = null;
             last = r;
             // a seed that wears no envelope hands its value to the first step
             if (!seed && r > 0 && deed is "Took" or "Acted") evs.Add(new Ev(0, "out", value));

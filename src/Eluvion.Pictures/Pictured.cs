@@ -60,10 +60,19 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
     private static string Label(object? value) => value switch
     {
         null => "",
-        string text => text,
+        string text => Readable(text),
         IEnumerable items => Counted(items, value.GetType()),
-        _ => $"{value}"
+        _ => Readable($"{value}")
     };
+
+    // a union writes its value behind the full name of its type, as OneOf does, and the value alone tells it;
+    // an id is cut to its first four digits, which tell ids apart on a picture and leave it readable
+    private static string Readable(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(text, @"^(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*: ", ""),
+            @"\b([0-9a-fA-F]{4})[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b",
+            "$1…"
+        );
 
     private static string Counted(IEnumerable items, Type collection)
     {

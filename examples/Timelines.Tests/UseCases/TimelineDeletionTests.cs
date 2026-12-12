@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
@@ -31,7 +32,7 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(beach, 1, "beach")
             )
         ).Plant(memory);
-        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
+        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Pictured("Forgets the posts tags and photos with the timeline").Yield();
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
@@ -54,13 +55,13 @@ public sealed class TimelineDeletionTests
             new Seed<Timeline>(travel, new BelongingPost("Arrived")),
             new Seed<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
         ).Plant(memory);
-        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
+        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Pictured("Keeps the posts of other timelines").Yield();
         Assert.Equal(["Two eggs"], await memory.All<Post>().Select(post => post.Content).ToListAsync());
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
         => Assert.True(
-            (await new TimelineDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Yield()).IsT1
+            (await new TimelineDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
         );
 }

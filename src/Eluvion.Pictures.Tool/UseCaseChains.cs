@@ -65,6 +65,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
                 "Effect" => Ring(Named(args[0]), "effect", code),
                 "Trigger" => Ring(Named(args[0]), "trigger", code),
                 "Spread" or "Drained" or "Matching" => Ring(name, "flow", code),
+                // the refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that
+                "VerifiedAgainst" => Ring(name, "craft", code, step: "CraftSwitch"),
                 "AtLeast" => Ring("AtLeast", "effect", code),
                 _ => null
             };
@@ -82,13 +84,21 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs)
             if (ring is not null) rings.Add(ring);
         }
         var useCase = new JsonObject { ["s"] = rings };
+        // every class the chain makes, from the seed outwards, refusals and values included
+        useCase["uses"] = new JsonArray(
+            chain.DescendantNodesAndSelf().OfType<ObjectCreationExpressionSyntax>()
+                .Select(made => (JsonNode)Named((ExpressionSyntax)made))
+                .Distinct()
+                .ToArray()
+        );
         if (section.Count > 0) useCase["sec"] = section;
         return useCase;
     }
 
-    private JsonObject Ring(string name, string kind, string code, string described = "")
+    private JsonObject Ring(string name, string kind, string code, string described = "", string step = "")
     {
         var ring = new JsonObject { ["n"] = name, ["k"] = kind, ["c"] = code };
+        if (step.Length > 0) ring["step"] = step;
         if (docs.Of(described.Length > 0 ? described : name) is { Count: > 0 } doc) ring["doc"] = doc;
         return ring;
     }

@@ -22,6 +22,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Timelines\Timelines.csproj" />
         <ProjectReference Include="..\Apia.StandIn\Apia.StandIn.csproj" />
+        <ProjectReference Include="..\..\src\Eluvion.Pictures\Eluvion.Pictures.csproj" />
     </ItemGroup>
 
 </Project>

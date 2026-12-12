@@ -13,6 +13,26 @@ public sealed class PicturedTests
         => Assert.Equal(42, await new Pictured<int>("doubles", new Doubling(21), Folder()).Yield());
 
     [Fact]
+    public async Task YieldsWhatTheUseCaseYieldsAsASmart()
+        => Assert.Equal(42, await new Doubling(21).Pictured("doubles").Yield());
+
+    [Fact]
+    public async Task WritesTheValueOfAUnionWithoutTheNameOfItsType()
+    {
+        var folder = Folder();
+        await new Pictured<Union>("unites", new Union().AsSeed(), folder).Yield();
+        Assert.Equal("Like { Id = 7 }", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
+    public async Task CutsAnIdToItsFirstDigits()
+    {
+        var folder = Folder();
+        await new Pictured<string>("ids", "Post { PostId = 92d65918-d469-49f5-a334-feaaba433dd4 }".AsSeed(), folder).Yield();
+        Assert.Equal("Post { PostId = 92d6… }", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
     public async Task WritesTheTitle()
     {
         var folder = Folder();
@@ -86,3 +106,9 @@ public sealed class Doubling(int number) : SeedEnvelope<int>(number.AsSeed().Cra
 public sealed class Breaking() : SeedEnvelope<int>(
     7.AsSeed().Effect(new AsEffect<int>(_ => throw new InvalidOperationException("broken")))
 );
+
+/// <summary>A value that writes itself as a union does, behind the full name of its type.</summary>
+public sealed class Union
+{
+    public override string ToString() => "Social.Likes.Like: Like { Id = 7 }";
+}

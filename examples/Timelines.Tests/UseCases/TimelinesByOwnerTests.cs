@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
@@ -22,7 +23,7 @@ public sealed class TimelinesByOwnerTests
         ).Plant(memory);
         Assert.Equal(
             ["Recipes", "Travel"],
-            (await new TimelinesByOwner(new(owner), memory.Recall()).Yield()).Select(timeline => timeline.Title)
+            (await new TimelinesByOwner(new(owner), memory.Recall()).Pictured("Lists the timelines of the person by title").Yield()).Select(timeline => timeline.Title)
         );
     }
 }

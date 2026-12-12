@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
 using Apia.Test.Shared.Seeding;
@@ -28,13 +29,13 @@ public sealed class CommentsByPostTests
         ).Plant(memory);
         Assert.Equal(
             ["sooner", "later"],
-            (await new CommentsByPost(new(postId), memory.Recall()).Yield()).AsT0.Select(comment => comment.Text)
+            (await new CommentsByPost(new(postId), memory.Recall()).Pictured("Lists the comments on the post oldest first").Yield()).AsT0.Select(comment => comment.Text)
         );
     }
 
     [Fact]
     public async Task AnswersNoSuchPostWhenThereIsNone()
-        => Assert.True((await new CommentsByPost(new(Guid.NewGuid()), new StandInMemory(SocialNetworkIds.Of).Recall()).Yield()).IsT1);
+        => Assert.True((await new CommentsByPost(new(Guid.NewGuid()), new StandInMemory(SocialNetworkIds.Of).Recall()).Pictured("Answers no such post when there is none").Yield()).IsT1);
 }
 
 public sealed class LikeCountByPostTests
@@ -48,7 +49,7 @@ public sealed class LikeCountByPostTests
             new GreetingPost(postId, new BelongingLikes(2)),
             new GreetingPost(Guid.NewGuid(), new BelongingLikes(1))
         ).Plant(memory);
-        Assert.Equal(2, await new LikeCountByPost(new(postId), memory.Recall()).Yield());
+        Assert.Equal(2, await new LikeCountByPost(new(postId), memory.Recall()).Pictured("Counts the likes of the post").Yield());
     }
 }
 
@@ -64,7 +65,7 @@ public sealed class FollowerCountByMemberTests
             new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
             new Seed<Follow>(new Follow(Guid.NewGuid(), ada, Guid.NewGuid()))
         ).Plant(memory);
-        Assert.Equal(2, await new FollowerCountByMember(new(ada), memory.Recall()).Yield());
+        Assert.Equal(2, await new FollowerCountByMember(new(ada), memory.Recall()).Pictured("Counts every follower of the member").Yield());
     }
 }
 
@@ -85,7 +86,7 @@ public sealed class FeedByMemberTests
         ).Plant(memory);
         Assert.Equal(
             ["grace's", "ada's"],
-            (await new FeedByMember(new(reader), memory.Recall()).Yield()).Select(post => post.Text)
+            (await new FeedByMember(new(reader), memory.Recall()).Pictured("Lists the posts of everyone the member follows newest first").Yield()).Select(post => post.Text)
         );
     }
 
@@ -95,7 +96,7 @@ public sealed class FeedByMemberTests
         var reader = Guid.NewGuid();
 var memory = new StandInMemory(SocialNetworkIds.Of);
         await new Seed<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "other's", Noon.On(2))).Plant(memory);
-        Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Yield());
+        Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Pictured("Leaves out the posts of everyone else").Yield());
     }
 
     [Fact]
@@ -108,6 +109,6 @@ var memory = new StandInMemory(SocialNetworkIds.Of);
             new Seed<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
             new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", Noon.On(2)))
         ).Plant(memory);
-        Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Yield());
+        Assert.Empty(await new FeedByMember(new(reader), memory.Recall()).Pictured("Leaves out whom the member follows").Yield());
     }
 }

@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
 using Apia.Test.Shared.Seeding;
@@ -30,7 +31,7 @@ public sealed class PostsByOwnerAndTagTests
         ).Plant(memory);
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall()).Yield()).Select(listed => listed.Post.Content)
+            (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall()).Pictured("Finds the tagged posts across timelines").Yield()).Select(listed => listed.Post.Content)
         );
     }
 }

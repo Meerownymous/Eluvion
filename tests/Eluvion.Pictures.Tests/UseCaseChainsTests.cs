@@ -35,6 +35,26 @@ public sealed class UseCaseChainsTests
         => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
 
     [Fact]
+    public void ReadsTheRefusalsAsOneRing()
+        => Assert.Equal(
+            ["WishedPost", "VerifiedAgainst", "InRepo"],
+            new UseCaseChains(
+                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")],
+                new Docs([])
+            ).All()["Posting"]["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+        );
+
+    [Fact]
+    public void ReadsTheClassesTheChainMakes()
+        => Assert.Equal(
+            ["WishedPost", "BlankPost", "HeldTitle", "InRepo"],
+            new UseCaseChains(
+                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")],
+                new Docs([])
+            ).All()["Posting"]["uses"]!.AsArray().Select(use => (string?)use)
+        );
+
+    [Fact]
     public void ReadsAUseCaseThatAwaitsItsChain()
         => Assert.Equal(
             ["id", "Loaded"],
