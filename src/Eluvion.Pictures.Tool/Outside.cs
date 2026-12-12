@@ -106,6 +106,29 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                ?? [];
     }
 
+    /// <summary>
+    /// The conditions a use case is verified against, in their order: each by its name, the value it answers with
+    /// where it holds, and its doc.
+    /// </summary>
+    public JsonArray Conditions(IEnumerable<ExpressionSyntax> conditions, string home) =>
+        new(conditions.OfType<ObjectCreationExpressionSyntax>().Select(made =>
+        {
+            var name = made.Type switch
+            {
+                GenericNameSyntax generic => generic.Identifier.Text,
+                QualifiedNameSyntax qualified => qualified.Right.Identifier.Text,
+                var other => other.ToString()
+            };
+            var type = Class(name, made.ArgumentList?.Arguments.Count ?? 0, home);
+            var condition = new JsonObject { ["n"] = name };
+            // a case answers with the value its envelope is handed last
+            if (type?.BaseList?.Types.OfType<PrimaryConstructorBaseTypeSyntax>().FirstOrDefault()?.ArgumentList.Arguments.LastOrDefault()?.Expression
+                is ObjectCreationExpressionSyntax answer)
+                condition["y"] = answer.Type.ToString().Split('<')[0].Split('.')[^1];
+            if (type is not null && Docs.Summary(type) is { } text) condition["txt"] = text;
+            return (JsonNode)condition;
+        }).ToArray());
+
     // the class of the given name made with the given number of arguments, the one nearest the given namespace first
     private ClassDeclarationSyntax? Class(string name, int arguments, string home) =>
         classes.Value[name]

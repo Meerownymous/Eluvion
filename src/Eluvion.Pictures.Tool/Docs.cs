@@ -38,14 +38,18 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
 
     private static string Head(TypeDeclarationSyntax type) => Flat($"{type.Identifier}{type.TypeParameterList}{type.ParameterList}");
 
-    private static JsonObject? Doc(SyntaxNode node, string head)
+    private static JsonObject? Doc(SyntaxNode node, string head) =>
+        Summary(node) is { } text ? new JsonObject { ["sig"] = head, ["txt"] = text } : null;
+
+    /// <summary>The words of the summary the given node is documented with; none where it has no summary.</summary>
+    public static string? Summary(SyntaxNode node)
     {
         var summary = node.GetLeadingTrivia()
             .Select(trivia => trivia.GetStructure())
             .OfType<DocumentationCommentTriviaSyntax>()
             .SelectMany(comment => comment.Content.OfType<XmlElementSyntax>())
             .FirstOrDefault(element => element.StartTag.Name.ToString() == "summary");
-        return summary is null ? null : new JsonObject { ["sig"] = head, ["txt"] = Text(summary.Content) };
+        return summary is null ? null : Text(summary.Content);
     }
 
     // the words of a summary, a reference standing for the last part of its name

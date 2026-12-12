@@ -107,6 +107,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 ring!["back"] = Named(args[1]);
                 if (docs.Of(Named(args[1])) is { Count: > 0 } back) ring["bdoc"] = back;
             }
+            if (name == "VerifiedAgainst" && outside is not null) ring!["if"] = outside.Conditions(args, home);
             if (name == "AtLeast") ring!["br"] = new JsonArray(args.Skip(1).Select(arg => (JsonNode)Named(arg)).ToArray());
             if (name is "Reversible" or "Settled")
             {

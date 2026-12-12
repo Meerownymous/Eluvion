@@ -11,7 +11,7 @@
    COLOUR white, ink line; the colour of each kind of step on the edge of its stage
    TYPE Figtree + JetBrains Mono */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
+--bg:light-dark(#fff,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);--good:light-dark(#108a3a,#3ccf6a);
 --seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);
 --w:light-dark(#fff,#15132b);--k:#15132b;--soft:light-dark(#6d6b80,#9a98ad);--pale:9%}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pale:13%}}
@@ -26,13 +26,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 header{padding:28px max(3vw,16px) 12px;display:grid;gap:14px}
-.ucdoc{font-size:15px;line-height:1.4;max-width:70ch;opacity:.72;margin-top:6px}.ucdoc:empty{display:none}
+.ucdoc{font-size:15px;line-height:1.4;max-width:70ch;opacity:.72;margin-top:6px}.ucdoc:empty{display:none}.about{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px 14px;margin-top:12px;font-size:14px}.about>div:first-child{flex:0 1 auto;min-width:0}.about>div:last-child{flex:0 0 auto;max-width:45%}.about code{white-space:normal}@media(max-width:640px){.about{flex-wrap:wrap}.about>div:last-child{max-width:none}}.about:empty{display:none}.about>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.about>div>span{display:flex;flex-wrap:wrap;gap:5px}.about .to{font-size:20px;line-height:1;padding-top:18px;opacity:.6}
+.about code{font:12px/1.4 "JetBrains Mono",ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:1px 6px}
 .cases{display:flex;flex-wrap:wrap;gap:8px}
 .case{border:2px solid var(--ink);background:none;padding:8px 12px;font-weight:600;line-height:1.25;text-align:left;max-width:260px}
 .case[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .deck{display:flex;gap:8px;align-items:center;padding:4px max(3vw,16px) 0}
 .go{min-height:40px;min-width:96px;padding:0 16px;border:2px solid var(--ink);background:none;font-weight:600}
 .go.icon{min-width:40px;width:40px;padding:0;font-size:16px}
+.deck input{flex:1 1 180px;max-width:380px;min-height:40px;accent-color:var(--ink)}
 .flow{position:relative;padding:16px max(3vw,16px) 30px;display:grid;grid-template-columns:minmax(110px,170px) minmax(0,520px) minmax(0,1fr);column-gap:16px}
 .src{display:flex;flex-direction:column;gap:4px;align-items:flex-end;padding-top:9px}
 .pill{border:1.5px dashed var(--ink);border-radius:999px;padding:0 9px;font-size:11px;white-space:nowrap;opacity:.8}
@@ -42,8 +44,16 @@ header{padding:28px max(3vw,16px) 12px;display:grid;gap:14px}
 .stage.now{box-shadow:0 0 0 4px var(--c)}
 .stage h3{margin:0;font-size:16px;font-weight:800;display:inline}
 .stage .kind{font-size:12px;opacity:.6;margin-left:6px}
-.glyph{grid-row:1/3;grid-column:2;width:40px;height:40px}.glyph svg{width:40px;height:40px}
+.glyph{grid-row:1/3;grid-column:2;width:40px;height:40px;cursor:pointer;border-radius:50%;transition:transform .15s}.glyph:hover{transform:scale(1.15)}.glyph svg{width:40px;height:40px}
 .outs{display:flex;flex-wrap:wrap;gap:5px}
+.ifs{grid-column:1/-1;margin:2px 0 4px;padding-left:18px;font-size:12.5px;line-height:1.35;display:grid;gap:2px}
+.ifs{list-style:none;padding-left:0}
+.if{opacity:.45;transition:opacity .25s,transform .25s;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:4px}.if b{font-weight:700}.if>span:last-child{grid-column:2}
+.if .mk{grid-row:1/9;width:18px;height:18px;border-radius:50%;border:1.5px dashed currentColor;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;transform:scale(.7);transition:transform .35s cubic-bezier(.3,1.8,.5,1),background .2s,border-color .2s}
+.if.ok,.if.hit{opacity:1}.if.hit{transform:translateX(4px)}
+.if.ok .mk{background:var(--good);border:0;transform:scale(1)}.if.ok .mk::after{content:"✓"}
+.if.hit .mk{background:var(--bad);border:0;transform:scale(1.15)}.if.hit .mk::after{content:"✗"}
+.if.hit b{color:var(--bad)}
 .o{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;border:1.5px dashed var(--ink);border-radius:999px;padding:0 9px;opacity:.55}
 .o.on{background:var(--ink);color:var(--bg);border-style:solid;opacity:1}
 .o.leaves::after{content:" ↘"}
@@ -56,7 +66,7 @@ header{padding:28px max(3vw,16px) 12px;display:grid;gap:14px}
 .end{border:3px solid var(--ink);padding:10px 14px;display:grid;gap:6px;transition:opacity .3s}.end.wait{opacity:.28}
 .end h2{margin:0}
 .can{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:13px}
-.can .o.untested{border-color:var(--bad);color:var(--bad);opacity:1}
+.about .o.untested{border-color:var(--bad);color:var(--bad);opacity:1}
 #tok{position:absolute;left:0;top:0;pointer-events:none;z-index:5;display:flex;align-items:flex-start;gap:8px;opacity:0;transition:opacity .25s}
 #tok .tp{font:600 13px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 12px;white-space:nowrap}
 #tok .tc{font:12px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:5px;padding:6px 9px;white-space:pre;transform-origin:0 0}
@@ -65,10 +75,10 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}
 @media(max-width:800px){.flow{grid-template-columns:minmax(0,1fr)}.src{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;padding:0 0 4px}}
 </style></head><body>
 <header>
-<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p></div>
+<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p><div class="about" id="about"></div></div>
 <div class="cases" id="cases" role="group" aria-label="Runs from the tests"></div>
 </header>
-<div class="deck"><button type="button" class="go icon" id="back" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button></div>
+<div class="deck"><button type="button" class="go icon" id="back" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="0" aria-label="Position in the run"></div>
 <main class="flow" id="flow"></main>
 <footer><p>{{FOOTER}}</p></footer>
 <script>{
@@ -134,9 +144,9 @@ const paths=Object.fromEntries(keys.map(k=>[k,path(CASES[k])]));
 const outs=S.map((x,i)=>{const m=new Map();keys.forEach(k=>{const p=paths[k];if(p[i]==null)return;const leaves=i<n-1&&p[i+1]==null;const t=brief(p[i]);m.set(t,(m.get(t)||false)||leaves)});return[...m]});
 // a use case of one type reaches it with any run, a list written by its count included
 const yields=CASES[keys[0]].yields||[],reached=new Set(yields.length===1?yields:keys.map(k=>brief(CASES[k].end)));
-const glyphOf=name=>{const x=CLS.find(c=>c[0]===name);return x?`<div class="glyph" title="${esc(name)}">${svgOf(glyph(x[0],x[1],x[2],x[3],x[5]))}</div>`:''};
+const glyphOf=name=>{const x=CLS.find(c=>c[0]===name);return x?`<div class="glyph" role="button" tabindex="0" title="${esc(name)}: go to where the value has passed it">${svgOf(glyph(x[0],x[1],x[2],x[3],x[5]))}</div>`:''};
 // the run that passes every stage first, the way the use case is meant to go
-let at=keys.find(k=>paths[k].every(v=>v!=null))||keys[0],run=0,pos=[0,0];
+let at=keys.find(k=>paths[k].every(v=>v!=null))||keys[0];
 const still=matchMedia('(prefers-reduced-motion:reduce)'),wait=ms=>new Promise(r=>setTimeout(r,still.matches?0:ms));
 // a value the use case can yield counts as reached where a run ends in it; a list or other generic type where a run
 // ends in a value that none of the plain names tells
@@ -149,49 +159,72 @@ function draw(){
     h+=`<div class="src">${(x.src||[]).map(t=>`<span class="pill${t.mem?' mem':''}">${esc(DEEDS[t.how]+' '+t.p)}</span>`).join('')}</div>`;
     h+=`<section class="stage${on?'':' off'}" data-i="${i}" style="--c:var(--${x.k})" title="${esc(x.doc?x.doc.txt:x.c)}"><div><h3>${esc(x.n)}</h3><span class="kind">${esc(x.k)}</span></div>${glyphOf(x.n)}`
       +(x.parts?`<div class="parts">${x.parts.map(q=>`${esc(q.p)}: ${esc(q.t)}${q.f.length?' { '+q.f.map(f=>esc(f.split(' ').pop())).join(', ')+' }':''}`).join(' · ')}</div>`:'')
+      +(x.if?`<ol class="ifs">${x.if.map(q=>`<li class="if" data-y="${esc(q.y||'')}"><span class="mk" aria-hidden="true"></span><span><b>${esc(q.n)}</b>${q.txt?' '+esc(q.txt):q.y?' answers '+esc(q.y):''}</span></li>`).join('')}</ol>`:'')
       +`<div class="outs">${outs[i].map(([t,leaves])=>`<span class="o${leaves?' leaves':''}" data-t="${esc(t)}" title="${leaves?'ends the use case here':'passes on'}">${esc(t)}</span>`).join('')}</div>`
       +`<div class="more">${x.doc?`<p>${esc(x.doc.txt)}</p>`:''}<code>${esc(x.c)}</code>${on?`<div class="val">${esc(pretty(p[i]))}</div>`:'<p>Not reached in this run.</p>'}</div></section><div></div>`;
     h+=`<div></div><div class="join" data-j="${i}"></div><div></div>`});
   h+=`<div></div><section class="end"><h2>Out comes ${esc(brief(c.end))}</h2>`
-    +(yields.length?`<div class="can">The use case can yield: ${yields.map(y=>`<span class="o${y===brief(c.end)?' on':''}${can.has(y)?'':' untested'}" title="${can.has(y)?'a test reaches it':'no test reaches it'}">${esc(y)}${can.has(y)?'':' · no test'}</span>`).join('')}</div>`:'')
+
     +`</section><div></div><div id="tok"><span class="tp"></span><span class="tc"></span></div>`;
   $('flow').innerHTML=h;
+  // what goes into the seed on the left, what the use case can yield on the right
+  const x=S[0];$('about').innerHTML=(x.parts?`<div><b>Into the seed</b>${x.parts.map(q=>`<code>${esc(q.p)}: ${esc(q.t)}${q.f.length?' { '+q.f.map(esc).join(', ')+' }':''}</code>`).join('')}</div>`:'')
+    +(x.parts&&yields.length?'<b class="to" aria-hidden="true">→</b>':'')
+    +(yields.length?`<div><b>Can yield</b><span>${yields.map(y=>`<span class="o${y===brief(c.end)?' on':''}${can.has(y)?'':' untested'}" title="${can.has(y)?'a test reaches it':'no test reaches it'}">${esc(y)}${can.has(y)?'':' · no test'}</span>`).join('')}</span></div>`:'');
   document.querySelectorAll('.case').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===at))}
 // where the token stands beside an element: to its right, inside the picture
-function seat(el){const f=$('flow').getBoundingClientRect(),r=el.getBoundingClientRect(),w=$('tok').getBoundingClientRect().width||160;
-  return[Math.max(8,Math.min(r.right-f.left+14,f.width-w-8)),r.top-f.top+6]}
-const go=(x,y)=>{const from=`translate(${pos[0]}px,${pos[1]}px)`,to=`translate(${x}px,${y}px)`;pos=[x,y];
-  return $('tok').animate([{transform:from},{transform:to}],{duration:still.matches?0:650,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished};
-// the token takes the next value: pill and card fold away, and unfold with it, in one beat
-async function become(v){const tp=document.querySelector('#tok .tp'),tc=document.querySelector('#tok .tc'),card=/\{/.test(v)?pretty(v):'';
-  if(still.matches||!tp.textContent){tp.textContent=brief(v);tc.textContent=card;return}
-  const fold=[{transform:'none',opacity:1},{transform:'rotate(-8deg) scale(.4,1.15)',opacity:.2}],o={duration:310,easing:'ease-in',fill:'forwards'};
-  await Promise.all([tp.animate(fold,o).finished,tc.animate(fold,o).finished]);tp.textContent=brief(v);tc.textContent=card;
-  const back={duration:310,easing:'ease-out',fill:'forwards'};await Promise.all([tp.animate([...fold].reverse(),back).finished,tc.animate([...fold].reverse(),back).finished])}
-// all stages waiting, the token gone: the state before a run
-function rewind(){run++;$('go').textContent='Play';document.querySelectorAll('.stage,.join,.end').forEach(e=>{e.classList.add('wait');e.classList.remove('now')});
-  document.querySelectorAll('.stage .o.on').forEach(e=>e.classList.remove('on'));const t=$('tok');t.style.opacity=0;t.querySelector('.tp').textContent='';t.querySelector('.tc').textContent=''}
-// the value goes down through the stages it reaches, and comes out at the bottom
-async function play(){rewind();const me=run,p=paths[at],c=CASES[at],st=[...document.querySelectorAll('.stage')];$('go').textContent='Playing';
-  // the wish goes into the seed first, written by its fields, and the seed turns it into the value
-  let shown=null;const into=(S[0].parts||[]).find(q=>q.f.length)||(S[0].parts||[])[0];
-  if(into&&p[0]!=null){const[x,y]=seat(st[0]),w=`${into.t}${into.f.length?' { '+into.f.map(f=>f.split(' ').pop()).join(', ')+' }':''}`;
-    pos=[x,y];$('tok').animate([{transform:`translate(${x}px,${y}px)`}],{fill:'forwards'});
-    document.querySelector('#tok .tp').textContent=brief(w);document.querySelector('#tok .tc').textContent=/\{/.test(w)?pretty(w):'';$('tok').style.opacity=1;
-    st[0].classList.remove('wait');st[0].classList.add('now');await wait(900);if(me!==run)return;shown=w}
-  for(let i=0;i<n;i++){if(p[i]==null)continue;if(me!==run)return;
-    const[x,y]=seat(st[i]);if(shown===null||i===0){pos=[x,y];$('tok').animate([{transform:`translate(${x}px,${y}px)`}],{fill:'forwards'});$('tok').style.opacity=1}else{document.querySelector(`.join[data-j="${i-1}"]`)?.classList.remove('wait');await go(x,y)}
-    if(me!==run)return;st[i].classList.remove('wait');st[i].classList.add('now');
-    if(p[i]!==shown)await become(p[i]);shown=p[i];
-    st[i].querySelector(`.o[data-t="${CSS.escape(brief(p[i]))}"]`)?.classList.add('on');
-    await wait(550);st[i].classList.remove('now')}
-  if(me!==run)return;const last=p.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop();
-  if(last===n-1)document.querySelector(`.join[data-j="${n-1}"]`)?.classList.remove('wait');
-  const end=document.querySelector('.end'),[x,y]=seat(end);await go(x,y);if(me!==run)return;end.classList.remove('wait');$('go').textContent='Play'}
+function seat(el){const f=$('flow').getBoundingClientRect(),r=el.getBoundingClientRect();return[r.right-f.left+14,r.top-f.top+6]}
+// the run as a timeline of steps, each with its length: the wish waits at the seed, a value folds into the next, the
+// token moves from stage to stage, and rests where a stage has done its part
+let steps=[],total=1,t=0,playing=0;
+const ease=x=>x<.5?2*x*x:1-2*(1-x)**2;
+function timeline(){const p=paths[at],c=CASES[at],st=[...document.querySelectorAll('.stage')],end=document.querySelector('.end');steps=[];let time=0;
+  const add=s=>{s.t0=time;time+=s.d;steps.push(s)};
+  const into=(S[0].parts||[]).find(q=>q.f.length)||(S[0].parts||[])[0];
+  let shown=into&&p[0]!=null?`${into.t}${into.f.length?' { '+into.f.map(f=>f.split(' ').pop()).join(', ')+' }':''}`:null,at0=null,last=-1;
+  for(let i=0;i<n;i++){if(p[i]==null)continue;const here=seat(st[i]);
+    if(at0===null){at0=here;if(shown!==null)add({k:'rest',d:900,i,pos:here,v:shown});}
+    else add({k:'move',d:650,i,from:at0,to:here,v:shown,join:i-1});
+    // the value is checked against every condition in turn, up to the first that holds
+    if(S[i].if){const hit=S[i].if.findIndex(q=>q.y===brief(p[i]));S[i].if.slice(0,hit<0?undefined:hit+1).forEach((q,j)=>add({k:'check',d:hit===j?700:480,i,pos:here,v:shown,j,hit:hit===j}))}
+    if(p[i]!==shown){add({k:'fold',d:620,i,pos:here,from:shown,v:p[i]});shown=p[i]}
+    add({k:'rest',d:550,i,pos:here,v:shown,out:1});at0=here;last=i}
+  const there=seat(end);add({k:'move',d:650,i:-1,from:at0||there,to:there,v:shown??c.end,join:last===n-1?n-1:null,end:1});
+  total=time}
+// the picture at the given time: where the token stands, which value it carries, which stages it has reached
+function show(time){t=Math.max(0,Math.min(total,time));$('at').value=Math.round(t/total*1000);
+  const st=[...document.querySelectorAll('.stage')],joins=[...document.querySelectorAll('.join')],end=document.querySelector('.end'),tok=$('tok'),tp=tok.querySelector('.tp'),tc=tok.querySelector('.tc');
+  const s=steps.find(s=>t<s.t0+s.d)||steps[steps.length-1],q=Math.min(1,(t-s.t0)/s.d);
+  const reached=new Set(),outs=new Set(),open=new Set();let ended=false;
+  steps.forEach(x=>{if(x.t0<=t&&x.i>=0)reached.add(x.i);if(x.out&&x.t0<=t)outs.add(x.i);if(x.k==='move'&&x.t0<=t&&x.join!=null)open.add(x.join);if(x.end&&t>=x.t0+x.d)ended=true});
+  st.forEach((e,i)=>{e.classList.toggle('wait',!reached.has(i));e.classList.toggle('now',s.i===i&&!s.end);
+    e.querySelectorAll('.o').forEach(o=>o.classList.toggle('on',outs.has(i)&&o.dataset.t===brief(paths[at][i])));
+    // a condition the value has been checked against: passed, or the one that holds and ends the use case here
+    e.querySelectorAll('.if').forEach((o,j)=>{const c=steps.find(x=>x.k==='check'&&x.i===i&&x.j===j&&x.t0<=t);o.classList.toggle('ok',!!c&&!c.hit);o.classList.toggle('hit',!!c&&c.hit)})});
+  joins.forEach((j,i)=>j.classList.toggle('wait',!open.has(i)));end.classList.toggle('wait',!ended);
+  let pos=s.pos||s.to,v=s.v,fold=0;
+  if(s.k==='move'){const e=ease(q);pos=[s.from[0]+(s.to[0]-s.from[0])*e,s.from[1]+(s.to[1]-s.from[1])*e]}
+  if(s.k==='fold'){fold=Math.sin(Math.PI*q);v=q<.5?s.from:s.v}
+  if(tp.dataset.v!==v){tp.dataset.v=v;tp.textContent=brief(v);tc.textContent=/\{/.test(v)?pretty(v):''}
+  // the token keeps inside the picture, however wide the card it carries
+  const room=$('flow').clientWidth-tok.offsetWidth-8;
+  tok.style.opacity=steps.length?1:0;tok.style.transform=`translate(${f(Math.max(8,Math.min(pos[0],room)))}px,${f(pos[1])}px)`;
+  const shape=`rotate(${f(-8*fold)}deg) scale(${(1-.6*fold).toFixed(3)},${(1+.15*fold).toFixed(3)})`;tp.style.transform=shape;tc.style.transform=shape;tp.style.opacity=tc.style.opacity=(1-.8*fold).toFixed(2)}
+const pause=()=>{playing=0;$('go').textContent='Play'};
+function play(){if(t>=total)t=0;const me=++playing;$('go').textContent='Pause';let t0=0;
+  const step=now=>{if(playing!==me)return;const dt=t0?Math.min(60,now-t0):0;t0=now;show(still.matches?total:t+dt);if(t<total)requestAnimationFrame(step);else pause()};
+  requestAnimationFrame(step)}
+function start(){draw();timeline();show(0);play()}
 $('cases').innerHTML=keys.map(k=>`<button type="button" class="case" data-k="${k}" aria-pressed="false">${esc(CASES[k].t)}</button>`).join('');
-$('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;at=b.dataset.k;draw();play()});
-$('flow').addEventListener('click',e=>{const s=e.target.closest('.stage');if(s)s.classList.toggle('open')});
-$('go').addEventListener('click',()=>play());
-$('back').addEventListener('click',()=>rewind());
-draw();play();
+$('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;at=b.dataset.k;pause();start()});
+// a click on a stage's shape moves the run to where the value has passed that stage; elsewhere on the stage it opens
+$('flow').addEventListener('click',e=>{const s=e.target.closest('.stage');if(!s)return;
+  if(e.target.closest('.glyph')){const i=+s.dataset.i,mine=steps.filter(x=>x.i===i);if(mine.length){const l=mine[mine.length-1];pause();show(l.t0+l.d-1)}return}
+  s.classList.toggle('open')});
+$('go').addEventListener('click',()=>playing?pause():play());
+$('back').addEventListener('click',()=>{pause();show(0)});
+$('at').addEventListener('input',()=>{pause();show(+$('at').value/1000*total)});
+// the stages move where the page changes its width, and the token's places with them
+new ResizeObserver(()=>{const was=t;timeline();show(was)}).observe($('flow'));
+start();
 }</script></body></html>
