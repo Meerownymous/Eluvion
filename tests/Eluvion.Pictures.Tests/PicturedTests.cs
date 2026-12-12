@@ -33,6 +33,18 @@ public sealed class PicturedTests
     }
 
     [Fact]
+    public async Task WritesAListInARecordAsWhatItHolds()
+    {
+        var folder = Folder();
+        await new Pictured<string>(
+            "lists",
+            "Stale { Changes = <>z__ReadOnlySingleElementList`1[Apia.Memory.Branch.Commit.Changed], Answers = Apia.Memory.Branch.Commit.ChangedAnswer[] }".AsSeed(),
+            folder
+        ).Yield();
+        Assert.Equal("Stale { Changes = Changed[], Answers = ChangedAnswer[] }", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
     public async Task WritesTheTitle()
     {
         var folder = Folder();
