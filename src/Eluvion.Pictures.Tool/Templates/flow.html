@@ -108,6 +108,9 @@ button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button
 .test summary::-webkit-details-marker{display:none}.test summary::before{content:"›";display:inline-block;transition:transform .2s;font-size:18px;line-height:1}
 .test[open] summary::before{transform:rotate(90deg)}.test summary:hover{background:color-mix(in oklab,var(--ink) 5%,transparent)}
 .test pre{margin:0;padding:12px 16px 16px;border-top:1px solid var(--rule);overflow-x:auto;font:12.5px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+/* the lines the picture is taken over stand out, the rest of the test steps back */
+.test code>span{display:block;min-width:max-content}.test .dim{opacity:.38;filter:saturate(.3)}
+.test .lit{margin:0 -16px;padding:0 16px 0 13px;border-left:3px solid var(--accent,#3b5bdb);background:color-mix(in oklab,var(--accent,#3b5bdb) 7%,transparent)}
 .hk{color:light-dark(#8a1fb0,#d6a2ff)}.ht{color:light-dark(#0b6e75,#5fd4cc)}.hm{color:light-dark(#1b3fd0,#93b3ff)}.hs{color:light-dark(#a3410f,#ffad7a)}.hn{color:light-dark(#8a5a00,#f2c14e)}.hc{color:light-dark(#6d6b80,#8a88a0);font-style:italic}.ha{color:light-dark(#6d6b80,#a6a4bb)}
 </style></head><body>
 <header>
@@ -202,7 +205,10 @@ function cs(src){src=String(src);const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@?"
       out+=CS_KEYS.has(t)?span('k',t):call&&!made?span('m',t):/^[A-Z]/.test(t)?span('t',t):esc(t)}
     last=re.lastIndex}
   return out+esc(src.slice(last))}
-const testOf=k=>{const t=CASES[k]&&CASES[k].test;$('test').hidden=!t;$('test').querySelector('code').innerHTML=t?cs(t):''};
+// the test, the stretch it pictures in full colour and the rest of it faded
+const testOf=k=>{const c=CASES[k]||{},t=c.test;$('test').hidden=!t;if(!t){$('test').querySelector('code').innerHTML='';return}
+  const L=t.split('\n'),[f,l]=c.lit||[0,L.length-1],part=(cls,a,b)=>a<b?`<span class="${cls}">${cs(L.slice(a,b).join('\n'))}</span>`:'';
+  $('test').querySelector('code').innerHTML=c.lit?part('dim',0,f)+part('lit',f,l+1)+part('dim',l+1,L.length):cs(t)};
 function draw(){testOf(at);
   const p=paths[at],c=CASES[at];let h='';
   S.forEach((x,i)=>{const on=p[i]!=null;

@@ -38,6 +38,22 @@ public sealed class ClassShapesTests
         );
 
     [Fact]
+    public void WritesTheClassOfTheTypesTheUseCaseMakesItOf()
+        => Assert.Equal(
+            ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
+            new ClassShapes(
+                [
+                    CSharpSyntaxTree.ParseText("""
+                        public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                        public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
+                        """)
+                ],
+                new Docs([])
+            ).Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])[0]!
+                .AsArray().Skip(7).Select(type => (string?)type)
+        );
+
+    [Fact]
     public void TakesWhatTheConstructorTakes()
         => Assert.Equal(
             ["Store repo", "Log log"],

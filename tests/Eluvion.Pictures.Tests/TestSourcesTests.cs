@@ -81,6 +81,45 @@ public sealed class TestSourcesTests
         );
 
     [Fact]
+    public void PicturesAUsingDeclarationToTheEndOfItsBlock()
+        => Assert.Equal(
+            (4, 7),
+            new TestSources([CSharpSyntaxTree.ParseText("""
+                public sealed class Tests
+                {
+                    [Fact]
+                    public async Task IsStale()
+                    {
+                        var branch = new StaleBranches(memory);
+                        using var picture = new Pictured("Is stale");
+                        Assert.True(
+                            (await new PostTagging(wish, branch).Yield()).IsT3
+                        );
+                    }
+                }
+                """)]).Stretch("PostTagging", "Is stale")
+        );
+
+    [Fact]
+    public void PicturesTheStatementOfAUsingStatement()
+        => Assert.Equal(
+            (4, 5),
+            new TestSources([CSharpSyntaxTree.ParseText("""
+                public sealed class Tests
+                {
+                    [Fact]
+                    public async Task Fails()
+                    {
+                        var psp = new Log();
+                        using (new Pictured("Fails"))
+                            await Record.ExceptionAsync(() => new Approval(psp).Yield());
+                        Assert.Equal(["refunded"], psp.Lines);
+                    }
+                }
+                """)]).Stretch("Approval", "Fails")
+        );
+
+    [Fact]
     public void HasNoTestForATitleNoTestPictures()
         => Assert.Null(new TestSources([CSharpSyntaxTree.ParseText(TESTS)]).Of("PostTagging", "Keeps the tag"));
 }
