@@ -72,6 +72,40 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .Where(parameters.ContainsKey)
             .Distinct();
 
+    /// <summary>
+    /// What the seed made by the given expression is built from: each parameter of its class as p, with its type as
+    /// t, and, where the type is a record of the sources, its fields as f.
+    /// </summary>
+    public JsonArray Built(ExpressionSyntax seed, string home)
+    {
+        if (seed is not ObjectCreationExpressionSyntax { ArgumentList: { } list } made
+            || Class(Named(made), list.Arguments.Count, home) is not { } type)
+            return [];
+        return new JsonArray(
+            type.ParameterList!.Parameters
+                .Select(parameter => (JsonNode)new JsonObject
+                {
+                    ["p"] = parameter.Identifier.Text,
+                    ["t"] = Bare($"{parameter.Type}"),
+                    ["f"] = new JsonArray(Fields($"{parameter.Type}", home).Select(field => (JsonNode)field).ToArray())
+                })
+                .ToArray()
+        );
+    }
+
+    // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
+    private IEnumerable<string> Fields(string type, string home)
+    {
+        var parts = type.Split('<')[0].Split('.');
+        return trees.SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>())
+                   .Where(record => record.Identifier.Text == parts[^1] && record.ParameterList is not null)
+                   .OrderByDescending(record => parts.Length > 1 && record.Parent is TypeDeclarationSyntax outer && outer.Identifier.Text == parts[^2])
+                   .ThenByDescending(record => Shared(Namespace(record), home))
+                   .FirstOrDefault()?
+                   .ParameterList!.Parameters.Select(field => $"{field.Type} {field.Identifier}")
+               ?? [];
+    }
+
     // the class of the given name made with the given number of arguments, the one nearest the given namespace first
     private ClassDeclarationSyntax? Class(string name, int arguments, string home) =>
         classes.Value[name]

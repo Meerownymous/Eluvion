@@ -52,6 +52,9 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
                  .OrderBy(picture => picture.ContainsKey("escaped"))
                  .DistinctBy(picture => (string?)picture["title"]))
         cases[$"c{cases.Count}"] = new DrawnCase(chain, picture, docs).Case();
+    // every value the use case can yield, for the pages to show which the tests reach
+    foreach (var (_, drawnCase) in cases)
+        if (chain["yields"] is { } yields) drawnCase!["yields"] = yields.DeepClone();
     if (cases.Count == 0) continue;
     places[name] = Place(pictures.First(picture => ((string)picture["useCase"]!).Split('.', '+')[^1] == name), appName);
     File.WriteAllText(Path.Combine(output, $"{name}.shapes.html"), new Page(
@@ -60,6 +63,10 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
         cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!)), name, (string?)docs.Of(name)["txt"] ?? "").Html());
     File.WriteAllText(Path.Combine(output, $"{name}.depth.html"), new Page(
         "depth", $"{name} in Depth",
+        $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
+        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!)), name, (string?)docs.Of(name)["txt"] ?? "").Html());
+    File.WriteAllText(Path.Combine(output, $"{name}.flow.html"), new Page(
+        "flow", $"{name} as a Flow",
         $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
         cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!)), name, (string?)docs.Of(name)["txt"] ?? "").Html());
     drawn.Add(name);
@@ -93,7 +100,7 @@ static string Tree(List<(string[] Folders, string Name)> cases, int depth) =>
         cases.Where(useCase => useCase.Folders.Length == depth)
             .OrderBy(useCase => useCase.Name)
             .Select(useCase =>
-                $"<li class=\"case\"><b>{useCase.Name}</b><a href=\"{useCase.Name}.shapes.html\">shapes</a> · <a href=\"{useCase.Name}.depth.html\">table</a></li>"
+                $"<li class=\"case\"><b>{useCase.Name}</b><a href=\"{useCase.Name}.shapes.html\">shapes</a> · <a href=\"{useCase.Name}.depth.html\">table</a> · <a href=\"{useCase.Name}.flow.html\">flow</a></li>"
             )
     )
     + string.Concat(

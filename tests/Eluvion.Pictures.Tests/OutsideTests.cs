@@ -47,6 +47,24 @@ public sealed class OutsideTests
         );
 
     [Fact]
+    public void BuildsTheSeedFromTheFieldsOfItsWish()
+        => Assert.Equal(
+            "wish: Wish { Guid PostId, string Label }",
+            new Outside([CSharpSyntaxTree.ParseText("""
+                namespace App;
+                public sealed class WishedTag(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
+                public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : SeedEnvelope<Tag>(new WishedTag(wish))
+                {
+                    public sealed record Wish(Guid PostId, string Label);
+                }
+                public sealed record Wish(int Other);
+                """)])
+                .Built(SyntaxFactory.ParseExpression("new WishedTag(wish)"), "App")
+                .Select(part => $"{part!["p"]}: {part["t"]} {{ {string.Join(", ", part["f"]!.AsArray().Select(field => (string?)field))} }}")
+                .Single()
+        );
+
+    [Fact]
     public void TellsTheMemoryFromAValue()
         => Assert.Equal(
             [true, false],

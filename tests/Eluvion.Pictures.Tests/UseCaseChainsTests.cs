@@ -45,6 +45,16 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public void ReadsEveryValueTheUseCaseCanYield()
+        => Assert.Equal(
+            ["Post", "NoSuchTimeline", "Stale"],
+            new UseCaseChains(
+                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")],
+                new Docs([])
+            ).All()["Posting"]["yields"]!.AsArray().Select(value => (string?)value)
+        );
+
+    [Fact]
     public void ReadsTheClassesTheChainMakes()
         => Assert.Equal(
             ["WishedPost", "BlankPost", "HeldTitle", "InRepo"],

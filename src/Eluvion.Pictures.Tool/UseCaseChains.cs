@@ -17,7 +17,21 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .Select(type => (type.Identifier.Text, Type: type, Chain: Handed(type)))
             .Where(useCase => useCase.Chain is not null)
             .GroupBy(useCase => useCase.Text)
-            .ToDictionary(group => group.Key, group => Rings(group.First().Chain!, Parameters(group.First().Type), Outside.Namespace(group.First().Type)));
+            .ToDictionary(group => group.Key, group => Yields(Rings(group.First().Chain!, Parameters(group.First().Type), Outside.Namespace(group.First().Type)), group.First().Type));
+
+    // the use case with every value it can yield: the cases of the union it hands out, or its one type
+    private static JsonObject Yields(JsonObject useCase, ClassDeclarationSyntax type)
+    {
+        var yielded = type.BaseList?.Types.OfType<PrimaryConstructorBaseTypeSyntax>()
+            .Select(baseType => baseType.Type)
+            .OfType<GenericNameSyntax>()
+            .FirstOrDefault(generic => generic.Identifier.Text == "SeedEnvelope")?
+            .TypeArgumentList.Arguments.FirstOrDefault();
+        if (yielded is null) return useCase;
+        var cases = yielded is GenericNameSyntax { Identifier.Text: "OneOf" } union ? union.TypeArgumentList.Arguments.ToList() : [yielded];
+        useCase["yields"] = new JsonArray(cases.Select(each => (JsonNode)each.ToString().Split('<')[0].Split('.')[^1]).ToArray());
+        return useCase;
+    }
 
     // the parameters of the use case's constructor, by name, each with its type
     private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
@@ -60,6 +74,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             _ => head.ToString()
         };
         var rings = new JsonArray { Touching(Ring(seedName, "seed", "await " + Docs.Flat(head.ToString()), asSeed ? ".AsSeed()" : seedName), [head], parameters, home) };
+        if (outside?.Built(head, home) is { Count: > 0 } built) rings[0]!["parts"] = built;
         var section = new JsonArray();
         foreach (var (name, call) in steps)
         {
