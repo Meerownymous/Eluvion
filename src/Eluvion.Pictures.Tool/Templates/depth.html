@@ -26,7 +26,7 @@ h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-
 button,label{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header{padding:28px max(3vw,16px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
-header p{max-width:60ch;margin-top:10px}
+header p{max-width:60ch;margin-top:10px}.ucdoc{font-size:15px;line-height:1.4;max-width:70ch;opacity:.72;margin-top:6px}.ucdoc:empty{display:none}
 .make{display:grid;gap:8px;justify-items:end}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:flex;border:2px solid var(--ink)}
@@ -66,7 +66,7 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
 @media(max-width:600px){header{padding-top:18px;gap:14px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
 </style></head><body>
 <header>
-<div><h1>How deep does a Yield dive?</h1><p>Every step lays itself as a layer over the seed, and nothing runs yet. Only Yield dives down. On the way up, every layer does its work.</p></div>
+<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p><p><b>How deep does a Yield dive?</b> Every step lays itself as a layer over the seed, and nothing runs yet. Only Yield dives down. On the way up, every layer does its work.</p></div>
 <ul class="leg"><li style="--c:var(--seed)"><i></i>Seed</li><li style="--c:var(--craft)"><i></i>Craft</li><li style="--c:var(--effect)"><i></i>Effect</li><li style="--c:var(--trigger)"><i></i>Trigger</li><li style="--c:var(--flow)"><i></i>Flow</li><li style="--c:var(--rev)"><i></i>Reversal</li></ul>
 <div class="cases" id="cases"></div>
 </header>

@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .hero{background:linear-gradient(90deg,var(--left) 50%,var(--right) 50%);padding:24px max(2.6vw,16px) 22px}
 .hero>div{max-width:1360px;margin:auto;display:grid;gap:8px 12px;grid-template-columns:250px minmax(0,1fr) 250px;grid-template-rows:auto 1fr auto;grid-template-areas:"title fig make" "read fig write" "cap cap cap"}
-.title{grid-area:title}.title p{margin-top:12px}
+.title{grid-area:title}.title p{margin-top:12px}.ucdoc{font-size:15px;line-height:1.4;max-width:70ch;opacity:.72;margin-top:6px}.ucdoc:empty{display:none}
 .figw{grid-area:fig;position:relative;height:clamp(440px,calc(100svh - 270px),760px)}
 .figw svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .read{grid-area:read;align-self:end}.write{grid-area:write;align-self:end}.make{grid-area:make}
@@ -143,7 +143,7 @@ pre{padding:16px 0}.ln.on{background:color-mix(in oklab,var(--bg) 22%,transparen
 @media(max-width:600px){.make .row{justify-content:flex-start}}
 </style></head><body>
 <header class="hero"><div>
-<div class="title"><h1>{{TITLE}}</h1><p>A use case, seen from above. The seed lies in the middle, and every step lays a ring around it. Yield asks its way in on the left, and the value comes out on the right. Where a ring wants another value, it pulls one in on the right along a dashed leash. What travels is square while it asks and round once it is something.</p></div>
+<div class="title"><h1>{{TITLE}}</h1><p class="ucdoc">{{DOC}}</p><p>A use case, seen from above. The seed lies in the middle, and every step lays a ring around it. Yield asks its way in on the left, and the value comes out on the right. Where a ring wants another value, it pulls one in on the right along a dashed leash. What travels is square while it asks and round once it is something.</p></div>
 
 <div class="figw"><svg id="disc" role="img" aria-label="A use case as a disc: the seed in the middle, a ring around it for every step."></svg></div>
 <div class="read"><h3>It works out</h3><div id="readcalls"></div></div>

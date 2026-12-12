@@ -57,11 +57,11 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
     File.WriteAllText(Path.Combine(output, $"{name}.shapes.html"), new Page(
         "shapes", $"{name} in Shapes",
         $"The shapes are read from the sources of Eluvion, the rings from the sources of {appName}, the runs from its tests. Pure helper objects such as envelopes, morphs and adapters are left out.",
-        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!))).Html());
+        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!)), name, (string?)docs.Of(name)["txt"] ?? "").Html());
     File.WriteAllText(Path.Combine(output, $"{name}.depth.html"), new Page(
         "depth", $"{name} in Depth",
         $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
-        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!))).Html());
+        cases, shapes.Of(chain["uses"]!.AsArray().Select(use => (string)use!)), name, (string?)docs.Of(name)["txt"] ?? "").Html());
     drawn.Add(name);
 }
 var unpictured = useCases.Keys.Except(drawn).Order().ToList();
