@@ -25,6 +25,26 @@ public sealed class PicturedTests
     }
 
     [Fact]
+    public async Task CountsAListAUnionHolds()
+    {
+        var folder = Folder();
+        await new Pictured<OneOf.OneOf<IReadOnlyList<string>, int>>(
+            "lists",
+            OneOf.OneOf<IReadOnlyList<string>, int>.FromT0(["Hi", "Ho"]).AsSeed(),
+            folder
+        ).Yield();
+        Assert.Equal("2 Strings", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
+    public async Task CountsAListOfANameThatEndsInSWithoutAnotherS()
+    {
+        var folder = Folder();
+        await new Pictured<IReadOnlyList<PostAndLabels>>("lists", ((IReadOnlyList<PostAndLabels>)[new(), new()]).AsSeed(), folder).Yield();
+        Assert.Equal("2 PostAndLabels", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
     public async Task CutsAnIdToItsFirstDigits()
     {
         var folder = Folder();
@@ -124,3 +144,5 @@ public sealed class Union
 {
     public override string ToString() => "Social.Likes.Like: Like { Id = 7 }";
 }
+
+public sealed record PostAndLabels;

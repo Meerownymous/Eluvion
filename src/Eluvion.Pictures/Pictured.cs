@@ -56,10 +56,11 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         ["value"] = passage.Value is Exception thrown ? $"{thrown.GetType().Name}: {thrown.Message}" : Label(passage.Value)
     };
 
-    // a collection is shown by how many it holds and of what, everything else by its text
+    // a collection is shown by how many it holds and of what, a union by the value it holds, everything else by its text
     private static string Label(object? value) => value switch
     {
         null => "",
+        OneOf.IOneOf union => Label(union.Value),
         string text => Readable(text),
         IEnumerable items => Counted(items, value.GetType()),
         _ => Readable($"{value}")
@@ -91,6 +92,7 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
             .Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IEnumerable<>))
             .Select(face => face.GetGenericArguments()[0].Name)
             .FirstOrDefault("value");
-        return count == 1 ? $"1 {item}" : $"{count} {item}s";
+        // a name that ends in s already reads as many
+        return count == 1 ? $"1 {item}" : item.EndsWith('s') ? $"{count} {item}" : $"{count} {item}s";
     }
 }
