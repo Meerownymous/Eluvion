@@ -173,6 +173,17 @@ There `Settled()` hands back an `ISeed`, so the chain carries on where the secti
 
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why this is not called a transaction.
 
+## Watching a run
+
+Wrap a seed in `Watched` and every step that wears an envelope hands the watch what it did:
+what a craft took and yielded, what an effect acted on, that a trigger fired, every value a flow
+spawned, what a step threw. The chain itself stays as it was written.
+
+```csharp
+var passages = new List<Passage>();
+await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield();
+```
+
 ## When it doesn't fit
 
 A use case of three lines doesn't need this. Four objects to store one row is worse than one method. The gain starts when reading a use case means separating what belongs together from what is incidental.

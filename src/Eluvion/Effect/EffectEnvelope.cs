@@ -1,4 +1,5 @@
 using Eluvion.Craft;
+using Eluvion.Watch;
 
 namespace Eluvion.Effect;
 
@@ -21,7 +22,7 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> origin) : IEffect<TIn>
     )
     { }
     
-    public Task Act(TIn ipt) => origin.Act(ipt);
+    public Task Act(TIn ipt) => Watching.Acted(this, ipt, () => origin.Act(ipt));
     
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
