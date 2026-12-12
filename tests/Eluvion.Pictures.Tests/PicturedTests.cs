@@ -1,0 +1,88 @@
+using System.Text.Json.Nodes;
+using Eluvion.Craft;
+using Eluvion.Effect;
+using Eluvion.Seed;
+using Xunit;
+
+namespace Eluvion.Pictures.Tests;
+
+public sealed class PicturedTests
+{
+    [Fact]
+    public async Task YieldsWhatTheUseCaseYields()
+        => Assert.Equal(42, await new Pictured<int>("doubles", new Doubling(21), Folder()).Yield());
+
+    [Fact]
+    public async Task WritesTheTitle()
+    {
+        var folder = Folder();
+        await new Pictured<int>("doubles", new Doubling(21), folder).Yield();
+        Assert.Equal("doubles", (string?)Picture(folder)["title"]);
+    }
+
+    [Fact]
+    public async Task WritesTheUseCase()
+    {
+        var folder = Folder();
+        await new Pictured<int>("doubles", new Doubling(21), folder).Yield();
+        Assert.Equal(typeof(Doubling).FullName, (string?)Picture(folder)["useCase"]);
+    }
+
+    [Fact]
+    public async Task WritesWhatTheStepsDid()
+    {
+        var folder = Folder();
+        await new Pictured<int>("doubles", new Doubling(21), folder).Yield();
+        Assert.Equal(
+            ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
+            Picture(folder)["passages"]!.AsArray().Select(p => $"{p!["step"]} {p["deed"]} {p["value"]}")
+        );
+    }
+
+    [Fact]
+    public async Task WritesTheResult()
+    {
+        var folder = Folder();
+        await new Pictured<int>("doubles", new Doubling(21), folder).Yield();
+        Assert.Equal("42", (string?)Picture(folder)["result"]);
+    }
+
+    [Fact]
+    public async Task WritesWhatEscaped()
+    {
+        var folder = Folder();
+        await Record.ExceptionAsync(() => new Pictured<int>("breaks", new Breaking(), folder).Yield());
+        Assert.Equal("InvalidOperationException", (string?)Picture(folder)["escaped"]);
+    }
+
+    [Fact]
+    public async Task LetsWhatEscapedCarryOnOutwards()
+        => Assert.IsType<InvalidOperationException>(
+            await Record.ExceptionAsync(() => new Pictured<int>("breaks", new Breaking(), Folder()).Yield())
+        );
+
+    [Fact]
+    public async Task WritesNothingWithoutAFolder()
+    {
+        var folder = Folder();
+        await new Pictured<int>("doubles", new Doubling(21), "").Yield();
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
+    private static string Folder() =>
+        Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "eluvion-pictures-" + Guid.NewGuid())).FullName;
+
+    private static JsonNode Picture(string folder) =>
+        JsonNode.Parse(File.ReadAllText(Directory.GetFiles(folder).Single()))!;
+}
+
+/// <summary>A craft that hands on twice the number it is given.</summary>
+public sealed class Doubled() : CraftEnvelope<int, int>(number => number * 2);
+
+/// <summary>A use case that doubles the given number.</summary>
+public sealed class Doubling(int number) : SeedEnvelope<int>(number.AsSeed().Craft(new Doubled()));
+
+/// <summary>A use case whose only step throws.</summary>
+public sealed class Breaking() : SeedEnvelope<int>(
+    7.AsSeed().Effect(new AsEffect<int>(_ => throw new InvalidOperationException("broken")))
+);
