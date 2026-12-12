@@ -12,7 +12,7 @@ public sealed class TimelineDeletion(TimelineDeletion.Wish wish, IBranch branch)
         new Deleted(wish.TimelineId).AsSeed()
             .VerifiedAgainst(new UnknownTimeline(branch, wish.TimelineId))
             .Effect(new TimelineGone(branch))
-            .Craft(new CommittedChanges<Deleted, NoSuchTimeline>(branch))
+            .Craft(new CommittedBranch<Deleted, NoSuchTimeline>(branch))
     )
 {
     /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>

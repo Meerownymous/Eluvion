@@ -13,7 +13,7 @@ public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Fun
         new WishedPost(wish, now)
             .VerifiedAgainst(new BlankPost(wish))
             .Effect(new InBranch<Post>(discussion))
-            .Craft(new CommittedChanges<Post, Unacceptable>(discussion))
+            .Craft(new CommittedBranch<Post, Unacceptable>(discussion))
     )
 {
     /// <summary>A member's wish to post a text.</summary>

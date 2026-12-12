@@ -11,7 +11,7 @@ public sealed class OutsideTests
     private const string STEPS = """
         public sealed class UnknownPost(IBranch branch, Guid postId) : CaseEnvelope<Tag, NoSuchPost>(new AsCase<Tag, NoSuchPost>(_ => branch.Recall().Entities<Post>().Has(postId), _ => new NoSuchPost(postId)));
         public sealed class InBranch<T>(IBranch branch) : EffectEnvelope<T>(entity => branch.Save(entity));
-        public sealed class CommittedChanges<T>(IBranch branch) : CraftEnvelope<T, T>(new Committed(branch));
+        public sealed class CommittedBranch<T>(IBranch branch) : CraftEnvelope<T, T>(new Committed(branch));
         public sealed class Committed(IBranch branch) : CraftEnvelope<object, object>(async value => { await branch.Commit(); return value; });
         """;
 
@@ -27,7 +27,7 @@ public sealed class OutsideTests
 
     [Fact]
     public void CommitsWhereAStepHandsTheBranchOnToACommit()
-        => Assert.Equal(["branch commits"], Touches("new CommittedChanges<Tag>(branch)"));
+        => Assert.Equal(["branch commits"], Touches("new CommittedBranch<Tag>(branch)"));
 
     [Fact]
     public void TakesTheWishOfTheOneWhoCalls()

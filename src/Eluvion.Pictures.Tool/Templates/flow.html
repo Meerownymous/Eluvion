@@ -62,7 +62,7 @@ header{padding:28px max(3vw,16px) 12px;display:grid;gap:14px}
 .o.leaves::after{content:" ↘"}
 .parts{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;opacity:.8}
 .more{grid-column:1/-1;display:none;font-size:13px;margin-top:4px;gap:6px}
-.stage.open .more{display:grid}
+.stage.open .more{display:grid}.stage.open{box-shadow:inset 0 0 0 1px var(--ink)}
 .val{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:4px 8px;white-space:pre;overflow-x:auto}
 .join{height:22px;margin-left:24px;border-left:3px solid var(--ink);transition:opacity .3s}
 .join.off,.join.wait{border-left-style:dotted;opacity:.28}
@@ -225,10 +225,12 @@ function play(){if(t>=total)t=0;const me=++playing;$('go').textContent='Pause';l
 function start(){draw();timeline();show(0);play()}
 $('cases').innerHTML=keys.map(k=>`<button type="button" class="case" data-k="${k}" aria-pressed="false">${esc(CASES[k].t)}</button>`).join('');
 $('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;at=b.dataset.k;pause();start()});
-// a click on a stage's shape moves the run to where the value has passed that stage; elsewhere on the stage it opens
+// a click on a stage opens what it is made of and what it holds; on its shape, the run moves to where the value
+// has passed it, and the stage opens with it
 $('flow').addEventListener('click',e=>{const s=e.target.closest('.stage');if(!s)return;
-  if(e.target.closest('.glyph')){const i=+s.dataset.i,mine=steps.filter(x=>x.i===i);if(mine.length){const l=mine[mine.length-1];pause();show(l.t0+l.d-1)}return}
-  s.classList.toggle('open')});
+  if(!e.target.closest('.glyph')){s.classList.toggle('open');return}
+  s.classList.add('open');const i=+s.dataset.i,mine=steps.filter(x=>x.i===i);if(mine.length){const l=mine[mine.length-1];pause();show(l.t0+l.d-1)}});
+$('flow').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.glyph')){e.preventDefault();e.target.click()}});
 $('go').addEventListener('click',()=>playing?pause():play());
 $('back').addEventListener('click',()=>{pause();show(0)});
 $('at').addEventListener('input',()=>{pause();show(+$('at').value/1000*total)});

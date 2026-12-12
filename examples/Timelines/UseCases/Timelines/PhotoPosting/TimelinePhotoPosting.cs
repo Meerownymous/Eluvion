@@ -24,7 +24,7 @@ public sealed class TimelinePhotoPosting(
             )
             .Effect(new InBranch<Post>(branch))
             .Effect(new PhotosInBranch(branch, pictures))
-            .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+            .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish to remember pictures with their caption in one of their timelines.</summary>

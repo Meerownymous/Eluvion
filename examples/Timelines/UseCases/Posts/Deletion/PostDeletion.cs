@@ -12,7 +12,7 @@ public sealed class PostDeletion(PostDeletion.Wish wish, IBranch branch)
         new Deleted(wish.PostId).AsSeed()
             .VerifiedAgainst(new UnknownPost(branch, wish.PostId))
             .Effect(new PostGone(branch))
-            .Craft(new CommittedChanges<Deleted, NoSuchPost>(branch))
+            .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {
     /// <summary>A person's wish to forget one of their posts.</summary>

@@ -142,7 +142,7 @@ case asks the wish or the memory it was built with:
 await new WishedPost(wish, now)
     .VerifiedAgainst(new UnknownTimeline(branch, timelineId), new UnpostableContent(wish))
     .Effect(new InBranch<Post>(branch))
-    .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+    .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     .Settled()
     .Yield();
 

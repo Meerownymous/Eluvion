@@ -15,7 +15,7 @@ them.
   case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes, and the design rules
   fail its build as they fail the library's.
 - `Apia.Steps/` holds the Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`,
-  `InBranch`, `CommittedChanges`, `CommittedFirst`, `Answers`, `Projected`, `Listed`.
+  `InBranch`, `CommittedBranch`, `CommittedFirst`, `Answers`, `Projected`, `Listed`.
 - `Timelines.Tests/` runs the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process
   for the tests alone. A test plants what it starts from with Apia's seeding, copied into `Apia.StandIn/Seeding`:
   a `Seed` of an entity with what belongs to it, and a `Scenario` of several, as in
@@ -30,7 +30,7 @@ new WishedPost(wish, now)                                        // the post the
         new UnpostableContent(wish)
     )
     .Effect(new InBranch<Post>(branch))                          // staged
-    .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+    .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
 ```
 
 The use case's `SeedEnvelope` is handed that section and settles it: the outcome is the refusal that answers, or

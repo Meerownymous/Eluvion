@@ -14,7 +14,7 @@ public sealed class PostCommenting(PostCommenting.Wish wish, IBranch discussion,
         new WishedComment(wish, now)
             .VerifiedAgainst(new UnknownPost(discussion, wish.PostId), new BlankComment(wish))
             .Effect(new InBranch<Comment>(discussion))
-            .Craft(new CommittedChanges<Comment, NoSuchPost, Unacceptable>(discussion))
+            .Craft(new CommittedBranch<Comment, NoSuchPost, Unacceptable>(discussion))
     )
 {
     /// <summary>A member's wish to comment on a post.</summary>

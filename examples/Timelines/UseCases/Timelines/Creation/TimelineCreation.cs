@@ -12,7 +12,7 @@ public sealed class TimelineCreation(TimelineCreation.Wish wish, IBranch branch)
         new WishedTimeline(wish)
             .VerifiedAgainst(new UntitledTimeline(wish))
             .Effect(new InBranch<Timeline>(branch))
-            .Craft(new CommittedChanges<Timeline, Unacceptable>(branch))
+            .Craft(new CommittedBranch<Timeline, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish for a new timeline of the given title.</summary>

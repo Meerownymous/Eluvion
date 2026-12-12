@@ -13,7 +13,7 @@ public sealed class TimelinePosting(TimelinePosting.Wish wish, IBranch branch, F
         new WishedPost(wish, now)
             .VerifiedAgainst(new UnknownTimeline(branch, wish.TimelineId), new UnpostableContent(wish))
             .Effect(new InBranch<Post>(branch))
-            .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+            .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish to remember a place, a link or a text in one of their timelines.</summary>
