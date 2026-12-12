@@ -66,11 +66,11 @@ footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
 @media(max-width:600px){header{padding-top:18px;gap:14px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
 </style></head><body>
 <header>
-<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p><p><b>How deep does a Yield dive?</b> Every step lays itself as a layer over the seed, and nothing runs yet. Only Yield dives down. On the way up, every layer does its work.</p></div>
+<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p></div>
 <ul class="leg"><li style="--c:var(--seed)"><i></i>Seed</li><li style="--c:var(--craft)"><i></i>Craft</li><li style="--c:var(--effect)"><i></i>Effect</li><li style="--c:var(--trigger)"><i></i>Trigger</li><li style="--c:var(--flow)"><i></i>Flow</li><li style="--c:var(--rev)"><i></i>Reversal</li></ul>
 <div class="cases" id="cases"></div>
 </header>
-<div class="deck"><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value.</p></div>
+<div class="deck"><button type="button" class="go" id="back" style="min-width:44px;width:44px;padding:0;font-size:18px" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value.</p></div>
 <div class="doc" id="doc" hidden><code lang="en"></code><p lang="en"></p></div><div class="sea" id="sea" tabindex="0" role="region" aria-label="Depth profile"></div>
 <footer><p>{{FOOTER}}</p></footer>
 <script>{
@@ -86,32 +86,38 @@ const what=(C,u,i)=>{if(!(u.out||{})[i])return;if((u.hit||u.esc&&!u.rev)&&i===u.
 const DARK={seed:1,trigger:1},sat=f=>`var(--${f})`,pale=f=>`color-mix(in oklab,var(--${f}) var(--pale),var(--mix))`,on=f=>DARK[f]?'var(--k)':'var(--w)';
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- what travels: square while it asks, round once it is something; where an object makes something else of it, it changes shape ---------- */
-const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g><g id="tcard"></g></g>';
+const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g><g id="tcard"><g id="tcardin"></g></g></g>';
 const Tok={v:null,w:0,r:0,n:0},LOOKS={ask:()=>['var(--bg)','var(--ink)','var(--ink)',2],thing:c=>[sat(c),on(c),'var(--ink)',14],end:()=>['var(--ink)','var(--bg)','var(--bg)',14],bad:()=>['#e0001b','#fff','var(--bg)',14]};
 const set=(id,o)=>{for(const a in o)$(id).setAttribute(a,o[a])};
 // the record that travels, one field a line and indented, in a small card that goes with the token
 function pretty(s){s=String(s);if(!/\{/.test(s))return[];const L=[];let cur='',d=0;const push=()=>{if(cur.trim())L.push('  '.repeat(d)+cur.trim());cur=''};
   for(const ch of s){if(ch==='{'){cur=cur.trimEnd()+' {';push();d++}else if(ch==='}'){push();d=Math.max(0,d-1);cur='}'}else if(ch===','){cur+=',';push()}else cur+=ch}
   push();return L}
-function card(full){const g=$('tcard'),L=pretty(full);if(!L.length){g.innerHTML='';return}
+function card(full){const g=$('tcardin'),L=pretty(full);if(!L.length){g.innerHTML='';return}
   const cw=Math.max(...L.map(l=>l.length))*6.7+18,ch=L.length*15+12,mono='font-family:&quot;JetBrains Mono&quot;,ui-monospace,monospace;white-space:pre';
-  g.innerHTML=`<rect x="${f(-cw/2)}" y="22" width="${f(cw)}" height="${ch}" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>`
-    +L.map((l,i)=>`<text x="${f(-cw/2+9)}" y="${22+18+i*15}" font-size="11" fill="var(--ink)" style="${mono}">${esc(l)}</text>`).join('');
+  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>`
+    +L.map((l,i)=>`<text x="9" y="${18+i*15}" font-size="11" fill="var(--ink)" style="${mono}">${esc(l)}</text>`).join('');
   if(Tok.at)seat(...Tok.at)}
-// the card stays inside the picture: pushed in from the sides, and above the token where it would fall off below
-function seat(x,y){Tok.at=[x,y];const g=$('tcard'),r=g&&g.firstElementChild;if(!r)return;const svg=g.ownerSVGElement,vb=svg.viewBox.baseVal,
-  w=vb&&vb.width||svg.clientWidth,h=vb&&vb.height||svg.clientHeight,cw=+r.getAttribute('width'),ch=+r.getAttribute('height');
-  const dx=Math.min(Math.max(0,4-x+cw/2),w-4-x-cw/2),dy=y+22+ch>h-4?-(ch+44):0;g.setAttribute('transform',`translate(${f(dx)} ${f(dy)})`)}
+// the card keeps one side of the token, right, and never jumps to another: near an edge of the picture it only slides in
+const SIDE='right';
+function seat(x,y){Tok.at=[x,y];const g=$('tcard'),r=$('tcardin').firstElementChild;if(!r)return;const svg=g.ownerSVGElement,vb=svg.viewBox.baseVal,
+  w=vb&&vb.width||svg.clientWidth,h=vb&&vb.height||svg.clientHeight,cw=+r.getAttribute('width'),ch=+r.getAttribute('height'),
+  in_=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  // anchored at its top left corner, so a record of another size grows the card away from the token instead of moving it
+  const tx=SIDE==='right'?Tok.w/2+12:-Tok.w/2,ty=SIDE==='right'?-14:22;
+  g.setAttribute('transform',`translate(${f(in_(x+tx,4,w-4-cw)-x)} ${f(in_(y+ty,4,h-4-ch)-y)})`)}
 function shape(w,r){Tok.w=w;Tok.r=r;set('tbox',{x:(-w/2).toFixed(1),width:w.toFixed(1),rx:r.toFixed(1)})}
 function become(v,jump){
   if(!v||Tok.v===v)return 0;
   const[full,k,c]=v,t=brief(full),[fill,ink,line,r]=LOOKS[k](c),w=t.length*7.4+22,w0=Tok.w||w,q0=Tok.r||r,first=!Tok.v,me=++Tok.n;Tok.v=v;
   const dress=()=>{set('tbox',{fill,stroke:line});set('ttext',{fill:ink});$('ttext').textContent=t;card(full)};
-  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
+  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('tcardin',{transform:'',opacity:1});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
   let t0=0,half=0;set('tburst',{stroke:k==='thing'?sat(c):k==='bad'?'#e0001b':'var(--ink)'});
   const step=now=>{if(me!==Tok.n)return;t0=t0||now;const p=Math.min(1,(now-t0)/620),e=p<.5?2*p*p:1-2*(1-p)**2,s=Math.sin(Math.PI*p);
     if(p>=.5&&!half){half=1;dress()}
     shape(w0+(w-w0)*e,q0+(r-q0)*e);set('tbody',{transform:`rotate(${(s*-8).toFixed(1)}) scale(${(1-.62*s).toFixed(3)} ${(1+.18*s).toFixed(3)})`});
+    // the card folds into its corner by the token in the same beat as the pill, and unfolds with the new record
+    set('tcardin',{transform:`rotate(${(s*-4).toFixed(1)}) scale(${(1-.7*s).toFixed(3)} ${(1-.5*s).toFixed(3)})`,opacity:Math.abs(1-2*p).toFixed(2)});
     set('ttext',{opacity:Math.abs(1-2*p).toFixed(2)});set('tburst',{r:(12+42*e).toFixed(1),opacity:(1-p).toFixed(2)});
     if(p<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);return 1;
@@ -229,6 +235,8 @@ $('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)
 function docOf(x,back){const d=back?x.bdoc:x.doc,box=$('doc');box.hidden=!d;if(!d)return;box.querySelector('code').textContent=d.sig;box.querySelector('p').textContent=d.txt}
 $('sea').addEventListener('click',e=>{const b=e.target.closest('.band');if(!b)return;docOf(CASES[state.k].s[+b.dataset.i],b.dataset.r==='1');light(+b.dataset.b)});
 $('go').addEventListener('click',()=>{$('go').textContent==='Pause'?stop():play()});
+// back to where Yield goes in, the run standing still there
+$('back').addEventListener('click',()=>{stop();held=0;$('sea').scrollLeft=0;place(0,1);$('at').value=0});
 $('at').addEventListener('input',()=>{const v=+$('at').value;stop();place(v/1000*total,1);$('at').value=v});
 draw();
 const ro=new ResizeObserver(()=>{if($('sea').clientWidth!==wide)draw()});ro.observe($('sea'));
