@@ -40,6 +40,47 @@ public sealed class TestSourcesTests
         );
 
     [Fact]
+    public void ReadsTheTestThatPicturesAStretch()
+        => Assert.Contains(
+            "using (new Pictured(\"Keeps the tag\"))",
+            new TestSources([CSharpSyntaxTree.ParseText("""
+                public sealed class PostTaggingTests
+                {
+                    [Fact]
+                    public async Task KeepsTheTag()
+                    {
+                        using (new Pictured("Keeps the tag"))
+                            await new PostTagging(wish, branch).Yield();
+                    }
+                }
+                """)]).Of("PostTagging", "Keeps the tag")
+        );
+
+    [Fact]
+    public void TellsStretchesOfTheSameTitleApartByTheUseCaseTheyMake()
+        => Assert.Contains(
+            "new PostDeletion(",
+            new TestSources([CSharpSyntaxTree.ParseText("""
+                public sealed class Tests
+                {
+                    [Fact]
+                    public async Task IsStale()
+                    {
+                        using var picture = new Pictured("Is stale");
+                        await new PostTagging(wish, branch).Yield();
+                    }
+
+                    [Fact]
+                    public async Task IsStaleToo()
+                    {
+                        using var picture = new Pictured("Is stale");
+                        await new PostDeletion(wish, branch).Yield();
+                    }
+                }
+                """)]).Of("PostDeletion", "Is stale")
+        );
+
+    [Fact]
     public void HasNoTestForATitleNoTestPictures()
         => Assert.Null(new TestSources([CSharpSyntaxTree.ParseText(TESTS)]).Of("PostTagging", "Keeps the tag"));
 }

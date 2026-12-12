@@ -121,6 +121,46 @@ public sealed class PicturedTests
         Assert.Empty(Directory.GetFiles(folder));
     }
 
+    [Fact]
+    public async Task WritesWhatTheStepsOfTheRunInItsStretchDid()
+    {
+        var folder = Folder();
+        using (new Pictured("doubles", folder))
+            await new Doubling(21).Yield();
+        Assert.Equal(
+            ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
+            Picture(folder)["passages"]!.AsArray().Select(passage => $"{passage!["step"]} {passage["deed"]} {passage["value"]}")
+        );
+    }
+
+    [Fact]
+    public async Task WritesTheTitleOfItsStretch()
+    {
+        var folder = Folder();
+        using (new Pictured("doubles", folder))
+            await new Doubling(21).Yield();
+        Assert.Equal("doubles", (string?)Picture(folder)["title"]);
+    }
+
+    [Fact]
+    public async Task WatchesNothingAfterItsStretch()
+    {
+        var folder = Folder();
+        using (new Pictured("doubles", folder))
+        { }
+        await new Doubling(21).Yield();
+        Assert.Empty(Picture(folder)["passages"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task WritesNothingOfAStretchWithoutAFolder()
+    {
+        var folder = Folder();
+        using (new Pictured("doubles", ""))
+            await new Doubling(21).Yield();
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
     private static string Folder() =>
         Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "eluvion-pictures-" + Guid.NewGuid())).FullName;
 

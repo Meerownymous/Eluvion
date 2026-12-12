@@ -7,15 +7,19 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>The tests among the given sources that picture a use case, each as its source.</summary>
 public sealed class TestSources(IEnumerable<SyntaxTree> trees)
 {
-    private readonly Lazy<Dictionary<(string, string), string>> tests = new(() => Read(trees));
+    private readonly Lazy<List<(string UseCase, string Title, string Source)>> tests = new(() => Read(trees));
 
     /// <summary>The source of the test that pictures the use case of the given name under the given title; none where no test does.</summary>
     public string? Of(string useCase, string title) =>
-        tests.Value.TryGetValue((useCase, title), out var source) ? source : null;
+        tests.Value.Where(test => test.UseCase == useCase && test.Title == title)
+            // a stretch names no use case: its test is the one of the title that makes the use case
+            .Concat(tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}(")))
+            .Select(test => test.Source)
+            .FirstOrDefault();
 
-    private static Dictionary<(string, string), string> Read(IEnumerable<SyntaxTree> trees)
+    private static List<(string, string, string)> Read(IEnumerable<SyntaxTree> trees)
     {
-        var tests = new Dictionary<(string, string), string>();
+        var tests = new List<(string, string, string)>();
         foreach (var node in trees.SelectMany(tree => tree.GetRoot().DescendantNodes()))
         {
             var (useCase, title) = node switch
@@ -23,13 +27,16 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                 // new TimelinePosting(…).Pictured("Keeps the moment of posting")
                 InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "Pictured" } access } call
                     => (Named(access.Expression), Titled(call.ArgumentList.Arguments)),
+                // using (new Pictured("Keeps the moment of posting")) …
+                ObjectCreationExpressionSyntax { Type: IdentifierNameSyntax { Identifier.Text: "Pictured" } } stretch when stretch.ArgumentList is { } arguments
+                    => ("", Titled(arguments.Arguments)),
                 // new Pictured<T>("Keeps the moment of posting", new TimelinePosting(…))
                 ObjectCreationExpressionSyntax { Type: GenericNameSyntax { Identifier.Text: "Pictured" } } made when made.ArgumentList is { Arguments.Count: > 1 } arguments
                     => (Named(arguments.Arguments[1].Expression), Titled(arguments.Arguments)),
                 _ => (null, null)
             };
             if (useCase is null || title is null || node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } test) continue;
-            tests.TryAdd((useCase, title), Unindented(test));
+            tests.Add((useCase, title, Unindented(test)));
         }
         return tests;
     }

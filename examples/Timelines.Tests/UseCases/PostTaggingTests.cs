@@ -22,7 +22,8 @@ public sealed class PostTaggingTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
         await new PostTagging(new(travel.OwnerId, postId, "travel"), memory.Branches().Branch()).Yield();
-        await new PostTagging(new(travel.OwnerId, postId, "travel"), memory.Branches().Branch()).Pictured("Keeps the same label on the same post as one tag").Yield();
+        using var picture = new Pictured("Keeps the same label on the same post as one tag");
+        await new PostTagging(new(travel.OwnerId, postId, "travel"), memory.Branches().Branch()).Yield();
         Assert.Single(await memory.All<Tag>().ToListAsync());
     }
 
@@ -33,16 +34,20 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
+        using var picture = new Pictured("Is unacceptable without a label");
         Assert.True(
-            (await new PostTagging(new(travel.OwnerId, postId, " "), memory.Branches().Branch()).Pictured("Is unacceptable without a label").Yield()).IsT2
+            (await new PostTagging(new(travel.OwnerId, postId, " "), memory.Branches().Branch()).Yield()).IsT2
         );
     }
 
     [Fact]
     public async Task IsNoSuchPostForAnUnknownPost()
-        => Assert.True(
-            (await new PostTagging(new(Guid.NewGuid(), Guid.NewGuid(), "travel"), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Pictured("Is no such post for an unknown post").Yield()).IsT1
+    {
+        using var picture = new Pictured("Is no such post for an unknown post");
+        Assert.True(
+            (await new PostTagging(new(Guid.NewGuid(), Guid.NewGuid(), "travel"), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Yield()).IsT1
         );
+    }
 
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
@@ -51,8 +56,9 @@ public sealed class PostTaggingTests
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived")).Plant(memory);
+        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
-            (await new PostTagging(new(travel.OwnerId, postId, "travel"), new StaleBranches(memory.Branches()).Branch()).Pictured("Is stale where the commit is stale").Yield()).IsT3
+            (await new PostTagging(new(travel.OwnerId, postId, "travel"), new StaleBranches(memory.Branches()).Branch()).Yield()).IsT3
         );
     }
 }

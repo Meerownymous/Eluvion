@@ -25,6 +25,25 @@ public sealed class WatchedTests
     }
 
     [Fact]
+    public async Task WatchesARunOverAStretchOfCode()
+    {
+        var passages = new List<Passage>();
+        using (Watching.Over(new InList<Passage>(passages)))
+            await 21.AsSeed().Craft(new Doubled()).Yield();
+        Assert.Equal(["Took 21", "Yielded 42"], passages.Select(passage => $"{passage.Deed} {passage.Value}"));
+    }
+
+    [Fact]
+    public async Task WatchesNothingAfterTheStretch()
+    {
+        var passages = new List<Passage>();
+        using (Watching.Over(new InList<Passage>(passages)))
+        { }
+        await 21.AsSeed().Craft(new Doubled()).Yield();
+        Assert.Empty(passages);
+    }
+
+    [Fact]
     public async Task NotesTheStepItself()
     {
         var passages = new List<Passage>();

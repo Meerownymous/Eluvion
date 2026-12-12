@@ -41,8 +41,15 @@ var useCases = new UseCaseChains(trees, docs, new Outside(trees.Concat(steps))).
 var tests = new TestSources(options.TryGetValue("tests", out var testProject)
     ? new Sources(Directory.Exists(testProject) ? Path.GetFullPath(testProject) : Path.GetDirectoryName(Path.GetFullPath(testProject))!).Trees()
     : []);
+// a picture of a stretch of code becomes the picture of the use case that ran in it
 var pictures = Directory.Exists(passages)
-    ? Directory.GetFiles(passages, "*.json").OrderBy(File.GetLastWriteTimeUtc).Select(path => JsonNode.Parse(File.ReadAllText(path))!.AsObject()).ToList()
+    ? Directory.GetFiles(passages, "*.json").OrderBy(File.GetLastWriteTimeUtc)
+        .Select(path => new Stretched(
+            JsonNode.Parse(File.ReadAllText(path))!.AsObject(),
+            useCases.ToDictionary(useCase => useCase.Key, IReadOnlyCollection<string> (useCase) => useCase.Value["uses"]!.AsArray().Select(use => (string)use!).ToList())
+        ).Picture())
+        .OfType<JsonObject>()
+        .ToList()
     : [];
 var appName = Path.GetFileName(app.TrimEnd(Path.DirectorySeparatorChar));
 var drawn = new List<string>();

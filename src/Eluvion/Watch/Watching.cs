@@ -16,6 +16,17 @@ public static class Watching
         return await run();
     }
 
+    /// <summary>
+    /// From here on, every envelope run in the flow that asks hands the given watch its passages, until the
+    /// returned stretch is disposed: a run watched over a stretch of code rather than wrapped as a seed.
+    /// </summary>
+    public static IDisposable Over(IEffect<Passage> watch)
+    {
+        var before = Current.Value;
+        Current.Value = watch;
+        return new Stretch(() => Current.Value = before);
+    }
+
     /// <summary>The value the given yield hands out, noted as yielded by the given step.</summary>
     public static Task<T> Yielded<T>(object step, Func<Task<T>> yield) =>
         Current.Value is { } watch ? Noted(watch, step, yield) : yield();
@@ -86,4 +97,10 @@ public static class Watching
     }
 
     private static object Boxed<T>(T value) => value is { } some ? some : string.Empty;
+
+    // a watched stretch of code, which hands the watch back to what was watched before it as it ends
+    private sealed class Stretch(Action end) : IDisposable
+    {
+        public void Dispose() => end();
+    }
 }

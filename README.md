@@ -214,16 +214,15 @@ await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield
 
 `eluvion-pictures` draws every use case of an app twice: as a disc, the seed in the middle and a ring for every step, and as a depth table that shows how deep a `Yield` dives and what every step does on the way back up. The rings come from the chain in the use case's class, the words from the doc comments of its steps, and the runs from the app's own tests.
 
-A use case is a class that hands its chain to `SeedEnvelope`. A test that wraps it in `Pictured` names one run the pictures show; a test without `Pictured` adds nothing to them.
+A use case is a class that hands its chain to `SeedEnvelope`. A test that runs it under a `Pictured` names one run the pictures show; a test without one adds nothing to them. `Pictured` watches the code from its making until it is disposed, so the test itself stays as it was: the run is the first use case that ends in that stretch.
 
 ```csharp
 [Fact]
 public async Task RefusesAPostWithoutTitle()
-    => Assert.NotNull(
-        await Record.ExceptionAsync(
-            () => new Pictured<Post>("Post without a title", new PostCreation(body, users, posts)).Yield()
-        )
-    );
+{
+    using var picture = new Pictured("Post without a title");
+    Assert.NotNull(await Record.ExceptionAsync(() => new PostCreation(body, users, posts).Yield()));
+}
 ```
 
 ```bash

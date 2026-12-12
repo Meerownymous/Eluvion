@@ -21,9 +21,10 @@ public sealed class TimelinesByOwnerTests
             new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")),
             new Seed<Timeline>(new Timeline(Guid.NewGuid(), owner, "Recipes"))
         ).Plant(memory);
+        using var picture = new Pictured("Lists the timelines of the person by title");
         Assert.Equal(
             ["Recipes", "Travel"],
-            (await new TimelinesByOwner(new(owner), memory.Recall()).Pictured("Lists the timelines of the person by title").Yield()).Select(timeline => timeline.Title)
+            (await new TimelinesByOwner(new(owner), memory.Recall()).Yield()).Select(timeline => timeline.Title)
         );
     }
 }

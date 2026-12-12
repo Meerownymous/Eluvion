@@ -30,8 +30,8 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         var picture = new JsonObject { ["title"] = title, ["useCase"] = useCase.GetType().FullName, ["passages"] = passages };
         try
         {
-            var value = await new Watched<T>(useCase, new AsEffect<Passage>(passage => passages.Add(Noted(passage)))).Yield();
-            picture["result"] = Label(value);
+            var value = await new Watched<T>(useCase, new AsEffect<Passage>(passage => passages.Add(Noting.Noted(passage)))).Yield();
+            picture["result"] = Noting.Label(value);
             return value;
         }
         catch (Exception cause)
@@ -48,16 +48,73 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
             );
         }
     }
+}
 
-    private static JsonObject Noted(Passage passage) => new()
+/// <summary>
+/// A picture of the run made while it stands, from its making until it is disposed, written under the given title as
+/// one JSON file into the given folder as it is disposed: the title and what the steps of the run did. With an empty
+/// folder it watches nothing and writes nothing.
+/// </summary>
+/// <example>
+/// <code>
+/// using (new Pictured("Keeps the moment of posting"))
+///     post = await new TimelinePosting(wish, branch, now).Yield();
+/// </code>
+/// </example>
+public sealed class Pictured : IDisposable
+{
+    private readonly string title;
+    private readonly string folder;
+    private readonly JsonArray passages = [];
+    private readonly IDisposable watching;
+
+    /// <summary>A picture of the run made while it stands, written into the folder that ELUVION_PICTURES names.</summary>
+    public Pictured(string title)
+        : this(title, Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : "")
+    { }
+
+    /// <summary>A picture of the run made while it stands, written into the given folder.</summary>
+    public Pictured(string title, string folder)
+    {
+        this.title = title;
+        this.folder = folder;
+        watching = folder.Length == 0
+            ? new Unwatched()
+            : Watching.Over(new AsEffect<Passage>(passage => passages.Add(Noting.Noted(passage))));
+    }
+
+    public void Dispose()
+    {
+        watching.Dispose();
+        if (folder.Length == 0) return;
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(
+            Path.Combine(folder, $"{Guid.NewGuid()}.json"),
+            new JsonObject { ["title"] = title, ["passages"] = passages.DeepClone() }.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+        );
+    }
+
+    // where no folder takes the picture, nothing is watched
+    private sealed class Unwatched : IDisposable
+    {
+        public void Dispose()
+        { }
+    }
+}
+
+/// <summary>A passage of a run, and a value on it, as a picture writes them.</summary>
+internal static class Noting
+{
+    public static JsonObject Noted(Passage passage) => new()
     {
         ["step"] = passage.Step.GetType().Name.Split('`')[0],
+        ["type"] = passage.Step.GetType().FullName?.Split('`')[0],
         ["deed"] = passage.Deed.ToString(),
         ["value"] = passage.Value is Exception thrown ? $"{thrown.GetType().Name}: {thrown.Message}" : Label(passage.Value)
     };
 
     // a collection is shown by how many it holds and of what, a union by the value it holds, everything else by its text
-    private static string Label(object? value) => value switch
+    public static string Label(object? value) => value switch
     {
         null => "",
         OneOf.IOneOf union => Label(union.Value),

@@ -32,7 +32,8 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(beach, 1, "beach")
             )
         ).Plant(memory);
-        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Pictured("Forgets the posts tags and photos with the timeline").Yield();
+        using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
+        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
@@ -55,15 +56,19 @@ public sealed class TimelineDeletionTests
             new Seed<Timeline>(travel, new BelongingPost("Arrived")),
             new Seed<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
         ).Plant(memory);
-        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Pictured("Keeps the posts of other timelines").Yield();
+        using var picture = new Pictured("Keeps the posts of other timelines");
+        await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), memory.Branches().Branch()).Yield();
         Assert.Equal(["Two eggs"], await memory.All<Post>().Select(post => post.Content).ToListAsync());
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
-        => Assert.True(
-            (await new TimelineDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Pictured("Is no such timeline for an unknown timeline").Yield()).IsT1
+    {
+        using var picture = new Pictured("Is no such timeline for an unknown timeline");
+        Assert.True(
+            (await new TimelineDeletion(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Yield()).IsT1
         );
+    }
 
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
@@ -71,8 +76,9 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(travel, new BelongingPost("Arrived")).Plant(memory);
+        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
-            (await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), new StaleBranches(memory.Branches()).Branch()).Pictured("Is stale where the commit is stale").Yield()).IsT2
+            (await new TimelineDeletion(new(travel.OwnerId, travel.TimelineId), new StaleBranches(memory.Branches()).Branch()).Yield()).IsT2
         );
     }
 }
