@@ -35,7 +35,9 @@ public abstract class FlaggedSyntax(
             context =>
             {
                 if (flagged(context))
-                    context.ReportDiagnostic(Diagnostic.Create(rule, context.Node.GetLocation()));
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(rule, context.Node.GetLocation())
+                    );
             },
             kinds
         );

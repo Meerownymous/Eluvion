@@ -22,14 +22,19 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
     private (string UseCase, string Title, string Source, int From, int To)? Found(string useCase, string title) =>
         tests.Value.Where(test => test.UseCase == useCase && test.Title == title)
             // a stretch names no use case: its test is the one of the title that makes the use case
-            .Concat(tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}(")))
+            .Concat(
+                tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}("))
+            )
             .Cast<(string, string, string, int, int)?>()
             .FirstOrDefault();
 
     private static List<(string, string, string, int, int)> Read(IEnumerable<SyntaxTree> trees)
     {
         var tests = new List<(string, string, string, int, int)>();
-        foreach (var node in trees.SelectMany(tree => tree.GetRoot().DescendantNodes()))
+        foreach (var node in trees.SelectMany(tree =>
+            tree.GetRoot()
+                .DescendantNodes()
+        ))
         {
             var (useCase, title) = node switch
             {
@@ -47,9 +52,17 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             if (useCase is null || title is null || node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } test) continue;
             var (first, last) = Pictured(node);
             int Line(SyntaxNode at, bool end) =>
-                (end ? at.GetLocation().GetLineSpan().EndLinePosition : at.GetLocation().GetLineSpan().StartLinePosition).Line
-                - test.GetLocation().GetLineSpan().StartLinePosition.Line;
-            tests.Add((useCase, title, Unindented(test), Line(first, false), Line(last, true)));
+                (end
+                    ? at.GetLocation()
+                        .GetLineSpan().EndLinePosition
+                    : at.GetLocation()
+                        .GetLineSpan().StartLinePosition
+                ).Line
+                - test.GetLocation()
+                    .GetLineSpan().StartLinePosition.Line;
+            tests.Add(
+                (useCase, title, Unindented(test), Line(first, false), Line(last, true))
+            );
         }
         return tests;
     }
@@ -60,7 +73,9 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
     {
         if (picture.FirstAncestorOrSelf<StatementSyntax>() is null)
             return picture.FirstAncestorOrSelf<ArrowExpressionClauseSyntax>() is { } arrow ? (arrow, arrow) : (picture, picture);
-        if (picture.FirstAncestorOrSelf<UsingStatementSyntax>() is { } stretch && (stretch.Expression?.Span.Contains(picture.Span) ?? stretch.Declaration!.Span.Contains(picture.Span)))
+        if (picture.FirstAncestorOrSelf<UsingStatementSyntax>() is { } stretch && (stretch.Expression?.Span
+            .Contains(picture.Span) ?? stretch.Declaration!.Span.Contains(picture.Span)
+        ))
             return (stretch, stretch);
         var statement = picture.FirstAncestorOrSelf<StatementSyntax>()!;
         return statement is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: > 0 } && statement.Parent is BlockSyntax block
@@ -84,9 +99,19 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
     // the test as it stands in its file, its attributes included, moved to the left edge
     private static string Unindented(MethodDeclarationSyntax test)
     {
-        var lines = (test.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() + test.WithoutLeadingTrivia().WithoutTrailingTrivia().ToString())
-            .Replace("\r\n", "\n").Split('\n');
-        var indent = lines.Where(line => line.Trim().Length > 0).Min(line => line.Length - line.TrimStart().Length);
-        return string.Join("\n", lines.Select(line => line.Length >= indent ? line[indent..] : line.TrimStart()));
+        var lines = (test.GetLeadingTrivia()
+            .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            .ToString() + test.WithoutLeadingTrivia()
+                .WithoutTrailingTrivia()
+                .ToString()
+        )
+            .Replace("\r\n", "\n")
+            .Split('\n');
+        var indent = lines.Where(line => line.Trim().Length > 0)
+            .Min(line => line.Length - line.TrimStart().Length);
+        return string.Join(
+            "\n",
+            lines.Select(line => line.Length >= indent ? line[indent..] : line.TrimStart())
+        );
     }
 }

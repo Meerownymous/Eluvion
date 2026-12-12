@@ -21,18 +21,34 @@ public sealed class PostsByOwnerAndTagTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel"),
-                new BelongingPost(Noon.On(1), "Vienna", new BelongingTags("austria"))
+                new BelongingPost(
+                    Noon.On(1),
+                    "Vienna",
+                    new BelongingTags("austria")
+                )
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes"),
-                new BelongingPost(Noon.On(2), "Schnitzel", new BelongingTags("austria")),
-                new BelongingPost(Noon.On(3), "Garden", new BelongingTags("home"))
+                new BelongingPost(
+                    Noon.On(2),
+                    "Schnitzel",
+                    new BelongingTags("austria")
+                ),
+                new BelongingPost(
+                    Noon.On(3),
+                    "Garden",
+                    new BelongingTags("home")
+                )
             )
-        ).Plant(memory);
+        )
+            .Plant(memory);
         using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall()).Yield()).Select(listed => listed.Post.Content)
+            (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall())
+                .Yield()
+            )
+                .Select(listed => listed.Post.Content)
         );
     }
 }

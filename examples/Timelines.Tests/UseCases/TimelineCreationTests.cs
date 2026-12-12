@@ -16,8 +16,18 @@ public sealed class TimelineCreationTests
         var memory = new StandInMemory(TimelinesIds.Of);
         var owner = Guid.NewGuid();
         using var picture = new Pictured("Keeps the timeline under its title");
-        await new TimelineCreation(new(owner, "Travel"), memory.Branches().Branch()).Yield();
-        Assert.Equal(["Travel"], await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner).Select(timeline => timeline.Title).ToListAsync());
+        await new TimelineCreation(
+            new(owner, "Travel"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
+        Assert.Equal(
+            ["Travel"],
+            await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner)
+                .Select(timeline => timeline.Title)
+                .ToListAsync()
+        );
     }
 
     [Fact]
@@ -25,7 +35,14 @@ public sealed class TimelineCreationTests
     {
         using var picture = new Pictured("Is unacceptable without a title");
         Assert.True(
-            (await new TimelineCreation(new(Guid.NewGuid(), "  "), new StandInMemory(TimelinesIds.Of).Branches().Branch()).Yield()).IsT1
+            (await new TimelineCreation(
+                new(Guid.NewGuid(), "  "),
+                new StandInMemory(TimelinesIds.Of)
+                    .Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT1
         );
     }
 
@@ -34,7 +51,16 @@ public sealed class TimelineCreationTests
     {
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
-            (await new TimelineCreation(new(Guid.NewGuid(), "Travel"), new StaleBranches(new StandInMemory(TimelinesIds.Of).Branches()).Branch()).Yield()).IsT2
+            (await new TimelineCreation(
+                new(Guid.NewGuid(), "Travel"),
+                new StaleBranches(
+                    new StandInMemory(TimelinesIds.Of)
+                        .Branches()
+                )
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
         );
     }
 
@@ -43,7 +69,15 @@ public sealed class TimelineCreationTests
     {
         var memory = new StandInMemory(TimelinesIds.Of);
         using var picture = new Pictured("Writes nothing when refused");
-        await new TimelineCreation(new(Guid.NewGuid(), ""), memory.Branches().Branch()).Yield();
-        Assert.Empty(await memory.All<Timeline>().ToListAsync());
+        await new TimelineCreation(
+            new(Guid.NewGuid(), ""),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
+        Assert.Empty(
+            await memory.All<Timeline>()
+                .ToListAsync()
+        );
     }
 }

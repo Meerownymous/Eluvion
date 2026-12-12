@@ -11,9 +11,15 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Func<DateTime> now)
     : SeedEnvelope<OneOf<Post, Unacceptable, Stale>>(
         new WishedPost(wish, now)
-            .VerifiedAgainst(new BlankPost(wish))
-            .Effect(new InBranch<Post>(discussion))
-            .Craft(new CommittedBranch<Post, Unacceptable>(discussion))
+            .VerifiedAgainst(
+                new BlankPost(wish)
+            )
+            .Effect(
+                new InBranch<Post>(discussion)
+            )
+            .Craft(
+                new CommittedBranch<Post, Unacceptable>(discussion)
+            )
     )
 {
     /// <summary>A member's wish to post a text.</summary>

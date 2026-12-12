@@ -21,7 +21,11 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
 
     /// <summary>A seed yielding what the given use case yields, pictured into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title, ISeed<T> useCase)
-        : this(title, useCase, Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : "")
+        : this(
+            title,
+            useCase,
+            Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : ""
+        )
     { }
 
     private static async Task<T> Drawn(string title, ISeed<T> useCase, string folder)
@@ -30,7 +34,15 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         var picture = new JsonObject { ["title"] = title, ["useCase"] = useCase.GetType().FullName, ["passages"] = passages };
         try
         {
-            var value = await new Watched<T>(useCase, new AsEffect<Passage>(passage => passages.Add(Noting.Noted(passage)))).Yield();
+            var value = await new Watched<T>(
+                useCase,
+                new AsEffect<Passage>(passage =>
+                    passages.Add(
+                        Noting.Noted(passage)
+                    )
+                )
+            )
+                .Yield();
             picture["result"] = Noting.Label(value);
             return value;
         }
@@ -70,7 +82,10 @@ public sealed class Pictured : IDisposable
 
     /// <summary>A picture of the run made while it stands, written into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title)
-        : this(title, Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : "")
+        : this(
+            title,
+            Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : ""
+        )
     { }
 
     /// <summary>A picture of the run made while it stands, written into the given folder.</summary>
@@ -80,7 +95,13 @@ public sealed class Pictured : IDisposable
         this.folder = folder;
         watching = folder.Length == 0
             ? new Unwatched()
-            : Watching.Over(new AsEffect<Passage>(passage => passages.Add(Noting.Noted(passage))));
+            : Watching.Over(
+                new AsEffect<Passage>(passage =>
+                    passages.Add(
+                        Noting.Noted(passage)
+                    )
+                )
+            );
     }
 
     public void Dispose()
@@ -90,7 +111,8 @@ public sealed class Pictured : IDisposable
         Directory.CreateDirectory(folder);
         File.WriteAllText(
             Path.Combine(folder, $"{Guid.NewGuid()}.json"),
-            new JsonObject { ["title"] = title, ["passages"] = passages.DeepClone() }.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+            new JsonObject { ["title"] = title, ["passages"] = passages.DeepClone() }
+                .ToJsonString(new JsonSerializerOptions { WriteIndented = true })
         );
     }
 
@@ -107,7 +129,8 @@ internal static class Noting
 {
     public static JsonObject Noted(Passage passage) => new()
     {
-        ["step"] = passage.Step.GetType().Name.Split('`')[0],
+        ["step"] = passage.Step.GetType().Name
+            .Split('`')[0],
         ["type"] = passage.Step.GetType().FullName?.Split('`')[0],
         ["deed"] = passage.Deed.ToString(),
         ["value"] = passage.Value is Exception thrown ? $"{thrown.GetType().Name}: {thrown.Message}" : Label(passage.Value)
@@ -132,7 +155,17 @@ internal static class Noting
                 System.Text.RegularExpressions.Regex.Replace(
                     System.Text.RegularExpressions.Regex.Replace(text, @"^(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*: ", ""),
                     @"[^\s,{}=\[\]]*`\d+\[([^\[\]]*)\]",
-                    list => string.Join(", ", list.Groups[1].Value.Split(',').Select(held => held.Trim().Split('.')[^1])) is var held && held.Contains(',') ? $"({held})[]" : $"{held}[]"
+                    list =>
+                        string.Join(
+                            ", ",
+                            list.Groups[1].Value.Split(',')
+                                .Select(held =>
+                                    held.Trim()
+                                        .Split('.')[^1]
+                                )
+                        ) is var held && held.Contains(',')
+                                ? $"({held})[]"
+                                : $"{held}[]"
                 ),
                 @"\b(?:[A-Za-z_]\w*\.)+([A-Za-z_]\w*)\[\]",
                 "$1[]"
@@ -143,7 +176,8 @@ internal static class Noting
 
     private static string Counted(IEnumerable items, Type collection)
     {
-        var count = items.Cast<object>().Count();
+        var count = items.Cast<object>()
+            .Count();
         var item = collection.GetInterfaces()
             .Append(collection)
             .Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IEnumerable<>))

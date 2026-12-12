@@ -31,23 +31,45 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     /// <summary>The classes of the given names, in their order, each once, of the types the given code makes them of.</summary>
     public JsonArray Of(IEnumerable<string> names, IEnumerable<string>? code = null, string useCase = "")
     {
-        var declared = trees.SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()).ToList();
+        var declared = trees.SelectMany(tree =>
+            tree.GetRoot()
+                .DescendantNodes()
+                .OfType<ClassDeclarationSyntax>()
+        )
+            .ToList();
         var home = declared.FirstOrDefault(type => type.Identifier.Text == useCase) is { } made ? Namespace(made) : "";
         // of classes of one name the one in the namespace of the use case first, then the one that shares most of it
         var classes = declared
             .GroupBy(type => type.Identifier.Text)
             .ToDictionary(
                 group => group.Key,
-                group => group.OrderByDescending(type => Shared(Namespace(type), home)).ToList()
+                group =>
+                    group.OrderByDescending(type =>
+                        Shared(
+                            Namespace(type),
+                            home
+                        )
+                    )
+                        .ToList()
             );
         // new CommittedBranch<Post, NoSuchTimeline>(branch): the types the use case makes a class of
         var typesOf = (code ?? [])
-            .SelectMany(line => CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};").GetRoot().DescendantNodes())
+            .SelectMany(line =>
+                CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};")
+                    .GetRoot()
+                    .DescendantNodes()
+            )
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(creation => creation.Type)
             .OfType<GenericNameSyntax>()
             .GroupBy(generic => generic.Identifier.Text)
-            .ToDictionary(group => group.Key, group => group.First().TypeArgumentList.Arguments.Select(argument => argument.ToString()).ToList());
+            .ToDictionary(
+                group => group.Key,
+                group =>
+                    group.First().TypeArgumentList.Arguments
+                        .Select(argument => argument.ToString())
+                        .ToList()
+            );
         var shapes = new JsonArray();
         foreach (var name in names.Distinct())
         {
@@ -58,21 +80,28 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             {
                 // each type parameter of the class as the type the use case makes it of
                 var of = types is not null && type.TypeParameterList is { } parameters && parameters.Parameters.Count == types.Count
-                    ? parameters.Parameters.Select((parameter, i) => (parameter.Identifier.Text, types[i])).ToDictionary()
+                    ? parameters.Parameters.Select((parameter, i) => (parameter.Identifier.Text, types[i]))
+                        .ToDictionary()
                     : [];
                 string Closed(string text) =>
                     of.Count == 0 ? text : Regex.Replace(text, $@"\b(?:{string.Join('|', of.Keys)})\b", parameter => of[parameter.Value]);
-                shapes.Add(new JsonArray(
-                    name,
-                    iface,
-                    "1",
-                    new JsonArray((type.ParameterList?.Parameters ?? []).Select(parameter => (JsonNode)$"{parameter.Type} {parameter.Identifier}").ToArray()),
-                    (string?)docs.Of(name)["txt"] ?? "",
-                    0,
-                    1,
-                    Closed($"{name}{type.TypeParameterList}"),
-                    Closed(Typed(type, iface))
-                ));
+                shapes.Add(
+                    new JsonArray(
+                        name,
+                        iface,
+                        "1",
+                        new JsonArray(
+                            (type.ParameterList?.Parameters ?? []).Select(parameter => (JsonNode)$"{parameter.Type} {parameter.Identifier}").ToArray()
+                        ),
+                        (string?)docs.Of(name)["txt"] ?? "",
+                        0,
+                        1,
+                        Closed($"{name}{type.TypeParameterList}"),
+                        Closed(
+                            Typed(type, iface)
+                        )
+                    )
+                );
             }
         }
         if (Switch(classes, (code ?? []).ToList(), useCase) is { } switched) shapes.Add(switched);
@@ -80,25 +109,38 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     }
 
     private static string Namespace(SyntaxNode type) =>
-        type.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>()?.Name.ToString() ?? "";
+        type.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>()?.Name
+            .ToString() ?? "";
 
     // how many parts of the namespace the two share from the start
     private static int Shared(string one, string other) =>
-        one.Split('.').Zip(other.Split('.')).TakeWhile(pair => pair.First == pair.Second).Count() + (one == other ? 1 : 0);
+        one.Split('.')
+            .Zip(
+                other.Split('.')
+            )
+            .TakeWhile(pair => pair.First == pair.Second)
+            .Count() + (one == other ? 1 : 0);
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
     // of the outcome a refusal answers with, as its CaseEnvelope names them
     private JsonArray? Switch(Dictionary<string, List<ClassDeclarationSyntax>> classes, List<string> code, string useCase)
     {
-        var at = code.FindIndex(line => line.TrimStart().StartsWith(".VerifiedAgainst("));
+        var at = code.FindIndex(line =>
+            line.TrimStart()
+                .StartsWith(".VerifiedAgainst(")
+        );
         if (at < 0) return null;
         var cases = Made(code[at])
             .Select(made => classes.GetValueOrDefault(made.Name)?.First().BaseList?.Types
                 .Select(baseType => baseType.Type)
                 .OfType<GenericNameSyntax>()
-                .FirstOrDefault(generic => generic.Identifier.Text == "CaseEnvelope"))
+                .FirstOrDefault(generic => generic.Identifier.Text == "CaseEnvelope")
+            )
             .OfType<GenericNameSyntax>()
-            .Select(envelope => envelope.TypeArgumentList.Arguments.Select(argument => argument.ToString()).ToList())
+            .Select(envelope =>
+                envelope.TypeArgumentList.Arguments.Select(argument => argument.ToString())
+                    .ToList()
+            )
             .ToList();
         if (cases.Count == 0) return null;
         var outcome = cases[0][^1];
@@ -109,7 +151,10 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             "CraftSwitch",
             "ICraft",
             "1000",
-            new JsonArray(Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"), Closed("ICraft<TIn, TOut> otherwise")),
+            new JsonArray(
+                Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
+                Closed("ICraft<TIn, TOut> otherwise")
+            ),
             (string?)docs.Of("CraftSwitch")["txt"] ?? "",
             0,
             1,
@@ -121,7 +166,8 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     // what the step the given code makes yields: the value a seed holds, what a craft turns its value into
     private string? Yielded(string line, string useCase)
     {
-        var made = Made(line).FirstOrDefault();
+        var made = Made(line)
+            .FirstOrDefault();
         if (made.Name is null) return null;
         // new Deleted(wish.PostId).AsSeed(): a value as a seed
         if (line.Contains(".AsSeed()")) return made.Name;
@@ -133,7 +179,9 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     }
 
     private static IEnumerable<(string Name, int Arity)> Made(string line) =>
-        CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};").GetRoot().DescendantNodes()
+        CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};")
+            .GetRoot()
+            .DescendantNodes()
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(creation => creation.Type switch
             {

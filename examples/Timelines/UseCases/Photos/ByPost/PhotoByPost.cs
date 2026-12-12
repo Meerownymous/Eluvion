@@ -11,8 +11,12 @@ namespace Timelines.UseCases.Photos.ByPost;
 public sealed class PhotoByPost(PhotoByPost.Wish wish, IRecall recall)
     : SeedEnvelope<OneOf<AsBlob<Photo>, NoSuchPhoto>>(
         new RecalledEntity<Post>(recall, wish.PostId)
-            .VerifiedAgainst(new UnknownPost(wish.PostId, wish.Position))
-            .Craft(new PhotoOfPost(recall, wish.PostId, wish.Position))
+            .VerifiedAgainst(
+                new UnknownPost(wish.PostId, wish.Position)
+            )
+            .Craft(
+                new PhotoOfPost(recall, wish.PostId, wish.Position)
+            )
     )
 {
     /// <summary>A person's wish to see the picture at a position, from nought, of one of their photo posts.</summary>

@@ -61,7 +61,13 @@ public sealed class StaleBranches(IBranches origin) : IBranches
         public Task Delete<T>(Guid id) => origin.Delete<T>(id);
 
         public Task<OneOf<Committed, Stale>> Commit() =>
-            Task.FromResult<OneOf<Committed, Stale>>(new Stale([new Changed(typeof(object), Guid.Empty)]));
+            Task.FromResult<OneOf<Committed, Stale>>(
+                new Stale(
+                    [
+                        new Changed(typeof(object), Guid.Empty)
+                    ]
+                )
+            );
     }
 }
 
@@ -74,7 +80,9 @@ public sealed class StandInBranch(Kept kept) : IBranch
     public Task Save<T>(T entity)
     {
         var some = (object)entity!;
-        staged.Add(((typeof(T), kept.IdOf(some)), some));
+        staged.Add(
+            ((typeof(T), kept.IdOf(some)), some)
+        );
         return Task.CompletedTask;
     }
 
@@ -88,7 +96,10 @@ public sealed class StandInBranch(Kept kept) : IBranch
     {
         kept.Write(staged);
         return Task.FromResult<OneOf<Committed, Stale>>(
-            new Committed(staged.Select(change => new Changed(change.key.Item1, change.key.Item2)).ToList())
+            new Committed(
+                staged.Select(change => new Changed(change.key.Item1, change.key.Item2))
+                    .ToList()
+            )
         );
     }
 
@@ -117,16 +128,20 @@ public sealed class StandInEntities<T>(Func<IReadOnlyDictionary<(Type, Guid), ob
 {
     public Task<OneOf<T, NotFound>> Entity(Guid id) =>
         Task.FromResult(
-            entries().TryGetValue((typeof(T), id), out var entity)
-                ? OneOf<T, NotFound>.FromT0((T)entity)
-                : OneOf<T, NotFound>.FromT1(new NotFound(id))
+            entries()
+                .TryGetValue((typeof(T), id), out var entity)
+                    ? OneOf<T, NotFound>.FromT0((T)entity)
+                    : OneOf<T, NotFound>.FromT1(
+                        new NotFound(id)
+                    )
         );
 
     public IAsyncEnumerable<T> All() => Matching();
 
     public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions)
     {
-        var compiled = conditions.Select(condition => condition.Compile()).ToList();
+        var compiled = conditions.Select(condition => condition.Compile())
+            .ToList();
         return entries()
             .Where(entry => entry.Key.Item1 == typeof(T))
             .OrderBy(entry => entry.Key.Item2.ToString("N"))

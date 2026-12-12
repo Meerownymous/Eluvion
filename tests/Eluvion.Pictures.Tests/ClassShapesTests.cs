@@ -16,46 +16,63 @@ public sealed class ClassShapesTests
         """;
 
     [Fact]
-    public void ShapesAClassByTheEnvelopeItWears()
-        => Assert.Equal("IEffect", (string?)Shapes(["InRepo"])[0]![1]);
-
-    [Fact]
-    public void ShapesACaseOnTheValueAsACraft()
-        => Assert.Equal("ICraft", (string?)Shapes(["BlankPost"])[0]![1]);
-
-    [Fact]
-    public void WritesTheInterfaceOfTheTypesItIsOf()
-        => Assert.Equal("ICraft<Post, Refusal>", (string?)Shapes(["BlankPost"])[0]![8]);
-
-    [Fact]
-    public void WritesTheTypeParametersOfTheClass()
-        => Assert.Equal(
-            "Committed<T, TRefusal>",
-            (string?)new ClassShapes(
-                [CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")],
-                new Docs([])
-            ).Of(["Committed"])[0]![7]
+    public void ShapesAClassByTheEnvelopeItWears() =>
+        Assert.Equal(
+            "IEffect",
+            (string?)Shapes(["InRepo"])[0]![1]
         );
 
     [Fact]
-    public void WritesTheClassOfTheTypesTheUseCaseMakesItOf()
-        => Assert.Equal(
+    public void ShapesACaseOnTheValueAsACraft() =>
+        Assert.Equal(
+            "ICraft",
+            (string?)Shapes(["BlankPost"])[0]![1]
+        );
+
+    [Fact]
+    public void WritesTheInterfaceOfTheTypesItIsOf() =>
+        Assert.Equal(
+            "ICraft<Post, Refusal>",
+            (string?)Shapes(["BlankPost"])[0]![8]
+        );
+
+    [Fact]
+    public void WritesTheTypeParametersOfTheClass() =>
+        Assert.Equal(
+            "Committed<T, TRefusal>",
+            (string?)new ClassShapes(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
+                ],
+                new Docs([])
+            )
+                .Of(["Committed"])[0]![7]
+        );
+
+    [Fact]
+    public void WritesTheClassOfTheTypesTheUseCaseMakesItOf() =>
+        Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
             new ClassShapes(
                 [
-                    CSharpSyntaxTree.ParseText("""
+                    CSharpSyntaxTree.ParseText(
+                        """
                         public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
                         public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
-                        """)
+                        """
+                    )
                 ],
                 new Docs([])
-            ).Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])[0]!
-                .AsArray().Skip(7).Select(type => (string?)type)
+            )
+                .Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])[0]!
+                .AsArray()
+                .Skip(7)
+                .Select(type => (string?)type)
         );
 
     [Fact]
-    public void WritesTheSwitchOfARefusalOfTheValueOfTheSeedAndTheOutcome()
-        => Assert.Equal(
+    public void WritesTheSwitchOfARefusalOfTheValueOfTheSeedAndTheOutcome() =>
+        Assert.Equal(
             ["CraftSwitch<Tag, OneOf<Tag, Unacceptable>>", "ICraft<Tag, OneOf<Tag, Unacceptable>>"],
             Switched(
                 """
@@ -67,8 +84,8 @@ public sealed class ClassShapesTests
         );
 
     [Fact]
-    public void WritesTheSwitchOfARefusalOfTheValueTheRefusalSees()
-        => Assert.Equal(
+    public void WritesTheSwitchOfARefusalOfTheValueTheRefusalSees() =>
+        Assert.Equal(
             ["CraftSwitch<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>", "ICraft<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>"],
             Switched(
                 "public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());",
@@ -77,46 +94,72 @@ public sealed class ClassShapesTests
         );
 
     [Fact]
-    public void TakesOfClassesOfOneNameTheOneBesideTheUseCase()
-        => Assert.Equal(
+    public void TakesOfClassesOfOneNameTheOneBesideTheUseCase() =>
+        Assert.Equal(
             "ISeed<OneOf<Like, NoSuchPost>>",
             (string?)new ClassShapes(
                 [
-                    CSharpSyntaxTree.ParseText("""
+                    CSharpSyntaxTree.ParseText(
+                        """
                         namespace Discussion.Comments;
                         public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Comment, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
-                        """),
-                    CSharpSyntaxTree.ParseText("""
+                        """
+                    ),
+                    CSharpSyntaxTree.ParseText(
+                        """
                         namespace Discussion.Liking;
                         public sealed class UnknownPost(IBranch branch, Guid id) : CaseEnvelope<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost());
                         public sealed class PostLiking(Wish wish) : SeedEnvelope<OneOf<Like, NoSuchPost>>(new WishedLike(wish));
-                        """)
+                        """
+                    )
                 ],
                 new Docs([])
-            ).Of(["UnknownPost"], [], "PostLiking")[0]![8]
+            )
+                .Of(["UnknownPost"], [], "PostLiking")[0]![8]
         );
 
     private static IEnumerable<string?> Switched(string sources, string[] code)
     {
-        SyntaxTree[] trees = [CSharpSyntaxTree.ParseText(sources)];
-        return new ClassShapes(trees, new Docs(trees)).Of([], code)
-            .Single(shape => (string?)shape![0] == "CraftSwitch")!.AsArray().Skip(7).Select(type => (string?)type);
+        SyntaxTree[] trees = [
+            CSharpSyntaxTree.ParseText(sources)
+        ];
+        return new ClassShapes(
+            trees,
+            new Docs(trees)
+        )
+            .Of([], code)
+            .Single(shape => (string?)shape![0] == "CraftSwitch")!
+            .AsArray()
+            .Skip(7)
+            .Select(type => (string?)type);
     }
 
     [Fact]
-    public void TakesWhatTheConstructorTakes()
-        => Assert.Equal(
+    public void TakesWhatTheConstructorTakes() =>
+        Assert.Equal(
             ["Store repo", "Log log"],
-            Shapes(["InRepo"])[0]![3]!.AsArray().Select(parameter => (string?)parameter)
+            Shapes(["InRepo"])[0]![3]!
+                .AsArray()
+                .Select(parameter => (string?)parameter)
         );
 
     [Fact]
-    public void LeavesOutWhatIsNoStep()
-        => Assert.Equal(["BlankPost"], Shapes(["Refusal", "BlankPost", "Unknown"]).Select(shape => (string?)shape![0]));
+    public void LeavesOutWhatIsNoStep() =>
+        Assert.Equal(
+            ["BlankPost"],
+            Shapes(["Refusal", "BlankPost", "Unknown"])
+                .Select(shape => (string?)shape![0])
+        );
 
     private static System.Text.Json.Nodes.JsonArray Shapes(string[] names)
     {
-        SyntaxTree[] trees = [CSharpSyntaxTree.ParseText(SOURCES)];
-        return new ClassShapes(trees, new Docs(trees)).Of(names);
+        SyntaxTree[] trees = [
+            CSharpSyntaxTree.ParseText(SOURCES)
+        ];
+        return new ClassShapes(
+            trees,
+            new Docs(trees)
+        )
+            .Of(names);
     }
 }

@@ -11,6 +11,10 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 /// <summary>NoSuchMember, where the branch holds no member under the id; read by id, so the commit protects it.</summary>
 public sealed class UnknownMember(IBranch branch, Guid memberId)
     : CaseEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
-        async () => new Missing<Member>().Holds(await branch.Entity<Member>(memberId)),
+        async () =>
+            new Missing<Member>()
+                .Holds(
+                    await branch.Entity<Member>(memberId)
+                ),
         new NoSuchMember(memberId)
     );

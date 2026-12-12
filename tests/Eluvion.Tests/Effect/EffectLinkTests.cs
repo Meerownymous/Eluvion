@@ -14,7 +14,8 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => called = true),
             new AsEffect<int>(_ => { })
-        ).Act(0);
+        )
+            .Act(0);
         Assert.True(called);
     }
 
@@ -25,7 +26,8 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => { }),
             new AsEffect<int>(_ => called = true)
-        ).Act(0);
+        )
+            .Act(0);
         Assert.True(called);
     }
 
@@ -36,7 +38,8 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(ipt => sum += ipt),
             new AsEffect<int>(ipt => sum += ipt)
-        ).Act(21);
+        )
+            .Act(21);
         Assert.Equal(42, sum);
     }
 
@@ -47,7 +50,8 @@ public sealed class EffectLinkTests
         await new EffectLink<int>(
             new AsEffect<int>(_ => order.Add(1)),
             new AsEffect<int>(_ => order.Add(2))
-        ).Act(0);
+        )
+            .Act(0);
         Assert.Equal(1, order[0]);
     }
 
@@ -55,8 +59,13 @@ public sealed class EffectLinkTests
     public async Task Trigger_ChainedTriggerExecutes()
     {
         var called = false;
-        await new EffectLink<int>(new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
-            .Trigger(new AsTrigger(() => called = true))
+        await new EffectLink<int>(
+            new AsEffect<int>(_ => { }),
+            new AsEffect<int>(_ => { })
+        )
+            .Trigger(
+                new AsTrigger(() => called = true)
+            )
             .Act(0);
         Assert.True(called);
     }
@@ -65,19 +74,30 @@ public sealed class EffectLinkTests
     public async Task Effect_ChainedEffectExecutes()
     {
         var called = false;
-        await new EffectLink<int>(new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
-            .Effect(new AsEffect<int>(_ => called = true))
+        await new EffectLink<int>(
+            new AsEffect<int>(_ => { }),
+            new AsEffect<int>(_ => { })
+        )
+            .Effect(
+                new AsEffect<int>(_ => called = true)
+            )
             .Act(0);
         Assert.True(called);
     }
 
     [Fact]
-    public async Task InputPassesThroughToCraft()
-        => Assert.Equal(42, await new EffectLink<int>(
+    public async Task InputPassesThroughToCraft() =>
+        Assert.Equal(
+            42,
+            await new EffectLink<int>(
                 new AsEffect<int>(_ => { }),
-                new AsEffect<int>(_ => { }))
-            .Craft(new AsCraft<int, int>(x => x))
-            .Yield(42));
+                new AsEffect<int>(_ => { })
+            )
+                .Craft(
+                    new AsCraft<int, int>(x => x)
+                )
+                .Yield(42)
+        );
 
     [Fact]
     public async Task Craft_FiresBothEffectsOnInput()
@@ -86,9 +106,12 @@ public sealed class EffectLinkTests
         var second = 0;
         var crafted =
             await new EffectLink<int>(
-                    new AsEffect<int>(ipt => first = ipt),
-                    new AsEffect<int>(ipt => second = ipt))
-                .Craft(new AsCraft<int, int>(x => x + 1))
+                new AsEffect<int>(ipt => first = ipt),
+                new AsEffect<int>(ipt => second = ipt)
+            )
+                .Craft(
+                    new AsCraft<int, int>(x => x + 1)
+                )
                 .Yield(42);
         Assert.Equal((42, 42, 43), (first, second, crafted));
     }

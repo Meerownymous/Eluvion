@@ -20,73 +20,104 @@ public sealed class UseCaseChainsTests
         """;
 
     [Fact]
-    public void ReadsTheRingsOfAUseCase()
-        => Assert.Equal(
+    public void ReadsTheRingsOfAUseCase() =>
+        Assert.Equal(
             ["SeedFromJson", "AsPost", "InRepo", "Published"],
-            Chain()["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+            Chain()["s"]!
+                .AsArray()
+                .Select(ring => (string?)ring!["n"])
         );
 
     [Fact]
-    public void ReadsTheReversalOfAnEffect()
-        => Assert.Equal("OutOfRepo", (string?)Chain()["s"]![2]!["back"]);
+    public void ReadsTheReversalOfAnEffect() => Assert.Equal("OutOfRepo", (string?)Chain()["s"]![2]!["back"]);
 
     [Fact]
-    public void DescribesARingByItsDocComment()
-        => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
+    public void DescribesARingByItsDocComment() => Assert.Equal("An effect that adds the post it is given to the given repo.", (string?)Chain()["s"]![2]!["doc"]!["txt"]);
 
     [Fact]
-    public void ReadsTheRefusalsAsOneRing()
-        => Assert.Equal(
+    public void ReadsTheRefusalsAsOneRing() =>
+        Assert.Equal(
             ["WishedPost", "VerifiedAgainst", "InRepo"],
             new UseCaseChains(
-                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")],
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
+                ],
                 new Docs([])
-            ).All()["Posting"]["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+            )
+                .All()["Posting"]["s"]!
+                .AsArray()
+                .Select(ring => (string?)ring!["n"])
         );
 
     [Fact]
-    public void ReadsEveryValueTheUseCaseCanYield()
-        => Assert.Equal(
+    public void ReadsEveryValueTheUseCaseCanYield() =>
+        Assert.Equal(
             ["Post", "NoSuchTimeline", "Stale"],
             new UseCaseChains(
-                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")],
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")
+                ],
                 new Docs([])
-            ).All()["Posting"]["yields"]!.AsArray().Select(value => (string?)value)
+            )
+                .All()["Posting"]["yields"]!
+                .AsArray()
+                .Select(value => (string?)value)
         );
 
     [Fact]
-    public void WritesAListTheUseCaseCanYieldAsWhatItHolds()
-        => Assert.Equal(
+    public void WritesAListTheUseCaseCanYieldAsWhatItHolds() =>
+        Assert.Equal(
             ["Comment[]", "NoSuchPost"],
             new UseCaseChains(
-                [CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")],
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")
+                ],
                 new Docs([])
-            ).All()["Comments"]["yields"]!.AsArray().Select(value => (string?)value)
+            )
+                .All()["Comments"]["yields"]!
+                .AsArray()
+                .Select(value => (string?)value)
         );
 
     [Fact]
-    public void ReadsTheClassesTheChainMakes()
-        => Assert.Equal(
+    public void ReadsTheClassesTheChainMakes() =>
+        Assert.Equal(
             ["WishedPost", "BlankPost", "HeldTitle", "InRepo"],
             new UseCaseChains(
-                [CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")],
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
+                ],
                 new Docs([])
-            ).All()["Posting"]["uses"]!.AsArray().Select(use => (string?)use)
+            )
+                .All()["Posting"]["uses"]!
+                .AsArray()
+                .Select(use => (string?)use)
         );
 
     [Fact]
-    public void ReadsAUseCaseThatAwaitsItsChain()
-        => Assert.Equal(
+    public void ReadsAUseCaseThatAwaitsItsChain() =>
+        Assert.Equal(
             ["id", "Loaded"],
             new UseCaseChains(
-                [CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")],
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")
+                ],
                 new Docs([])
-            ).All()["Reading"]["s"]!.AsArray().Select(ring => (string?)ring!["n"])
+            )
+                .All()["Reading"]["s"]!
+                .AsArray()
+                .Select(ring => (string?)ring!["n"])
         );
 
     private static System.Text.Json.Nodes.JsonObject Chain()
     {
-        SyntaxTree[] trees = [CSharpSyntaxTree.ParseText(USE_CASE)];
-        return new UseCaseChains(trees, new Docs(trees)).All()["PostCreation"];
+        SyntaxTree[] trees = [
+            CSharpSyntaxTree.ParseText(USE_CASE)
+        ];
+        return new UseCaseChains(
+            trees,
+            new Docs(trees)
+        )
+            .All()["PostCreation"];
     }
 }

@@ -11,8 +11,12 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 public sealed class PostsByTimeline(PostsByTimeline.Wish wish, IRecall recall)
     : SeedEnvelope<OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
         new RecalledEntity<Timeline>(recall, wish.TimelineId)
-            .VerifiedAgainst(new UnknownTimeline(wish.TimelineId))
-            .Craft(new LabelledPostsOfTimeline(recall, wish.TimelineId))
+            .VerifiedAgainst(
+                new UnknownTimeline(wish.TimelineId)
+            )
+            .Craft(
+                new LabelledPostsOfTimeline(recall, wish.TimelineId)
+            )
     )
 {
     /// <summary>A person's wish to read the posts of one of their timelines.</summary>

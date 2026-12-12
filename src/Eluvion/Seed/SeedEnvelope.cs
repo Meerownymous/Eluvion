@@ -6,7 +6,9 @@ namespace Eluvion.Seed;
 public abstract class SeedEnvelope<TSeed>(Func<ISeed<TSeed>> seed) : ISeed<TSeed>
 {
     /// <summary>A seed delegating to the given async factory.</summary>
-    public SeedEnvelope(Func<Task<TSeed>> seed) : this(new AsSeed<TSeed>(seed))
+    public SeedEnvelope(Func<Task<TSeed>> seed) : this(
+        new AsSeed<TSeed>(seed)
+    )
     { }
 
     /// <summary>A seed delegating to the given seed.</summary>
@@ -17,7 +19,12 @@ public abstract class SeedEnvelope<TSeed>(Func<ISeed<TSeed>> seed) : ISeed<TSeed
     public SeedEnvelope(ISection<TSeed, TSeed> section) : this(section.Settled())
     { }
     
-    public Task<TSeed> Yield() => Watching.Yielded(this, () => seed().Yield());
+    public Task<TSeed> Yield() => Watching.Yielded(
+        this,
+        () =>
+            seed()
+                .Yield()
+    );
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
         new SeedLink<TSeed>(this, trigger);

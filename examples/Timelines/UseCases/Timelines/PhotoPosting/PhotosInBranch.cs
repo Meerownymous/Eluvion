@@ -21,6 +21,8 @@ public sealed class PhotosInBranch(IBranch branch, IReadOnlyList<IBlob<string>> 
                 new PictureContent(picture)
             )
         );
-        await branch.Save(new PostPhoto(photoId, post.PostId, position));
+        await branch.Save(
+            new PostPhoto(photoId, post.PostId, position)
+        );
     }
 });

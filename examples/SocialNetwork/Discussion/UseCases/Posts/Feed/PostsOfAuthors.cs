@@ -7,5 +7,6 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 public sealed class PostsOfAuthors(IRecall recall) : CraftEnvelope<IReadOnlyCollection<Guid>, IReadOnlyList<Post>>(async authorIds =>
     await recall.Aggregate(
         new PostsByAuthorsQuery(authorIds)
-    ).ToListAsync()
+    )
+        .ToListAsync()
 );

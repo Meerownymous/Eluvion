@@ -6,7 +6,8 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 public sealed class WishedFollow(FollowCreation.Wish wish) : SeedEnvelope<Follow>(() =>
     Task.FromResult(
         new Follow(
-            new FollowIdFromFollowerAndFollowed().Of(wish),
+            new FollowIdFromFollowerAndFollowed()
+                .Of(wish),
             wish.FollowerId,
             wish.FollowedId
         )

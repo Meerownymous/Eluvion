@@ -10,7 +10,8 @@ public sealed class PostCreationTests
     {
         var posts = new Store<Post>();
         using var picture = new Pictured("Create a post");
-        await Creation("""{"Title":"Hello","Text":"World"}""", posts).Yield();
+        await Creation("""{"Title":"Hello","Text":"World"}""", posts)
+            .Yield();
         Assert.Single(posts.Items);
     }
 
@@ -18,11 +19,23 @@ public sealed class PostCreationTests
     public async Task RefusesAPostWithoutTitle()
     {
         using var picture = new Pictured("Post without a title");
-        Assert.NotNull(await Record.ExceptionAsync(() => Creation("""{"Title":"","Text":"World"}""", new Store<Post>()).Yield()));
+        Assert.NotNull(
+            await Record.ExceptionAsync(() =>
+                Creation("""{"Title":"","Text":"World"}""", new Store<Post>())
+                    .Yield()
+            )
+        );
     }
 
     private static PostCreation Creation(string body, Store<Post> posts) =>
-        new(body, "ada", new Store<User> { Items = { new User("ada") } }, posts, new Store<Post>(), new Log());
+        new(
+            body,
+            "ada",
+            new Store<User> { Items = { new User("ada") } },
+            posts,
+            new Store<Post>(),
+            new Log()
+        );
 }
 
 public sealed class PostsDeletionTests
@@ -32,8 +45,16 @@ public sealed class PostsDeletionTests
     {
         var posts = new Store<Post> { Items = { new Post(1, "a", "ada"), new Post(2, "b", "bob"), new Post(3, "c", "ada") } };
         using var picture = new Pictured("Delete several posts");
-        await new PostsDeletion(new UserId("ada"), new User("ada"), posts).Yield();
-        Assert.Equal([2], posts.Items.Select(post => post.No));
+        await new PostsDeletion(
+            new UserId("ada"),
+            new User("ada"),
+            posts
+        )
+            .Yield();
+        Assert.Equal(
+            [2],
+            posts.Items.Select(post => post.No)
+        );
     }
 }
 
@@ -44,7 +65,14 @@ public sealed class PostsIndexingTests
     {
         var log = new Log();
         using var picture = new Pictured("Nothing to find");
-        await new PostsIndexing(new UserId("ada"), new Store<Post>(), new Store<Post>(), new Store<Post>(), log).Yield();
+        await new PostsIndexing(
+            new UserId("ada"),
+            new Store<Post>(),
+            new Store<Post>(),
+            new Store<Post>(),
+            log
+        )
+            .Yield();
         Assert.Equal(["nothing"], log.Lines);
     }
 }
@@ -55,7 +83,14 @@ public sealed class OrderApprovalTests
     public async Task ApprovesTheOrder()
     {
         using var picture = new Pictured("Approve an order");
-        Assert.True((await Approval(new Store<Order> { Items = { new Order(7, false) } }, new Log()).Yield()).Approved);
+        Assert.True(
+            (await Approval(
+                new Store<Order> { Items = { new Order(7, false) } },
+                new Log()
+            )
+                .Yield()
+            ).Approved
+        );
     }
 
     [Fact]
@@ -63,10 +98,24 @@ public sealed class OrderApprovalTests
     {
         var psp = new Log();
         using (new Pictured("Approval that fails"))
-            await Record.ExceptionAsync(() => Approval(new Store<Order> { Items = { new Order(7, false) }, Broken = true }, psp).Yield());
+            await Record.ExceptionAsync(() =>
+                Approval(
+                    new Store<Order> { Items = { new Order(7, false) }, Broken = true },
+                    psp
+                )
+                    .Yield()
+            );
         Assert.Equal(["charged", "refunded"], psp.Lines);
     }
 
     private static OrderApproval Approval(Store<Order> orders, Log psp) =>
-        new(new OrderId(7), orders, new Log(), psp, new Log(), new Log(), "eve");
+        new(
+            new OrderId(7),
+            orders,
+            new Log(),
+            psp,
+            new Log(),
+            new Log(),
+            "eve"
+        );
 }

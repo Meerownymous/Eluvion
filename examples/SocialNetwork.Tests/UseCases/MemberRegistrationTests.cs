@@ -15,8 +15,18 @@ public sealed class MemberRegistrationTests
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
         using var picture = new Pictured("Makes the person a member");
-        await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield();
-        Assert.Equal(["grace"], await memory.All<Member>().Select(member => member.Username).ToListAsync());
+        await new MemberRegistration(
+            new("grace"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
+        Assert.Equal(
+            ["grace"],
+            await memory.All<Member>()
+                .Select(member => member.Username)
+                .ToListAsync()
+        );
     }
 
     [Fact]
@@ -25,7 +35,14 @@ public sealed class MemberRegistrationTests
         using var picture = new Pictured("Keeps the username as it was spelled less the blanks around");
         Assert.Equal(
             "Grace",
-            (await new MemberRegistration(new("  Grace "), new StandInMemory(SocialNetworkIds.Of).Branches().Branch()).Yield()).AsT0.Username
+            (await new MemberRegistration(
+                new("  Grace "),
+                new StandInMemory(SocialNetworkIds.Of)
+                    .Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).AsT0.Username
         );
     }
 
@@ -33,55 +50,135 @@ public sealed class MemberRegistrationTests
     public async Task AnswersUsernameTakenWhenAMemberHoldsIt()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("grace"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it");
-        Assert.True((await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield()).IsT2);
+        Assert.True(
+            (await new MemberRegistration(
+                new("grace"),
+                memory.Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
+        );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitals()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("grace"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals");
-        Assert.True((await new MemberRegistration(new("GRACE"), memory.Branches().Branch()).Yield()).IsT2);
+        Assert.True(
+            (await new MemberRegistration(
+                new("GRACE"),
+                memory.Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
+        );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("ödön"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("ödön"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals of another alphabet");
-        Assert.True((await new MemberRegistration(new("ÖDÖN"), memory.Branches().Branch()).Yield()).IsT2);
+        Assert.True(
+            (await new MemberRegistration(
+                new("ÖDÖN"),
+                memory.Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
+        );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItWithoutTheBlanksAround()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("grace"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it without the blanks around");
-        Assert.True((await new MemberRegistration(new(" grace  "), memory.Branches().Branch()).Yield()).IsT2);
+        Assert.True(
+            (await new MemberRegistration(
+                new(" grace  "),
+                memory.Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
+        );
     }
 
     [Fact]
     public async Task KeepsTheMemberAsTheyAreWhenAnotherAsksForTheirUsername()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("grace"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("grace"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Keeps the member as they are when another asks for their username");
-        await new MemberRegistration(new("GRACE"), memory.Branches().Branch()).Yield();
-        Assert.Equal(["grace"], await memory.All<Member>().Select(member => member.Username).ToListAsync());
+        await new MemberRegistration(
+            new("GRACE"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
+        Assert.Equal(
+            ["grace"],
+            await memory.All<Member>()
+                .Select(member => member.Username)
+                .ToListAsync()
+        );
     }
 
     [Fact]
     public async Task TellsUsernamesApartByTheBlanksWithin()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new MemberRegistration(new("grace hopper"), memory.Branches().Branch()).Yield();
+        await new MemberRegistration(
+            new("grace hopper"),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
         using var picture = new Pictured("Tells usernames apart by the blanks within");
-        Assert.True((await new MemberRegistration(new("gracehopper"), memory.Branches().Branch()).Yield()).IsT0);
+        Assert.True(
+            (await new MemberRegistration(
+                new("gracehopper"),
+                memory.Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT0
+        );
     }
 
     [Fact]
@@ -89,7 +186,14 @@ public sealed class MemberRegistrationTests
     {
         using var picture = new Pictured("Is unacceptable when the username is blank");
         Assert.True(
-            (await new MemberRegistration(new("   "), new StandInMemory(SocialNetworkIds.Of).Branches().Branch()).Yield()).IsT1
+            (await new MemberRegistration(
+                new("   "),
+                new StandInMemory(SocialNetworkIds.Of)
+                    .Branches()
+                    .Branch()
+            )
+                .Yield()
+            ).IsT1
         );
     }
 
@@ -98,8 +202,16 @@ public sealed class MemberRegistrationTests
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
         using var picture = new Pictured("Leaves no member when the username is blank");
-        await new MemberRegistration(new("   "), memory.Branches().Branch()).Yield();
-        Assert.Empty(await memory.All<Member>().ToListAsync());
+        await new MemberRegistration(
+            new("   "),
+            memory.Branches()
+                .Branch()
+        )
+            .Yield();
+        Assert.Empty(
+            await memory.All<Member>()
+                .ToListAsync()
+        );
     }
 
     [Fact]
@@ -107,7 +219,16 @@ public sealed class MemberRegistrationTests
     {
         using var picture = new Pictured("Answers username taken where another run committed the username first");
         Assert.True(
-            (await new MemberRegistration(new("grace"), new StaleBranches(new StandInMemory(SocialNetworkIds.Of).Branches()).Branch()).Yield()).IsT2
+            (await new MemberRegistration(
+                new("grace"),
+                new StaleBranches(
+                    new StandInMemory(SocialNetworkIds.Of)
+                        .Branches()
+                )
+                    .Branch()
+            )
+                .Yield()
+            ).IsT2
         );
     }
 }

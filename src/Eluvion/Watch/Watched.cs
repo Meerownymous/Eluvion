@@ -10,6 +10,9 @@ public sealed class Watched<T>(ISeed<T> seed, IEffect<Passage> watch)
     : SeedEnvelope<T>(() => Watching.During(watch, seed.Yield))
 {
     /// <summary>A seed yielding what the given run yields, its steps watched by the given watch.</summary>
-    public Watched(Func<Task<T>> run, IEffect<Passage> watch) : this(new AsSeed<T>(run), watch)
+    public Watched(Func<Task<T>> run, IEffect<Passage> watch) : this(
+        new AsSeed<T>(run),
+        watch
+    )
     { }
 }

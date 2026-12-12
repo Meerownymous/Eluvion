@@ -18,12 +18,17 @@ public sealed class AsCase<TIn, TOut>(IFact<TIn> fact, ICraft<TIn, TOut> outcome
     : CraftEnvelope<TIn, IOptional<TOut>>(async ipt =>
     {
         if (fact.Holds(ipt))
-            return new OptFull<TOut>(await outcome.Yield(ipt));
+            return new OptFull<TOut>(
+                await outcome.Yield(ipt)
+            );
         return new OptEmpty<TOut>();
     })
 {
     /// <summary>The given outcome where the fact holds for the value.</summary>
-    public AsCase(IFact<TIn> fact, TOut outcome) : this(fact, new AsCraft<TIn, TOut>(_ => outcome))
+    public AsCase(IFact<TIn> fact, TOut outcome) : this(
+        fact,
+        new AsCraft<TIn, TOut>(_ => outcome)
+    )
     { }
 
     /// <summary>The outcome crafted from the value where the condition holds for it.</summary>

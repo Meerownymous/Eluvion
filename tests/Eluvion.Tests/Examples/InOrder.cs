@@ -7,7 +7,11 @@ namespace Eluvion.Tests.Examples;
 /// and in which order.
 /// </summary>
 public sealed class InOrder<T>(IList<string> order, Func<T, string> note)
-    : EffectEnvelope<T>(ipt => order.Add(note(ipt)))
+    : EffectEnvelope<T>(ipt =>
+        order.Add(
+            note(ipt)
+        )
+    )
 {
     /// <summary>An effect that writes the same note whatever its input.</summary>
     public InOrder(IList<string> order, string note) : this(order, _ => note)

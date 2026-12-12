@@ -50,27 +50,55 @@ public static class Watching
     private static async Task<T> Noted<T>(IEffect<Passage> watch, object step, Func<Task<T>> yield)
     {
         var value = await Run(watch, step, yield);
-        await Told(watch, new Passage(step, Deed.Yielded, Boxed(value)));
+        await Told(
+            watch,
+            new Passage(
+                step,
+                Deed.Yielded,
+                Boxed(value)
+            )
+        );
         return value;
     }
 
     private static async Task<TOut> Taken<TIn, TOut>(IEffect<Passage> watch, object step, TIn ipt, Func<Task<TOut>> craft)
     {
-        await Told(watch, new Passage(step, Deed.Took, Boxed(ipt)));
+        await Told(
+            watch,
+            new Passage(
+                step,
+                Deed.Took,
+                Boxed(ipt)
+            )
+        );
         return await Noted(watch, step, craft);
     }
 
     private static async Task Done<T>(IEffect<Passage> watch, object step, Deed deed, T value, Func<Task> act)
     {
         await Run(watch, step, async () => { await act(); return 0; });
-        await Told(watch, new Passage(step, deed, Boxed(value)));
+        await Told(
+            watch,
+            new Passage(
+                step,
+                deed,
+                Boxed(value)
+            )
+        );
     }
 
     private static async IAsyncEnumerable<T> Counted<T>(IEffect<Passage> watch, object step, IAsyncEnumerable<T> values)
     {
         await foreach (var value in values)
         {
-            await Told(watch, new Passage(step, Deed.Spawned, Boxed(value)));
+            await Told(
+                watch,
+                new Passage(
+                    step,
+                    Deed.Spawned,
+                    Boxed(value)
+                )
+            );
             yield return value;
         }
     }
@@ -84,7 +112,10 @@ public static class Watching
         }
         catch (Exception cause)
         {
-            await Told(watch, new Passage(step, Deed.Threw, cause));
+            await Told(
+                watch,
+                new Passage(step, Deed.Threw, cause)
+            );
             throw;
         }
     }

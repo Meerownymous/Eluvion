@@ -12,7 +12,9 @@ namespace Timelines.UseCases.Timelines.Posting;
 public sealed class UnpostableContent(TimelinePosting.Wish wish)
     : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
         () => !Postable(wish),
-        new Unacceptable(Reason(wish))
+        new Unacceptable(
+            Reason(wish)
+        )
     )
 {
     /// <summary>Why the content is not what the kind remembers, in the words of the one who posts.</summary>

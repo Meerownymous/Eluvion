@@ -13,14 +13,17 @@ public sealed class BranchSmartsTests
     // ---- from a seed ----
 
     [Fact]
-    public async Task Seed_BranchesIntoACraft()
-        => Assert.Equal(2, await new AsSeed<int>(1)
-            .Branch(
-                () => true,
-                new AsCraft<int, int>(ipt => ipt + 1),
-                new AsCraft<int, int>(ipt => ipt - 1)
-            )
-            .Yield());
+    public async Task Seed_BranchesIntoACraft() =>
+        Assert.Equal(
+            2,
+            await new AsSeed<int>(1)
+                .Branch(
+                    () => true,
+                    new AsCraft<int, int>(ipt => ipt + 1),
+                    new AsCraft<int, int>(ipt => ipt - 1)
+                )
+                .Yield()
+        );
 
     [Fact]
     public async Task Seed_BranchesIntoATrigger()
@@ -39,14 +42,17 @@ public sealed class BranchSmartsTests
     // ---- from a craft ----
 
     [Fact]
-    public async Task Craft_BranchesIntoACraft()
-        => Assert.Equal(5, await new AsCraft<int, int>(ipt => ipt * 2)
-            .Branch(
-                () => true,
-                new AsCraft<int, int>(crafted => crafted + 1),
-                new AsCraft<int, int>(crafted => crafted - 1)
-            )
-            .Yield(2));
+    public async Task Craft_BranchesIntoACraft() =>
+        Assert.Equal(
+            5,
+            await new AsCraft<int, int>(ipt => ipt * 2)
+                .Branch(
+                    () => true,
+                    new AsCraft<int, int>(crafted => crafted + 1),
+                    new AsCraft<int, int>(crafted => crafted - 1)
+                )
+                .Yield(2)
+        );
 
     [Fact]
     public async Task Craft_BranchesIntoATrigger()
@@ -65,16 +71,19 @@ public sealed class BranchSmartsTests
     // ---- from a flow ----
 
     [Fact]
-    public async Task Flow_BranchesIntoACraft()
-        => Assert.Equal([2, 3], await new AsSeed<IEnumerable<int>>(new List<int> { 1, 2 })
-            .Spread()
-            .Branch(
-                () => true,
-                new AsCraft<int, int>(spawned => spawned + 1),
-                new AsCraft<int, int>(spawned => spawned - 1)
-            )
-            .Drained()
-            .Yield());
+    public async Task Flow_BranchesIntoACraft() =>
+        Assert.Equal(
+            [2, 3],
+            await new AsSeed<IEnumerable<int>>(new List<int> { 1, 2 })
+                .Spread()
+                .Branch(
+                    () => true,
+                    new AsCraft<int, int>(spawned => spawned + 1),
+                    new AsCraft<int, int>(spawned => spawned - 1)
+                )
+                .Drained()
+                .Yield()
+        );
 
     [Fact]
     public async Task Flow_BranchesIntoATrigger()
@@ -109,14 +118,17 @@ public sealed class BranchSmartsTests
     }
 
     [Fact]
-    public async Task Effect_BranchesIntoACraft()
-        => Assert.Equal(2, await new AsEffect<int>(_ => { })
-            .Branch(
-                () => true,
-                new AsCraft<int, int>(ipt => ipt + 1),
-                new AsCraft<int, int>(ipt => ipt - 1)
-            )
-            .Yield(1));
+    public async Task Effect_BranchesIntoACraft() =>
+        Assert.Equal(
+            2,
+            await new AsEffect<int>(_ => { })
+                .Branch(
+                    () => true,
+                    new AsCraft<int, int>(ipt => ipt + 1),
+                    new AsCraft<int, int>(ipt => ipt - 1)
+                )
+                .Yield(1)
+        );
 
     [Fact]
     public async Task Effect_BranchesIntoATrigger()
@@ -149,14 +161,17 @@ public sealed class BranchSmartsTests
     }
 
     [Fact]
-    public async Task Trigger_BranchesIntoACraft()
-        => Assert.Equal(0, await new AsTrigger(() => { })
-            .Branch(
-                () => false,
-                new AsCraft<int, int>(ipt => ipt + 1),
-                new AsCraft<int, int>(ipt => ipt - 1)
-            )
-            .Yield(1));
+    public async Task Trigger_BranchesIntoACraft() =>
+        Assert.Equal(
+            0,
+            await new AsTrigger(() => { })
+                .Branch(
+                    () => false,
+                    new AsCraft<int, int>(ipt => ipt + 1),
+                    new AsCraft<int, int>(ipt => ipt - 1)
+                )
+                .Yield(1)
+        );
 
     [Fact]
     public async Task Trigger_BranchesIntoATrigger()

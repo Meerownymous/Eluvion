@@ -7,61 +7,64 @@ namespace Eluvion.Pictures.Tests;
 public sealed class DrawnCaseTests
 {
     [Fact]
-    public void TellsWhatAStepDidFromItsDocComment()
-        => Assert.Equal(
+    public void TellsWhatAStepDidFromItsDocComment() =>
+        Assert.Equal(
             "adds the post it is given to the given repo",
             (string?)Drawn("""[{"step":"InRepo","deed":"Acted","value":"Post"},{"step":"Creation","deed":"Yielded","value":"Post"}]""")["runs"]![0]!["out"]!["1"]
         );
 
     [Fact]
-    public void ShowsWhatCameOut()
-        => Assert.Equal("Post", (string?)Drawn("""[{"step":"InRepo","deed":"Acted","value":"Post"}]""")["end"]);
+    public void ShowsWhatCameOut() =>
+        Assert.Equal(
+            "Post",
+            (string?)Drawn("""[{"step":"InRepo","deed":"Acted","value":"Post"}]""")["end"]
+        );
 
     [Fact]
-    public void ShowsWhereAStepThrew()
-        => Assert.Equal(
+    public void ShowsWhereAStepThrew() =>
+        Assert.Equal(
             "throws IOException: down",
             (string?)Drawn("""[{"step":"InRepo","deed":"Threw","value":"IOException: down"}]""", escaped: true)["runs"]![0]!["out"]!["1"]
         );
 
     [Fact]
-    public void LetsTheSeedHandOutWhatTheFirstStepTook()
-        => Assert.Equal(
+    public void LetsTheSeedHandOutWhatTheFirstStepTook() =>
+        Assert.Equal(
             "Post",
             (string?)Drawn("""[{"step":"InRepo","deed":"Acted","value":"Post"}]""")["runs"]![0]!["v"]!["0"]
         );
 
     [Fact]
-    public void EndsARefusedRunAtItsRefusals()
-        => Assert.Equal(
+    public void EndsARefusedRunAtItsRefusals() =>
+        Assert.Equal(
             "Unacceptable",
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"BlankPost","deed":"Yielded","value":"OptFull"},{"step":"CraftSwitch","deed":"Yielded","value":"Unacceptable"}]""")["runs"]![0]!["v"]!["1"]
         );
 
     [Fact]
-    public void LetsAnAcceptedRunPassItsRefusals()
-        => Assert.Equal(
+    public void LetsAnAcceptedRunPassItsRefusals() =>
+        Assert.Equal(
             "Post",
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"BlankPost","deed":"Yielded","value":"OptEmpty"},{"step":"InRepo","deed":"Acted","value":"Post"},{"step":"CraftSwitch","deed":"Yielded","value":"Post"}]""")["end"]
         );
 
     [Fact]
-    public void LetsTheValuePassTheRefusalsOfAnAcceptedRun()
-        => Assert.Equal(
+    public void LetsTheValuePassTheRefusalsOfAnAcceptedRun() =>
+        Assert.Equal(
             "no refusal answers, Post travels on",
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"InRepo","deed":"Acted","value":"Post"},{"step":"CraftSwitch","deed":"Yielded","value":"Post"}]""")["runs"]![0]!["out"]!["1"]
         );
 
     [Fact]
-    public void SaysWhichRefusalAnswered()
-        => Assert.Equal(
+    public void SaysWhichRefusalAnswered() =>
+        Assert.Equal(
             "a refusal answers: Unacceptable",
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"CraftSwitch","deed":"Yielded","value":"Unacceptable"}]""")["runs"]![0]!["out"]!["1"]
         );
 
     [Fact]
-    public void LeavesOutTheWayOutOfAnAcceptedRun()
-        => Assert.DoesNotContain(
+    public void LeavesOutTheWayOutOfAnAcceptedRun() =>
+        Assert.DoesNotContain(
             "Stored",
             (string?)Verified("""[{"step":"CraftSwitch","deed":"Took","value":"Post"},{"step":"InRepo","deed":"Acted","value":"Post"},{"step":"CraftSwitch","deed":"Yielded","value":"Stored"}]""")["runs"]![0]!["out"]!["1"]
         );
@@ -77,8 +80,14 @@ public sealed class DrawnCaseTests
             )
         };
         var picture = new JsonObject { ["title"] = "posts", ["useCase"] = "Posting", ["passages"] = JsonNode.Parse(passages) };
-        picture["result"] = (string)JsonNode.Parse(passages)!.AsArray()[^1]!["value"]!;
-        return new DrawnCase(chain, picture, new Docs([])).Case();
+        picture["result"] = (string)JsonNode.Parse(passages)!
+            .AsArray()[^1]!["value"]!;
+        return new DrawnCase(
+            chain,
+            picture,
+            new Docs([])
+        )
+            .Case();
     }
 
     private static JsonObject Drawn(string passages, bool escaped = false)
@@ -96,6 +105,11 @@ public sealed class DrawnCaseTests
         };
         var picture = new JsonObject { ["title"] = "stores", ["useCase"] = "Creation", ["passages"] = JsonNode.Parse(passages) };
         picture[escaped ? "escaped" : "result"] = escaped ? "IOException" : "Post";
-        return new DrawnCase(chain, picture, new Docs([])).Case();
+        return new DrawnCase(
+            chain,
+            picture,
+            new Docs([])
+        )
+            .Case();
     }
 }

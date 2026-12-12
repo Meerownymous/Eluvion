@@ -19,7 +19,10 @@ public sealed class AsCase<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
     })
 {
     /// <summary>The given outcome where the question holds.</summary>
-    public AsCase(Func<Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
+    public AsCase(Func<Task<bool>> holds, TOut outcome) : this(
+        holds,
+        new AsSeed<TOut>(outcome)
+    )
     { }
 
     /// <summary>The given outcome where the condition holds.</summary>

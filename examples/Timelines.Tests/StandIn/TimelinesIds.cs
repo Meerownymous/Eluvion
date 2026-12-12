@@ -12,11 +12,16 @@ public static class TimelinesIds
     public static Guid Of(object entity) =>
         entity switch
         {
-            Timeline timeline => new TimelineIdentity().Of(timeline),
-            Post post => new PostIdentity().Of(post),
-            Tag tag => new TagIdentity().Of(tag),
-            AsBlob<Photo> photo => new PhotoIdentity().Of(photo.Details()),
-            PostPhoto photo => new PostPhotoIdentity().Of(photo),
+            Timeline timeline => new TimelineIdentity()
+                .Of(timeline),
+            Post post => new PostIdentity()
+                .Of(post),
+            Tag tag => new TagIdentity()
+                .Of(tag),
+            AsBlob<Photo> photo => new PhotoIdentity()
+                .Of(photo.Details()),
+            PostPhoto photo => new PostPhotoIdentity()
+                .Of(photo),
             _ => throw new InvalidOperationException($"No identity for {entity.GetType().Name}.")
         };
 }
