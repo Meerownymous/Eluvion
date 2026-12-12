@@ -149,6 +149,15 @@ where it was.
 
 A branch is strictly two-way. Where there are more cases than two, or where the origin
 itself differs, that is `SeedSwitch`, which takes the first case whose condition holds.
+Where the cases rest on the value the chain carries, that is `CraftSwitch` — `.Switch(…)`
+on a seed or a craft — which asks its cases of the value in their order and takes an
+`otherwise` craft as a parameter, so no switch lacks it. A case is a Select, `T → 0..1`: an
+`AsCase` or a class wearing `CaseEnvelope`, named after the situation it answers. Where the
+cases are refusals ahead of the rest of the chain, the chain says so: `.VerifiedAgainst(refusals…)`
+wherever it stands, the steps flat after it, and `.Settled()` to finish — which a seed envelope
+does itself where the section is handed to it. A refusal there is a
+craft case, which sees the value, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
+wearing its `CaseEnvelope` — which asks the wish or the memory it was built with.
 
 The condition travels as a condition, not as the answer it had while the chain was
 written: a branch asks it at every yield, as `SeedSwitch` asks its cases, so a chain

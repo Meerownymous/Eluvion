@@ -1,3 +1,4 @@
+using Tonga;
 using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Trigger;
@@ -57,4 +58,14 @@ public static partial class SeedSmarts
         IEffect<IEnumerable<T>> onMet,
         IEffect<IEnumerable<T>> onShort
     ) => origin.Effect(new AtLeast<T>(bound, onMet, onShort));
+
+    /// <summary>
+    /// This seed with its value crafted through the first of the cases that answers for it, and through
+    /// the given craft where none does. The cases are asked at every yield.
+    /// </summary>
+    public static ISeed<TCrafted> Switch<TSeed, TCrafted>(
+        this ISeed<TSeed> origin,
+        IEnumerable<ICraft<TSeed, IOptional<TCrafted>>> cases,
+        ICraft<TSeed, TCrafted> otherwise
+    ) => origin.Craft(new CraftSwitch<TSeed, TCrafted>(cases, otherwise));
 }
