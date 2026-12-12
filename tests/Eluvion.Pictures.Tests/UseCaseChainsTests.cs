@@ -55,6 +55,16 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public void WritesAListTheUseCaseCanYieldAsWhatItHolds()
+        => Assert.Equal(
+            ["Comment[]", "NoSuchPost"],
+            new UseCaseChains(
+                [CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")],
+                new Docs([])
+            ).All()["Comments"]["yields"]!.AsArray().Select(value => (string?)value)
+        );
+
+    [Fact]
     public void ReadsTheClassesTheChainMakes()
         => Assert.Equal(
             ["WishedPost", "BlankPost", "HeldTitle", "InRepo"],

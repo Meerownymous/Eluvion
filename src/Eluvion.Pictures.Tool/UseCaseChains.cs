@@ -29,9 +29,20 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .TypeArgumentList.Arguments.FirstOrDefault();
         if (yielded is null) return useCase;
         var cases = yielded is GenericNameSyntax { Identifier.Text: "OneOf" } union ? union.TypeArgumentList.Arguments.ToList() : [yielded];
-        useCase["yields"] = new JsonArray(cases.Select(each => (JsonNode)each.ToString().Split('<')[0].Split('.')[^1]).ToArray());
+        useCase["yields"] = new JsonArray(cases.Select(each => (JsonNode)Written(each)).ToArray());
         return useCase;
     }
+
+    // a type as a picture writes it: a list as what it holds, Comment[], another generic type with what it is of
+    private static readonly HashSet<string> LISTS = ["IReadOnlyList", "IReadOnlyCollection", "IEnumerable", "IList", "List", "ICollection"];
+
+    private static string Written(TypeSyntax type) => type switch
+    {
+        GenericNameSyntax generic when LISTS.Contains(generic.Identifier.Text) => $"{Written(generic.TypeArgumentList.Arguments[0])}[]",
+        GenericNameSyntax generic => $"{generic.Identifier.Text}<{string.Join(", ", generic.TypeArgumentList.Arguments.Select(Written))}>",
+        QualifiedNameSyntax qualified => Written(qualified.Right),
+        _ => type.ToString()
+    };
 
     // the parameters of the use case's constructor, by name, each with its type
     private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
