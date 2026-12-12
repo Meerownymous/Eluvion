@@ -77,3 +77,7 @@ _Avoid_: listener, observer, tracer, logger
 **Passage**:
 One deed of one **Step** in a watched run, with the value it was done with.
 _Avoid_: event, trace, record
+
+**Picture**:
+A **Passage** list of one run of a use case, with its title and what came out, as `Pictured` writes it for `eluvion-pictures`.
+_Avoid_: snapshot, recording
