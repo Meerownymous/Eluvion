@@ -1,20 +1,20 @@
 using Apia;
 using Apia.Memory.Branch;
 using Apia.Steps;
-using Eluvion.Seed;
+using Eluvion.Craft;
 using OneOf;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>NoSuchMember, where the branch holds no member under the id; read by id, so the commit protects it.</summary>
-public sealed class UnknownMember(IBranch branch, Guid memberId)
-    : CaseEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
-        async () =>
+/// <summary>NoSuchMember, where the branch holds no member the wish would follow; read by id, so the commit protects it.</summary>
+public sealed class UnknownMember(IBranch branch)
+    : CaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
+        async wish =>
             new Missing<Member>()
                 .Holds(
-                    await branch.Entity<Member>(memberId)
+                    await branch.Entity<Member>(wish.FollowedId)
                 ),
-        new NoSuchMember(memberId)
+        wish => new NoSuchMember(wish.FollowedId)
     );

@@ -10,11 +10,14 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 /// <summary>Lets a member follow another one; one member follows another once.</summary>
 public sealed class FollowCreation(FollowCreation.Wish wish, IBranch socialGraph)
     : SeedEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
-        new WishedFollow(wish)
+        new AsSeed<Wish>(wish)
             .VerifiedAgainst(
-                new UnknownMember(socialGraph, wish.FollowedId),
-                new SelfFollow(wish),
-                new FollowedBefore(socialGraph, wish)
+                new UnknownMember(socialGraph),
+                new SelfFollow(),
+                new FollowedBefore(socialGraph)
+            )
+            .Craft(
+                new WishedFollow()
             )
             .Effect(
                 new InBranch<Follow>(socialGraph)
