@@ -14,17 +14,32 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
 ) : ISection<T, TOutcome>
 {
     public ISection<T, TOutcome> Effect(IEffect<T> effect) =>
-        new VerifiedSection<TOrigin, T, TOutcome>(origin, refusals, steps.Effect(effect));
+        new VerifiedSection<TOrigin, T, TOutcome>(
+            origin,
+            refusals,
+            steps.Effect(effect)
+        );
 
     public ISection<T, TOutcome> Trigger(ITrigger trigger) =>
-        new VerifiedSection<TOrigin, T, TOutcome>(origin, refusals, steps.Trigger(trigger));
+        new VerifiedSection<TOrigin, T, TOutcome>(
+            origin,
+            refusals,
+            steps.Trigger(trigger)
+        );
 
     public ISection<TNext, TOutcome> Craft<TNext>(ICraft<T, TNext> craft) =>
-        new VerifiedSection<TOrigin, TNext, TOutcome>(origin, refusals, steps.Craft(craft));
+        new VerifiedSection<TOrigin, TNext, TOutcome>(
+            origin,
+            refusals,
+            steps.Craft(craft)
+        );
 
     public ISeed<TOutcome> Settled(ICraft<T, TOutcome> outcome) =>
         origin.Craft(
-            new CraftSwitch<TOrigin, TOutcome>(refusals, steps.Craft(outcome))
+            new CraftSwitch<TOrigin, TOutcome>(
+                refusals,
+                steps.Craft(outcome)
+            )
         );
 }
 
@@ -36,7 +51,12 @@ public static partial class SeedSmarts
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
-    ) => new VerifiedSection<TSeed, TSeed, TOutcome>(origin, refusals, new AsCraft<TSeed, TSeed>(value => value));
+    ) =>
+        new VerifiedSection<TSeed, TSeed, TOutcome>(
+            origin,
+            refusals,
+            new AsCraft<TSeed, TSeed>(value => value)
+        );
 
     /// <summary>
     /// A section opened on this seed, verified against the refusals in their order, which ask the wish or
@@ -45,16 +65,19 @@ public static partial class SeedSmarts
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ISeed<IOptional<TOutcome>>[] refusals
-    ) => origin.VerifiedAgainst(
-        refusals
-            .Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>(_ => refusal.Yield()))
-            .ToArray<ICraft<TSeed, IOptional<TOutcome>>>()
-    );
+    ) =>
+        origin.VerifiedAgainst(
+            refusals
+                .Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>(_ => refusal.Yield()))
+                .ToArray<ICraft<TSeed, IOptional<TOutcome>>>()
+        );
 
     /// <summary>
     /// This section finished, its value being the outcome already: the outcome of the refusal that
     /// answers, and the value where none does.
     /// </summary>
     public static ISeed<TOutcome> Settled<TOutcome>(this ISection<TOutcome, TOutcome> section) =>
-        section.Settled(new AsCraft<TOutcome, TOutcome>(outcome => outcome));
+        section.Settled(
+            new AsCraft<TOutcome, TOutcome>(outcome => outcome)
+        );
 }

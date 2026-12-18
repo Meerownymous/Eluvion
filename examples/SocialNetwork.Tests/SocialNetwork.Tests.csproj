@@ -20,6 +20,12 @@
     <ItemGroup>
         <ProjectReference Include="..\SocialNetwork\SocialNetwork.csproj" />
         <ProjectReference Include="..\Apia.StandIn\Apia.StandIn.csproj" />
+        <ProjectReference Include="..\..\src\Eluvion.Pictures\Eluvion.Pictures.csproj" />
+        <!-- The design rules fail the build here as they do in the library. -->
+        <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
     </ItemGroup>
 
 </Project>

@@ -10,3 +10,10 @@ dotnet_diagnostic.ELV15.severity = error
 dotnet_diagnostic.ELV16.severity = error
 dotnet_diagnostic.ELV17.severity = error
 dotnet_diagnostic.ELV18.severity = error
+# The layout rules, at the severities Apia gives them: a closing parenthesis out of level
+# fails the build, the other four warn.
+dotnet_diagnostic.ELV20.severity = error
+dotnet_diagnostic.ELV21.severity = warning
+dotnet_diagnostic.ELV22.severity = warning
+dotnet_diagnostic.ELV23.severity = warning
+dotnet_diagnostic.ELV24.severity = warning

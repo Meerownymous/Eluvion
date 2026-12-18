@@ -16,12 +16,15 @@ public sealed class StepText(string doc)
     /// <summary>The verb phrase, or the given fallback where the doc comment is empty.</summary>
     public string Deed(string fallback)
     {
-        var sentence = Regex.Split(doc, @"(?<=\.)\s")[0].TrimEnd('.');
+        var sentence = Regex.Split(doc, @"(?<=\.)\s")[0]
+            .TrimEnd('.');
         sentence = Regex.Split(sentence, ": |; ")[0];
         if (sentence.Length > 80) sentence = sentence.Split(", ")[0];
         var subject = Subjects.FirstOrDefault(subject => Regex.IsMatch(sentence, subject.Pattern));
-        return sentence.Length == 0 ? fallback
-            : subject.Pattern is not null ? Regex.Replace(sentence, subject.Pattern, subject.Replacement)
-            : "yields " + char.ToLowerInvariant(sentence[0]) + sentence[1..];
+        return sentence.Length == 0
+            ? fallback
+            : subject.Pattern is not null
+                ? Regex.Replace(sentence, subject.Pattern, subject.Replacement)
+                : "yields " + char.ToLowerInvariant(sentence[0]) + sentence[1..];
     }
 }

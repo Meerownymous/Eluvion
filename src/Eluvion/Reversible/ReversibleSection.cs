@@ -11,39 +11,48 @@ public sealed class ReversibleSection<TOrigin, T>(
     public IReversible<TOrigin, T> Effect(IEffect<T> fire) => Effect(fire, new Kept<T>());
 
     public IReversible<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal) =>
-        new ReversibleSection<TOrigin, T>(failureEffect, async origin =>
-        {
-            var noted = await forward(origin);
-            var taken = new TriggerLink(
-                new Taken<TOrigin, T>(failureEffect, origin, reversal, noted.Value),
-                noted.Reversal
-            );
-            try
+        new ReversibleSection<TOrigin, T>(
+            failureEffect,
+            async origin =>
             {
-                await fire.Act(noted.Value);
+                var noted = await forward(origin);
+                var taken = new TriggerLink(
+                    new Taken<TOrigin, T>(failureEffect, origin, reversal, noted.Value),
+                    noted.Reversal
+                );
+                try
+                {
+                    await fire.Act(noted.Value);
+                }
+                catch
+                {
+                    await taken.Fire();
+                    throw;
+                }
+                return new Noted<T>(noted.Value, taken);
             }
-            catch
-            {
-                await taken.Fire();
-                throw;
-            }
-            return new Noted<T>(noted.Value, taken);
-        });
+        );
 
     public IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
-        new ReversibleSection<TOrigin, TNext>(failureEffect, async origin =>
-        {
-            var noted = await forward(origin);
-            try
+        new ReversibleSection<TOrigin, TNext>(
+            failureEffect,
+            async origin =>
             {
-                return new Noted<TNext>(await craft.Yield(noted.Value), noted.Reversal);
+                var noted = await forward(origin);
+                try
+                {
+                    return new Noted<TNext>(
+                        await craft.Yield(noted.Value),
+                        noted.Reversal
+                    );
+                }
+                catch
+                {
+                    await noted.Reversal.Fire();
+                    throw;
+                }
             }
-            catch
-            {
-                await noted.Reversal.Fire();
-                throw;
-            }
-        });
+        );
 
     public ICraft<TOrigin, T> Settled() => new Settled<TOrigin, T>(forward);
 }

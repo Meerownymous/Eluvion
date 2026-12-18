@@ -38,10 +38,16 @@ public sealed class SeedSmartsTests
     }
 
     [Fact]
-    public async Task CraftsWithSyncFunction()
-        => Assert.Equal(43, await 42.AsSeed().Craft(number => number + 1).Yield());
+    public async Task CraftsWithSyncFunction() =>
+        Assert.Equal(
+            43,
+            await 42.AsSeed().Craft(number => number + 1).Yield()
+        );
 
     [Fact]
-    public async Task CraftsWithAsyncFunction()
-        => Assert.Equal(43, await 42.AsSeed().Craft(async number => await Task.FromResult(number + 1)).Yield());
+    public async Task CraftsWithAsyncFunction() =>
+        Assert.Equal(
+            43,
+            await 42.AsSeed().Craft(async number => await Task.FromResult(number + 1)).Yield()
+        );
 }

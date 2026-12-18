@@ -10,9 +10,15 @@ namespace Timelines.UseCases.Timelines.Creation;
 public sealed class TimelineCreation(TimelineCreation.Wish wish, IBranch branch)
     : SeedEnvelope<OneOf<Timeline, Unacceptable, Stale>>(
         new WishedTimeline(wish)
-            .VerifiedAgainst(new UntitledTimeline(wish))
-            .Effect(new InBranch<Timeline>(branch))
-            .Craft(new CommittedChanges<Timeline, Unacceptable>(branch))
+            .VerifiedAgainst(
+                new UntitledTimeline(wish)
+            )
+            .Effect(
+                new InBranch<Timeline>(branch)
+            )
+            .Craft(
+                new CommittedBranch<Timeline, Unacceptable>(branch)
+            )
     )
 {
     /// <summary>A person's wish for a new timeline of the given title.</summary>

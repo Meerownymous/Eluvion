@@ -17,9 +17,19 @@ Install it where you write use cases:
 | `ELV16` | No type inspection | `given is Text`, `given is Text text`, a case or a switch arm on a type, and `given.GetType()`; `is null`, `is false`, `is { Length: 0 }`, `nameof` and `typeof` are untouched |
 | `ELV17` | No `??` | `??` and `??=` |
 | `ELV18` | No null-forgiving `!` | `given!`; an inequality and a logical not are untouched |
+| `ELV20` | A closing parenthesis stands level with its opening line | A `)` closing a pair that spans lines, unless it begins its line, behind at most other closing signs, at the indentation of the line holding its `(` |
+| `ELV21` | A broken chain takes a line for each further call | In a chain broken at a `.`, a call behind the first that shares its line, and a `.` that begins a line at another depth than one level under the line the chain starts on |
+| `ELV22` | A broken conditional begins a line with each of its signs | A `?` or `:` of a conditional spanning lines that does not begin a line one level under the conditional's first line, two levels where the condition holds a broken chain |
+| `ELV23` | A broken expression body begins below its arrow | An expression body whose `=>` begins a line, whose `await` stands below its `=>`, or whose broken chain or conditional begins behind the `=>` |
+| `ELV24` | A line holds one step | A call behind the first of its chain, each argument of a call that holds a call with arguments, and a body of more than one step, where any of them shares its line; an interpolated string and an attribute are read as one piece |
 
 Each diagnostic states the correction rather than the rule's name, and carries a link to the
 reasoning in the [design guide](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects).
+
+`ELV20` to `ELV24` are the layout rules of [Apia](https://github.com/Meerownymous/Apia), and
+they are about how code stands on the page rather than what it does: a line holds one step, and a
+construct that spans lines begins each of its parts on a line of its own, at a depth fixed by the
+line it opened on. They read the syntax alone, so like `ELV15` to `ELV18` they speak in every file.
 
 ## The two composition rules reach only a chain
 
@@ -56,6 +66,11 @@ decision about your repository, not about the package:
     dotnet_diagnostic.ELV16.severity = error
     dotnet_diagnostic.ELV17.severity = error
     dotnet_diagnostic.ELV18.severity = error
+    dotnet_diagnostic.ELV20.severity = error
+    dotnet_diagnostic.ELV21.severity = warning
+    dotnet_diagnostic.ELV22.severity = warning
+    dotnet_diagnostic.ELV23.severity = warning
+    dotnet_diagnostic.ELV24.severity = warning
 
 The same file lowers a rule, per directory where you want it narrower:
 
@@ -65,7 +80,7 @@ The same file lowers a rule, per directory where you want it narrower:
 including code that never touches a chain. That is deliberate — they are about postponing a
 decision to run time, which no chain is needed for — but it means a codebase that already
 leans on a cast or on `??` will light up on the first build. Raise the severity once that is
-dealt with, not before.
+dealt with, not before. The same holds for `ELV20` to `ELV24` in code laid out another way.
 
 ## Why it is a package of its own
 

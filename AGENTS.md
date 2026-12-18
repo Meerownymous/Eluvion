@@ -22,7 +22,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 In an app built on Eluvion, every use case is a class that hands its chain to `SeedEnvelope`, and
 every step carries a one-sentence `<summary>`: the pictures speak in those sentences. Each use case
-has at least one test that wraps it in `Pictured("<what happens>", useCase)`, and one for every way
-it can turn out otherwise. After a change to a use case or a step, run
+has at least one test that runs it under `using var picture = new Pictured("<what happens>");`, and
+one for every way it can turn out otherwise. After a change to a use case or a step, run
 `dotnet eluvion-pictures --app <app folder> --tests <test project> --out pictures` and look at the
 pages it names.

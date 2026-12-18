@@ -8,15 +8,25 @@ namespace Eluvion.Tests.Craft;
 public sealed class CraftEnvelopeTests
 {
     [Fact]
-    public async Task Act_DelegatesToWrappedCraft()
-        => Assert.Equal(42, await new CraftMorph<int, int>(new AsCraft<int, int>(x => x * 2)).Yield(21));
+    public async Task Act_DelegatesToWrappedCraft() =>
+        Assert.Equal(
+            42,
+            await new CraftMorph<int, int>(
+                new AsCraft<int, int>(x => x * 2)
+            )
+                .Yield(21)
+        );
 
     [Fact]
     public async Task Trigger_DelegatesToOrigin()
     {
         var called = false;
-        await new CraftMorph<int, int>(new AsCraft<int, int>(x => x))
-            .Trigger(new AsTrigger(() => called = true))
+        await new CraftMorph<int, int>(
+            new AsCraft<int, int>(x => x)
+        )
+            .Trigger(
+                new AsTrigger(() => called = true)
+            )
             .Yield(0);
         Assert.True(called);
     }
@@ -25,15 +35,26 @@ public sealed class CraftEnvelopeTests
     public async Task Effect_DelegatesToOrigin()
     {
         var received = 0;
-        await new CraftMorph<int, int>(new AsCraft<int, int>(x => x * 2))
-            .Effect(new AsEffect<int>(ipt => received = ipt))
+        await new CraftMorph<int, int>(
+            new AsCraft<int, int>(x => x * 2)
+        )
+            .Effect(
+                new AsEffect<int>(ipt => received = ipt)
+            )
             .Yield(21);
         Assert.Equal(42, received);
     }
 
     [Fact]
-    public async Task DelegatesToOrigin()
-        => Assert.Equal("42", await new CraftMorph<int, int>(new AsCraft<int, int>(x => x * 2))
-            .Craft(new AsCraft<int, string>(x => x.ToString()))
-            .Yield(21));
+    public async Task DelegatesToOrigin() =>
+        Assert.Equal(
+            "42",
+            await new CraftMorph<int, int>(
+                new AsCraft<int, int>(x => x * 2)
+            )
+                .Craft(
+                    new AsCraft<int, string>(x => x.ToString())
+                )
+                .Yield(21)
+        );
 }

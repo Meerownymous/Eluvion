@@ -10,10 +10,20 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
     : SeedEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
         new WishedLike(wish)
-            .VerifiedAgainst(new UnknownPost(discussion, wish.PostId), new LikedBefore(discussion, wish))
-            .Effect(new InBranch<Like>(discussion))
+            .VerifiedAgainst(
+                new UnknownPost(discussion, wish.PostId),
+                new LikedBefore(discussion, wish)
+            )
+            .Effect(
+                new InBranch<Like>(discussion)
+            )
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.
-            .Craft(new CommittedFirst<Like, NoSuchPost, AlreadyLiked>(discussion, new AlreadyLiked(wish.PostId)))
+            .Craft(
+                new Claimed<Like, NoSuchPost, AlreadyLiked>(
+                    discussion,
+                    new AlreadyLiked(wish.PostId)
+                )
+            )
     )
 {
     /// <summary>A member's wish to like a post.</summary>

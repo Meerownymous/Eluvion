@@ -9,15 +9,21 @@ namespace Eluvion.Tests.Seed;
 public sealed class SeedEnvelopeTests
 {
     [Fact]
-    public async Task Yield_DelegatesToWrappedSeed()
-        => Assert.Equal(42, await new SeedSwitch<int>((() => true, () => 42)).Yield());
+    public async Task Yield_DelegatesToWrappedSeed() =>
+        Assert.Equal(
+            42,
+            await new SeedSwitch<int>((() => true, () => 42))
+                .Yield()
+        );
 
     [Fact]
     public async Task Effect_ReceivesYieldedValue()
     {
         var received = 0;
         await new SeedSwitch<int>((() => true, () => 42))
-            .Effect(new AsEffect<int>(ipt => received = ipt))
+            .Effect(
+                new AsEffect<int>(ipt => received = ipt)
+            )
             .Yield();
         Assert.Equal(42, received);
     }
@@ -27,14 +33,21 @@ public sealed class SeedEnvelopeTests
     {
         var called = false;
         await new SeedSwitch<int>((() => true, () => 0))
-            .Trigger(new AsTrigger(() => called = true))
+            .Trigger(
+                new AsTrigger(() => called = true)
+            )
             .Yield();
         Assert.True(called);
     }
 
     [Fact]
-    public async Task TransformsYieldedValue()
-        => Assert.Equal("42", await new SeedSwitch<int>((() => true, () => 42))
-            .Craft(new AsCraft<int, string>(x => x.ToString()))
-            .Yield());
+    public async Task TransformsYieldedValue() =>
+        Assert.Equal(
+            "42",
+            await new SeedSwitch<int>((() => true, () => 42))
+                .Craft(
+                    new AsCraft<int, string>(x => x.ToString())
+                )
+                .Yield()
+        );
 }

@@ -52,3 +52,17 @@ that installs the package.
   like a rule nobody breaks. The alternative — writing a violation into `src/Eluvion` from the
   workflow and deleting it again — was rejected: it edits the project that gets packed, and an
   interrupted run leaves it edited.
+
+## Addendum, December 2026
+
+The decision stands; where the rules run has grown.
+
+- The rules run over every project of this repository but `src/Eluvion.Rules`: `src/Eluvion`,
+  `src/Eluvion.Pictures`, `src/Eluvion.Pictures.Tool`, every example, and the tests of each.
+  Each project references `src/Eluvion.Rules` as an analyzer, as the library does.
+- The package carries the layout rules of Apia as `ELV20` to `ELV24`. They read the syntax alone,
+  like `ELV15` to `ELV18`, so they speak in every file of a project that installs the package.
+  This repository keeps `ELV20` at `error` and `ELV21` to `ELV24` at `warning`, as Apia does.
+- One line is excepted: `ClassName` in `src/Eluvion.Pictures` asks an object for its type, with
+  `ELV16` switched off around that call alone. The design guide says why, under
+  "Null At The Boundary".

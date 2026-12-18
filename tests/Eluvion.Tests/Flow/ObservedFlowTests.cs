@@ -16,8 +16,12 @@ public sealed class ObservedFlowTests
         var received = new List<int>();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs).Effect(new AsEffect<int>(received.Add))
-        ).Yield();
+            new ObservedFlow<int>(obs)
+                .Effect(
+                    new AsEffect<int>(received.Add)
+                )
+        )
+            .Yield();
 
         obs.Emit(1);
         obs.Emit(2);
@@ -37,9 +41,14 @@ public sealed class ObservedFlowTests
 
         var task = new Drained<int>(
             new ObservedFlow<int>(obs)
-                .Effect(new AsEffect<int>(_ => log.Add("first")))
-                .Effect(new AsEffect<int>(_ => log.Add("second")))
-        ).Yield();
+                .Effect(
+                    new AsEffect<int>(_ => log.Add("first"))
+                )
+                .Effect(
+                    new AsEffect<int>(_ => log.Add("second"))
+                )
+        )
+            .Yield();
 
         obs.Emit(1);
         obs.Complete();
@@ -56,8 +65,12 @@ public sealed class ObservedFlowTests
         var count = 0;
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs).Trigger(new AsTrigger(() => count++))
-        ).Yield();
+            new ObservedFlow<int>(obs)
+                .Trigger(
+                    new AsTrigger(() => count++)
+                )
+        )
+            .Yield();
 
         obs.Emit(0);
         obs.Emit(0);
@@ -75,8 +88,12 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
 
         var task = new Drained<string>(
-            new ObservedFlow<int>(obs).Craft(new AsCraft<int, string>(x => $"item-{x}"))
-        ).Yield();
+            new ObservedFlow<int>(obs)
+                .Craft(
+                    new AsCraft<int, string>(x => $"item-{x}")
+                )
+        )
+            .Yield();
 
         obs.Emit(1);
         obs.Emit(2);
@@ -90,7 +107,10 @@ public sealed class ObservedFlowTests
     {
         var obs = new TestObservable<int>();
 
-        var task = new Drained<int>(new ObservedFlow<int>(obs)).Yield();
+        var task = new Drained<int>(
+            new ObservedFlow<int>(obs)
+        )
+            .Yield();
 
         obs.Emit(1);
         obs.Complete();
@@ -105,7 +125,11 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
         var cts = new CancellationTokenSource();
 
-        var task = new Drained<int>(new ObservedFlow<int>(obs), cts.Token).Yield();
+        var task = new Drained<int>(
+            new ObservedFlow<int>(obs),
+            cts.Token
+        )
+            .Yield();
 
         await cts.CancelAsync();
 
@@ -117,7 +141,10 @@ public sealed class ObservedFlowTests
     {
         var obs = new TestObservable<int>();
 
-        var task = new Drained<int>(new ObservedFlow<int>(obs)).Yield();
+        var task = new Drained<int>(
+            new ObservedFlow<int>(obs)
+        )
+            .Yield();
 
         obs.Complete();
         await task;
@@ -131,7 +158,11 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
         var cts = new CancellationTokenSource();
 
-        var task = new Drained<int>(new ObservedFlow<int>(obs), cts.Token).Yield();
+        var task = new Drained<int>(
+            new ObservedFlow<int>(obs),
+            cts.Token
+        )
+            .Yield();
 
         await cts.CancelAsync();
 

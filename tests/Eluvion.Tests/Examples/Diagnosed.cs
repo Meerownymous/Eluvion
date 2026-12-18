@@ -11,19 +11,24 @@ public sealed class Diagnosed(DiagnosticAnalyzer rule, string code) : SeedEnvelo
     async () =>
         (
             await CSharpCompilation.Create(
-                    nameof(Diagnosed),
-                    [CSharpSyntaxTree.ParseText(code)],
-                    AppDomain.CurrentDomain
-                        .GetAssemblies()
-                        .Where(assembly => assembly.IsDynamic is false && assembly.Location.Length > 0)
-                        .Select(assembly => MetadataReference.CreateFromFile(assembly.Location)),
-                    new CSharpCompilationOptions(
-                        OutputKind.DynamicallyLinkedLibrary,
-                        nullableContextOptions: NullableContextOptions.Enable
-                    )
+                nameof(Diagnosed),
+                [
+                    CSharpSyntaxTree.ParseText(code)
+                ],
+                AppDomain.CurrentDomain
+                    .GetAssemblies()
+                    .Where(assembly => assembly.IsDynamic is false && assembly.Location.Length > 0)
+                    .Select(assembly => MetadataReference.CreateFromFile(assembly.Location)),
+                new CSharpCompilationOptions(
+                    OutputKind.DynamicallyLinkedLibrary,
+                    nullableContextOptions: NullableContextOptions.Enable
                 )
-                .WithAnalyzers(ImmutableArray.Create(rule))
+            )
+                .WithAnalyzers(
+                    ImmutableArray.Create(rule)
+                )
                 .GetAnalyzerDiagnosticsAsync()
-        ).Select(diagnostic => diagnostic.Id)
+        )
+            .Select(diagnostic => diagnostic.Id)
 )
 { }
