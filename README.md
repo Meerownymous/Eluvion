@@ -152,6 +152,33 @@ public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
         new NoSuchTimeline(timelineId));
 ```
 
+A craft case may take its time as well, so it can ask the memory about the value it sees. The wish
+then travels the chain as its seed, and the refusals need nothing of it handed in:
+
+```csharp
+await new AsSeed<FollowCreation.Wish>(wish)
+    .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
+    .Craft(new WishedFollow())
+    .Effect(new InBranch<Follow>(socialGraph))
+    .Craft(new Claimed<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>(socialGraph, new AlreadyFollowed(wish.FollowedId)))
+    .Yield(
+        follow => Results.Created($"/follows/{follow.FollowId}", follow),
+        missing => Results.NotFound(missing),
+        refused => Results.BadRequest(refused.Reason),
+        followed => Results.Conflict(followed)
+    );
+
+public sealed class UnknownMember(IBranch branch)
+    : CaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
+        async wish => new Missing<Member>().Holds(await branch.Entity<Member>(wish.FollowedId)),
+        wish => new NoSuchMember(wish.FollowedId));
+```
+
+Where the outcome is a `OneOf`, `.Yield(…)` takes one answer for each of its cases: it settles the
+section, yields it and answers the outcome by the function that matches it. A seed of a `OneOf`
+takes it the same way, so the edge — a route, a consumer — turns every outcome into its own reply
+in one call.
+
 It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
 section whose steps never reach the outcome is no seed, so it does not compile. Underneath is
 `CraftSwitch`, which takes cases and an `otherwise` craft where a choice is a real switch rather

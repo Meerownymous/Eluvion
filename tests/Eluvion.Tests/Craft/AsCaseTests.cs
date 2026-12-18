@@ -41,6 +41,35 @@ public sealed class AsCaseTests
     }
 
     [Fact]
+    public async Task AnswersWhereAQuestionThatTakesItsTimeHolds() =>
+        Assert.Equal(
+            "ada is taken",
+            (await new AsCase<string, string>(
+                async name =>
+                {
+                    await Task.Yield();
+                    return name == "ada";
+                },
+                name => $"{name} is taken"
+            )
+                .Yield("ada")
+            )
+                .Value()
+        );
+
+    [Fact]
+    public async Task AnswersNothingWhereAQuestionThatTakesItsTimeDoesNotHold() =>
+        Assert.False(
+            (await new AsCase<string, string>(
+                name => Task.FromResult(name == "ada"),
+                _ => "taken"
+            )
+                .Yield("grace")
+            )
+                .Has()
+        );
+
+    [Fact]
     public async Task AnswersWithTheGivenOutcome() =>
         Assert.Equal(
             "found",

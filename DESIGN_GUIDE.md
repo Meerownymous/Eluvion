@@ -155,8 +155,9 @@ on a seed or a craft — which asks its cases of the value in their order and ta
 `AsCase` or a class wearing `CaseEnvelope`, named after the situation it answers. Where the
 cases are refusals ahead of the rest of the chain, the chain says so: `.VerifiedAgainst(refusals…)`
 wherever it stands, the steps flat after it, and `.Settled()` to finish — which a seed envelope
-does itself where the section is handed to it. A refusal there is a
-craft case, which sees the value, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
+does itself where the section is handed to it, and `.Yield(…)` with one answer for each case of a
+`OneOf` outcome does on its way. A refusal there is a
+craft case, which sees the value and may take its time to ask the memory about it, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
 wearing its `CaseEnvelope` — which asks the wish or the memory it was built with.
 
 The condition travels as a condition, not as the answer it had while the chain was

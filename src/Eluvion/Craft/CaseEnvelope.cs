@@ -20,4 +20,9 @@ public abstract class CaseEnvelope<TIn, TOut>(ICraft<TIn, IOptional<TOut>> origi
         new AsCase<TIn, TOut>(holds, outcome)
     )
     { }
+
+    public CaseEnvelope(Func<TIn, Task<bool>> holds, Func<TIn, TOut> outcome) : this(
+        new AsCase<TIn, TOut>(holds, outcome)
+    )
+    { }
 }
