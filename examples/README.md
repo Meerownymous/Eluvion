@@ -64,7 +64,7 @@ same username — the use case answers that refusal instead of `Stale`, as Apia'
 new WishedLike(wish)
     .VerifiedAgainst(new UnknownPost(discussion, wish.PostId), new LikedBefore(discussion, wish))
     .Effect(new InBranch<Like>(discussion))
-    .Craft(new Committed<Like, NoSuchPost, AlreadyLiked>(discussion, new AlreadyLiked(wish.PostId)))
+    .CraftOrElse(new Committed<Like>(discussion), new AlreadyLiked(wish.PostId))
 ```
 
 Apia's version gives each bounded context — discussion, membership, social graph — a scope over one memory, which

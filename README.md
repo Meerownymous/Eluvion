@@ -160,7 +160,7 @@ await new AsSeed<FollowCreation.Wish>(wish)
     .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
     .Craft(new WishedFollow())
     .Effect(new InBranch<Follow>(socialGraph))
-    .Craft(new Committed<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>(socialGraph, new AlreadyFollowed(wish.FollowedId)))
+    .CraftOrElse(new Committed<Follow>(socialGraph), new AlreadyFollowed(wish.FollowedId))
     .Yield(
         follow => Results.Created($"/follows/{follow.FollowId}", follow),
         missing => Results.NotFound(missing),
@@ -178,6 +178,11 @@ Where the outcome is a `OneOf`, `.Yield(…)` takes one answer for each of its c
 section, yields it and answers the outcome by the function that matches it. A seed of a `OneOf`
 takes it the same way, so the edge — a route, a consumer — turns every outcome into its own reply
 in one call.
+
+A step of the section that can fail on its own — a commit that another run beat — makes its value or
+its failure. `.CraftOrElse(craft, answer)` passes the value on and answers the failure by the given
+answer, in its case of the outcome; the outcome's other cases come from the section and are not
+named again.
 
 It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
 section whose steps never reach the outcome is no seed, so it does not compile. Underneath is

@@ -200,7 +200,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             var code = Docs.Laid(call, dot);
             var ring = name switch
             {
-                "Craft" => [
+                // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
+                "Craft" or "CraftOrElse" => [
                     Ring(
                         Named(args[0]),
                         "craft",

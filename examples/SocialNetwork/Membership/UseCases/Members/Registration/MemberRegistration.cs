@@ -18,11 +18,9 @@ public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch mem
                 new InBranch<Member>(membership)
             )
             // The branch read the username as free, so a stale commit met another registration of it.
-            .Craft(
-                new Committed<Member, Unacceptable, UsernameTaken>(
-                    membership,
-                    new UsernameTaken(wish.Username.Trim())
-                )
+            .CraftOrElse(
+                new Committed<Member>(membership),
+                new UsernameTaken(wish.Username.Trim())
             )
     )
 {

@@ -80,6 +80,21 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public void ReadsACraftWithItsAnswerOtherwiseAsARingOfTheCraft() =>
+        Assert.Equal(
+            ["WishedFollow", "VerifiedAgainst", "Committed"],
+            new UseCaseChains(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : SeedEnvelope<Follow>(new WishedFollow(wish).VerifiedAgainst(new SelfFollow(wish)).CraftOrElse(new Committed<Follow>(graph), new AlreadyFollowed(wish.FollowedId)));")
+                ],
+                new Docs([])
+            )
+                .All()["Following"]
+                .Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
     public void ReadsEveryValueTheUseCaseCanYield() =>
         Assert.Equal(
             ["Post", "NoSuchTimeline", "Stale"],
