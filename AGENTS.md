@@ -4,6 +4,13 @@ Use cases as objects, for .NET. Start with [README.md](README.md) for the four p
 [DESIGN_GUIDE.md](DESIGN_GUIDE.md) for the rules a step has to follow, and
 [USECASE_DESIGN.md](USECASE_DESIGN.md) for the long form with worked examples.
 
+## Rules
+
+We follow the rules of the Home repo (`~/Documents/Coding/Home`): `docs/naming.md`,
+`docs/csharp-design.md`, `docs/csharp-stack.md`, `docs/writing.md` and `docs/workflow.md`. The files
+of this repo name only what Eluvion adds to them or does differently. Where the two differ, this
+repo's rule holds here.
+
 ## Agent skills
 
 ### Issue tracker
