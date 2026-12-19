@@ -1,3 +1,5 @@
+using Eluvion.Craft;
+using Eluvion.Effect;
 using Eluvion.Watch;
 
 namespace Eluvion.Trigger;
@@ -19,9 +21,14 @@ public abstract class TriggerEnvelope(ITrigger origin) : ITrigger
 
     public Task Fire() => Watching.Fired(this, origin.Fire);
 
-    public ITrigger Trigger(ITrigger trigger) => origin.Trigger(trigger);
+    public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
 
-    public IEffect<TIn> Effect<TIn>(IEffect<TIn> effect) => origin.Effect(effect);
+    public IEffect<TIn> Effect<TIn>(IEffect<TIn> effect) =>
+        new EffectLink<TIn>(
+            new AsEffect<TIn>(_ => Fire()),
+            effect
+        );
 
-    public ICraft<TIn, TOut> Craft<TIn, TOut>(ICraft<TIn, TOut> craft) => origin.Craft(craft);
+    public ICraft<TIn, TOut> Craft<TIn, TOut>(ICraft<TIn, TOut> craft) =>
+        new Triggered<TIn, TOut>(this, craft);
 }

@@ -19,9 +19,18 @@ public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> origin) : ICraft
     
     public Task<TOut> Yield(TIn ipt) => Watching.Crafted(this, ipt, () => origin.Yield(ipt));
     
-    public ICraft<TIn, TOut> Trigger(ITrigger trigger) => origin.Trigger(trigger);
+    public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
+        new CraftLink<TIn, TOut, TOut>(
+            this,
+            new Unchanged<TOut>(trigger)
+        );
 
-    public ICraft<TIn, TOut> Effect(IEffect<TOut> effect) => origin.Effect(effect);
+    public ICraft<TIn, TOut> Effect(IEffect<TOut> effect) =>
+        new CraftLink<TIn, TOut, TOut>(
+            this,
+            new Unchanged<TOut>(effect)
+        );
 
-    public ICraft<TIn, TOutNext> Craft<TOutNext>(ICraft<TOut, TOutNext> craft) => origin.Craft(craft);
+    public ICraft<TIn, TOutNext> Craft<TOutNext>(ICraft<TOut, TOutNext> craft) =>
+        new CraftLink<TIn, TOut, TOutNext>(this, craft);
 }
