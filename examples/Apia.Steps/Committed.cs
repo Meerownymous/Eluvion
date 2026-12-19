@@ -6,10 +6,10 @@ using OneOf;
 namespace Apia.Steps;
 
 /// <summary>
-/// Commits the branch and passes the value on. Where another run took the same thing first, it gives the given answer
-/// instead.
+/// The value once the changes staged in the branch are committed, or the given answer where another run took the same
+/// thing first.
 /// </summary>
-public sealed class Claimed<T, TRefusal, TTaken>(IBranch branch, TTaken taken)
+public sealed class Committed<T, TRefusal, TTaken>(IBranch branch, TTaken taken)
     : CraftEnvelope<T, OneOf<T, TRefusal, TTaken>>(async value =>
         (await branch.Commit())
             .Match(
@@ -19,10 +19,10 @@ public sealed class Claimed<T, TRefusal, TTaken>(IBranch branch, TTaken taken)
     );
 
 /// <summary>
-/// Commits the branch and passes the value on. Where another run took the same thing first, it gives the given answer
-/// instead.
+/// The value once the changes staged in the branch are committed, or the given answer where another run took the same
+/// thing first.
 /// </summary>
-public sealed class Claimed<T, TRefusal, TOtherRefusal, TTaken>(IBranch branch, TTaken taken)
+public sealed class Committed<T, TRefusal, TOtherRefusal, TTaken>(IBranch branch, TTaken taken)
     : CraftEnvelope<T, OneOf<T, TRefusal, TOtherRefusal, TTaken>>(async value =>
         (await branch.Commit())
             .Match(

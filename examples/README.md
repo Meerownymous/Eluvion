@@ -15,7 +15,7 @@ them.
   case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes, and the design rules
   fail its build as they fail the library's.
 - `Apia.Steps/` holds the Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`,
-  `InBranch`, `CommittedBranch`, `Claimed`, `Answers`, `Projected`, `Listed`.
+  `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`.
 - `Timelines.Tests/` runs the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process
   for the tests alone. A test plants what it starts from with Apia's seeding, copied into `Apia.StandIn/Seeding`:
   a `Seed` of an entity with what belongs to it, and a `Scenario` of several, as in
@@ -64,7 +64,7 @@ same username — the use case answers that refusal instead of `Stale`, as Apia'
 new WishedLike(wish)
     .VerifiedAgainst(new UnknownPost(discussion, wish.PostId), new LikedBefore(discussion, wish))
     .Effect(new InBranch<Like>(discussion))
-    .Craft(new Claimed<Like, NoSuchPost, AlreadyLiked>(discussion, new AlreadyLiked(wish.PostId)))
+    .Craft(new Committed<Like, NoSuchPost, AlreadyLiked>(discussion, new AlreadyLiked(wish.PostId)))
 ```
 
 Apia's version gives each bounded context — discussion, membership, social graph — a scope over one memory, which

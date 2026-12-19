@@ -19,7 +19,7 @@ public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
             )
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.
             .Craft(
-                new Claimed<Like, NoSuchPost, AlreadyLiked>(
+                new Committed<Like, NoSuchPost, AlreadyLiked>(
                     discussion,
                     new AlreadyLiked(wish.PostId)
                 )

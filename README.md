@@ -160,7 +160,7 @@ await new AsSeed<FollowCreation.Wish>(wish)
     .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
     .Craft(new WishedFollow())
     .Effect(new InBranch<Follow>(socialGraph))
-    .Craft(new Claimed<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>(socialGraph, new AlreadyFollowed(wish.FollowedId)))
+    .Craft(new Committed<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>(socialGraph, new AlreadyFollowed(wish.FollowedId)))
     .Yield(
         follow => Results.Created($"/follows/{follow.FollowId}", follow),
         missing => Results.NotFound(missing),
