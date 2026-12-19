@@ -230,9 +230,12 @@ the library; [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md
 
 ---
 
-## Naming Rules
+## Naming
 
-Always describe RESULT, never action.
+The general rules for names stand in the Home repo's `docs/naming.md`. The rules below are
+Eluvion's own, and they hold here where the two differ.
+
+A name states the result of a step.
 
 Correct:
 - NeedingEvaluation
@@ -248,18 +251,19 @@ Incorrect:
 - StorePost
 - HandleX
 
-A name states the result and nothing else. The one addition is the `Exception`
-suffix, which every exception type carries (ELV19): `NullArrivedException` states
-what happened, and then says what kind of thing it is.
+Home lets a fact take `Is…`, as in `IsPayable`. Eluvion names the result instead, so `IsValid` is
+turned down.
 
----
-
-## Naming Patterns
+A name that ends in -er or -or names an activity, and Eluvion turns it down. Home turns down only
+`Handler`, `Producer`, `Factory`, `Manager`, `Service` and `Helper`.
 
 - WithX → enriched object
 - ToX / AsX → transformation
 - Xing → resulting set
 - InX → state after effect
+
+Home names a decorator with a verb in -ing, and a transformation with `AsX` alone. In Eluvion,
+`Xing` names the resulting set, and `ToX` stands beside `AsX`.
 
 ---
 
@@ -338,6 +342,11 @@ There are four kinds of rule here, and which kind a rule is decides where it
 reaches. Reading a composition rule as a language ban is the most common way to
 get this library wrong.
 
+The general C# rules stand in the Home repo: `docs/naming.md`, `docs/csharp-design.md`,
+`docs/csharp-stack.md`, `docs/writing.md` and `docs/workflow.md`. This guide names only what
+Eluvion adds to them or does differently. Home is the maintainer's private repo, so every ELV id
+keeps its rule in one line here. Enforced By The Build explains each rule the analyzer holds.
+
 ### Composing a use case
 
 How a chain comes about. These say nothing about what happens inside one step.
@@ -371,64 +380,51 @@ How a class looks. Inside its own methods the language is the language: an `if`,
 - **ELV14** Smarts only wrap
 - **ELV19** An exception type carries the `Exception` suffix
 
+Home's `docs/csharp-design.md` explains these under Objects, Interfaces and Smarts wrap. Its
+`docs/naming.md` explains ELV6, ELV8 and ELV19. Eluvion adds the points below, or differs in them.
+
+- **ELV8** A class takes no interface's name and no namespace's name. Home has a class carry a word
+  of its own and the noun of its interface. Eluvion names the intent alone:
+  - `CraftLink : ICraft`, two crafts composed
+  - `Effected : ICraft`, an input given to an effect first
+  - `Drained : ISeed`, everything a flow spawned
+  - `Reversible : IReversible` is turned down, for it names the interface and its namespace.
+- **ELV9** There are no internal classes and no private nested types. Home lets a helper be a private
+  type nested in its class. In Eluvion, a type that carries something between two classes is a
+  concept, and concepts are public.
+- **ELV10** A new step looks for one of the library's interfaces first: `ISeed`, `ICraft`, `IEffect`,
+  `ITrigger`, `IFlow`, `IReversible`, `IFact`. A reversal bound to its value needs no input any
+  more, so it is an `ITrigger`.
+- **ELV13** A reversible section carries how far it got in the value it passes on:
+  `record Noted<T>(T Value, ITrigger Reversal)`. Its steps share no ledger.
+
 ### Elegant objects
 
-These hold everywhere — inside a method as much as in a chain. They are not about
-how a run proceeds but about leaving nothing undecided: each of them is a way of
-postponing to run time what the design should have settled.
+These hold everywhere, inside a method as much as in a chain. Each of them settles at compile time
+what a run would otherwise decide.
 
-- **ELV15** No casting — no reference cast, no `as`. A conversion is not a cast
-  in this sense: `(int)someLong` converts a value, and `(Action<int>)(x => ...)`
-  gives a lambda the type an overload needs. Neither decides a type at run time.
-- **ELV16** No type inspection — no `is T`, no `GetType`, no switch on a type.
-  `is null` and `is false` are not: they ask about a value, not about a type.
+- **ELV15** No casting: no reference cast, no `as`
+- **ELV16** No type inspection: no `is T`, no `GetType`, no switch on a type
 - **ELV17** No `??`
 - **ELV18** No `!`
 
+Home's `docs/csharp-design.md` explains these under Types are settled at compile time and Null.
+ELV16 lets `is null` and `is { }` pass anywhere, and Eluvion's borders compare with them unmarked.
+Home allows the null literal only in one statement at a border, under a marked suppression.
+
 ### Layout
 
-How code stands on the page. These hold everywhere as well, and they are about
-reading: a line holds one step, and a construct that spans lines begins each of its
-parts on a line of its own, at a depth fixed by the line it opened on. They are the
-layout rules of [Apia](https://github.com/Meerownymous/Apia).
+How code stands on the page. These hold everywhere as well. They are the layout rules of
+[Apia](https://github.com/Meerownymous/Apia).
 
-- **ELV24** A line holds one step, whatever its length:
-  - A call behind the first of its chain begins a line.
-  - Where a call holds a call that takes arguments, each of its arguments begins a line.
-  - A body of more than one step begins on the line under its `=>`, and the source of a
-    `foreach` under its `in`.
-  - A call without arguments, a target-typed `new(…)` and a lambda holding one call count
-    as values.
-- **ELV20** A closing parenthesis stands level with the line that opened its pair. Where a
-  pair spans lines, the `)` begins a line of its own, behind at most the other closing signs
-  of the same level, and what lies between stands one level deeper.
-- **ELV21** A broken chain keeps one step on its first line, a name with its first call or a
-  construction by itself. Every further call has a line of its own, one level under that line.
-- **ELV22** A broken conditional keeps its condition on the first line, and `?` and `:` each
-  begin a line one level deeper; two levels where the condition is a broken chain.
-- **ELV23** A broken expression body ends its signature line with `=>`, or with `=> await`
-  where the body awaits, and the expression begins the next line.
+- **ELV20** A closing parenthesis stands level with the line that opened its pair
+- **ELV21** A broken chain takes a line for each further call
+- **ELV22** A broken conditional begins a line with each of its signs
+- **ELV23** A broken expression body begins below its arrow
+- **ELV24** A line holds one step
 
-```csharp
-public async Task<TOut> Yield(TIn ipt) => await
-    second.Yield(
-        await first.Yield(ipt)
-    );
-```
-
-```csharp
-new WishedTag(wish)
-    .VerifiedAgainst(
-        new UnknownPost(branch, wish.PostId),
-        new UnlabelledTag(wish)
-    )
-    .Effect(
-        new InBranch<Tag>(branch)
-    )
-    .Craft(
-        new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
-    )
-```
+Home's `docs/csharp-design.md` explains these under Layout. Home lets a call follow the closing
+line before it, as in `).ToListAsync();`. ELV21 flags that call in Eluvion.
 
 ### Enforced By The Build
 
@@ -533,120 +529,14 @@ Example:
 Implementations inherit their meaning from the interface. Envelopes, links and morphs that
 only delegate stay undocumented; CS1591 is suppressed for them in the csproj.
 
----
-
-## One Interface Per Class
-
-A class implements exactly one of the library's interfaces.
-
-Correct:
-- Effected : ICraft
-- Spread : IFlow
-- CraftedSeed : ISeed
-
-Incorrect:
-- StoredAndNotified : IEffect, ICraft
-
-A class that would carry two roles is two classes.
-
-.NET's own contracts do not count against this rule, because they
-are framework functionality rather than a role in this library:
-
-- IDisposable, IAsyncDisposable
-- IEquatable, IComparable
-- IEnumerable (the non-generic one C# requires alongside IEnumerable<T>)
-
----
-
-## Names Of Implementations
-
-No class is named after an interface, and never after a namespace.
-
-An implementation is a concrete realisation of an intent, and the name
-states that intent.
-
-Correct:
-- CraftLink : ICraft        two crafts composed
-- Effected : ICraft         an input given to an effect first
-- Drained : ISeed           everything a flow spawned
-- AsReversible : IReversible  a section made from what it is handed
-
-Incorrect:
-- Craft : ICraft
-- Reversible : IReversible  names the interface, and its namespace too
-
-A class that is nothing but a packaging of what it is handed is named AsX,
-as AsCraft, AsEffect, AsSeed, AsTrigger and AsFlow already are.
-
----
-
-## Every Class Is Public
-
-There are no internal classes. Every step a chain is built from can be named,
-held in a variable and composed by whoever uses the library.
-
-A type that only exists to carry something between two of our own classes is
-not a reason for an exception; it is a sign that the thing it carries is a
-concept, and concepts are public.
-
----
-
-## Behaviour And Data
-
-A class with behaviour implements an interface. Look for one that already
-exists before writing a new one:
-
-- ISeed, ICraft, IEffect, ITrigger, IFlow, IReversible, IFact
-
-A reversal bound to its value needs no input any more, so it is an ITrigger.
-Reaching for an existing interface is what keeps a new step composable with
-every step already written. Where none of them fits, or fitting one would
-contort the design, write a new interface — and design it for reuse, not for
-the one class that needs it today.
-
-A class with behaviour has no properties. It acts; it does not expose what it
-holds.
-
-Pure data is a record, in the shortest spelling the language allows:
-
-Correct:
-    public sealed record ReversalFailure<T>(T Origin, Exception Cause);
-
-Incorrect:
-    public sealed class ReversalFailure<T>(T origin, Exception cause)
-    {
-        public T Origin { get; } = origin;
-        public Exception Cause { get; } = cause;
-    }
-
-A record carries data and no behaviour, so the interface rule does not reach
-it.
-
----
-
-## Nothing Changes After It Is Built
-
-An object is built and then stands. No field is written after construction,
-nothing is added to a list a second caller can see.
-
-Where a run has to carry state onwards — how far a reversible section got, for
-instance — the state travels in the value the chain passes on, not in a
-collector the steps share:
-
-Correct:
-    record Noted<T>(T Value, ITrigger Reversal)      // the value, and what to take back
-    taken = new TriggerLink(justNoted, noted.Reversal)
-
-Incorrect:
-    ledger.Note(() => reversal.Act(value))          // writes into shared state
+Home's `docs/csharp-design.md` and `docs/writing.md` hold the general form of a doc comment. Home
+asks for one sentence, and for a doc comment on every public type, a delegating one too.
 
 ---
 
 ## Smarts
 
-A smart wraps, and does nothing else. It builds the objects a call needs and
-hands the result back. It runs no costly logic: no value is read, no effect
-fired, no sequence walked while the chain is still being built.
+Home's `docs/csharp-design.md` holds this rule under Smarts wrap, and ELV14 enforces it.
 
 Calling a chaining method is still wrapping. Every Trigger, Effect and Craft
 in this library builds a link and returns it, so a smart that calls one has
@@ -657,15 +547,12 @@ Correct:
         this ICraft<TInput, TCrafted> origin, Action trigger
     ) => origin.Trigger(new AsTrigger(trigger));
 
-What a smart must not do is reach for what the chain has not asked for yet:
-
 Incorrect:
     public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
         new AsSeed<T>(scalar.Value());
 
-That one reads the value while the chain is being written, not when it is
-yielded. The correct one hands the scalar on and lets AsSeed ask for the value
-at yield time.
+The incorrect one reads the value while the chain is written. The correct one
+hands the scalar on and lets AsSeed ask for the value at yield time.
 
 One smart is excepted, and `ELV14` is switched off around it alone: `.Yield(…)`
 with one answer for each case of a `OneOf` outcome. It is `.Answered(…).Yield()`
@@ -678,30 +565,11 @@ itself is a step, `Answered`, so a chain that is handed on rather than run says
 
 ## Tests
 
+Home's `docs/csharp-design.md` holds the rules for tests. Eluvion differs in one point.
+
 A test class has no members: no fields, no helper methods, no nested types.
-What several tests need is a class of its own, beside the examples.
-
-One assert per test. Where a run has to fail before the assert, record the
-failure rather than asserting it, so the assert that matters is the only one:
-
-Correct:
-    await Record.ExceptionAsync(() => section.Yield(0));
-    Assert.Equal(["reserve", "undo reserve"], order);
-
-Incorrect:
-    await Assert.ThrowsAsync<SectionBroke>(() => section.Yield(0));
-    Assert.Equal(["reserve", "undo reserve"], order);
-
-As few statements as possible, and no variable that is used only once. Where a
-call is ambiguous, name the type argument:
-
-Correct:
-    new AsScalar<int>(42).AsSeed<int>()
-
-Incorrect:
-    ((IScalar<int>)new AsScalar<int>(42)).AsSeed()
-    IScalar<int> scalar = new AsScalar<int>(42);
-    scalar.AsSeed()
+What several tests need is a class of its own, beside the examples. Home lets a
+private static helper, a private nested type and a private constant stand beside the tests.
 
 ---
 
