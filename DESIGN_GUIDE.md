@@ -155,8 +155,8 @@ on a seed or a craft — which asks its cases of the value in their order and ta
 `AsCase` or a class wearing `CaseEnvelope`, named after the situation it answers. Where the
 cases are refusals ahead of the rest of the chain, the chain says so: `.VerifiedAgainst(refusals…)`
 wherever it stands, the steps flat after it, and `.Settled()` to finish — which a seed envelope
-does itself where the section is handed to it, and `.Yield(…)` with one answer for each case of a
-`OneOf` outcome does on its way. A refusal there is a
+does itself where the section is handed to it, and `.Answered(…)` with one answer for each case of
+a `OneOf` outcome does on its way. A refusal there is a
 craft case, which sees the value and may take its time to ask the memory about it, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
 wearing its `CaseEnvelope` — which asks the wish or the memory it was built with. A step after
 the refusals that can fail on its own, such as a commit another run beat, makes its value or its
@@ -462,6 +462,11 @@ examples, and the tests of each:
   false alarm on correct code teaches the suppression reflex, which nothing takes away again, so
   what is flagged is the one shape with no defence: the chain assembled inside the branch itself.
   The library builds no chains, so this rule only ever speaks in the code that writes use cases.
+- **ELV14** — a smart that runs something while the chain is written: inside an extension
+  method on one of the library's interfaces, or one answering with one, a call that yields, acts,
+  fires or asks what it is called on — `Yield`, `Act`, `Fire`, `Holds`, and `Value` on a scalar —
+  and every `await`. What a lambda, an anonymous method or a local function in the smart does
+  runs with the chain and is not touched, and neither is a method that is no smart.
 - **ELV15** — a reference cast, an unboxing and an `as`: each writes a type down and leaves the
   run to agree with it. A conversion of the value is not one, so `(int)someLong` stays, and
   neither is a cast of an expression that has no type of its own, so `(Func<int>)(() => 42)`
@@ -661,6 +666,13 @@ Incorrect:
 That one reads the value while the chain is being written, not when it is
 yielded. The correct one hands the scalar on and lets AsSeed ask for the value
 at yield time.
+
+One smart is excepted, and `ELV14` is switched off around it alone: `.Yield(…)`
+with one answer for each case of a `OneOf` outcome. It is `.Answered(…).Yield()`
+said at once, for the edge that turns an outcome into its reply — a route, a
+consumer — where the chain is written and run in one statement anyway. The answer
+itself is a step, `Answered`, so a chain that is handed on rather than run says
+`.Answered(…)` and leaves the yield to whoever holds it.
 
 ---
 

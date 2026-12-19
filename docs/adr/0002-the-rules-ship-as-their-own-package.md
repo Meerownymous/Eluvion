@@ -66,3 +66,6 @@ The decision stands; where the rules run has grown.
 - One line is excepted: `ClassName` in `src/Eluvion.Pictures` asks an object for its type, with
   `ELV16` switched off around that call alone. The design guide says why, under
   "Null At The Boundary".
+- `ELV14`, smarts only wrap, is an analyzer now, at `error`. One smart is excepted: `.Yield(…)`
+  with one answer for each case of a `OneOf` outcome, which is `.Answered(…).Yield()` said at
+  once, with `ELV14` switched off around it alone. The design guide says why, under "Smarts".

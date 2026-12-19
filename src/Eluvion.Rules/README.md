@@ -13,6 +13,7 @@ Install it where you write use cases:
 | --- | --- | --- |
 | `ELV1` | No bool in a chain's value | `ISeed<bool>`, `ICraft<T, bool>`, a step whose envelope names `bool` as the value it yields, and a step built in place on one; a `bool` inside a method, a `Func<bool>` handed to a branching step and an `IFact<bool>` are untouched |
 | `ELV4` | No control flow deciding a chain's shape | An `if`, a `switch` or a `?:` holding a call that yields a chain, as `seed.Craft(...)` and `flow.Matching(...)` do; a branch that only picks a step passes, on purpose |
+| `ELV14` | Smarts only wrap | In an extension method on one of the library's interfaces, or one that answers with one, a call that runs what it is called on — `Yield`, `Act`, `Fire`, `Holds`, and `Value` on a Tonga scalar — and every `await`; a lambda, an anonymous method and a local function inside the smart are untouched, and so is every method that is no smart |
 | `ELV15` | No casting | `(Text)given`, an unboxing and `given as Text`; `(int)someLong` converts a value and is untouched, and so is `(Func<int>)(() => 42)`, which gives a lambda the type an overload asks for |
 | `ELV16` | No type inspection | `given is Text`, `given is Text text`, a case or a switch arm on a type, and `given.GetType()`; `is null`, `is false`, `is { Length: 0 }`, `nameof` and `typeof` are untouched |
 | `ELV17` | No `??` | `??` and `??=` |
@@ -62,6 +63,7 @@ decision about your repository, not about the package:
     [*.cs]
     dotnet_diagnostic.ELV1.severity = error
     dotnet_diagnostic.ELV4.severity = error
+    dotnet_diagnostic.ELV14.severity = error
     dotnet_diagnostic.ELV15.severity = error
     dotnet_diagnostic.ELV16.severity = error
     dotnet_diagnostic.ELV17.severity = error

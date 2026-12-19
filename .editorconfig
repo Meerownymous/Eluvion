@@ -6,6 +6,7 @@ root = true
 [*.cs]
 dotnet_diagnostic.ELV1.severity = error
 dotnet_diagnostic.ELV4.severity = error
+dotnet_diagnostic.ELV14.severity = error
 dotnet_diagnostic.ELV15.severity = error
 dotnet_diagnostic.ELV16.severity = error
 dotnet_diagnostic.ELV17.severity = error

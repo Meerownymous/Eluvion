@@ -7,6 +7,7 @@ Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 ELV1 | Eluvion | Warning | FlaggedBoolInAChain, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case)
 ELV4 | Eluvion | Warning | FlaggedChainInABranch, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case)
+ELV14 | Eluvion | Warning | FlaggedRunInASmart, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#smarts)
 ELV15 | Eluvion | Warning | FlaggedCast, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)
 ELV16 | Eluvion | Warning | FlaggedTypeInspection, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)
 ELV17 | Eluvion | Warning | FlaggedCoalescing, [Documentation](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#elegant-objects)

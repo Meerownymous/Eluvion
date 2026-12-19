@@ -174,10 +174,11 @@ public sealed class UnknownMember(IBranch branch)
         wish => new NoSuchMember(wish.FollowedId));
 ```
 
-Where the outcome is a `OneOf`, `.Yield(…)` takes one answer for each of its cases: it settles the
-section, yields it and answers the outcome by the function that matches it. A seed of a `OneOf`
-takes it the same way, so the edge — a route, a consumer — turns every outcome into its own reply
-in one call.
+Where the outcome is a `OneOf`, `.Answered(…)` takes one answer for each of its cases: it settles the
+section and answers the outcome by the function that matches it, as a step of the chain, so the
+chain is a seed of the answer. `.Yield(…)` with the same answers is that and the yield at once, so
+the edge — a route, a consumer — turns every outcome into its own reply in one call. A seed of a
+`OneOf` takes both the same way.
 
 A step of the section that can fail on its own — a commit that another run beat — makes its value or
 its failure. `.CraftOrElse(craft, answer)` passes the value on and answers the failure by the given
