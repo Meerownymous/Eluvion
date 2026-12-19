@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.Test.Shared.Seeding;
 using Apia.StandIn;
@@ -19,19 +20,39 @@ public sealed class PostsByTimelineTests
         var memory = new StandInMemory(TimelinesIds.Of);
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(Noon.On(1), "Arrived", new BelongingTags("vienna", "austria")),
-            new BelongingPost(Noon.On(5), "Left")
-        ).Plant(memory);
+            new BelongingPost(
+                Noon.On(1),
+                "Arrived",
+                new BelongingTags("vienna", "austria")
+            ),
+            new BelongingPost(
+                Noon.On(5),
+                "Left"
+            )
+        )
+            .Plant(memory);
+        using var picture = new Pictured("Lists the posts newest first with their labels");
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall()).Yield()).AsT0
+            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
+                .Yield()
+            ).AsT0
                 .Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}")
         );
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
-        => Assert.True(
-            (await new PostsByTimeline(new(Guid.NewGuid(), Guid.NewGuid()), new StandInMemory(TimelinesIds.Of).Recall()).Yield()).IsT1
+    {
+        using var picture = new Pictured("Is no such timeline for an unknown timeline");
+        Assert.True(
+            (await new PostsByTimeline(
+                new(Guid.NewGuid(), Guid.NewGuid()),
+                new StandInMemory(TimelinesIds.Of)
+                    .Recall()
+            )
+                .Yield()
+            ).IsT1
         );
+    }
 }

@@ -4,6 +4,7 @@
 <meta name="claude:search" content="A depth profile of the Eluvion library. While a use case is built, its steps settle as coloured strata over the seed and nothing runs; then Yield dives as one line down to the seed, and on its way up every stratum does its work. Choose a use case, a flow of several values, a failure or a reversal, or play the line. Also: cross-section, seabed diagram, sequence diagram.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+[hidden]{display:none!important}
 /* VOICE everyday, exact as a transit map
    IDEA sediment and a dive: steps settle layer on layer, then one line goes down to the seed and works on its way up
    PICTURE a staircase of strata on the left, the seed as the yellow seabed, one thick line
@@ -11,7 +12,7 @@
    TYPE Figtree + JetBrains Mono
    LAYOUT title and use cases on top, the profile across the full width; on a phone it scrolls sideways */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
+--bg:light-dark(#f7f7fa,#0e1116);--ink:light-dark(#15132b,#f3f0ff);--rule:light-dark(#d9d8e4,#33324d);--mix:light-dark(#fff,#12141f);--bad:light-dark(#e0001b,#ff5a5a);
 --seed:light-dark(#ffc61a,#ffd84d);--craft:light-dark(#1b3fd0,#7f9dff);--effect:light-dark(#d62a16,#ff7660);--trigger:light-dark(#f08cbc,#ff9fcb);--flow:light-dark(#007a75,#36cfc4);--rev:light-dark(#8b0f4a,#f2599b);
 --w:light-dark(#fff,#15132b);--k:#15132b;--soft:light-dark(#6d6b80,#9a98ad);--pale:9%}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pale:13%}}
@@ -25,7 +26,7 @@ h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-
 button,label{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header{padding:28px max(3vw,16px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
-header p{max-width:60ch;margin-top:10px}
+header p{max-width:60ch;margin-top:10px}.ucdoc{font-size:15px;line-height:1.4;max-width:70ch;opacity:.72;margin-top:6px}.ucdoc:empty{display:none}.about{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px 14px;margin-top:12px;font-size:14px}.about>div:first-child{flex:0 1 auto;min-width:0}.about>div:last-child{flex:0 0 auto;max-width:45%}.about code{white-space:normal}@media(max-width:640px){.about{flex-wrap:wrap}.about>div:last-child{max-width:none}}.about:empty{display:none}.about>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.about>div>span{display:flex;flex-wrap:wrap;gap:5px}.about .to{font-size:20px;line-height:1;padding-top:18px;opacity:.6}.about b{min-width:9ch}.about code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:1px 7px}.yo{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;border:1.5px dashed var(--ink);border-radius:999px;padding:1px 10px}.yo.on{background:var(--ink);color:var(--bg);border-style:solid}.yo.untested{border-color:var(--bad);color:var(--bad)}
 .make{display:grid;gap:8px;justify-items:end}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .seg{display:flex;border:2px solid var(--ink)}
@@ -37,7 +38,7 @@ header p{max-width:60ch;margin-top:10px}
 .tick{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);font-weight:500}
 .tick input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .tick:has(:disabled){opacity:.55;cursor:default}
-.cases{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.cases{grid-column:1/-1;display:grid;gap:10px;grid-template-columns:max-content minmax(0,1fr);column-gap:14px}.gruns{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .case{display:grid;align-content:space-between;gap:8px;text-align:left;border:2px solid var(--ink);background:none;padding:10px 12px;font-weight:600;line-height:1.25}
 .case svg{display:block;width:100%;height:34px;overflow:visible}
 .case path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -49,7 +50,7 @@ header p{max-width:60ch;margin-top:10px}
 .deck p{flex:1 1 320px}
 .sea{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--ink)}
 .sea svg{display:block}
-svg text{font-family:Figtree,system-ui,sans-serif}svg .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+svg text{font-family:Figtree,system-ui,sans-serif}svg .mono{font-family:"JetBrains Mono",ui-monospace,monospace}svg .val{font-size:11px}
 .line{fill:none;stroke:var(--bg);stroke-width:13;stroke-linejoin:round}.line.in{stroke:var(--ink);stroke-width:6}
 .col{transition:opacity .25s}.runs .col:not(.now){opacity:.3}
 .key{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);vertical-align:-1px;margin-right:4px}
@@ -59,21 +60,50 @@ svg text{font-family:Figtree,system-ui,sans-serif}svg .mono{font-family:"JetBrai
 .heap text{paint-order:stroke;stroke:var(--flow);stroke-width:4px}.heap g text{stroke:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-weight:500;font-size:15px}.leg li{display:flex;align-items:center;gap:7px}.leg i{width:15px;height:15px;background:var(--c)}
 .band.on{stroke:var(--ink);stroke-width:5}.band{cursor:pointer}.ln{transition:opacity .2s}.col[data-way=dn] .ln.up,.col[data-way=up] .ln.dn{opacity:.35}.col[data-way=dn] .ln.dn,.col[data-way=up] .ln.up{font-weight:700}
-.doc{display:grid;gap:3px;margin:0 max(3vw,16px) 12px;border-left:4px solid var(--ink);padding:2px 0 2px 10px}.doc code{font-size:13px;font-weight:600;overflow-wrap:anywhere}.doc p{margin:0;font-size:15px;line-height:1.35;max-width:70ch}
+.doc{display:grid;gap:3px;margin:0 max(3vw,16px) 12px;border-left:4px solid var(--ink);padding:2px 0 2px 10px}.doc code{font-size:13px;font-weight:600;white-space:pre;overflow-x:auto}.doc p{margin:0;font-size:15px;line-height:1.35;max-width:70ch}
 footer{padding:20px max(3vw,16px) 56px;font-size:15px}footer p{max-width:75ch}
-@media(max-width:900px){header{grid-template-columns:minmax(0,1fr)}.make{justify-items:start}.cases{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){header{padding-top:18px;gap:14px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
+@media(max-width:900px){header{grid-template-columns:minmax(0,1fr)}.make{justify-items:start}}
+@media(max-width:600px){header{padding-top:18px;gap:14px}.gruns{grid-template-columns:repeat(2,minmax(0,1fr))}.case svg{display:none}.case{font-size:15px;min-height:44px;padding:8px 10px;align-content:center}}
+
+/* cards: rounded, a fine rule and a soft shadow on a page a touch off white; no heavy black frames */
+:root{--card:light-dark(#fff,#17172a);--lift:0 1px 2px rgb(0 0 0/.05),0 6px 18px -10px rgb(0 0 0/.18)}
+.case,.go,.tick,.tab,.call,.cap,.kids button,.add{border:1px solid var(--rule);border-radius:10px;background:var(--card);box-shadow:var(--lift);transition:border-color .15s,background .15s,transform .15s}
+.case:hover,.go:hover,.tick:hover,.tab:hover,.call:hover,.kids button:hover,.add:hover{border-color:var(--ink);background:var(--card)}
+.case:hover,.go:hover,.tab:hover{transform:translateY(-1px)}
+.case[aria-pressed=true],.case[aria-pressed=true]:hover,.call[aria-pressed=true],.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.call{margin-top:6px}
+.add{box-shadow:inset 6px 0 0 var(--c,var(--ink)),var(--lift);padding-left:16px}
+.seg{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:var(--lift)}
+.seg label+label{border-left:1px solid var(--rule)}
+.deck{border-radius:14px}
+.doc{border-left:3px solid var(--rule);padding-left:12px}
+.about code,code.val{background:var(--card);border:1px solid var(--rule);border-radius:6px}
+#tcard{filter:drop-shadow(0 8px 14px rgb(0 0 0/.16))}
+.grp{display:contents}
+.glab{justify-self:start;align-self:start;margin-top:8px;font:600 12px/1.4 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:2px 10px;white-space:nowrap}
+@media(max-width:600px){.cases{grid-template-columns:minmax(0,1fr)}.glab{margin-top:0}}
+.test{margin:0 max(3vw,16px) 14px;border:1px solid var(--rule);border-radius:12px;background:var(--card,#fff);box-shadow:var(--lift,none);overflow:hidden}
+.test summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;gap:8px;align-items:center}
+.test summary::-webkit-details-marker{display:none}.test summary::before{content:"›";display:inline-block;transition:transform .2s;font-size:18px;line-height:1}
+.test[open] summary::before{transform:rotate(90deg)}.test summary:hover{background:color-mix(in oklab,var(--ink) 5%,transparent)}
+.test pre{margin:0;padding:12px 16px 16px;border-top:1px solid var(--rule);overflow-x:auto;font:12.5px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+/* the lines the picture is taken over stand out, the rest of the test steps back */
+.test code>span{display:block;min-width:max-content}.test .dim{opacity:.38;filter:saturate(.3)}
+.test .lit{margin:0 -16px;padding:0 16px 0 13px;border-left:3px solid var(--accent,#3b5bdb);background:color-mix(in oklab,var(--accent,#3b5bdb) 7%,transparent)}
+.hk{color:light-dark(#8a1fb0,#d6a2ff)}.ht{color:light-dark(#0b6e75,#5fd4cc)}.hm{color:light-dark(#1b3fd0,#93b3ff)}.hs{color:light-dark(#a3410f,#ffad7a)}.hn{color:light-dark(#8a5a00,#f2c14e)}.hc{color:light-dark(#6d6b80,#8a88a0);font-style:italic}.ha{color:light-dark(#6d6b80,#a6a4bb)}
 </style></head><body>
 <header>
-<div><h1>How deep does a Yield dive?</h1><p>Every step lays itself as a layer over the seed, and nothing runs yet. Only Yield dives down. On the way up, every layer does its work.</p></div>
+<div><h1>{{NAME}}</h1><p class="ucdoc">{{DOC}}</p></div>
 <ul class="leg"><li style="--c:var(--seed)"><i></i>Seed</li><li style="--c:var(--craft)"><i></i>Craft</li><li style="--c:var(--effect)"><i></i>Effect</li><li style="--c:var(--trigger)"><i></i>Trigger</li><li style="--c:var(--flow)"><i></i>Flow</li><li style="--c:var(--rev)"><i></i>Reversal</li></ul>
+<div class="about" id="about" style="grid-column:1/-1;margin-top:0"></div>
 <div class="cases" id="cases"></div>
 </header>
-<div class="deck"><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value.</p></div>
+<div class="deck"><button type="button" class="go" id="back" style="min-width:44px;width:44px;padding:0;font-size:18px" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="1000" aria-label="Position on the line"><p><span class="key"></span>Here the object acts: ↓ on the way down, ↑ on the way up. Pale ones take no part. Dashed, a ring pulls in the next value. Behind a ring's name stands what it takes from outside: framed, the memory; dashed, a value of the caller.</p></div>
+<details class="test" id="test" hidden><summary>The test behind this run</summary><pre><code lang="en"></code></pre></details>
 <div class="doc" id="doc" hidden><code lang="en"></code><p lang="en"></p></div><div class="sea" id="sea" tabindex="0" role="region" aria-label="Depth profile"></div>
 <footer><p>{{FOOTER}}</p></footer>
 <script>{
-const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),brief=s=>{s=String(s).replace(/^(\w+) \{[\s\S]*\}$/,'$1');return s.length>24?s.slice(0,23)+'…':s};
 
 /* ---------- the chains: s steps from the seed outward [name, kind, code, {br, back}], runs of Yield through them ---------- */
 /*CASES*/
@@ -85,19 +115,38 @@ const what=(C,u,i)=>{if(!(u.out||{})[i])return;if((u.hit||u.esc&&!u.rev)&&i===u.
 const DARK={seed:1,trigger:1},sat=f=>`var(--${f})`,pale=f=>`color-mix(in oklab,var(--${f}) var(--pale),var(--mix))`,on=f=>DARK[f]?'var(--k)':'var(--w)';
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- what travels: square while it asks, round once it is something; where an object makes something else of it, it changes shape ---------- */
-const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g></g>';
+const TOK='<g id="tok" style="pointer-events:none"><circle id="tburst" r="0" fill="none" stroke-width="4"/><g id="tbody"><g id="tdress"></g><rect id="tbox" y="-14" height="28" stroke-width="2.5"/><text id="ttext" y="4.5" text-anchor="middle" font-size="13" font-weight="600"></text></g><g id="tcard"><g id="tcardin"></g></g></g>';
 const Tok={v:null,w:0,r:0,n:0},LOOKS={ask:()=>['var(--bg)','var(--ink)','var(--ink)',2],thing:c=>[sat(c),on(c),'var(--ink)',14],end:()=>['var(--ink)','var(--bg)','var(--bg)',14],bad:()=>['#e0001b','#fff','var(--bg)',14]};
 const set=(id,o)=>{for(const a in o)$(id).setAttribute(a,o[a])};
+// the record that travels, one field a line and indented, in a small card that goes with the token
+function pretty(s){s=String(s);if(!/\{/.test(s))return[];const L=[];let cur='',d=0;const push=()=>{if(cur.trim())L.push('  '.repeat(d)+cur.trim());cur=''};
+  for(const ch of s){if(ch==='{'){cur=cur.trimEnd()+' {';push();d++}else if(ch==='}'){push();d=Math.max(0,d-1);cur='}'}else if(ch===','){cur+=',';push()}else cur+=ch}
+  push();return L}
+function card(full){const g=$('tcardin'),L=pretty(full);if(!L.length){g.innerHTML='';return}
+  const cw=Math.max(...L.map(l=>l.length))*6.7+18,ch=L.length*15+12,mono='font-family:&quot;JetBrains Mono&quot;,ui-monospace,monospace;white-space:pre';
+  g.innerHTML=`<rect width="${f(cw)}" height="${ch}" rx="10" fill="var(--card)" stroke="var(--rule)" stroke-width="1"/>`
+    +L.map((l,i)=>`<text x="9" y="${18+i*15}" font-size="11" fill="var(--ink)" style="${mono}">${esc(l)}</text>`).join('');
+  if(Tok.at)seat(...Tok.at)}
+// the card keeps one side of the token, right, and never jumps to another: near an edge of the picture it only slides in
+const SIDE='right';
+function seat(x,y){Tok.at=[x,y];const g=$('tcard'),r=$('tcardin').firstElementChild;if(!r)return;const svg=g.ownerSVGElement,vb=svg.viewBox.baseVal,
+  w=vb&&vb.width||svg.clientWidth,h=vb&&vb.height||svg.clientHeight,cw=+r.getAttribute('width'),ch=+r.getAttribute('height'),
+  in_=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  // anchored at its top left corner, so a record of another size grows the card away from the token instead of moving it
+  const tx=SIDE==='right'?Tok.w/2+12:-Tok.w/2,ty=SIDE==='right'?-14:22;
+  g.setAttribute('transform',`translate(${f(in_(x+tx,4,w-4-cw)-x)} ${f(in_(y+ty,4,h-4-ch)-y)})`)}
 function shape(w,r){Tok.w=w;Tok.r=r;set('tbox',{x:(-w/2).toFixed(1),width:w.toFixed(1),rx:r.toFixed(1)})}
 function become(v,jump){
   if(!v||Tok.v===v)return 0;
-  const[t,k,c]=v,[fill,ink,line,r]=LOOKS[k](c),w=t.length*7.4+22,w0=Tok.w||w,q0=Tok.r||r,first=!Tok.v,me=++Tok.n;Tok.v=v;
-  const dress=()=>{set('tbox',{fill,stroke:line});set('ttext',{fill:ink});$('ttext').textContent=t};
-  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
+  const[full,k,c]=v,t=brief(full),[fill,ink,line,r]=LOOKS[k](c),w=t.length*7.4+22,w0=Tok.w||w,q0=Tok.r||r,first=!Tok.v,me=++Tok.n;Tok.v=v;
+  const dress=()=>{set('tbox',{fill,stroke:line});set('ttext',{fill:ink});$('ttext').textContent=t;card(full)};
+  if(jump||first||still.matches){dress();shape(w,r);set('tbody',{transform:'scale(1)'});set('tcardin',{transform:'',opacity:1});set('ttext',{opacity:1});set('tburst',{r:0,opacity:0});return 0}
   let t0=0,half=0;set('tburst',{stroke:k==='thing'?sat(c):k==='bad'?'#e0001b':'var(--ink)'});
   const step=now=>{if(me!==Tok.n)return;t0=t0||now;const p=Math.min(1,(now-t0)/620),e=p<.5?2*p*p:1-2*(1-p)**2,s=Math.sin(Math.PI*p);
     if(p>=.5&&!half){half=1;dress()}
     shape(w0+(w-w0)*e,q0+(r-q0)*e);set('tbody',{transform:`rotate(${(s*-8).toFixed(1)}) scale(${(1-.62*s).toFixed(3)} ${(1+.18*s).toFixed(3)})`});
+    // the card folds into its corner by the token in the same beat as the pill, and unfolds with the new record
+    set('tcardin',{transform:`rotate(${(s*-4).toFixed(1)}) scale(${(1-.7*s).toFixed(3)} ${(1-.5*s).toFixed(3)})`,opacity:Math.abs(1-2*p).toFixed(2)});
     set('ttext',{opacity:Math.abs(1-2*p).toFixed(2)});set('tburst',{r:(12+42*e).toFixed(1),opacity:(1-p).toFixed(2)});
     if(p<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);return 1;
@@ -105,13 +154,50 @@ function become(v,jump){
 const HEAD=78,STRIP=50,SURF=HEAD+STRIP/2,TOP=HEAD+STRIP,PASS=30,GAP=2,FLOOR=96;
 let bands=[],total=0,len=0,run=0,wide=0,CW=0,W0=0,X0=0,cols=1;
 const f=n=>n.toFixed(1);
+// the lines of one cell, each as SVG text where a value written as a record, such as Tag { Label = travel }, is a mono tspan;
+// a record may run over several lines
+// and a little room on either side of it for its box
+function valued(lines){let open=false;return lines.map(l=>{let t=l.t,out='',after=false;
+  const plain=x=>x?(after?`<tspan dx="5">${esc(x)}</tspan>`:esc(x)):'';
+  while(t){if(open){const e=t.indexOf('}');const v=e<0?t:t.slice(0,e+1);out+=`<tspan class="mono val"${out?' dx="5"':''}>${esc(v)}</tspan>`;t=t.slice(v.length);open=e<0;after=true;continue}
+    const m=t.match(/\b[A-Z]\w*(?:<[\w, ]*>)? \{/);if(!m){out+=plain(t);break}out+=plain(t.slice(0,m.index));after=false;t=t.slice(m.index);open=true}
+  return{...l,h:out}})}
+// what a ring takes from outside the use case, behind its name: what it does, and with which parameter
+const DEEDS={takes:'from',reads:'reads',stages:'stages in',commits:'commits',uses:'uses'};
+const outside=x=>(x.src||[]).map(t=>`<tspan class="src${t.mem?' mem':''}" dx="20" font-size="11" font-weight="${t.mem?700:500}">${esc(DEEDS[t.how]+' '+t.p)}</tspan>`).join('');
+// a small box behind every value set as code, in the colour of its text
+function boxes(){document.querySelectorAll('#sea text').forEach(t=>{const vs=t.querySelectorAll('.val,.src');vs.forEach(v=>{const n=v.getNumberOfChars();if(!n)return;
+  const a=v.getStartPositionOfChar(0),b=v.getEndPositionOfChar(n-1),e=v.getExtentOfChar(0),r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  const src=v.classList.contains('src');
+  [['x',a.x-(src?7:4)],['y',e.y-1],['width',b.x-a.x+(src?14:8)],['height',e.height+2],['rx',src?8:3],['fill','none'],['stroke',t.getAttribute('fill')],['stroke-opacity',src?.8:.55],['stroke-dasharray',src&&!v.classList.contains('mem')?'3 2':'none'],['class',t.getAttribute('class')||'']].forEach(([k,x])=>r.setAttribute(k,x));
+  t.parentNode.insertBefore(r,t)})})}
 function wrapped(s,max){const out=[''];for(const w of s.split(' ')){const z=out[out.length-1];if(z&&(z+' '+w).length>max)out.push(w);else out[out.length-1]=z?z+' '+w:w}return out}
 function rounded(p,r){let d=`M${f(p[0][0])} ${f(p[0][1])}`;
   for(let i=1;i<p.length-1;i++){const[a,b,c]=[p[i-1],p[i],p[i+1]],u=(q,w)=>{const l=Math.hypot(w[0]-q[0],w[1]-q[1]),k=Math.min(r,l/2)/(l||1);return[b[0]+(q===b?w[0]-b[0]:q[0]-b[0])*k,b[1]+(q===b?w[1]-b[1]:q[1]-b[1])*k]},s=u(a,b),e=u(b,c);d+=`L${f(s[0])} ${f(s[1])}Q${f(b[0])} ${f(b[1])} ${f(e[0])} ${f(e[1])}`}
   const z=p[p.length-1];return d+`L${f(z[0])} ${f(z[1])}`}
-function draw(){
+// what goes into the seed, and every value the use case can yield, the one of this run filled, one no test reaches in red
+function about(){const k=CASES[state.k],x=k.s[0],ys=k.yields||[],reached=new Set(grouped(ys,brief).map(([o])=>o));
+  $('about').innerHTML=(x.parts?`<div><b>Into the seed</b>${x.parts.map(q=>`<code>${esc(q.p)}: ${esc(q.t)}${q.f.length?' { '+q.f.map(esc).join(', ')+' }':''}</code>`).join('')}</div>`:'')
+    +(x.parts&&ys.length?'<b class="to" aria-hidden="true">→</b>':'')
+    +(ys.length?`<div><b>Can yield</b><span>${ys.map(y=>`<span class="yo${y===brief(k.end)?' on':''}${reached.has(y)?'':' untested'}" title="${reached.has(y)?'a test reaches it':'no test reaches it'}">${esc(y)}${reached.has(y)?'':' · no test'}</span>`).join('')}</span></div>`:'')}
+// the test the run comes from, kept open or shut as the reader left it
+// C# set in colour: keywords, types, methods, strings, numbers, comments and attributes, each its own
+const CS_KEYS=new Set('abstract as async await base bool break byte case catch char class const continue decimal default delegate do double else enum event false finally float for foreach get if in init int interface internal is lock long nameof namespace new null object operator out override params private protected public readonly record ref required return sealed set short static string struct switch this throw true try typeof uint ulong using var virtual void when where while with yield'.split(' '));
+function cs(src){src=String(src);const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@?"(?:[^"\\\n]|\\.|"")*"|'(?:[^'\\\n]|\\.)')|(\b\d[\d_.]*[a-zA-Z]*\b)|(\[[A-Z][\w.]*(?:\([^\]\n]*\))?\](?=\s*\n))|(\b[A-Za-z_]\w*\b)/g;
+  let out='',last=0,m;const span=(c,t)=>`<span class="h${c}">${esc(t)}</span>`;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));const t=m[0];
+    if(m[1])out+=span('c',t);else if(m[2])out+=span('s',t);else if(m[3])out+=span('n',t);else if(m[4])out+=span('a',t);
+    else{const call=/^\s*(<[^()\n]*>)?\s*\(/.test(src.slice(re.lastIndex)),made=/\bnew\s+$/.test(src.slice(Math.max(0,m.index-8),m.index));
+      out+=CS_KEYS.has(t)?span('k',t):call&&!made?span('m',t):/^[A-Z]/.test(t)?span('t',t):esc(t)}
+    last=re.lastIndex}
+  return out+esc(src.slice(last))}
+// the test, the stretch it pictures in full colour and the rest of it faded
+const testOf=k=>{const c=CASES[k]||{},t=c.test;$('test').hidden=!t;if(!t){$('test').querySelector('code').innerHTML='';return}
+  const L=t.split('\n'),[f,l]=c.lit||[0,L.length-1],part=(cls,a,b)=>a<b?`<span class="${cls}">${cs(L.slice(a,b).join('\n'))}</span>`:'';
+  $('test').querySelector('code').innerHTML=c.lit?part('dim',0,f)+part('lit',f,l+1)+part('dim',l+1,L.length):cs(t)};
+function draw(){about();testOf(state.k);
   wide=$('sea').clientWidth;if(!wide)return;
-  const k=CASES[state.k],S=k.s,n=S.length,runs=k.runs,m=cols=runs.length,SW=wide<600?24:wide<1000?32:40,tail=k.end.length*8+66;
+  const k=CASES[state.k],S=k.s,n=S.length,runs=k.runs,m=cols=runs.length,SW=wide<600?24:wide<1000?32:40,tail=brief(k.end).length*8+66;
   X0=n*SW;CW=Math.max(312,Math.min(m<2?520:420,(wide-tail-X0)/m));W0=Math.max(wide,X0+m*CW+tail);
   const max=Math.floor((CW-104)/7);
   // one height per layer, so that the strata run through from side to side
@@ -135,8 +221,8 @@ function draw(){
       g+=`<rect class="band" data-b="${bands.length-1}" data-i="${i}" data-r="${back?1:0}" x="${f(x)}" y="${r.y}" width="${f(w)}" height="${h}" fill="${act?sat(back?'rev':r.x.k):pale(r.x.k)}"/>`;
       const ink=act?on(back?'rev':r.x.k):'var(--soft)';
       const idle=r.idle[ci];
-      g+=`<text x="${f(x+16)}" y="${r.y+(act?23:20)}" font-size="14" font-weight="${act?600:400}" fill="${act?ink:idle.length?'var(--ink)':ink}"${met||act||idle.length?'':' opacity=".6"'}>${esc(r.x.n)}</text>`;
-      [...c,...idle].forEach((s,j)=>g+=`<text class="ln ${s.d}" x="${f(x+16)}" y="${r.y+42+j*18}" font-size="14" fill="${s.d==='idle'?'var(--ink)':ink}"${s.d==='idle'?' font-style="italic"':''}>${esc(s.t)}</text>`)});
+      g+=`<text x="${f(x+16)}" y="${r.y+(act?23:20)}" font-size="14" font-weight="${act?600:400}" fill="${act?ink:idle.length?'var(--ink)':ink}"${met||act||idle.length?'':' opacity=".6"'}>${esc(r.x.n)}${outside(r.x)}</text>`;
+      valued([...c,...idle]).forEach((s,j)=>g+=`<text class="ln ${s.d}" x="${f(x+16)}" y="${r.y+42+j*18}" font-size="14" fill="${s.d==='idle'?'var(--ink)':ink}"${s.d==='idle'?' font-style="italic"':''}>${s.h}</text>`)});
     g+='</g>';
     const lo=rows[u.to],yb=u.to?lo.gate?gateOf(lo):half(lo):lo.y+30;
     const pull=!surf&&!u.rev,was=pts[pts.length-1];
@@ -151,16 +237,16 @@ function draw(){
     if(u.hit)cross(xu,yt);
     for(let i=u.to;i<=Math.min(u.up,n-1);i++){const v=what(k,u,i);if(v)ch.push(i===u.to?[(xd+xu)/2,yb,v]:i===u.up&&!u.esc?[xu,yt+18,v]:[xu,half(rows[i]),v])}
     if(u.rev)ch.push([xu,yb-18,FAIL]);
-    if(u.stays){const v=what(k,u,u.to);if(v)marks.push({x:xd-v[0].length*3.7-36,y:yt,v,at:[xu,yt]})}
+    if(u.stays){const v=what(k,u,u.to);if(v)marks.push({x:xd-brief(v[0]).length*3.7-36,y:yt,v,at:[xu,yt]})}
     marks.forEach(q=>{if(q.heap&&!q.till&&ci>0&&u.up>k.heap-1&&(u.out||{})[k.heap])q.till=[xu,k.heap===u.up?yt+18:half(rows[k.heap])]});
     for(const i in u.in||{}){const r=rows[i];+i===u.to?dot((xd+xu)/2,yb):+i===u.from?dot(xd-34,gateOf(r)):dot(xd,half(r))}
     for(const i in u.out||{}){const r=rows[i];if(+i===u.up&&(u.hit||u.esc))continue;+i===u.to?dot((xd+xu)/2,yb):+i===u.up?dot(xu+17,yt):dot(xu,half(r))}
   });
-  const ends=X0+m*CW+16;ch.push([ends+k.end.length*4+11,SURF,[k.end,k.bad?'bad':'end']]);pts.push([ends+k.end.length*4+11,SURF]);if(red)red.push([ends+10,SURF]);
-  const pill=(x,s,c,r=15)=>`<rect x="${f(x)}" y="${SURF-15}" width="${s.length*8+22}" height="30" rx="${r}" fill="${c}" stroke="${c}" stroke-width="2.5"/><text x="${f(x+s.length*4+11)}" y="${SURF+5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--bg)">${esc(s)}</text>`;
+  const ends=X0+m*CW+16;ch.push([ends+brief(k.end).length*4+11,SURF,[k.end,k.bad?'bad':'end']]);pts.push([ends+brief(k.end).length*4+11,SURF]);if(red)red.push([ends+10,SURF]);
+  const pill=(x,full,c,r=15)=>{const s=brief(full);return`<g><title>${esc(full)}</title><rect x="${f(x)}" y="${SURF-15}" width="${s.length*8+22}" height="30" rx="${r}" fill="${c}" stroke="${c}" stroke-width="2.5"/><text x="${f(x+s.length*4+11)}" y="${SURF+5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--bg)">${esc(s)}</text></g>`};
   pills=pill(X0+16,'Yield','var(--ink)',2)+pill(ends,k.end,k.bad?'var(--bad)':'var(--ink)');
   const d=rounded(pts,16);
-  $('sea').innerHTML=`<svg width="${f(W0)}" height="${H}" viewBox="0 0 ${f(W0)} ${H}" role="img" aria-label="${esc(k.t)}: ${S.map(x=>x.n).join(', ')}. ${runs.map(u=>esc(u.t)).join(', ')}. Result: ${esc(k.end)}."><g>${g}</g>${t}<g${leash?' mask="url(#leash)"':''}><path class="line" d="${d}"/><path class="line in" id="line" d="${d}"/></g>${red?`<path class="line bad" d="${rounded(red,16)}"/>`:''}${stops.join('')}${hit}${pills}<g id="left"></g>${TOK}</svg>`;Tok.v=null;
+  $('sea').innerHTML=`<svg width="${f(W0)}" height="${H}" viewBox="0 0 ${f(W0)} ${H}" role="img" aria-label="${esc(k.t)}: ${S.map(x=>x.n).join(', ')}. ${runs.map(u=>esc(u.t)).join(', ')}. Result: ${esc(k.end)}."><g>${g}</g>${t}<g${leash?' mask="url(#leash)"':''}><path class="line" d="${d}"/><path class="line in" id="line" d="${d}"/></g>${red?`<path class="line bad" d="${rounded(red,16)}"/>`:''}${stops.join('')}${hit}${pills}<g id="left"></g>${TOK}</svg>`;Tok.v=null;boxes();
   if(leash)$('sea').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><mask id="leash" maskUnits="userSpaceOnUse" x="0" y="0" width="${f(W0)}" height="${H}"><rect width="${f(W0)}" height="${H}" fill="#fff"/><path class="leash" d="${leash}"/></mask></defs>`);
   total=$('line').getTotalLength();
   $('left').innerHTML=marks.map(q=>{const a=changes([[...q.at,0]])[0][0],b=q.till?changes([[...q.till,0]])[0][0]:'';
@@ -169,7 +255,7 @@ function draw(){
   vals=changes(ch);rest();
 }
 // a value drawn as the pill it travels as
-function tag(v,x,y,cls,mark=''){const[t,,c]=v,w=t.length*7.4+22+(mark?16:0);return`<g class="${cls}" transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="-12" width="${f(w)}" height="24" rx="12" fill="${sat(c)}" stroke="var(--ink)" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on(c)}">${esc(t)}${mark}</text></g>`}
+function tag(v,x,y,cls,mark=''){const[full,,c]=v,t=brief(full),w=t.length*7.4+22+(mark?16:0);return`<g class="${cls}" transform="translate(${f(x)} ${f(y)})"><title>${esc(full)}</title><rect x="${f(-w/2)}" y="-12" width="${f(w)}" height="24" rx="12" fill="${sat(c)}" stroke="var(--ink)" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on(c)}">${esc(t)}${mark}</text></g>`}
 // what the run before column ci carried at its end
 function vals0(k,ci){let v=null;const u=k.runs[ci-1];if(!u)return v;for(let i=u.to;i<=Math.min(u.up,k.s.length-1);i++){const x=what(k,u,i);if(x)v=x}return v&&v[1]==='thing'?v:null}
 // where along the line each change happens, one after another
@@ -180,7 +266,7 @@ function rest(){len=total;shown(total);$('sea').querySelectorAll('.col').forEach
 function light(i){$('sea').querySelectorAll('.band').forEach(e=>e.classList.toggle('on',+e.dataset.b===i))}
 function place(l,follow,live){
   len=l;$('at').value=Math.round(l/total*1000);shown(l);
-  const p=$('line').getPointAtLength(l),hit=become((vals.filter(q=>q[0]<=l+.5).pop()||[])[1],!live);set('tok',{transform:`translate(${f(p.x)} ${f(p.y)})`});$('tok').style.visibility='visible';if(hit)held=performance.now()+750;
+  const p=$('line').getPointAtLength(l),hit=become((vals.filter(q=>q[0]<=l+.5).pop()||[])[1],!live);set('tok',{transform:`translate(${f(p.x)} ${f(p.y)})`});seat(p.x,p.y);$('tok').style.visibility='visible';if(hit)held=performance.now()+750;
   light(bands.findIndex(b=>b.act&&p.x>=b.x&&p.x<b.x+CW&&p.y>=b.y&&p.y<b.y+b.h));
   const now=Math.max(0,Math.min(cols-1,Math.floor((p.x-X0)/CW))),xd=X0+now*CW+CW-84,xu=xd+50;$('sea').classList.toggle('runs',true);
   // the lines of the way the run goes in stand out in its column, the lines of the other way step back
@@ -196,12 +282,20 @@ function play(){
   requestAnimationFrame(step);
 }
 const mini=k=>{const n=k.s.length,q=v=>2+(n-v)/n*30;let x=0,s='M0 2';const w=100/k.runs.length;k.runs.forEach(u=>{s+=`H${f(x+w*.4)}V${f(q(u.to))}H${f(x+w*.65)}V${f(q(u.esc?n:u.up))}`;x+=w});return s+'H100'};
-$('cases').innerHTML=Object.keys(CASES).map(k=>`<button type="button" class="case" data-k="${k}" aria-pressed="false"><span>${esc(CASES[k].t)}</span><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path d="${mini(CASES[k])}"/></svg></button>`).join('');
+// the runs grouped by what comes out of them, in the order the use case names what it can yield; a list it yields
+// gathers the runs that end in a count of what it holds
+const grouped=(yields,brief)=>{const plain=yields.filter(y=>!/[\[<]/.test(y)),many=yields.find(y=>/[\[<]/.test(y)),g=new Map(yields.map(y=>[y,[]]));
+  Object.keys(CASES).forEach(k=>{const b=brief(CASES[k].end),o=yields.includes(b)||plain.includes(b)||!many?b:many;if(!g.has(o))g.set(o,[]);g.get(o).push(k)});
+  return[...g].filter(([,ks])=>ks.length)};
+const groups=(yields,brief,button)=>grouped(yields,brief).map(([o,ks])=>`<div class="grp"><span class="glab">${esc(o)}</span><div class="gruns">${ks.map(button).join('')}</div></div>`).join('');
+$('cases').innerHTML=groups(Object.values(CASES)[0].yields||[],brief,k=>`<button type="button" class="case" data-k="${k}" aria-pressed="false"><span>${esc(CASES[k].t)}</span><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><path d="${mini(CASES[k])}"/></svg></button>`);
 $('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;stop();state.k=b.dataset.k;$('doc').hidden=true;draw();$('sea').scrollLeft=0});
 // what a ring says of itself: the head of its constructor and its doc comment
-function docOf(x,back){const d=back?x.bdoc:x.doc,box=$('doc');box.hidden=!d;if(!d)return;box.querySelector('code').textContent=d.sig;box.querySelector('p').textContent=d.txt}
+function docOf(x,back){const d=back?x.bdoc:x.doc,box=$('doc');box.hidden=!d;if(!d)return;box.querySelector('code').innerHTML=cs(d.sig);box.querySelector('p').textContent=d.txt}
 $('sea').addEventListener('click',e=>{const b=e.target.closest('.band');if(!b)return;docOf(CASES[state.k].s[+b.dataset.i],b.dataset.r==='1');light(+b.dataset.b)});
 $('go').addEventListener('click',()=>{$('go').textContent==='Pause'?stop():play()});
+// back to where Yield goes in, the run standing still there
+$('back').addEventListener('click',()=>{stop();held=0;$('sea').scrollLeft=0;place(0,1);$('at').value=0});
 $('at').addEventListener('input',()=>{const v=+$('at').value;stop();place(v/1000*total,1);$('at').value=v});
 draw();
 const ro=new ResizeObserver(()=>{if($('sea').clientWidth!==wide)draw()});ro.observe($('sea'));

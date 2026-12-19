@@ -1,3 +1,4 @@
+using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
 using SocialNetwork.Tests.StandIn;
@@ -14,10 +15,21 @@ public sealed class PostCreationTests
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
         var author = Guid.NewGuid();
-        await new PostCreation(new(author, "Hello"), memory.Branches().Branch(), () => Noon.On(2)).Yield();
+        using var picture = new Pictured("Posts the text of the member at this moment");
+        await new PostCreation(
+            new(author, "Hello"),
+            memory.Branches()
+                .Branch(),
+            () => Noon.On(2)
+        )
+            .Yield();
         Assert.Equal(
-            [(author, "Hello", Noon.On(2))],
-            await memory.All<Post>().Select(post => (post.AuthorId, post.Text, post.PostedAt)).ToListAsync()
+            [
+                (author, "Hello", Noon.On(2))
+            ],
+            await memory.All<Post>()
+                .Select(post => (post.AuthorId, post.Text, post.PostedAt))
+                .ToListAsync()
         );
     }
 
@@ -26,28 +38,79 @@ public sealed class PostCreationTests
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Hello");
-        await new PostCreation(wish, memory.Branches().Branch(), () => Noon.On(2)).Yield();
-        await new PostCreation(wish, memory.Branches().Branch(), () => Noon.On(2)).Yield();
-        Assert.Equal(2, await memory.All<Post>().CountAsync());
+        await new PostCreation(
+            wish,
+            memory.Branches()
+                .Branch(),
+            () => Noon.On(2)
+        )
+            .Yield();
+        using var picture = new Pictured("Posts one text twice when the member wishes it twice");
+        await new PostCreation(
+            wish,
+            memory.Branches()
+                .Branch(),
+            () => Noon.On(2)
+        )
+            .Yield();
+        Assert.Equal(
+            2,
+            await memory.All<Post>()
+                .CountAsync()
+        );
     }
 
     [Fact]
     public async Task IsUnacceptableWhenTheTextIsBlank()
-        => Assert.True(
-            (await new PostCreation(new(Guid.NewGuid(), " "), new StandInMemory(SocialNetworkIds.Of).Branches().Branch(), () => Noon.On(2)).Yield()).IsT1
+    {
+        using var picture = new Pictured("Is unacceptable when the text is blank");
+        Assert.True(
+            (await new PostCreation(
+                new(Guid.NewGuid(), " "),
+                new StandInMemory(SocialNetworkIds.Of)
+                    .Branches()
+                    .Branch(),
+                () => Noon.On(2)
+            )
+                .Yield()
+            ).IsT1
         );
+    }
 
     [Fact]
     public async Task LeavesNoPostWhenTheTextIsBlank()
     {
         var memory = new StandInMemory(SocialNetworkIds.Of);
-        await new PostCreation(new(Guid.NewGuid(), " "), memory.Branches().Branch(), () => Noon.On(2)).Yield();
-        Assert.Empty(await memory.All<Post>().ToListAsync());
+        using var picture = new Pictured("Leaves no post when the text is blank");
+        await new PostCreation(
+            new(Guid.NewGuid(), " "),
+            memory.Branches()
+                .Branch(),
+            () => Noon.On(2)
+        )
+            .Yield();
+        Assert.Empty(
+            await memory.All<Post>()
+                .ToListAsync()
+        );
     }
 
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
-        => Assert.True(
-            (await new PostCreation(new(Guid.NewGuid(), "Hello"), new StaleBranches(new StandInMemory(SocialNetworkIds.Of).Branches()).Branch(), () => Noon.On(2)).Yield()).IsT2
+    {
+        using var picture = new Pictured("Is stale where the commit is stale");
+        Assert.True(
+            (await new PostCreation(
+                new(Guid.NewGuid(), "Hello"),
+                new StaleBranches(
+                    new StandInMemory(SocialNetworkIds.Of)
+                        .Branches()
+                )
+                    .Branch(),
+                () => Noon.On(2)
+            )
+                .Yield()
+            ).IsT2
         );
+    }
 }

@@ -18,10 +18,16 @@ public sealed class Unchanged<T>(Func<T, Task> act) : ICraft<T, T>
     }
 
     public ICraft<T, T> Trigger(ITrigger trigger) =>
-        new CraftLink<T, T, T>(this, new Unchanged<T>(trigger));
+        new CraftLink<T, T, T>(
+            this,
+            new Unchanged<T>(trigger)
+        );
 
     public ICraft<T, T> Effect(IEffect<T> effect) =>
-        new CraftLink<T, T, T>(this, new Unchanged<T>(effect));
+        new CraftLink<T, T, T>(
+            this,
+            new Unchanged<T>(effect)
+        );
 
     public ICraft<T, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new CraftLink<T, T, TNext>(this, craft);

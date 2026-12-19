@@ -142,7 +142,7 @@ case asks the wish or the memory it was built with:
 await new WishedPost(wish, now)
     .VerifiedAgainst(new UnknownTimeline(branch, timelineId), new UnpostableContent(wish))
     .Effect(new InBranch<Post>(branch))
-    .Craft(new CommittedChanges<Post, NoSuchTimeline, Unacceptable>(branch))
+    .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     .Settled()
     .Yield();
 
@@ -151,6 +151,39 @@ public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
         async () => new Missing<Timeline>().Holds(await branch.Entity<Timeline>(timelineId)),
         new NoSuchTimeline(timelineId));
 ```
+
+A craft case may take its time as well, so it can ask the memory about the value it sees. The wish
+then travels the chain as its seed, and the refusals need nothing of it handed in:
+
+```csharp
+await new AsSeed<FollowCreation.Wish>(wish)
+    .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
+    .Craft(new WishedFollow())
+    .Effect(new InBranch<Follow>(socialGraph))
+    .CraftOrElse(new Committed<Follow>(socialGraph), new AlreadyFollowed(wish.FollowedId))
+    .Yield(
+        follow => Results.Created($"/follows/{follow.FollowId}", follow),
+        missing => Results.NotFound(missing),
+        refused => Results.BadRequest(refused.Reason),
+        alreadyFollowed => Results.Conflict(alreadyFollowed)
+    );
+
+public sealed class UnknownMember(IBranch branch)
+    : CaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
+        async wish => new Missing<Member>().Holds(await branch.Entity<Member>(wish.FollowedId)),
+        wish => new NoSuchMember(wish.FollowedId));
+```
+
+Where the outcome is a `OneOf`, `.Answered(…)` takes one answer for each of its cases: it settles the
+section and answers the outcome by the function that matches it, as a step of the chain, so the
+chain is a seed of the answer. `.Yield(…)` with the same answers is that and the yield at once, so
+the edge — a route, a consumer — turns every outcome into its own reply in one call. A seed of a
+`OneOf` takes both the same way.
+
+A step of the section that can fail on its own — a commit that another run beat — makes its value or
+its failure. `.CraftOrElse(craft, answer)` passes the value on and answers the failure by the given
+answer, in its case of the outcome; the outcome's other cases come from the section and are not
+named again.
 
 It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
 section whose steps never reach the outcome is no seed, so it does not compile. Underneath is
@@ -214,16 +247,15 @@ await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield
 
 `eluvion-pictures` draws every use case of an app twice: as a disc, the seed in the middle and a ring for every step, and as a depth table that shows how deep a `Yield` dives and what every step does on the way back up. The rings come from the chain in the use case's class, the words from the doc comments of its steps, and the runs from the app's own tests.
 
-A use case is a class that hands its chain to `SeedEnvelope`. A test that wraps it in `Pictured` names one run the pictures show; a test without `Pictured` adds nothing to them.
+A use case is a class that hands its chain to `SeedEnvelope`. A test that runs it under a `Pictured` names one run the pictures show; a test without one adds nothing to them. `Pictured` watches the code from its making until it is disposed, so the test itself stays as it was: the run is the first use case that ends in that stretch.
 
 ```csharp
 [Fact]
 public async Task RefusesAPostWithoutTitle()
-    => Assert.NotNull(
-        await Record.ExceptionAsync(
-            () => new Pictured<Post>("Post without a title", new PostCreation(body, users, posts)).Yield()
-        )
-    );
+{
+    using var picture = new Pictured("Post without a title");
+    Assert.NotNull(await Record.ExceptionAsync(() => new PostCreation(body, users, posts).Yield()));
+}
 ```
 
 ```bash

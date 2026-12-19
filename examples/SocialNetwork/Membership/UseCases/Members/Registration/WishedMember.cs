@@ -6,7 +6,8 @@ namespace SocialNetwork.Membership.UseCases.Members.Registration;
 public sealed class WishedMember(MemberRegistration.Wish wish) : SeedEnvelope<Member>(() =>
     Task.FromResult(
         new Member(
-            new MemberIdFromUsername().Of(wish),
+            new MemberIdFromUsername()
+                .Of(wish),
             wish.Username.Trim()
         )
     )

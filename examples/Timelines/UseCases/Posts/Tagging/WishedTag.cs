@@ -7,7 +7,8 @@ namespace Timelines.UseCases.Posts.Tagging;
 public sealed class WishedTag(PostTagging.Wish wish) : SeedEnvelope<Tag>(() =>
     Task.FromResult(
         new Tag(
-            new TagIdFromPostAndLabel().Of(wish),
+            new TagIdFromPostAndLabel()
+                .Of(wish),
             wish.PostId,
             wish.OwnerId,
             wish.Label

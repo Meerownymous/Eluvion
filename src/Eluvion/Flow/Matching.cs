@@ -13,7 +13,10 @@ public sealed class Matching<T>(IFlow<T> origin, IFact<T> fact)
     : FlowEnvelope<T>(ct => Matched(origin, fact, ct))
 {
     /// <summary>A flow spawning the values the given condition holds for.</summary>
-    public Matching(IFlow<T> origin, Func<T, bool> holds) : this(origin, new AsFact<T>(holds))
+    public Matching(IFlow<T> origin, Func<T, bool> holds) : this(
+        origin,
+        new AsFact<T>(holds)
+    )
     { }
 
     private static async IAsyncEnumerable<T> Matched(

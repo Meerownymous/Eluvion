@@ -57,7 +57,8 @@ public sealed class FlaggedBoolInAChain() : FlaggedSyntax(
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static bool Flagged(SyntaxNodeAnalysisContext context) =>
-        Carried(context).Any(value => value?.SpecialType == SpecialType.System_Boolean);
+        Carried(context)
+            .Any(value => value?.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
     /// The values a chain would carry where the node the compiler walked past names one of the

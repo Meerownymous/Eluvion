@@ -10,10 +10,16 @@ public sealed class Triggered<TIn, TOut>(ITrigger trigger, ICraft<TIn, TOut> cra
     }
 
     public ICraft<TIn, TOut> Trigger(ITrigger next) =>
-        new CraftLink<TIn, TOut, TOut>(this, new Unchanged<TOut>(next));
+        new CraftLink<TIn, TOut, TOut>(
+            this,
+            new Unchanged<TOut>(next)
+        );
 
     public ICraft<TIn, TOut> Effect(IEffect<TOut> effect) =>
-        new CraftLink<TIn, TOut, TOut>(this, new Unchanged<TOut>(effect));
+        new CraftLink<TIn, TOut, TOut>(
+            this,
+            new Unchanged<TOut>(effect)
+        );
 
     public ICraft<TIn, TNext> Craft<TNext>(ICraft<TOut, TNext> next) =>
         new CraftLink<TIn, TOut, TNext>(this, next);

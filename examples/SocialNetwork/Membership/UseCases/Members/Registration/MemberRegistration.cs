@@ -10,10 +10,18 @@ namespace SocialNetwork.Membership.UseCases.Members.Registration;
 public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch membership)
     : SeedEnvelope<OneOf<Member, Unacceptable, UsernameTaken>>(
         new WishedMember(wish)
-            .VerifiedAgainst(new BlankUsername(wish), new HeldUsername(membership, wish))
-            .Effect(new InBranch<Member>(membership))
+            .VerifiedAgainst(
+                new BlankUsername(wish),
+                new HeldUsername(membership, wish)
+            )
+            .Effect(
+                new InBranch<Member>(membership)
+            )
             // The branch read the username as free, so a stale commit met another registration of it.
-            .Craft(new CommittedFirst<Member, Unacceptable, UsernameTaken>(membership, new UsernameTaken(wish.Username.Trim())))
+            .CraftOrElse(
+                new Committed<Member>(membership),
+                new UsernameTaken(wish.Username.Trim())
+            )
     )
 {
     /// <summary>A person's wish to join the network under a username.</summary>

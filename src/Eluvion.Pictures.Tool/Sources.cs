@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -16,15 +15,23 @@ public sealed class Sources(Func<IEnumerable<string>> texts)
     { }
 
     /// <summary>Every source, parsed.</summary>
-    public IEnumerable<SyntaxTree> Trees() => texts().Select(text => CSharpSyntaxTree.ParseText(text));
+    public IEnumerable<SyntaxTree> Trees() =>
+        texts()
+            .Select(text => CSharpSyntaxTree.ParseText(text));
 
     private static IEnumerable<string> InFolder(string folder) =>
         Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !path.Split(Path.DirectorySeparatorChar)
+                .Any(part => part is "bin" or "obj")
+            )
             .Select(File.ReadAllText);
 
     private static IEnumerable<string> OfEluvion() =>
-        typeof(Sources).Assembly.GetManifestResourceNames()
+        typeof(Sources).Assembly
+            .GetManifestResourceNames()
             .Where(name => name.StartsWith("eluvion/"))
-            .Select(name => new StreamReader(typeof(Sources).Assembly.GetManifestResourceStream(name)!).ReadToEnd());
+            .Select(name =>
+                new EmbeddedText(name)
+                    .Text()
+            );
 }

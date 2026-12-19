@@ -7,7 +7,9 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 public sealed class FeedByMember(FeedByMember.Wish wish, IRecall recall)
     : SeedEnvelope<IReadOnlyList<Post>>(
         new FollowedIds(recall, wish.MemberId)
-            .Craft(new PostsOfAuthors(recall))
+            .Craft(
+                new PostsOfAuthors(recall)
+            )
     )
 {
     /// <summary>A member's wish to read what the members they follow have posted.</summary>

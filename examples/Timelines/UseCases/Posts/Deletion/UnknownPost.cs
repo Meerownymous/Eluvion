@@ -10,6 +10,10 @@ namespace Timelines.UseCases.Posts.Deletion;
 /// <summary>NoSuchPost, where the branch holds no post under the id; read by id, so the commit protects it.</summary>
 public sealed class UnknownPost(IBranch branch, Guid postId)
     : CaseEnvelope<OneOf<Deleted, NoSuchPost, Stale>>(
-        async () => new Missing<Post>().Holds(await branch.Entity<Post>(postId)),
+        async () =>
+            new Missing<Post>()
+                .Holds(
+                    await branch.Entity<Post>(postId)
+                ),
         new NoSuchPost(postId)
     );

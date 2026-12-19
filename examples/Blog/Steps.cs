@@ -24,7 +24,12 @@ public sealed class Log { public List<string> Lines = new(); }
 
 /// <summary>The given command together with the user that the given id names in the given users.</summary>
 public sealed class WithAuthor(string userId, Store<User> users) : CraftEnvelope<CreatePostCommand, AuthoredCommand>(
-    cmd => new AuthoredCommand(cmd, users.Items.First(u => u.Id == userId)));
+    cmd =>
+        new AuthoredCommand(
+            cmd,
+            users.Items.First(u => u.Id == userId)
+        )
+);
 /// <summary>A post written from an authored command.</summary>
 public sealed class AsPost() : CraftEnvelope<AuthoredCommand, Post>(a => new Post(0, a.Command.Title, a.Author.Id));
 /// <summary>An effect that adds the value it is given to the given repo.</summary>

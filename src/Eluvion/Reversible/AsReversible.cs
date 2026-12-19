@@ -5,7 +5,10 @@ public sealed class AsReversible<TOrigin>(IEffect<ReversalFailure<TOrigin>> fail
     : ReversibleEnvelope<TOrigin, TOrigin>(
         new ReversibleSection<TOrigin, TOrigin>(
             failureEffect,
-            entered => Task.FromResult(new Noted<TOrigin>(entered, new NothingTaken()))
+            entered =>
+                Task.FromResult(
+                    new Noted<TOrigin>(entered, new NothingTaken())
+                )
         )
     )
 { }

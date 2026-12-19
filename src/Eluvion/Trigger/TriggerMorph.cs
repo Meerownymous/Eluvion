@@ -4,5 +4,7 @@ namespace Eluvion.Trigger;
 public sealed class TriggerMorph(ITrigger trigger) : TriggerEnvelope(trigger)
 {
     public static implicit operator TriggerMorph(Action trigger) => 
-        new(new AsTrigger(trigger));
+        new(
+            new AsTrigger(trigger)
+        );
 }

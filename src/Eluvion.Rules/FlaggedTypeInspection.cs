@@ -57,7 +57,8 @@ public sealed class FlaggedTypeInspection() : FlaggedSyntax(
     private static bool OpeningWithAType(SyntaxNodeAnalysisContext context)
     {
         // A pattern with nothing to open with asks about no type - see Null At The Boundary.
-        SyntaxNode? opening = context.Node.ChildNodes().FirstOrDefault();
+        SyntaxNode? opening = context.Node.ChildNodes()
+            .FirstOrDefault();
         if (opening is null)
             return false;
         ISymbol? named = context.SemanticModel.GetSymbolInfo(opening, context.CancellationToken).Symbol;

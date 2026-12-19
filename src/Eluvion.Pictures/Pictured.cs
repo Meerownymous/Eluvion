@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Eluvion.Effect;
@@ -21,22 +20,44 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
 
     /// <summary>A seed yielding what the given use case yields, pictured into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title, ISeed<T> useCase)
-        : this(title, useCase, Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : "")
+        : this(
+            title,
+            useCase,
+            Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : ""
+        )
     { }
 
     private static async Task<T> Drawn(string title, ISeed<T> useCase, string folder)
     {
         var passages = new JsonArray();
-        var picture = new JsonObject { ["title"] = title, ["useCase"] = useCase.GetType().FullName, ["passages"] = passages };
+        var picture = new JsonObject
+        {
+            ["title"] = title,
+            ["useCase"] = new ClassName(useCase)
+                .Text(),
+            ["passages"] = passages
+        };
         try
         {
-            var value = await new Watched<T>(useCase, new AsEffect<Passage>(passage => passages.Add(Noted(passage)))).Yield();
-            picture["result"] = Label(value);
+            var value = await new Watched<T>(
+                useCase,
+                new AsEffect<Passage>(passage =>
+                    passages.Add(
+                        new NotedPassage(passage)
+                            .Json()
+                    )
+                )
+            )
+                .Yield();
+            picture["result"] = new ValueLabel()
+                .Written(value)
+                .First();
             return value;
         }
         catch (Exception cause)
         {
-            picture["escaped"] = cause.GetType().Name;
+            picture["escaped"] = new ClassName(cause)
+                .Short();
             throw;
         }
         finally
@@ -48,31 +69,67 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
             );
         }
     }
+}
 
-    private static JsonObject Noted(Passage passage) => new()
-    {
-        ["step"] = passage.Step.GetType().Name.Split('`')[0],
-        ["deed"] = passage.Deed.ToString(),
-        ["value"] = passage.Value is Exception thrown ? $"{thrown.GetType().Name}: {thrown.Message}" : Label(passage.Value)
-    };
+/// <summary>
+/// A picture of the run made while it stands, from its making until it is disposed, written under the given title as
+/// one JSON file into the given folder as it is disposed: the title and what the steps of the run did. With an empty
+/// folder it watches nothing and writes nothing.
+/// </summary>
+/// <example>
+/// <code>
+/// using (new Pictured("Keeps the moment of posting"))
+///     post = await new TimelinePosting(wish, branch, now).Yield();
+/// </code>
+/// </example>
+public sealed class Pictured : IDisposable
+{
+    private readonly string title;
+    private readonly string folder;
+    private readonly JsonArray passages = [];
+    private readonly IDisposable watching;
 
-    // a collection is shown by how many it holds and of what, everything else by its text
-    private static string Label(object? value) => value switch
-    {
-        null => "",
-        string text => text,
-        IEnumerable items => Counted(items, value.GetType()),
-        _ => $"{value}"
-    };
+    /// <summary>A picture of the run made while it stands, written into the folder that ELUVION_PICTURES names.</summary>
+    public Pictured(string title)
+        : this(
+            title,
+            Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : ""
+        )
+    { }
 
-    private static string Counted(IEnumerable items, Type collection)
+    /// <summary>A picture of the run made while it stands, written into the given folder.</summary>
+    public Pictured(string title, string folder)
     {
-        var count = items.Cast<object>().Count();
-        var item = collection.GetInterfaces()
-            .Append(collection)
-            .Where(face => face.IsGenericType && face.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-            .Select(face => face.GetGenericArguments()[0].Name)
-            .FirstOrDefault("value");
-        return count == 1 ? $"1 {item}" : $"{count} {item}s";
+        this.title = title;
+        this.folder = folder;
+        watching = folder.Length == 0
+            ? new Unwatched()
+            : Watching.Over(
+                new AsEffect<Passage>(passage =>
+                    passages.Add(
+                        new NotedPassage(passage)
+                            .Json()
+                    )
+                )
+            );
+    }
+
+    public void Dispose()
+    {
+        watching.Dispose();
+        if (folder.Length == 0) return;
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(
+            Path.Combine(folder, $"{Guid.NewGuid()}.json"),
+            new JsonObject { ["title"] = title, ["passages"] = passages.DeepClone() }
+                .ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+        );
+    }
+
+    // where no folder takes the picture, nothing is watched
+    private sealed class Unwatched : IDisposable
+    {
+        public void Dispose()
+        { }
     }
 }

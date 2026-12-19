@@ -155,9 +155,12 @@ on a seed or a craft — which asks its cases of the value in their order and ta
 `AsCase` or a class wearing `CaseEnvelope`, named after the situation it answers. Where the
 cases are refusals ahead of the rest of the chain, the chain says so: `.VerifiedAgainst(refusals…)`
 wherever it stands, the steps flat after it, and `.Settled()` to finish — which a seed envelope
-does itself where the section is handed to it. A refusal there is a
-craft case, which sees the value, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
-wearing its `CaseEnvelope` — which asks the wish or the memory it was built with.
+does itself where the section is handed to it, and `.Answered(…)` with one answer for each case of
+a `OneOf` outcome does on its way. A refusal there is a
+craft case, which sees the value and may take its time to ask the memory about it, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
+wearing its `CaseEnvelope` — which asks the wish or the memory it was built with. A step after
+the refusals that can fail on its own, such as a commit another run beat, makes its value or its
+failure, and `.CraftOrElse(craft, answer)` answers that failure in its case of the outcome.
 
 The condition travels as a condition, not as the answer it had while the chain was
 written: a branch asks it at every yield, as `SeedSwitch` asks its cases, so a chain
@@ -186,13 +189,29 @@ JSON deserialisation goes through it, because the serialiser returns null for th
 JSON literal `null`. Anything else that takes a value from outside routes through
 this class rather than looking for null itself.
 
-`src/Eluvion.Rules` stands at a boundary of its own, the only other place in `src`
-that compares against null. A rule asks the compiler for the type or the symbol
+`src/Eluvion.Rules` stands at a boundary of its own, the first of two other places in `src`
+that compare against null. A rule asks the compiler for the type or the symbol
 behind a piece of syntax, and the compiler answers with nothing where there is nothing
 to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
 is an answer there rather than a failure: the rule has no violation to report and
 stays silent. `Arrived<T>` would throw instead, and throwing is the one thing an
 analyzer must not do.
+
+The pictures are the second. `src/Eluvion.Pictures` writes whatever a use case yields, null
+included, into a folder an environment variable may leave unnamed; its tool reads syntax as the
+rules do, and the JSON of the pictures, where a ring may have no doc and no reversal. Where an
+absence can be a count, they read it as one: the parameter list a class declares is none or one,
+selected with `OfType` rather than looked for. Where it is an answer, `is null` or `is { }` takes
+it, and `??` and `!` stay out there as everywhere. What the tool needs from outside — a resource
+it carries, a process it starts, a picture it reads — comes through `Arrived<T>`, and its absence
+stops the tool.
+
+One line in the pictures asks an object for its type, and `ELV16` is switched off around it alone.
+A step, a use case and an exception reach a picture as an object: a step hands itself on as
+`this`, so the class behind it is known only to the object. `ClassName` calls `GetType()` for the
+name of that class, writes the name down and decides nothing by it. A step that names itself
+through an interface of its own would break `ELV7`, and its text is no name: a step may write
+itself as anything.
 
 ---
 
@@ -315,7 +334,7 @@ A chain of objects representing facts.
 
 ## Design Rules
 
-There are three kinds of rule here, and which kind a rule is decides where it
+There are four kinds of rule here, and which kind a rule is decides where it
 reaches. Reading a composition rule as a language ban is the most common way to
 get this library wrong.
 
@@ -366,11 +385,56 @@ postponing to run time what the design should have settled.
 - **ELV17** No `??`
 - **ELV18** No `!`
 
+### Layout
+
+How code stands on the page. These hold everywhere as well, and they are about
+reading: a line holds one step, and a construct that spans lines begins each of its
+parts on a line of its own, at a depth fixed by the line it opened on. They are the
+layout rules of [Apia](https://github.com/Meerownymous/Apia).
+
+- **ELV24** A line holds one step, whatever its length:
+  - A call behind the first of its chain begins a line.
+  - Where a call holds a call that takes arguments, each of its arguments begins a line.
+  - A body of more than one step begins on the line under its `=>`, and the source of a
+    `foreach` under its `in`.
+  - A call without arguments, a target-typed `new(…)` and a lambda holding one call count
+    as values.
+- **ELV20** A closing parenthesis stands level with the line that opened its pair. Where a
+  pair spans lines, the `)` begins a line of its own, behind at most the other closing signs
+  of the same level, and what lies between stands one level deeper.
+- **ELV21** A broken chain keeps one step on its first line, a name with its first call or a
+  construction by itself. Every further call has a line of its own, one level under that line.
+- **ELV22** A broken conditional keeps its condition on the first line, and `?` and `:` each
+  begin a line one level deeper; two levels where the condition is a broken chain.
+- **ELV23** A broken expression body ends its signature line with `=>`, or with `=> await`
+  where the body awaits, and the expression begins the next line.
+
+```csharp
+public async Task<TOut> Yield(TIn ipt) => await
+    second.Yield(
+        await first.Yield(ipt)
+    );
+```
+
+```csharp
+new WishedTag(wish)
+    .VerifiedAgainst(
+        new UnknownPost(branch, wish.PostId),
+        new UnlabelledTag(wish)
+    )
+    .Effect(
+        new InBranch<Tag>(branch)
+    )
+    .Craft(
+        new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
+    )
+```
+
 ### Enforced By The Build
 
 Some of these rules are an analyzer rather than prose, so breaking one stops the build and
 cannot be read past. `src/Eluvion.Rules` holds them, `.editorconfig` raises each id to
-`error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
+`error`, the layout rules ELV21 to ELV24 excepted, which warn, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
 behind it is found here.
 
 The same rules are published as **`Eluvion.Rules`**, for the projects that write use cases —
@@ -378,7 +442,8 @@ that is where the hurdle is wanted, and an agent routes around prose wherever it
 Installing `Eluvion` carries none of them: opting in is a sentence of its own, and raising an
 id to `error` is another. See [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md).
 
-Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
+Enforced here, over `src/Eluvion`, `src/Eluvion.Pictures`, `src/Eluvion.Pictures.Tool`, the
+examples, and the tests of each:
 
 - **ELV1** — `bool` as a type argument of one of the library's own interfaces: `ISeed<bool>`,
   `ICraft<T, bool>`, a step whose envelope names `bool` as the value it yields, and a step built
@@ -397,6 +462,11 @@ Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
   false alarm on correct code teaches the suppression reflex, which nothing takes away again, so
   what is flagged is the one shape with no defence: the chain assembled inside the branch itself.
   The library builds no chains, so this rule only ever speaks in the code that writes use cases.
+- **ELV14** — a smart that runs something while the chain is written: inside an extension
+  method on one of the library's interfaces, or one answering with one, a call that yields, acts,
+  fires or asks what it is called on — `Yield`, `Act`, `Fire`, `Holds`, and `Value` on a scalar —
+  and every `await`. What a lambda, an anonymous method or a local function in the smart does
+  runs with the chain and is not touched, and neither is a method that is no smart.
 - **ELV15** — a reference cast, an unboxing and an `as`: each writes a type down and leaves the
   run to agree with it. A conversion of the value is not one, so `(int)someLong` stays, and
   neither is a cast of an expression that has no type of its own, so `(Func<int>)(() => 42)`
@@ -408,13 +478,27 @@ Enforced here, over `src/Eluvion` and `tests/Eluvion.Tests`:
 - **ELV17** — `??` and `??=`
 - **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
   prose: an inequality and a logical not are not touched.
+- **ELV20** — a `)` closing a pair that spans lines, unless it begins its line, behind at most
+  other closing signs, at the indentation of the line holding its `(`. It fails the build.
+- **ELV21** — in a chain that breaks at a `.`, a call behind the first that shares its line,
+  and a `.` beginning a line at another depth than one level under the line the chain starts on.
+- **ELV22** — a `?` or `:` of a conditional spanning lines that does not begin a line one level
+  under the line the conditional starts on, two levels where its condition holds a broken chain.
+- **ELV23** — an expression body whose `=>` begins a line, whose `await` stands below its `=>`,
+  or whose broken chain or conditional begins behind the `=>`.
+- **ELV24** — a step that shares its line with another one: a call behind the first of its
+  chain, an argument beside one that holds a call with arguments, and a body of more than one
+  step beside its `=>` or its `in`. An interpolated string and an attribute are read as one piece.
+
+`.editorconfig` raises ELV20 to `error` and keeps ELV21 to ELV24 at `warning`, the severities
+Apia gives the same rules.
 
 That the analyzer ran at all is checked too, because the way it stops working is silent:
 a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis, reports
 nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
 purpose and is expected not to compile, so a green build there is the alarm:
 
-    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV15, ELV16, ELV17 and ELV18
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV15 to ELV18 and ELV20, and warn ELV21 to ELV24
 
 It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
 or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
@@ -582,6 +666,13 @@ Incorrect:
 That one reads the value while the chain is being written, not when it is
 yielded. The correct one hands the scalar on and lets AsSeed ask for the value
 at yield time.
+
+One smart is excepted, and `ELV14` is switched off around it alone: `.Yield(…)`
+with one answer for each case of a `OneOf` outcome. It is `.Answered(…).Yield()`
+said at once, for the edge that turns an outcome into its reply — a route, a
+consumer — where the chain is written and run in one statement anyway. The answer
+itself is a step, `Answered`, so a chain that is handed on rather than run says
+`.Answered(…)` and leaves the yield to whoever holds it.
 
 ---
 

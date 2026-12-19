@@ -10,6 +10,13 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 /// <summary>AlreadyLiked, where the branch holds the member's like of the post; read by id, so the commit protects it.</summary>
 public sealed class LikedBefore(IBranch branch, PostLiking.Wish wish)
     : CaseEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
-        async () => !new Missing<Like>().Holds(await branch.Entity<Like>(new LikeIdFromMemberAndPost().Of(wish))),
+        async () =>
+            !new Missing<Like>()
+                .Holds(
+                    await branch.Entity<Like>(
+                        new LikeIdFromMemberAndPost()
+                            .Of(wish)
+                    )
+                ),
         new AlreadyLiked(wish.PostId)
     );

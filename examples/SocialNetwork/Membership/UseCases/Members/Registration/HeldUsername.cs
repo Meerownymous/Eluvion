@@ -10,6 +10,13 @@ namespace SocialNetwork.Membership.UseCases.Members.Registration;
 /// <summary>UsernameTaken, where the branch holds a member under the username; read by id, so the commit protects it.</summary>
 public sealed class HeldUsername(IBranch branch, MemberRegistration.Wish wish)
     : CaseEnvelope<OneOf<Member, Unacceptable, UsernameTaken>>(
-        async () => !new Missing<Member>().Holds(await branch.Entity<Member>(new MemberIdFromUsername().Of(wish))),
+        async () =>
+            !new Missing<Member>()
+                .Holds(
+                    await branch.Entity<Member>(
+                        new MemberIdFromUsername()
+                            .Of(wish)
+                    )
+                ),
         new UsernameTaken(wish.Username.Trim())
     );

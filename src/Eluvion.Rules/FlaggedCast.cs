@@ -46,7 +46,10 @@ public sealed class FlaggedCast() : FlaggedSyntax(
     private static bool DecidingAType(SyntaxNodeAnalysisContext context)
     {
         // A cast's child nodes are the type it names and the expression it converts, in that order.
-        SyntaxNode converted = Unparenthesized(context.Node.ChildNodes().Last());
+        SyntaxNode converted = Unparenthesized(
+            context.Node.ChildNodes()
+                .Last()
+        );
         ITypeSymbol? from = context.SemanticModel.GetTypeInfo(converted, context.CancellationToken).Type;
         ITypeSymbol? to = context.SemanticModel.GetTypeInfo(context.Node, context.CancellationToken).Type;
         // A lambda and a method group have no type of their own, and a type the model cannot
@@ -60,6 +63,9 @@ public sealed class FlaggedCast() : FlaggedSyntax(
     /// <summary>The given expression with the parentheses a cast is usually written with taken off.</summary>
     private static SyntaxNode Unparenthesized(SyntaxNode given) =>
         given.IsKind(SyntaxKind.ParenthesizedExpression)
-            ? Unparenthesized(given.ChildNodes().First())
+            ? Unparenthesized(
+                given.ChildNodes()
+                    .First()
+            )
             : given;
 }

@@ -18,7 +18,8 @@ public sealed class EffectBranchTests
             () => true,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
-        ).Act(1);
+        )
+            .Act(1);
         Assert.Equal(["true"], acted);
     }
 
@@ -30,7 +31,8 @@ public sealed class EffectBranchTests
             () => false,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
-        ).Act(1);
+        )
+            .Act(1);
         Assert.Equal(["false"], acted);
     }
 
@@ -41,16 +43,26 @@ public sealed class EffectBranchTests
         await new EffectBranch<int>(
             () => false,
             new InOrder<int>(acted, "true"),
-            new AsEffect<int>(new AsTrigger(() => acted.Add("false")))
-        ).Act(1);
+            new AsEffect<int>(
+                new AsTrigger(() => acted.Add("false"))
+            )
+        )
+            .Act(1);
         Assert.Equal(["false"], acted);
     }
 
     [Fact]
-    public async Task LetsTheValueTravelOnUnchanged()
-        => Assert.Equal(42, await new AsSeed<int>(42)
-            .Branch(() => true, new AsEffect<int>(_ => { }), new AsEffect<int>(_ => { }))
-            .Yield());
+    public async Task LetsTheValueTravelOnUnchanged() =>
+        Assert.Equal(
+            42,
+            await new AsSeed<int>(42)
+                .Branch(
+                    () => true,
+                    new AsEffect<int>(_ => { }),
+                    new AsEffect<int>(_ => { })
+                )
+                .Yield()
+        );
 
     [Fact]
     public async Task AsksTheConditionOncePerYield()
@@ -71,11 +83,12 @@ public sealed class EffectBranchTests
     {
         var acted = new List<string>();
         var deletable = true;
-        var chain = new AsSeed<int>(1).Branch(
-            () => deletable,
-            new InOrder<int>(acted, "true"),
-            new InOrder<int>(acted, "false")
-        );
+        var chain = new AsSeed<int>(1)
+            .Branch(
+                () => deletable,
+                new InOrder<int>(acted, "true"),
+                new InOrder<int>(acted, "false")
+            );
         await chain.Yield();
         deletable = false;
         await chain.Yield();
@@ -86,11 +99,12 @@ public sealed class EffectBranchTests
     public void AsksNothingWhileTheChainIsBuilt()
     {
         var asked = 0;
-        new AsSeed<int>(1).Branch(
-            () => { asked++; return true; },
-            new AsEffect<int>(_ => { }),
-            new AsEffect<int>(_ => { })
-        );
+        new AsSeed<int>(1)
+            .Branch(
+                () => { asked++; return true; },
+                new AsEffect<int>(_ => { }),
+                new AsEffect<int>(_ => { })
+            );
         Assert.Equal(0, asked);
     }
 

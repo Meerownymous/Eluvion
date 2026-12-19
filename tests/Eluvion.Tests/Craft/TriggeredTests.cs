@@ -14,7 +14,8 @@ public sealed class TriggeredTests
             await new Triggered<int, string>(
                 new AsTrigger(() => called = true),
                 new AsCraft<int, string>(x => x.ToString())
-            ).Yield(42);
+            )
+                .Yield(42);
         Assert.Equal((true, "42"), (called, result));
     }
 
@@ -29,16 +30,22 @@ public sealed class TriggeredTests
                 order.Add("craft");
                 return x;
             })
-        ).Yield(42);
+        )
+            .Yield(42);
         Assert.Equal(new[] { "trigger", "craft" }, order);
     }
 
     [Fact]
-    public async Task Craft_TransformsFurther()
-        => Assert.Equal(44, await new Triggered<int, int>(
+    public async Task Craft_TransformsFurther() =>
+        Assert.Equal(
+            44,
+            await new Triggered<int, int>(
                 new AsTrigger(() => { }),
                 new AsCraft<int, int>(x => x + 1)
             )
-            .Craft(new AsCraft<int, int>(x => x + 1))
-            .Yield(42));
+                .Craft(
+                    new AsCraft<int, int>(x => x + 1)
+                )
+                .Yield(42)
+        );
 }

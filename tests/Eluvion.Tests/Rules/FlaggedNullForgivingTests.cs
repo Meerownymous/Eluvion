@@ -7,30 +7,33 @@ namespace Eluvion.Tests.Rules;
 public sealed class FlaggedNullForgivingTests
 {
     [Fact]
-    public async Task ReportsElv18ForNullForgiving()
-        => Assert.Equal<string>(
+    public async Task ReportsElv18ForNullForgiving() =>
+        Assert.Equal<string>(
             ["ELV18"],
             await new Diagnosed(
                 new FlaggedNullForgiving(),
                 "class Used { string Text(string? given) => given!; }"
-            ).Yield()
+            )
+                .Yield()
         );
 
     [Fact]
-    public async Task ReportsNothingForAnInequality()
-        => Assert.Empty(
+    public async Task ReportsNothingForAnInequality() =>
+        Assert.Empty(
             await new Diagnosed(
                 new FlaggedNullForgiving(),
                 "class Used { bool Differs(string given, string other) => given != other; }"
-            ).Yield()
+            )
+                .Yield()
         );
 
     [Fact]
-    public async Task ReportsNothingForALogicalNot()
-        => Assert.Empty(
+    public async Task ReportsNothingForALogicalNot() =>
+        Assert.Empty(
             await new Diagnosed(
                 new FlaggedNullForgiving(),
                 "class Used { bool Inverted(bool given) => !given; }"
-            ).Yield()
+            )
+                .Yield()
         );
 }

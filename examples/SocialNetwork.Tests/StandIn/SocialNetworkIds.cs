@@ -1,3 +1,4 @@
+using Apia.StandIn;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -10,13 +11,11 @@ namespace SocialNetwork.Tests.StandIn;
 public static class SocialNetworkIds
 {
     public static Guid Of(object entity) =>
-        entity switch
-        {
-            Post post => post.PostId,
-            Comment comment => comment.CommentId,
-            Like like => like.LikeId,
-            Member member => member.MemberId,
-            Follow follow => follow.FollowId,
-            _ => throw new InvalidOperationException($"No identity for {entity.GetType().Name}.")
-        };
+        new StandInIds()
+            .With<Post>(post => post.PostId)
+            .With<Comment>(comment => comment.CommentId)
+            .With<Like>(like => like.LikeId)
+            .With<Member>(member => member.MemberId)
+            .With<Follow>(follow => follow.FollowId)
+            .Of(entity);
 }
