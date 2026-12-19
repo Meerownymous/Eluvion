@@ -165,7 +165,7 @@ await new AsSeed<FollowCreation.Wish>(wish)
         follow => Results.Created($"/follows/{follow.FollowId}", follow),
         missing => Results.NotFound(missing),
         refused => Results.BadRequest(refused.Reason),
-        followed => Results.Conflict(followed)
+        alreadyFollowed => Results.Conflict(alreadyFollowed)
     );
 
 public sealed class UnknownMember(IBranch branch)
