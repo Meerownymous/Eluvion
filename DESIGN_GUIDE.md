@@ -158,10 +158,10 @@ wherever it stands, the steps flat after it, and `.Settled()` to finish — whic
 does itself where the section is handed to it, and `.Answered(…)` with one answer for each case of
 a `OneOf` outcome does on its way. A refusal there is a
 craft case, which sees the value and may take its time to ask the memory about it, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
-wearing its `CaseEnvelope` — which asks the wish or the memory it was built with. A step after
-the refusals that can turn out otherwise on its own, such as a commit another run beat, makes its
-value or its other case, and `.CraftOrElse(craft, answer)` answers that other case in its case of the
-outcome.
+wearing its `CaseEnvelope` — which asks the wish or the memory it was built with. A step behind
+the refusals may turn out otherwise on its own, such as a write that another run beat. It makes its
+value or its other case, and `.CraftOrElse(craft, answer)` puts the answer for that other case into
+the outcome.
 
 The condition travels as a condition, not as the answer it had while the chain was
 written: a branch asks it at every yield, as `SeedSwitch` asks its cases, so a chain
@@ -176,7 +176,7 @@ how that step learns which way to go.
 ## Null At The Boundary
 
 Every project compiles with nullable reference types on. The projects under `src`, their tests,
-Timelines, SocialNetwork, the tests of both and `Apia.Steps` take nullable warnings as errors, so a
+Timelines, SocialNetwork, the tests of both and `Apia.Steps` take nullable warnings as errors. A
 value that might be null stops their build. It is a warning in `Blog`, `Blog.Tests`, `Apia`,
 `Apia.StandIn` and the canary. The code holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
 [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and
@@ -233,7 +233,7 @@ without any of this. The watch reaches the envelopes through `Watching`, the one
 the library; [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says why.
 An unwatched run finds no watch, and `Watching` asks for one with `is { }`.
 
-The links of a seed, a craft, an effect and a trigger hand no passage to the watch, for an envelope
+The links of a seed, a craft, an effect and a trigger hand no passage to the watch. An envelope
 would note each of them as a step of its own. They implement their interface themselves.
 [STRICT1020](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1020.md) reports
 five of them and is switched off in their files: `CraftLink`, `Effected`, `Triggered`, `Unchanged`
@@ -267,6 +267,9 @@ fact may begin with `Is`, as `IsPayable` does. Every other class carries the nou
 
 A name that ends in -er or -or names an activity, and Eluvion turns it down. Home turns down only
 `Handler`, `Producer`, `Factory`, `Manager`, `Service` and `Helper`.
+
+A class that implements an interface of .NET carries its noun, -er included: the private
+`ChannelObserver` of `Observed` is an `IObserver<T>`.
 
 - WithX → enriched object
 - AsX → transformation
@@ -381,7 +384,7 @@ How a class looks. Inside its own methods the language is the language: an `if`,
 `bool`, a loop are ordinary there, and none of these rules reach into them.
 
 - **ELV6** Naming = result
-- **ELV8** Never name a class after an interface or a namespace
+- **ELV8** Never name a class by an interface or a namespace alone
 - **ELV10** A class with behaviour implements an interface, one of the library's first
 - **ELV13** Nothing changes after it is built
 - **ELV14** Smarts only wrap
@@ -389,14 +392,14 @@ How a class looks. Inside its own methods the language is the language: an `if`,
 
 Eluvion adds these points to them:
 
-- **ELV8** A class takes no interface's name and no namespace's name. A step and a fact name the
-  intent alone and leave out the noun that [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md)
-  asks of every other class:
+- **ELV8** A class never takes the bare name of an interface or of a namespace: `Reversible : IReversible`
+  is turned down. A step and a fact name the intent alone and leave out the noun that
+  [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of
+  every other class:
   - `Effected : ICraft`, an input given to an effect first
   - `Drained : ISeed`, everything a flow spawned
-  - `Reversible : IReversible` is turned down, for it names the interface and its namespace.
 
-  These families keep the noun, for the word of each stands over several interfaces:
+  These families of steps keep the noun, for the word of each stands over several interfaces:
   - Link: `CraftLink`, `SeedLink`
   - Branch: `CraftBranch`, `EffectBranch`
   - Switch: `CraftSwitch`, `SeedSwitch`
@@ -404,6 +407,9 @@ Eluvion adds these points to them:
   - Crafted…: `CraftedSeed`, `CraftedFlow`
   - AsX: `AsCraft`, `AsSeed`
   - XEnvelope: `CraftEnvelope`, `FactEnvelope`
+
+  Every other class carries a word of its own and the noun of its interface: `ArrivedScalar : IScalar`,
+  `GatheredReversible : IReversible` and `OpenedReversibleSeed : IReversibleSeed`.
 - **ELV10** A new step looks for one of the library's interfaces first: `ISeed`, `ICraft`, `IEffect`,
   `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IFact`. A reversal bound to its value needs no input any
   more, so it is an `ITrigger`.
@@ -441,6 +447,7 @@ beside its line:
 | `STRICT4006` | `Craft`, `Effect` and `Trigger` may echo what they are handed. | They are the words of the chain. |
 | `STRICT4008` | The seven interfaces of a chain may carry longer remarks. | The remarks teach how to design a step. |
 | `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
+| `Watching` | Six `is { }` compare with null, unmarked. Five ask the `AsyncLocal` for the watch, and one boxes a yielded value. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch. The compiler holds a value of an open `T` possibly null. |
 | `Stretch` in `Watching` | `STRICT1003` is off around the class. | A `using` ends a watched stretch, so it is an `IDisposable` alone. |
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
@@ -449,8 +456,8 @@ beside its line:
 ### Enforced By The Build
 
 Some of these rules are an analyzer rather than prose, so breaking one stops the build and
-cannot be read past. `src/Eluvion.Rules` holds them, `.editorconfig` raises each id to
-`error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
+cannot be read past. `src/Eluvion.Rules` holds them, and `.editorconfig` raises each id to
+`error`. The diagnostic states the correction and carries its `ELV` id, so the reasoning
 behind it is found here.
 
 The same rules are published as **`Eluvion.Rules`**, for the projects that write use cases —
