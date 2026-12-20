@@ -43,7 +43,7 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     /// or a type that implements one, hands back a chain whichever type answered it: every
     /// chaining method of the interfaces, every Settled, and every smart that wraps them.
     /// </summary>
-    private static readonly Primitives ChainPrimitives = new Primitives(
+    private static readonly Primitives ChainedPrimitives = new Primitives(
         "Eluvion.ISeed`1",
         "Eluvion.ICraft`2",
         "Eluvion.IEffect`1",
@@ -68,7 +68,7 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
         // A call the model cannot name a type for yields no chain - see Null At The Boundary.
         if (yielded is null)
             return false;
-        return ChainPrimitives.Holds(context.Compilation, yielded)
-            || yielded.AllInterfaces.Any(implemented => ChainPrimitives.Holds(context.Compilation, implemented));
+        return ChainedPrimitives.Holds(context.Compilation, yielded)
+            || yielded.AllInterfaces.Any(implemented => ChainedPrimitives.Holds(context.Compilation, implemented));
     }
 }

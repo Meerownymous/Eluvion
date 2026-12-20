@@ -46,7 +46,7 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
     /// carrying one, and inside a step's own computation a bool is ordinary language; a chain
     /// that does carry a bool is reported at the interface carrying it.
     /// </remarks>
-    private static readonly Primitives CarryingPrimitives = new Primitives(
+    private static readonly Primitives ValueCarryingPrimitives = new Primitives(
         "Eluvion.ISeed`1",
         "Eluvion.ICraft`2",
         "Eluvion.IEffect`1",
@@ -73,10 +73,10 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
         ITypeSymbol? named = context.SemanticModel.GetTypeInfo(context.Node, context.CancellationToken).Type;
         if (named is null)
             return [];
-        if (CarryingPrimitives.Holds(context.Compilation, named))
+        if (ValueCarryingPrimitives.Holds(context.Compilation, named))
             return WrittenArguments(context);
         return named.AllInterfaces
-            .Where(implemented => CarryingPrimitives.Holds(context.Compilation, implemented))
+            .Where(implemented => ValueCarryingPrimitives.Holds(context.Compilation, implemented))
             .SelectMany(implemented => implemented.TypeArguments);
     }
 
