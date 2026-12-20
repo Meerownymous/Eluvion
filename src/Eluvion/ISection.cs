@@ -1,16 +1,11 @@
 namespace Eluvion;
 
 /// <summary>
-/// A section of a chain: steps on its value, which the section runs as it was built to, finished into a
-/// seed of its outcome.
+/// A part of a chain that decides by itself whether its steps run, finished into a seed of its outcome.
 /// </summary>
 /// <remarks>
-/// Opened on a seed — <c>.VerifiedAgainst(refusals…)</c> opens one that runs its steps only where no
-/// refusal answers — and written flat, step by step, as the chain around it is. <see cref="Settled"/>
-/// finishes it with the craft that carries the value to the outcome; a seed envelope takes a section
-/// whose value is the outcome already and finishes it itself. What a section does with its steps is
-/// its implementation's: the interface is the shape every such section shares.
-/// Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// Open one on a seed with <c>VerifiedAgainst</c>, write its steps flat behind it, and finish with <see cref="Settled"/>.
+/// A seed envelope finishes a section whose value is the outcome already.
 /// </remarks>
 public interface ISection<T, TOutcome>
 {

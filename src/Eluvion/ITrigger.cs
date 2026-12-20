@@ -1,14 +1,9 @@
 namespace Eluvion;
 
-
-/// <summary>
-/// A step that acts without regard to the value — events, notifications.
-/// </summary>
+/// <summary>A step that acts without regard to the value.</summary>
 /// <remarks>
-/// Name an implementation after the thing, not the act — <c>WarehouseNotification</c>,
-/// <c>Published&lt;T&gt;</c> — so no <c>NotifyWarehouse</c>. A trigger cannot be taken back,
-/// so place one that should only fire if earlier work held after that work, not before it.
-/// Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// Name it for what it announces: <c>PublishedPost</c>, <c>WarehouseNotification</c>. Nothing takes a trigger back, so it
+/// stands behind the work it depends on.
 /// </remarks>
 public interface ITrigger
 {
