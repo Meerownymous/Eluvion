@@ -1,7 +1,7 @@
 namespace Eluvion.Craft;
 
 /// <summary>A craft whose output is its input, unchanged by the effect or trigger it fires.</summary>
-public sealed class Unchanged<T>(Func<T, Task> act) : ICraft<T, T>
+public sealed class Unchanged<T>(Func<T, Task> valueAsDeed) : ICraft<T, T>
 {
     /// <summary>A craft passing its input on after applying the given effect to it.</summary>
     public Unchanged(IEffect<T> effect) : this(effect.Act)
@@ -13,7 +13,7 @@ public sealed class Unchanged<T>(Func<T, Task> act) : ICraft<T, T>
 
     public async Task<T> Yield(T value)
     {
-        await act(value);
+        await valueAsDeed(value);
         return value;
     }
 

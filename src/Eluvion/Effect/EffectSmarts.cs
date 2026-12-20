@@ -9,37 +9,37 @@ public static partial class EffectSmarts
     /// <summary>This effect with an action fired after acting.</summary>
     public static IEffect<TInput> Trigger<TInput>(
         this IEffect<TInput> origin,
-        Action trigger
+        Action deed
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(deed)
         );
 
     /// <summary>This effect with an async action fired after acting.</summary>
     public static IEffect<TInput> Trigger<TInput>(
         this IEffect<TInput> origin,
-        Func<Task> trigger
+        Func<Task> deed
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(deed)
         );
 
     /// <summary>This effect with an action applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
         this IEffect<TInput> origin,
-        Action<TInput> effect
+        Action<TInput> valueAsDeed
     ) =>
         origin.Effect(
-            new AsEffect<TInput>(effect)
+            new AsEffect<TInput>(valueAsDeed)
         );
 
     /// <summary>This effect with an async function applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
         this IEffect<TInput> origin,
-        Func<TInput, Task> effect
+        Func<TInput, Task> valueAsDeed
     ) =>
         origin.Effect(
-            new AsEffect<TInput>(effect)
+            new AsEffect<TInput>(valueAsDeed)
         );
 
     /// <summary>A craft that applies this effect to its input before a function crafts it.</summary>

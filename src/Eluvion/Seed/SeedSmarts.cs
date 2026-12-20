@@ -12,34 +12,34 @@ public static partial class SeedSmarts
 {
     /// <summary>This seed with an action fired after yielding.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
-        this ISeed<TSeed> origin, Action trigger
+        this ISeed<TSeed> origin, Action deed
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(deed)
         );
 
     /// <summary>This seed with an async action fired after yielding.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
-        this ISeed<TSeed> origin, Func<Task> trigger
+        this ISeed<TSeed> origin, Func<Task> deed
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(deed)
         );
 
     /// <summary>This seed with an action applied to its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
-        this ISeed<TSeed> origin, Action<TSeed> effect
+        this ISeed<TSeed> origin, Action<TSeed> valueAsDeed
     ) =>
         origin.Effect(
-            new AsEffect<TSeed>(effect)
+            new AsEffect<TSeed>(valueAsDeed)
         );
 
     /// <summary>This seed with an async function applied to its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
-        this ISeed<TSeed> origin, Func<TSeed, Task> effect
+        this ISeed<TSeed> origin, Func<TSeed, Task> valueAsDeed
     ) =>
         origin.Effect(
-            new AsEffect<TSeed>(effect)
+            new AsEffect<TSeed>(valueAsDeed)
         );
 
     /// <summary>This seed with its value crafted by a function.</summary>
