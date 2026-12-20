@@ -1,4 +1,5 @@
 using Eluvion.Misc;
+using Eluvion.Tests.Examples;
 using Xunit;
 
 namespace Eluvion.Tests.Misc;
@@ -33,15 +34,13 @@ public sealed class DeserializedScalarTests
     public void Value_IsCaseInsensitive() =>
         Assert.Equal(
             42,
-            new DeserializedScalar<TheAnswer>("{\"VALUE\":42}")
+            new DeserializedScalar<Answer>("{\"VALUE\":42}")
                 .Value().Value
         );
 
     [Fact]
     public void Value_BreaksOnJsonNull() => Assert.Throws<NullArrivedException>(() =>
-        new DeserializedScalar<TheAnswer>("null")
+        new DeserializedScalar<Answer>("null")
             .Value()
     );
 }
-
-file record TheAnswer(int Value);

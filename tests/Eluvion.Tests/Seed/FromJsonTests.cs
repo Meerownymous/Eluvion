@@ -1,5 +1,6 @@
 using Eluvion.Misc;
 using Eluvion.Seed;
+using Eluvion.Tests.Examples;
 using Xunit;
 
 namespace Eluvion.Tests.Seed;
@@ -35,16 +36,14 @@ public sealed class FromJsonTests
     public async Task Yield_IsCaseInsensitive() =>
         Assert.Equal(
             42,
-            (await new FromJson<Wrapper>("{\"VALUE\":42}")
+            (await new FromJson<Answer>("{\"VALUE\":42}")
                 .Yield()
             ).Value
         );
 
     [Fact]
     public Task Yield_BreaksOnJsonNull() => Assert.ThrowsAsync<NullArrivedException>(() =>
-        new FromJson<Wrapper>("null")
+        new FromJson<Answer>("null")
             .Yield()
     );
 }
-
-file record Wrapper(int Value);

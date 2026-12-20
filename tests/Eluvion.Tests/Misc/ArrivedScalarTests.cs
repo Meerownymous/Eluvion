@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Eluvion.Misc;
 using Xunit;
 
@@ -15,7 +16,7 @@ public sealed class ArrivedScalarTests
 
     [Fact]
     public void Value_BreaksWhenNullArrived() => Assert.Throws<NullArrivedException>(() =>
-        new ArrivedScalar<string>(() => null)
+        new ArrivedScalar<string>(() => JsonSerializer.Deserialize<string>("null"))
             .Value()
     );
 }
