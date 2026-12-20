@@ -8,7 +8,7 @@ namespace Eluvion;
 public interface ICraft<in TIn, TOut>
 {
     /// <summary>The result of transforming the given input.</summary>
-    Task<TOut> Yield(TIn ipt);
+    Task<TOut> Yield(TIn value);
 
     /// <summary>This craft with the given trigger fired after transforming.</summary>
     ICraft<TIn, TOut> Trigger(ITrigger trigger);

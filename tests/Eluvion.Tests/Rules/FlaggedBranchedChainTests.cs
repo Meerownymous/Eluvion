@@ -96,8 +96,8 @@ public sealed class FlaggedBranchedChainTests
                 new FlaggedBranchedChain(),
                 "class Used { System.Threading.Tasks.Task<string> Yielded("
                     + "System.Func<bool> condition, Eluvion.ICraft<string, string> onTrue, "
-                    + "Eluvion.ICraft<string, string> onFalse, string ipt"
-                    + ") => (condition() ? onTrue : onFalse).Yield(ipt); }"
+                    + "Eluvion.ICraft<string, string> onFalse, string value"
+                    + ") => (condition() ? onTrue : onFalse).Yield(value); }"
             ).Yield()
         );
 

@@ -3,10 +3,10 @@ namespace Eluvion.Craft;
 /// <summary>A craft whose input has been given to an effect before being transformed.</summary>
 public sealed class Effected<TIn, TOut>(IEffect<TIn> effect, ICraft<TIn, TOut> craft) : ICraft<TIn, TOut>
 {
-    public async Task<TOut> Yield(TIn ipt)
+    public async Task<TOut> Yield(TIn value)
     {
-        await effect.Act(ipt);
-        return await craft.Yield(ipt);
+        await effect.Act(value);
+        return await craft.Yield(value);
     }
 
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>

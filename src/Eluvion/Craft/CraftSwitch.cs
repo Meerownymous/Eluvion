@@ -13,23 +13,23 @@ namespace Eluvion.Craft;
 public sealed class CraftSwitch<TIn, TOut>(
     IEnumerable<ICraft<TIn, IOptional<TOut>>> cases,
     ICraft<TIn, TOut> otherwise
-) : CraftEnvelope<TIn, TOut>(ipt => Picked(cases, otherwise, ipt))
+) : CraftEnvelope<TIn, TOut>(value => Picked(cases, otherwise, value))
 {
     private static async Task<TOut> Picked(
-        IEnumerable<ICraft<TIn, IOptional<TOut>>> cases, ICraft<TIn, TOut> otherwise, TIn ipt
+        IEnumerable<ICraft<TIn, IOptional<TOut>>> cases, ICraft<TIn, TOut> otherwise, TIn value
     )
     {
         var picked = otherwise;
         foreach (var cse in cases)
         {
-            var answered = await cse.Yield(ipt);
+            var answered = await cse.Yield(value);
             if (answered.Has())
             {
                 picked = new AsCraft<TIn, TOut>(_ => answered.Value());
                 break;
             }
         }
-        return await picked.Yield(ipt);
+        return await picked.Yield(value);
     }
 }
 

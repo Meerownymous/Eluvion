@@ -12,8 +12,8 @@ public sealed class CraftBranchTests
             2,
             await new CraftBranch<int, int>(
                 () => true,
-                new AsCraft<int, int>(ipt => ipt + 1),
-                new AsCraft<int, int>(ipt => ipt - 1)
+                new AsCraft<int, int>(value => value + 1),
+                new AsCraft<int, int>(value => value - 1)
             ).Yield(1)
         );
 
@@ -23,8 +23,8 @@ public sealed class CraftBranchTests
             0,
             await new CraftBranch<int, int>(
                 () => false,
-                new AsCraft<int, int>(ipt => ipt + 1),
-                new AsCraft<int, int>(ipt => ipt - 1)
+                new AsCraft<int, int>(value => value + 1),
+                new AsCraft<int, int>(value => value - 1)
             ).Yield(1)
         );
 

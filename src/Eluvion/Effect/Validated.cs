@@ -3,10 +3,10 @@ using Eluvion.Fact;
 namespace Eluvion.Effect;
 
 /// <summary>An effect that asks facts about the value in their order and breaks the run at the first that does not hold.</summary>
-public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(ipt =>
+public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(value =>
 {
     foreach (var fact in facts)
-        if (fact.Holds(ipt) is false)
+        if (fact.Holds(value) is false)
             throw new UnfulfilledFactException(fact.Description());
 })
 {

@@ -46,7 +46,7 @@ public sealed class EffectEnvelopeTests
         await new CraftAsEffect<int, int>(
             new AsCraft<int, int>(x => x)
         ).Effect(
-            new AsEffect<int>(ipt => received = ipt)
+            new AsEffect<int>(value => received = value)
         ).Act(42);
         Assert.Equal(42, received);
     }

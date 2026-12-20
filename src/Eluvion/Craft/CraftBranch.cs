@@ -6,7 +6,7 @@ public sealed class CraftBranch<TIn, TOut>(
     Func<bool> condition,
     ICraft<TIn, TOut> onTrue,
     ICraft<TIn, TOut> onFalse
-) : CraftEnvelope<TIn, TOut>(ipt =>
-    (condition() ? onTrue : onFalse).Yield(ipt)
+) : CraftEnvelope<TIn, TOut>(value =>
+    (condition() ? onTrue : onFalse).Yield(value)
 )
 { }

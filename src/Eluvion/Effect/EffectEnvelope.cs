@@ -8,21 +8,21 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
 {
     /// <summary>An effect delegating to the given async function.</summary>
     public EffectEnvelope(Func<TIn, Task> act) : this(
-        new AsEffect<TIn>(async ipt => await act(ipt))
+        new AsEffect<TIn>(async value => await act(value))
     )
     { }
 
     /// <summary>An effect delegating to the given synchronous action.</summary>
     public EffectEnvelope(Action<TIn> act) : this(
-        new AsEffect<TIn>(ipt =>
+        new AsEffect<TIn>(value =>
         {
-            act(ipt);
+            act(value);
             return Task.CompletedTask;
         })
     )
     { }
 
-    public Task Act(TIn ipt) => Watching.Acted(this, ipt, () => inner.Act(ipt));
+    public Task Act(TIn value) => Watching.Acted(this, value, () => inner.Act(value));
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(

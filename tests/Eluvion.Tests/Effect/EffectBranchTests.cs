@@ -107,7 +107,7 @@ public sealed class EffectBranchTests
     public async Task PicksAReactionForACraftedValue()
     {
         var acted = new List<string>();
-        await new AsCraft<int, int>(ipt => ipt + 1)
+        await new AsCraft<int, int>(value => value + 1)
             .Branch(
                 () => true,
                 new InOrder<int>(acted, crafted => $"true:{crafted}"),

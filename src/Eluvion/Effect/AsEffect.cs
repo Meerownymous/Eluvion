@@ -6,9 +6,9 @@ namespace Eluvion.Effect;
 public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
 {
     /// <summary>An effect built from the given synchronous action.</summary>
-    public AsEffect(Action<TIn> act) : this(ipt =>
+    public AsEffect(Action<TIn> act) : this(value =>
     {
-        act(ipt);
+        act(value);
         return Task.CompletedTask;
     })
     { }
@@ -29,7 +29,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     public AsEffect(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 
-    public async Task Act(TIn ipt) => await act(ipt);
+    public async Task Act(TIn value) => await act(value);
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
@@ -40,7 +40,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
         new EffectLink<TIn>(
             this,
-            new AsEffect<TIn>(async ipt => await effect.Act(ipt))
+            new AsEffect<TIn>(async value => await effect.Act(value))
         );
 
     public ICraft<TIn, TOut> Craft<TOut>(ICraft<TIn, TOut> craft) =>

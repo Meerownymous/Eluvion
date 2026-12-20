@@ -5,9 +5,9 @@ namespace Eluvion.Effect;
 /// fall short.
 /// </summary>
 public sealed class AtLeast<T>(int bound, IEffect<IEnumerable<T>> onMet, IEffect<IEnumerable<T>> onShort)
-    : EffectEnvelope<IEnumerable<T>>(async ipt =>
+    : EffectEnvelope<IEnumerable<T>>(async value =>
     {
-        var counted = ipt.ToList();
+        var counted = value.ToList();
         await (counted.Count >= bound ? onMet : onShort).Act(counted);
     })
 { }

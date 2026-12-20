@@ -11,7 +11,7 @@ public sealed class AsEffectTests
     public async Task Act_WithAsyncFunc_ReceivesCorrectInput()
     {
         var received = 0;
-        await new AsEffect<int>(ipt => received = ipt)
+        await new AsEffect<int>(value => received = value)
             .Act(42);
         Assert.Equal(42, received);
     }
@@ -20,7 +20,7 @@ public sealed class AsEffectTests
     public async Task Act_WithSyncAction_ReceivesCorrectInput()
     {
         var received = 0;
-        await new AsEffect<int>(ipt => received = ipt)
+        await new AsEffect<int>(value => received = value)
             .Act(42);
         Assert.Equal(42, received);
     }
@@ -48,9 +48,9 @@ public sealed class AsEffectTests
     public async Task Effect_BothEffectsReceiveSameInput()
     {
         var sum = 0;
-        await new AsEffect<int>(ipt => sum += ipt)
+        await new AsEffect<int>(value => sum += value)
             .Effect(
-                new AsEffect<int>(ipt => sum += ipt)
+                new AsEffect<int>(value => sum += value)
             ).Act(21);
         Assert.Equal(42, sum);
     }
@@ -83,7 +83,7 @@ public sealed class AsEffectTests
         Assert.Equal(
             (43, 42),
             (
-                await new AsEffect<int>(ipt => seen = ipt)
+                await new AsEffect<int>(value => seen = value)
                     .Craft(
                         new AsCraft<int, int>(x => x + 1)
                     ).Yield(42),

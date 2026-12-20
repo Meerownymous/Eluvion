@@ -2,7 +2,7 @@ namespace Eluvion.Effect;
 
 /// <summary>An effect that acts through one of two reactions, the one its condition picks at every yield.</summary>
 public sealed class EffectBranch<T>(Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse)
-    : EffectEnvelope<T>(ipt =>
-        (condition() ? onTrue : onFalse).Act(ipt)
+    : EffectEnvelope<T>(value =>
+        (condition() ? onTrue : onFalse).Act(value)
     )
 { }

@@ -11,10 +11,10 @@ public sealed class Unchanged<T>(Func<T, Task> act) : ICraft<T, T>
     public Unchanged(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 
-    public async Task<T> Yield(T ipt)
+    public async Task<T> Yield(T value)
     {
-        await act(ipt);
-        return ipt;
+        await act(value);
+        return value;
     }
 
     public ICraft<T, T> Trigger(ITrigger trigger) =>

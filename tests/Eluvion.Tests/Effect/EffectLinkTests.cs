@@ -34,8 +34,8 @@ public sealed class EffectLinkTests
     {
         var sum = 0;
         await new EffectLink<int>(
-            new AsEffect<int>(ipt => sum += ipt),
-            new AsEffect<int>(ipt => sum += ipt)
+            new AsEffect<int>(value => sum += value),
+            new AsEffect<int>(value => sum += value)
         ).Act(21);
         Assert.Equal(42, sum);
     }
@@ -98,8 +98,8 @@ public sealed class EffectLinkTests
             (43, 42, 42),
             (
                 await new EffectLink<int>(
-                    new AsEffect<int>(ipt => first = ipt),
-                    new AsEffect<int>(ipt => second = ipt)
+                    new AsEffect<int>(value => first = value),
+                    new AsEffect<int>(value => second = value)
                 ).Craft(
                     new AsCraft<int, int>(x => x + 1)
                 ).Yield(42),

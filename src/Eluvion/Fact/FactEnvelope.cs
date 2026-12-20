@@ -11,7 +11,7 @@ public abstract class FactEnvelope<TIn>(Func<TIn, bool> holds, Func<string> desc
     public FactEnvelope(Func<TIn, bool> holds, string description) : this(holds, () => description)
     { }
 
-    public bool Holds(TIn ipt) => holds(ipt);
+    public bool Holds(TIn value) => holds(value);
 
     public string Description() => description();
 }

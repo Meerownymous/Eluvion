@@ -10,7 +10,7 @@ namespace Eluvion;
 public interface IFact<TIn>
 {
     /// <summary>Whether this fact holds for the given value.</summary>
-    bool Holds(TIn ipt);
+    bool Holds(TIn value);
 
     /// <summary>What this fact is called where a message has to name it.</summary>
     string Description();

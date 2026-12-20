@@ -19,8 +19,8 @@ public sealed class BranchSmartsTests
             await new AsSeed<int>(1)
                 .Branch(
                     () => true,
-                    new AsCraft<int, int>(ipt => ipt + 1),
-                    new AsCraft<int, int>(ipt => ipt - 1)
+                    new AsCraft<int, int>(value => value + 1),
+                    new AsCraft<int, int>(value => value - 1)
                 ).Yield()
         );
 
@@ -43,7 +43,7 @@ public sealed class BranchSmartsTests
     public async Task Craft_BranchesIntoACraft() =>
         Assert.Equal(
             5,
-            await new AsCraft<int, int>(ipt => ipt * 2)
+            await new AsCraft<int, int>(value => value * 2)
                 .Branch(
                     () => true,
                     new AsCraft<int, int>(crafted => crafted + 1),
@@ -55,7 +55,7 @@ public sealed class BranchSmartsTests
     public async Task Craft_BranchesIntoATrigger()
     {
         var fired = new List<string>();
-        await new AsCraft<int, int>(ipt => ipt)
+        await new AsCraft<int, int>(value => value)
             .Branch(
                 () => true,
                 new AsTrigger(() => fired.Add("true")),
@@ -117,8 +117,8 @@ public sealed class BranchSmartsTests
             await new AsEffect<int>(_ => { })
                 .Branch(
                     () => true,
-                    new AsCraft<int, int>(ipt => ipt + 1),
-                    new AsCraft<int, int>(ipt => ipt - 1)
+                    new AsCraft<int, int>(value => value + 1),
+                    new AsCraft<int, int>(value => value - 1)
                 ).Yield(1)
         );
 
@@ -157,8 +157,8 @@ public sealed class BranchSmartsTests
             await new AsTrigger(() => { })
                 .Branch(
                     () => false,
-                    new AsCraft<int, int>(ipt => ipt + 1),
-                    new AsCraft<int, int>(ipt => ipt - 1)
+                    new AsCraft<int, int>(value => value + 1),
+                    new AsCraft<int, int>(value => value - 1)
                 ).Yield(1)
         );
 

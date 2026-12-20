@@ -268,8 +268,8 @@ The same shape for a transformation — a cache around any `ICraft`:
 
 ```csharp
 public sealed class Cached<TIn, TOut>(ICache cache, ICraft<TIn, TOut> origin)
-    : CraftEnvelope<TIn, TOut>(async ipt =>
-        await cache.Get(ipt, () => origin.Yield(ipt)));
+    : CraftEnvelope<TIn, TOut>(async value =>
+        await cache.Get(value, () => origin.Yield(value)));
 ```
 
 ```csharp
@@ -545,11 +545,11 @@ public sealed class ReservedStock(IStockLedger ledger)
 // an earlier step supplies what the later one uses
 public sealed class WithWarehouse(ITenants tenants)
     : CraftEnvelope<(Order order, TenantId tenant), (Order order, WarehouseId warehouse)>(
-        async ipt => (ipt.order, await tenants.Warehouse(ipt.tenant)));
+        async value => (value.order, await tenants.Warehouse(value.tenant)));
 
 public sealed class ReservedStock(IStockLedger ledger)
     : EffectEnvelope<(Order order, WarehouseId warehouse)>(
-        ipt => ledger.Reserve(ipt.warehouse, ipt.order.Lines));
+        value => ledger.Reserve(value.warehouse, value.order.Lines));
 ```
 
 The tuple in the chain is deliberate: it shows what the next step requires.

@@ -21,7 +21,7 @@ public sealed class UnchangedTests
     {
         var seen = 0;
         await new Unchanged<int>(
-            new AsEffect<int>(ipt => seen = ipt)
+            new AsEffect<int>(value => seen = value)
         ).Yield(42);
         Assert.Equal(42, seen);
     }
@@ -49,7 +49,7 @@ public sealed class UnchangedTests
             (43, 42),
             (
                 await new Unchanged<int>(
-                    new AsEffect<int>(ipt => seen = ipt)
+                    new AsEffect<int>(value => seen = value)
                 ).Craft(
                     new AsCraft<int, int>(x => x + 1)
                 ).Yield(42),

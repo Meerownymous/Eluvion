@@ -39,7 +39,7 @@ public sealed class AsCraftTests
         var received = 0;
         await new AsCraft<int, int>(x => x * 2)
             .Effect(
-                new AsEffect<int>(ipt => received = ipt)
+                new AsEffect<int>(value => received = value)
             ).Yield(21);
         Assert.Equal(42, received);
     }

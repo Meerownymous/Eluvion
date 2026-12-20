@@ -26,7 +26,7 @@ public sealed class CraftedSeedTests
             new AsSeed<int>(42),
             new AsCraft<int, string>(x => x.ToString())
         ).Effect(
-            new AsEffect<string>(ipt => seen = ipt)
+            new AsEffect<string>(value => seen = value)
         ).Yield();
         Assert.Equal("42", seen);
     }

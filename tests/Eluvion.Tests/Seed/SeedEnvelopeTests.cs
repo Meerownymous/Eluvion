@@ -22,7 +22,7 @@ public sealed class SeedEnvelopeTests
         var received = 0;
         await new SeedSwitch<int>((() => true, () => 42))
             .Effect(
-                new AsEffect<int>(ipt => received = ipt)
+                new AsEffect<int>(value => received = value)
             ).Yield();
         Assert.Equal(42, received);
     }

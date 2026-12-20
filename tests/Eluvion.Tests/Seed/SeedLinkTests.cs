@@ -24,7 +24,7 @@ public sealed class SeedLinkTests
         var received = 0;
         await new SeedLink<int>(
             new AsSeed<int>(42),
-            new AsEffect<int>(ipt => received = ipt)
+            new AsEffect<int>(value => received = value)
         ).Yield();
         Assert.Equal(42, received);
     }

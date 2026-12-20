@@ -7,21 +7,21 @@ namespace Eluvion.Craft;
 /// <summary>The outcome crafted where a condition holds for the value, and nothing where it does not.</summary>
 /// <remarks>A case that knows nothing of the value is a seed: <see cref="Eluvion.Seed.AsCase{TOut}"/>.</remarks>
 public sealed class AsCase<TIn, TOut>(Func<TIn, Task<bool>> holds, ICraft<TIn, TOut> outcome)
-    : CraftEnvelope<TIn, IOptional<TOut>>(async ipt =>
+    : CraftEnvelope<TIn, IOptional<TOut>>(async value =>
     {
         IOptional<TOut> answered = new OptEmpty<TOut>();
-        if (await holds(ipt))
+        if (await holds(value))
             answered = new OptFull<TOut>(
-                await outcome.Yield(ipt)
+                await outcome.Yield(value)
             );
         return answered;
     })
 {
     /// <summary>The outcome crafted from the value where the fact holds for it.</summary>
     public AsCase(IFact<TIn> fact, ICraft<TIn, TOut> outcome) : this(
-        ipt =>
+        value =>
             Task.FromResult(
-                fact.Holds(ipt)
+                fact.Holds(value)
             ),
         outcome
     )

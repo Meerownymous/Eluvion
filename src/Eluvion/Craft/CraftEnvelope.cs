@@ -17,7 +17,7 @@ public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> inner) : ICraft<
     )
     { }
     
-    public Task<TOut> Yield(TIn ipt) => Watching.Crafted(this, ipt, () => inner.Yield(ipt));
+    public Task<TOut> Yield(TIn value) => Watching.Crafted(this, value, () => inner.Yield(value));
     
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
         new CraftLink<TIn, TOut, TOut>(

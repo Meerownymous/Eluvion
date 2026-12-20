@@ -6,9 +6,9 @@ public sealed class CraftLink<TIn,TInAndOut,TOut>(
     ICraft<TInAndOut,TOut> second
 ) : ICraft<TIn, TOut>
 {
-    public async Task<TOut> Yield(TIn ipt) => await
+    public async Task<TOut> Yield(TIn value) => await
         second.Yield(
-            await first.Yield(ipt)
+            await first.Yield(value)
         );
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
         new CraftLink<TIn, TOut, TOut>(

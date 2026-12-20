@@ -29,12 +29,12 @@ public static class Watching
         Current.Value is { } watch ? Noted(watch, step, yield) : yield();
 
     /// <summary>The value a craft makes, with its input noted as taken and its output as yielded.</summary>
-    public static Task<TOut> Crafted<TIn, TOut>(object step, TIn ipt, Func<Task<TOut>> craft) =>
-        Current.Value is { } watch ? Taken(watch, step, ipt, craft) : craft();
+    public static Task<TOut> Crafted<TIn, TOut>(object step, TIn value, Func<Task<TOut>> craft) =>
+        Current.Value is { } watch ? Taken(watch, step, value, craft) : craft();
 
     /// <summary>The act of a step, noted with the value it acted on.</summary>
-    public static Task Acted<T>(object step, T ipt, Func<Task> act) =>
-        Current.Value is { } watch ? Done(watch, step, Deed.Acted, ipt, act) : act();
+    public static Task Acted<T>(object step, T value, Func<Task> act) =>
+        Current.Value is { } watch ? Done(watch, step, Deed.Acted, value, act) : act();
 
     /// <summary>The firing of a step, noted as it is done.</summary>
     public static Task Fired(object step, Func<Task> fire) =>
@@ -58,14 +58,14 @@ public static class Watching
         return value;
     }
 
-    private static async Task<TOut> Taken<TIn, TOut>(IEffect<Passage> watch, object step, TIn ipt, Func<Task<TOut>> craft)
+    private static async Task<TOut> Taken<TIn, TOut>(IEffect<Passage> watch, object step, TIn value, Func<Task<TOut>> craft)
     {
         await Told(
             watch,
             new Passage(
                 step,
                 Deed.Took,
-                Boxed(ipt)
+                Boxed(value)
             )
         );
         return await Noted(watch, step, craft);

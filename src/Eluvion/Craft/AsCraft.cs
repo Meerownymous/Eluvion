@@ -4,14 +4,14 @@ namespace Eluvion.Craft;
 public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> valueAsCrafted) : ICraft<TIn,TOut>
 {
     /// <summary>A craft built from the given synchronous transformation function.</summary>
-    public AsCraft(Func<TIn,TOut> valueAsCrafted) : this(ipt =>
+    public AsCraft(Func<TIn,TOut> valueAsCrafted) : this(value =>
         Task.FromResult(
-            valueAsCrafted(ipt)
+            valueAsCrafted(value)
         )
     )
     { }
 
-    public async Task<TOut> Yield(TIn ipt) => await valueAsCrafted(ipt);
+    public async Task<TOut> Yield(TIn value) => await valueAsCrafted(value);
 
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
         new CraftLink<TIn, TOut, TOut>(
