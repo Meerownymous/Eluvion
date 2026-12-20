@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 namespace Eluvion.Flow;
 
 /// <summary>A flow that acts on every value it spawns.</summary>
-public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsDeed)
-    : FlowEnvelope<T>(ct => Acted(inner, valueAsDeed, ct))
+public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsAct)
+    : FlowEnvelope<T>(ct => Acted(inner, valueAsAct, ct))
 {
     /// <summary>A flow firing the given trigger after every spawned value.</summary>
     public FlowLink(IFlow<T> inner, ITrigger trigger) : this(
@@ -17,12 +17,12 @@ public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsDeed)
     { }
 
     private static async IAsyncEnumerable<T> Acted(
-        IFlow<T> inner, Func<T, Task> valueAsDeed, [EnumeratorCancellation] CancellationToken ct
+        IFlow<T> inner, Func<T, Task> valueAsAct, [EnumeratorCancellation] CancellationToken ct
     )
     {
         await foreach (var spawned in inner.Yield(ct))
         {
-            await valueAsDeed(spawned);
+            await valueAsAct(spawned);
             yield return spawned;
         }
     }

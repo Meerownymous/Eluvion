@@ -10,10 +10,10 @@ public static class Watching
     private static readonly AsyncLocal<IEffect<Passage>?> Current = new();
 
     /// <summary>What a run gives, watched by the given watch.</summary>
-    public static async Task<T> During<T>(IEffect<Passage> watch, Func<Task<T>> result)
+    public static async Task<T> During<T>(IEffect<Passage> watch, Func<Task<T>> value)
     {
         Current.Value = watch;
-        return await result();
+        return await value();
     }
 
     /// <summary>A watched stretch of code that lasts until it is disposed.</summary>
@@ -33,12 +33,12 @@ public static class Watching
         Current.Value is { } watch ? Taken(watch, step, value, crafted) : crafted();
 
     /// <summary>The act of a step, noted with the value it acted on.</summary>
-    public static Task Acted<T>(object step, T value, Func<Task> deed) =>
-        Current.Value is { } watch ? Done(watch, step, Deed.Acted, value, deed) : deed();
+    public static Task Acted<T>(object step, T value, Func<Task> act) =>
+        Current.Value is { } watch ? Done(watch, step, Deed.Acted, value, act) : act();
 
     /// <summary>The firing of a step, noted as it is done.</summary>
-    public static Task Fired(object step, Func<Task> deed) =>
-        Current.Value is { } watch ? Done(watch, step, Deed.Fired, string.Empty, deed) : deed();
+    public static Task Fired(object step, Func<Task> act) =>
+        Current.Value is { } watch ? Done(watch, step, Deed.Fired, string.Empty, act) : act();
 
     /// <summary>The values a step spawns, each noted as it is handed on.</summary>
     public static IAsyncEnumerable<T> Spawned<T>(object step, IAsyncEnumerable<T> values) =>
@@ -71,14 +71,14 @@ public static class Watching
         return await Noted(watch, step, crafted);
     }
 
-    private static async Task Done<T>(IEffect<Passage> watch, object step, Deed kind, T value, Func<Task> deed)
+    private static async Task Done<T>(IEffect<Passage> watch, object step, Deed deed, T value, Func<Task> act)
     {
-        await Run(watch, step, async () => { await deed(); return 0; });
+        await Run(watch, step, async () => { await act(); return 0; });
         await Told(
             watch,
             new Passage(
                 step,
-                kind,
+                deed,
                 Boxed(value)
             )
         );
@@ -101,11 +101,11 @@ public static class Watching
     }
 
     // what the step hands out; an exception it throws is noted and then carries on outwards
-    private static async Task<T> Run<T>(IEffect<Passage> watch, object step, Func<Task<T>> result)
+    private static async Task<T> Run<T>(IEffect<Passage> watch, object step, Func<Task<T>> value)
     {
         try
         {
-            return await result();
+            return await value();
         }
         catch (Exception cause)
         {

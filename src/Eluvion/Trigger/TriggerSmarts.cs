@@ -7,27 +7,27 @@ namespace Eluvion.Trigger;
 public static partial class TriggerSmarts
 {
     /// <summary>This trigger with an action fired after itself.</summary>
-    public static ITrigger Trigger(this ITrigger origin, Action deed) =>
+    public static ITrigger Trigger(this ITrigger origin, Action act) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>This trigger with an async action fired after itself.</summary>
-    public static ITrigger Trigger(this ITrigger origin, Func<Task> deed) =>
+    public static ITrigger Trigger(this ITrigger origin, Func<Task> act) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>An effect that fires this trigger before an action takes its input.</summary>
-    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> valueAsDeed) =>
+    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> valueAsAct) =>
         origin.Effect(
-            new AsEffect<TInput>(valueAsDeed)
+            new AsEffect<TInput>(valueAsAct)
         );
 
     /// <summary>An effect that fires this trigger before an async function takes its input.</summary>
-    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> valueAsDeed) =>
+    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> valueAsAct) =>
         origin.Effect(
-            new AsEffect<TInput>(valueAsDeed)
+            new AsEffect<TInput>(valueAsAct)
         );
 
     /// <summary>A craft that fires this trigger before a function crafts its input.</summary>

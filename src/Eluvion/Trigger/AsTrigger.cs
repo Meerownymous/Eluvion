@@ -4,16 +4,16 @@ using Eluvion.Effect;
 namespace Eluvion.Trigger;
 
 /// <summary>A trigger built from the given async action.</summary>
-public sealed class AsTrigger(Func<Task> deed) : ITrigger
+public sealed class AsTrigger(Func<Task> act) : ITrigger
 {
     /// <summary>A trigger built from the given synchronous action.</summary>
-    public AsTrigger(Action deed) : this(() =>
+    public AsTrigger(Action act) : this(() =>
     {
-        deed();
+        act();
         return Task.CompletedTask;
     })
     { }
-    public async Task Fire() => await deed();
+    public async Task Fire() => await act();
 
     public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
 
@@ -30,8 +30,8 @@ public sealed class AsTrigger(Func<Task> deed) : ITrigger
 public static partial class TriggerSmarts
 {
     /// <summary>A trigger firing this action.</summary>
-    public static ITrigger AsTrigger(this Action deed) => new AsTrigger(deed);
+    public static ITrigger AsTrigger(this Action act) => new AsTrigger(act);
 
     /// <summary>A trigger firing this async action.</summary>
-    public static ITrigger AsTrigger(this Func<Task> deed) => new AsTrigger(deed);
+    public static ITrigger AsTrigger(this Func<Task> act) => new AsTrigger(act);
 }

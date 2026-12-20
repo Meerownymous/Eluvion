@@ -8,34 +8,34 @@ public static partial class CraftSmarts
 {
     /// <summary>This craft with an action fired after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
-        this ICraft<TInput, TCrafted> origin, Action deed
+        this ICraft<TInput, TCrafted> origin, Action act
     ) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>This craft with an async action fired after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
-        this ICraft<TInput, TCrafted> origin, Func<Task> deed
+        this ICraft<TInput, TCrafted> origin, Func<Task> act
     ) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>This craft with an action applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
-        this ICraft<TInput, TCrafted> origin, Action<TCrafted> valueAsDeed
+        this ICraft<TInput, TCrafted> origin, Action<TCrafted> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<TCrafted>(valueAsDeed)
+            new AsEffect<TCrafted>(valueAsAct)
         );
 
     /// <summary>This craft with an async function applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
-        this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task> valueAsDeed
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<TCrafted>(valueAsDeed)
+            new AsEffect<TCrafted>(valueAsAct)
         );
 
     /// <summary>This craft with its output crafted further by a function.</summary>

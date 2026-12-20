@@ -1,7 +1,7 @@
 namespace Eluvion.Seed;
 
 /// <summary>A seed that acts on the value it yields.</summary>
-public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueAsDeed) : ISeed<TSeed>
+public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueAsAct) : ISeed<TSeed>
 {
     /// <summary>A seed that fires the given trigger after yielding.</summary>
     public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(
@@ -18,7 +18,7 @@ public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueA
     public async Task<TSeed> Yield()
     {
         var result = await inner.Yield();
-        await valueAsDeed(result);
+        await valueAsAct(result);
         return result;
     }
 

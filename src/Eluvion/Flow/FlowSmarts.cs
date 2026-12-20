@@ -9,34 +9,34 @@ public static partial class FlowSmarts
 {
     /// <summary>This flow with an action fired after every spawned value.</summary>
     public static IFlow<T> Trigger<T>(
-        this IFlow<T> origin, Action deed
+        this IFlow<T> origin, Action act
     ) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>This flow with an async action fired after every spawned value.</summary>
     public static IFlow<T> Trigger<T>(
-        this IFlow<T> origin, Func<Task> deed
+        this IFlow<T> origin, Func<Task> act
     ) =>
         origin.Trigger(
-            new AsTrigger(deed)
+            new AsTrigger(act)
         );
 
     /// <summary>This flow with an action applied to every spawned value.</summary>
     public static IFlow<T> Effect<T>(
-        this IFlow<T> origin, Action<T> valueAsDeed
+        this IFlow<T> origin, Action<T> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<T>(valueAsDeed)
+            new AsEffect<T>(valueAsAct)
         );
 
     /// <summary>This flow with an async function applied to every spawned value.</summary>
     public static IFlow<T> Effect<T>(
-        this IFlow<T> origin, Func<T, Task> valueAsDeed
+        this IFlow<T> origin, Func<T, Task> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<T>(valueAsDeed)
+            new AsEffect<T>(valueAsAct)
         );
 
     /// <summary>This flow with every spawned value crafted by a function.</summary>
