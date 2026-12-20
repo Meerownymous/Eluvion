@@ -13,11 +13,9 @@ strictify.echoing_methods = Craft, Effect, Trigger
 # The remarks teach how to design a step.
 strictify.interfaces_with_remarks = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, ISection
 
-# ADR 0003: the watch is the one state that no constructor hands over. A using ends a watched stretch, so that
-# stretch is an IDisposable alone.
+# ADR 0003: the watch is the one state that no constructor hands over.
 [src/Eluvion/Watch/Watching.cs]
 dotnet_diagnostic.STRICT1001.severity = none
-dotnet_diagnostic.STRICT1003.severity = none
 dotnet_diagnostic.STRICT1010.severity = none
 dotnet_diagnostic.STRICT1012.severity = none
 

@@ -431,7 +431,8 @@ beside its line:
 | `STRICT4001` | The six interfaces of steps and facts need no noun. | A step is named for its result, a fact for what holds. |
 | `STRICT4006` | `Craft`, `Effect` and `Trigger` may echo what they are handed. | They are the words of the chain. |
 | `STRICT4008` | The seven interfaces of a chain may carry longer remarks. | The remarks teach how to design a step. |
-| `Watching` | `STRICT1001`, `STRICT1003`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
+| `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
+| `Stretch` in `Watching` | `STRICT1003` is off around the class. | A `using` ends a watched stretch, so it is an `IDisposable` alone. |
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
 | `ClassName` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
