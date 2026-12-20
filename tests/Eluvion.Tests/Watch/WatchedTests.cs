@@ -93,7 +93,7 @@ public sealed class WatchedTests
         var passages = new List<Passage>();
         await new Watched<int>(
             7.AsSeed().Trigger(
-                new Rung(new List<string>(), "rung")
+                new WrittenLine(new List<string>(), "written")
             ),
             new InList<Passage>(passages)
         ).Yield();

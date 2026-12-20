@@ -10,7 +10,7 @@ public sealed class SectionEnvelopeTests
     public async Task Settled_YieldsTheOutcomeOfTheWrappedSection() =>
         Assert.Equal(
             "3",
-            await new NumberSection(3)
+            await new NegativeRefusingSection(3)
                 .Settled(
                     new AsCraft<int, string>(number => number.ToString())
                 ).Yield()
@@ -20,7 +20,7 @@ public sealed class SectionEnvelopeTests
     public async Task Craft_TransformsTheValue() =>
         Assert.Equal(
             "6",
-            await new NumberSection(3)
+            await new NegativeRefusingSection(3)
                 .Craft(new Doubled())
                 .Settled(
                     new AsCraft<int, string>(number => number.ToString())
@@ -31,7 +31,7 @@ public sealed class SectionEnvelopeTests
     public async Task Effect_ActsOnTheValue()
     {
         var seen = new List<int>();
-        await new NumberSection(3)
+        await new NegativeRefusingSection(3)
             .Effect(
                 new InList<int>(seen)
             ).Settled(
@@ -44,12 +44,12 @@ public sealed class SectionEnvelopeTests
     public async Task Trigger_Fires()
     {
         var lines = new List<string>();
-        await new NumberSection(3)
+        await new NegativeRefusingSection(3)
             .Trigger(
-                new Rung(lines, "rung")
+                new WrittenLine(lines, "written")
             ).Settled(
                 new AsCraft<int, string>(_ => "positive")
             ).Yield();
-        Assert.Equal(["rung"], lines);
+        Assert.Equal(["written"], lines);
     }
 }

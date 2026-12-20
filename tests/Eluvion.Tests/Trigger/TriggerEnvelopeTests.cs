@@ -59,53 +59,53 @@ public sealed class TriggerEnvelopeTests
     public async Task StaysAStepOfTheRunWhereATriggerIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Trigger(
-                    rung
+                    written
                         .Trigger(
-                            new Rung(new List<string>(), "next")
+                            new WrittenLine(new List<string>(), "next")
                         )
                 ),
             new InList<Passage>(passages)
         ).Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 
     [Fact]
     public async Task StaysAStepOfTheRunWhereAnEffectIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Effect(
-                    rung
+                    written
                         .Effect(
                             new InList<int>(new List<int>())
                         )
                 ),
             new InList<Passage>(passages)
         ).Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 
     [Fact]
     public async Task StaysAStepOfTheRunWhereACraftIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Craft(
-                    rung
+                    written
                         .Craft(
                             new Doubled()
                         )
                 ),
             new InList<Passage>(passages)
         ).Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 }

@@ -6,6 +6,6 @@ namespace Eluvion.Tests.Examples;
 public sealed class BookedValue(int number, IList<string> ledger) : ReachedValueEnvelope<int>(
     new AsReachedValue<int>(
         number,
-        new Rung(ledger, "unbook")
+        new WrittenLine(ledger, "unbook")
     )
 );

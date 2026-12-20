@@ -100,7 +100,7 @@ public sealed class CraftEnvelopeTests
                 .Craft(
                     doubled
                         .Trigger(
-                            new Rung(new List<string>(), "rung")
+                            new WrittenLine(new List<string>(), "written")
                         )
                 ),
             new InList<Passage>(passages)
