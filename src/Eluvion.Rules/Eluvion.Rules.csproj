@@ -26,8 +26,8 @@
     <PropertyGroup>
         <PackageId>Eluvion.Rules</PackageId>
         <Authors>Meerownymous</Authors>
-        <Description>The design rules of Eluvion as compiler diagnostics. Install it and breaking a rule becomes a build message; raise the ids to error in .editorconfig and it stops the build. ELV1 bans bool as a chain's value, ELV4 a chain built inside a branch, ELV15 casting, ELV16 type inspection, ELV17 ?? and ELV18 the null-forgiving !. ELV20 to ELV24 hold the layout: a closing parenthesis level with its opening line, a line for each further call of a broken chain, a line for each sign of a broken conditional, a broken expression body below its arrow, and one step a line.</Description>
-        <PackageTags>analyzer;roslyn;usecase;elegant-objects;design-rules;layout</PackageTags>
+        <Description>The design rules of Eluvion as compiler diagnostics. Install it and breaking a rule becomes a build message; raise the ids to error in .editorconfig and it stops the build. ELV1 bans bool as a chain's value, ELV4 a chain built inside a branch, and ELV14 a smart that runs what it wraps.</Description>
+        <PackageTags>analyzer;roslyn;usecase;elegant-objects;design-rules</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>

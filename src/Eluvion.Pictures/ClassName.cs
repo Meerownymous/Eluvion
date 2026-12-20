@@ -10,9 +10,9 @@ public sealed class ClassName(object named)
     public string Text() =>
         // the one place the pictures ask an object for its type: they write the name down and decide nothing by it,
         // and nothing but the object knows the class behind a step it hands on (see Watching A Run in the design guide)
-#pragma warning disable ELV16
+#pragma warning disable STRICT1022
         named.GetType()
-#pragma warning restore ELV16
+#pragma warning restore STRICT1022
             .ToString();
 
     /// <summary>The full name of the class, its type parameters left off: Eluvion.Craft.AsCraft.</summary>
