@@ -6,7 +6,7 @@ Use cases as objects, for .NET.
 
 A use case usually ends up as one long method. Eluvion breaks it into four kinds of object, chained in the order they run. You can name each one, test it alone, and reuse it in the next use case.
 
-Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Objects](http://www.elegantobjects.org). `net10.0`. No release yet, so names still move.
+Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Objects](http://www.elegantobjects.org). `net10.0`. [Version 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) on NuGet targets .NET 9, and this page describes the next one. Names still move before 1.0.
 
 ## What it looks like
 
@@ -288,7 +288,6 @@ The question that decides it: should a use case be a sequence of named things, o
 - **No error decorators.** Tonga has `RetryOnError` and friends for `IScalar`. There's no equivalent for a chain, so a failing step propagates as-is.
 - **`Cases` is only an effect.** It can't branch into a different type and carry the chain on.
 - **No concurrency guards.** Objects here aren't protected against concurrent use.
-- **No release.** CI packs and publishes on a tag, and no tag exists.
 
 </details>
 
