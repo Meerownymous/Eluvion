@@ -44,7 +44,9 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
 
 public static partial class SeedSmarts
 {
-    /// <summary>A section on this seed whose steps run only where no refusal answers for its value.</summary>
+    /// <summary>
+    /// A section on this seed whose outcome is what the first refusal answers, and whose steps run where none does.
+    /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
     ) =>
@@ -55,7 +57,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// A section on this seed whose steps run only where no refusal answers, each asked without the value.
+    /// A section whose outcome is what the first refusal answers, asked without this seed's value, and whose steps run
+    /// where none does.
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ISeed<IOptional<TOutcome>>[] refusals

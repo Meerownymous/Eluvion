@@ -159,8 +159,9 @@ does itself where the section is handed to it, and `.Answered(…)` with one ans
 a `OneOf` outcome does on its way. A refusal there is a
 craft case, which sees the value and may take its time to ask the memory about it, or a seed case onto `0..1` — `Eluvion.Seed.AsCase` or a class
 wearing its `CaseEnvelope` — which asks the wish or the memory it was built with. A step after
-the refusals that can fail on its own, such as a commit another run beat, makes its value or its
-failure, and `.CraftOrElse(craft, answer)` answers that failure in its case of the outcome.
+the refusals that can turn out otherwise on its own, such as a commit another run beat, makes its
+value or its other case, and `.CraftOrElse(craft, answer)` answers that other case in its case of the
+outcome.
 
 The condition travels as a condition, not as the answer it had while the chain was
 written: a branch asks it at every yield, as `SeedSwitch` asks its cases, so a chain
