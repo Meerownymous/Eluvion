@@ -3,48 +3,55 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Craft;
 
+/// <summary>Extension methods on a craft: steps written as functions, a branch and a switch.</summary>
 public static partial class CraftSmarts
 {
+    /// <summary>This craft with an action fired after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action trigger
     ) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
+
+    /// <summary>This craft with an async action fired after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<Task> trigger
     ) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
+
+    /// <summary>This craft with an action applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action<TCrafted> effect
     ) =>
         origin.Effect(
             new AsEffect<TCrafted>(effect)
         );
-    
+
+    /// <summary>This craft with an async function applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task> effect
     ) =>
         origin.Effect(
             new AsEffect<TCrafted>(effect)
         );
-    
+
+    /// <summary>This craft with its output crafted further by a function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
-        this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> craft
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TCrafted, TCraftedFurther>(craft)
+            new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted)
         );
-    
+
+    /// <summary>This craft with its output crafted further by an async function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
-        this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> craft
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TCrafted, TCraftedFurther>(craft)
+            new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted)
         );
 
     /// <summary>This craft with one of two reactions acting on its output, the one the condition picks at every yield.</summary>

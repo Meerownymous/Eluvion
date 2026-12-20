@@ -3,7 +3,7 @@ using Tonga;
 namespace Eluvion.Seed;
 
 /// <summary>A seed whose value is provided by an async factory.</summary>
-public sealed class AsSeed<TSeed>(Func<Task<TSeed>> spawnAsync) : ISeed<TSeed>
+public sealed class AsSeed<TSeed>(Func<Task<TSeed>> seed) : ISeed<TSeed>
 {
     /// <summary>A seed whose value is the result of the given task.</summary>
     public AsSeed(Task<TSeed> seed) : this(() => seed)
@@ -20,8 +20,8 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> spawnAsync) : ISeed<TSeed>
     /// <summary>A seed whose value is provided by the given scalar.</summary>
     public AsSeed(IScalar<TSeed> seed) : this(() => Task.FromResult(seed.Value()))
     { }
-    
-    public async Task<TSeed> Yield() => await spawnAsync();
+
+    public async Task<TSeed> Yield() => await seed();
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
         new SeedLink<TSeed>(this, trigger);

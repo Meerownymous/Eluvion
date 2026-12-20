@@ -2,7 +2,8 @@ using Tonga;
 
 namespace Eluvion.Seed;
 
-public abstract class CaseEnvelope<TOut>(ISeed<IOptional<TOut>> origin) : SeedEnvelope<IOptional<TOut>>(origin)
+/// <summary>A case on its own, delegating to another one.</summary>
+public abstract class CaseEnvelope<TOut>(ISeed<IOptional<TOut>> inner) : SeedEnvelope<IOptional<TOut>>(inner)
 {
     public CaseEnvelope(Func<Task<bool>> holds, TOut outcome) : this(
         new AsCase<TOut>(holds, outcome)

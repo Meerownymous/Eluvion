@@ -35,14 +35,18 @@ public sealed class CraftedSeedTests
     public async Task Trigger_FiresAfterYielding()
     {
         var called = false;
-        var result =
-            await new CraftedSeed<int, int>(
-                new AsSeed<int>(42),
-                new AsCraft<int, int>(x => x + 1)
-            ).Trigger(
-                new AsTrigger(() => called = true)
-            ).Yield();
-        Assert.Equal((true, 43), (called, result));
+        Assert.Equal(
+            (43, true),
+            (
+                await new CraftedSeed<int, int>(
+                    new AsSeed<int>(42),
+                    new AsCraft<int, int>(x => x + 1)
+                ).Trigger(
+                    new AsTrigger(() => called = true)
+                ).Yield(),
+                called
+            )
+        );
     }
 
     [Fact]
@@ -59,10 +63,11 @@ public sealed class CraftedSeedTests
 
     [Fact]
     public async Task Craft_KeepsChainStructure() =>
-        Assert.IsType<CraftedSeed<int, int>>(
-            new AsSeed<int>(42)
+        Assert.Equal(
+            42,
+            await new AsSeed<int>(42)
                 .Craft(
                     new AsCraft<int, int>(x => x)
-                )
+                ).Yield()
         );
 }

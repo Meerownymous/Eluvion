@@ -1,17 +1,17 @@
 namespace Eluvion.Craft;
 
 /// <summary>A craft built from the given async transformation function.</summary>
-public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> act) : ICraft<TIn,TOut>
+public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> valueAsCrafted) : ICraft<TIn,TOut>
 {
     /// <summary>A craft built from the given synchronous transformation function.</summary>
-    public AsCraft(Func<TIn,TOut> act) : this(ipt =>
+    public AsCraft(Func<TIn,TOut> valueAsCrafted) : this(ipt =>
         Task.FromResult(
-            act(ipt)
+            valueAsCrafted(ipt)
         )
     )
     { }
 
-    public async Task<TOut> Yield(TIn ipt) => await act(ipt);
+    public async Task<TOut> Yield(TIn ipt) => await valueAsCrafted(ipt);
 
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
         new CraftLink<TIn, TOut, TOut>(
@@ -33,10 +33,10 @@ public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> act) : ICraft<TIn,TOu
 public static partial class CraftSmarts
 {
     /// <summary>A craft transforming through this function.</summary>
-    public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, TOut> act) =>
-        new AsCraft<TIn, TOut>(act);
+    public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, TOut> valueAsCrafted) =>
+        new AsCraft<TIn, TOut>(valueAsCrafted);
 
     /// <summary>A craft transforming through this async function.</summary>
-    public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, Task<TOut>> act) =>
-        new AsCraft<TIn, TOut>(act);
+    public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, Task<TOut>> valueAsCrafted) =>
+        new AsCraft<TIn, TOut>(valueAsCrafted);
 }

@@ -1,9 +1,9 @@
 namespace Eluvion.Seed;
 
 /// <summary>A seed whose value has been transformed by a craft.</summary>
-public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> origin, ICraft<TSeed, TCrafted> craft) : ISeed<TCrafted>
+public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> inner, ICraft<TSeed, TCrafted> craft) : ISeed<TCrafted>
 {
-    public async Task<TCrafted> Yield() => await craft.Yield(await origin.Yield());
+    public async Task<TCrafted> Yield() => await craft.Yield(await inner.Yield());
 
     public ISeed<TCrafted> Trigger(ITrigger trigger) =>
         new SeedLink<TCrafted>(this, trigger);

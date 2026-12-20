@@ -7,8 +7,7 @@ public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> condition, ISeed<T
     cases.FirstOne(
         cse => cse.condition(),
         new InvalidOperationException("No matching case found")
-    )
-        .Value().seed
+    ).Value().seed
 )
 {
     /// <summary>A seed selecting the first case whose condition holds, from the given seeds.</summary>
