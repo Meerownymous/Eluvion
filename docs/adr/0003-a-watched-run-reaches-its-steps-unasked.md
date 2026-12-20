@@ -4,7 +4,7 @@
 run do: what a craft took and yielded, what an effect acted on, that a trigger fired, every value
 a flow spawned, and what a step threw. The envelopes note it, and every step that wears one is
 seen: an application's own steps, and `Spread`, `Matching`, `Drained`, `Validated`, `AtLeast` and
-`SeedFromJson` of the library.
+`FromJson` of the library.
 
 The watch reaches the envelopes through `Watching`, an `AsyncLocal` the yield of `Watched<T>`
 sets. It is the one state in the library that no constructor hands over. A chain is written once,
@@ -12,8 +12,8 @@ in the application, without a watch; a test or a tool that wants to see the run 
 and the chain stays as it was written. Handing the watch through the constructors would put a
 parameter on every step of every use case for a concern that only a test has.
 
-`Watching` holds the second null check of `src/Eluvion`, beside `Arrived<T>`: an `AsyncLocal`
-answers null where no run is watched, and that is the answer an unwatched run gets.
+An `AsyncLocal` answers null where no run is watched. `Watching` asks for the watch with `is { }`,
+and an unwatched run goes on without one.
 
 ## Considered Options
 
@@ -25,6 +25,10 @@ answers null where no run is watched, and that is the answer an unwatched run ge
 - **Noting at the links rather than at the envelopes.** Rejected: the links are many, and the
   envelopes are where the steps of an application stand. A step written as a bare lambda is not
   seen, and that is the price.
+
+Five links implement their interface themselves and note no passage: `CraftLink`, `Effected`,
+`Triggered`, `Unchanged` and `TriggerLink`. An envelope would note each of them as a step of its
+own. `.editorconfig` switches `STRICT1020` off for their files.
 
 ## Consequences
 
