@@ -5,8 +5,8 @@ using Tonga.Scalar;
 namespace Eluvion.Misc;
 
 /// <summary>A scalar whose value is the given JSON text deserialized as <typeparamref name="TResult"/>.</summary>
-public sealed class DeserializedJson<TResult>(TextMorph txt) : ScalarEnvelope<TResult>(
-    new Arrived<TResult>(() =>
+public sealed class DeserializedScalar<TResult>(TextMorph txt) : ScalarEnvelope<TResult>(
+    new ArrivedScalar<TResult>(() =>
         JsonSerializer.Deserialize<TResult>(txt.Str(), new JsonSerializerOptions()
         {
             PropertyNameCaseInsensitive = true
@@ -15,7 +15,7 @@ public sealed class DeserializedJson<TResult>(TextMorph txt) : ScalarEnvelope<TR
 ) where TResult : notnull
 {
     /// <summary>A scalar whose value is the given text interpreted as JSON and deserialized as <typeparamref name="TResult"/>.</summary>
-    public DeserializedJson(IText text) : this(
+    public DeserializedScalar(IText text) : this(
         new TextMorph(text)
     )
     { }

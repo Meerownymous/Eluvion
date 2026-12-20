@@ -10,7 +10,7 @@ public sealed class UseCaseChainsTests
     private const string USE_CASE = """
         /// <summary>A post taken from the given body and stored.</summary>
         public sealed class PostCreation(string body, Store repo) : SeedEnvelope<Post>(
-            new SeedFromJson<Command>(body)
+            new FromJson<Command>(body)
                 .Craft(new AsPost())
                 .Effect(new InRepo<Post>(repo), new OutOfRepo(repo))
                 .Trigger(new Published(bus))
@@ -22,7 +22,7 @@ public sealed class UseCaseChainsTests
     [Fact]
     public void ReadsTheRingsOfAUseCase() =>
         Assert.Equal(
-            ["SeedFromJson", "AsPost", "InRepo", "Published"],
+            ["FromJson", "AsPost", "InRepo", "Published"],
             Chain()
                 .Rings
                 .Select(ring => ring.Name)

@@ -9,7 +9,7 @@ namespace Blog;
 /// <summary>A post written from the given body by the given user, stored, indexed and announced.</summary>
 public sealed class PostCreation(string body, string userId, Store<User> users, Store<Post> posts, Store<Post> index, Log bus)
     : SeedEnvelope<Post>(
-        new SeedFromJson<CreatePostCommand>(body)
+        new FromJson<CreatePostCommand>(body)
             .Effect(
                 new Validated<CreatePostCommand>(new TitleGiven(), new TitleWithinLimit())
             )

@@ -6,7 +6,7 @@ namespace Eluvion;
 /// </summary>
 /// <remarks>
 /// Name an implementation after what it holds or where it came from — <c>OrderFromRepo</c>,
-/// <c>SeedFromJson</c> — never after an activity. A class implements exactly one of
+/// <c>FromJson</c> — never after an activity. A class implements exactly one of
 /// <see cref="ISeed{T}"/>, <see cref="ICraft{TIn,TOut}"/>, <see cref="IEffect{T}"/>,
 /// <see cref="ITrigger"/>, <see cref="IFlow{T}"/> and <see cref="IReversible{TOrigin,T}"/>.
 /// For 0..n values use <see cref="IFlow{T}"/>; for 0..1 use Tonga's <c>IOptional</c> —

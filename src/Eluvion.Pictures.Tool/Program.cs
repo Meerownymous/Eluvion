@@ -32,7 +32,7 @@ if (!options.ContainsKey("passages"))
         ]
     );
     test.Environment[Pictured<object>.FOLDER_VARIABLE] = passages;
-    using var run = new Arrived<Process>(() => Process.Start(test))
+    using var run = new ArrivedScalar<Process>(() => Process.Start(test))
         .Value();
     await run.WaitForExitAsync();
     if (run.ExitCode != 0) Console.Error.WriteLine($"The tests failed (exit {run.ExitCode}); the pictures show the runs they made.");
@@ -77,7 +77,7 @@ var tests = new TestSources(
         ? new Sources(
             Directory.Exists(testProject)
                 ? Path.GetFullPath(testProject)
-                : new Arrived<string>(() =>
+                : new ArrivedScalar<string>(() =>
                     Path.GetDirectoryName(
                         Path.GetFullPath(testProject)
                     )
@@ -93,7 +93,7 @@ var pictures = Directory.Exists(passages)
         .OrderBy(File.GetLastWriteTimeUtc)
         .SelectMany(path =>
             new Stretched(
-                new DeserializedJson<Picture>(
+                new DeserializedScalar<Picture>(
                     File.ReadAllText(path)
                 )
                     .Value(),

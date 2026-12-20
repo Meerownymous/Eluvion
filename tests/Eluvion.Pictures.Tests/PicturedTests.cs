@@ -287,7 +287,7 @@ public sealed class PicturedTests
         ).FullName;
 
     private static Picture Written(string folder) =>
-        new DeserializedJson<Picture>(
+        new DeserializedScalar<Picture>(
             File.ReadAllText(
                 Directory.GetFiles(folder)
                     .Single()

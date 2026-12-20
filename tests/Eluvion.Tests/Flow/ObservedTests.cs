@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Eluvion.Tests.Flow;
 
-public sealed class ObservedFlowTests
+public sealed class ObservedTests
 {
     [Fact]
     public async Task Yield_EffectReceivesEachValue()
@@ -16,7 +16,7 @@ public sealed class ObservedFlowTests
         var received = new List<int>();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
                 .Effect(
                     new AsEffect<int>(received.Add)
                 )
@@ -39,7 +39,7 @@ public sealed class ObservedFlowTests
         var log = new List<string>();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
                 .Effect(
                     new AsEffect<int>(_ => log.Add("first"))
                 ).Effect(
@@ -62,7 +62,7 @@ public sealed class ObservedFlowTests
         var count = 0;
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
                 .Trigger(
                     new AsTrigger(() => count++)
                 )
@@ -84,7 +84,7 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
 
         var task = new Drained<string>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
                 .Craft(
                     new AsCraft<int, string>(x => $"item-{x}")
                 )
@@ -103,7 +103,7 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
         ).Yield();
 
         obs.Emit(1);
@@ -120,7 +120,7 @@ public sealed class ObservedFlowTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs),
+            new Observed<int>(obs),
             cts.Token
         ).Yield();
 
@@ -135,7 +135,7 @@ public sealed class ObservedFlowTests
         var obs = new TestObservable<int>();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs)
+            new Observed<int>(obs)
         ).Yield();
 
         obs.Complete();
@@ -151,7 +151,7 @@ public sealed class ObservedFlowTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new ObservedFlow<int>(obs),
+            new Observed<int>(obs),
             cts.Token
         ).Yield();
 

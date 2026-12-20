@@ -3,13 +3,13 @@ using Xunit;
 
 namespace Eluvion.Tests.Misc;
 
-public sealed class FromJsonTests
+public sealed class DeserializedScalarTests
 {
     [Fact]
     public void Value_DeserializesInt() =>
         Assert.Equal(
             42,
-            new DeserializedJson<int>("42")
+            new DeserializedScalar<int>("42")
                 .Value()
         );
 
@@ -17,7 +17,7 @@ public sealed class FromJsonTests
     public void Value_DeserializesString() =>
         Assert.Equal(
             "hello",
-            new DeserializedJson<string>("\"hello\"")
+            new DeserializedScalar<string>("\"hello\"")
                 .Value()
         );
 
@@ -25,7 +25,7 @@ public sealed class FromJsonTests
     public void Value_DeserializesList() =>
         Assert.Equal(
             3,
-            new DeserializedJson<List<int>>("[1,2,3]")
+            new DeserializedScalar<List<int>>("[1,2,3]")
                 .Value().Count
         );
 
@@ -33,13 +33,13 @@ public sealed class FromJsonTests
     public void Value_IsCaseInsensitive() =>
         Assert.Equal(
             42,
-            new DeserializedJson<TheAnswer>("{\"VALUE\":42}")
+            new DeserializedScalar<TheAnswer>("{\"VALUE\":42}")
                 .Value().Value
         );
 
     [Fact]
     public void Value_BreaksOnJsonNull() => Assert.Throws<NullArrivedException>(() =>
-        new DeserializedJson<TheAnswer>("null")
+        new DeserializedScalar<TheAnswer>("null")
             .Value()
     );
 }

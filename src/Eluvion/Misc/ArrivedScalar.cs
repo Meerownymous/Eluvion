@@ -7,7 +7,7 @@ namespace Eluvion.Misc;
 /// This is the only place in the library that looks for null: Eluvion's own objects
 /// are built so that null cannot occur, so everything inside takes a value as given.
 /// </summary>
-public sealed class Arrived<TValue>(Func<TValue?> value) : ScalarEnvelope<TValue>(() =>
+public sealed class ArrivedScalar<TValue>(Func<TValue?> value) : ScalarEnvelope<TValue>(() =>
 {
     var taken = value();
     if (taken is null)
