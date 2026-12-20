@@ -296,7 +296,7 @@ public sealed class ReversibleTests
         );
 
     [Fact]
-    public async Task Settled_UnwindsAcrossACraftedType()
+    public async Task Settled_UnwindsAcrossACraftedValue()
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>

@@ -1,23 +1,23 @@
 namespace Eluvion.Reversible;
 
 /// <summary>A section under construction on the seed it was opened on.</summary>
-public sealed class SeedSection<TOrigin, T>(ISeed<TOrigin> origin, IReversible<TOrigin, T> section)
+public sealed class OpenedReversibleSeed<TOrigin, T>(ISeed<TOrigin> origin, IReversible<TOrigin, T> section)
     : IReversibleSeed<TOrigin, T>
 {
-    public IReversibleSeed<TOrigin, T> Effect(IEffect<T> fire) =>
-        new SeedSection<TOrigin, T>(
+    public IReversibleSeed<TOrigin, T> Effect(IEffect<T> effect) =>
+        new OpenedReversibleSeed<TOrigin, T>(
             origin,
-            section.Effect(fire)
+            section.Effect(effect)
         );
 
-    public IReversibleSeed<TOrigin, T> Effect(IEffect<T> fire, IEffect<T> reversal) =>
-        new SeedSection<TOrigin, T>(
+    public IReversibleSeed<TOrigin, T> Effect(IEffect<T> effect, IEffect<T> reversal) =>
+        new OpenedReversibleSeed<TOrigin, T>(
             origin,
-            section.Effect(fire, reversal)
+            section.Effect(effect, reversal)
         );
 
     public IReversibleSeed<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
-        new SeedSection<TOrigin, TNext>(
+        new OpenedReversibleSeed<TOrigin, TNext>(
             origin,
             section.Craft(craft)
         );
@@ -31,7 +31,7 @@ public static partial class ReversibleSmarts
     public static IReversibleSeed<T, T> Reversible<T>(
         this ISeed<T> origin, IEffect<ReversalFailure<T>> failureEffect
     ) =>
-        new SeedSection<T, T>(
+        new OpenedReversibleSeed<T, T>(
             origin,
             new AsReversible<T>(failureEffect)
         );

@@ -1,3 +1,4 @@
+using Eluvion.Effect;
 using Eluvion.Trigger;
 
 namespace Eluvion.Reversible;
@@ -16,10 +17,24 @@ public sealed class Taken<TOrigin, T>(
     }
     catch (Exception cause)
     {
-        await new Reported<TOrigin>(failureEffect)
+        await new Reported(failureEffect)
             .Act(
                 new ReversalFailure<TOrigin>(origin, cause)
             );
     }
 })
-{ }
+{
+    /// <summary>A failure effect whose own failure is kept, so that an unwind always runs to its end.</summary>
+    private sealed class Reported(IEffect<ReversalFailure<TOrigin>> failureEffect)
+        : EffectEnvelope<ReversalFailure<TOrigin>>(async failure =>
+        {
+            try
+            {
+                await failureEffect.Act(failure);
+            }
+            catch
+            {
+                // the failure effect is the last route a failed reversal has; there is none behind it
+            }
+        });
+}
