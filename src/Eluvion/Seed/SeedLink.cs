@@ -1,6 +1,6 @@
 namespace Eluvion.Seed;
 
-/// <summary>A seed chained with a side effect on its yielded value.</summary>
+/// <summary>A seed that acts on the value it yields.</summary>
 public sealed class SeedLink<TSeed>(ISeed<TSeed> first, Func<TSeed, Task> second) : ISeed<TSeed>
 {
     /// <summary>A seed that fires the given trigger after yielding.</summary>

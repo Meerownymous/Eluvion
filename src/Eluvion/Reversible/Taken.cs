@@ -3,7 +3,7 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Reversible;
 
-/// <summary>A reversal bound to the value it takes back, reporting its own failure instead of raising it.</summary>
+/// <summary>A reversal bound to the value it takes back, which reports its own failure.</summary>
 public sealed class Taken<TOrigin, T>(
     IEffect<ReversalFailure<TOrigin>> failureEffect,
     TOrigin origin,
@@ -24,7 +24,7 @@ public sealed class Taken<TOrigin, T>(
     }
 })
 {
-    /// <summary>A failure effect whose own failure is kept, so that an unwind always runs to its end.</summary>
+    /// <summary>A failure effect that keeps its own failure from raising.</summary>
     private sealed class Reported(IEffect<ReversalFailure<TOrigin>> failureEffect)
         : EffectEnvelope<ReversalFailure<TOrigin>>(async failure =>
         {

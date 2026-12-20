@@ -17,7 +17,7 @@ public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> condition, ISeed<T
     )
     { }
 
-    /// <summary>A seed selecting the first case whose condition holds, from the given factories.</summary>
+    /// <summary>A seed selecting the first case whose condition holds, from the given functions.</summary>
     public SeedSwitch(params (Func<bool> condition, Func<TSeed> value)[] cases) : this(
         cases.AsMapped(c => (c.condition, new AsSeed<TSeed>(c.value)))
     )

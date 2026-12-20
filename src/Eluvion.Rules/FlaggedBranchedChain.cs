@@ -68,6 +68,7 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     /// </summary>
     private static bool BuildingAChain(SyntaxNodeAnalysisContext context, SyntaxNode call)
     {
+        // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
         ITypeSymbol? yielded = context.SemanticModel.GetTypeInfo(call, context.CancellationToken).Type;
         // A call the model cannot name a type for yields no chain - see Null At The Boundary.
         if (yielded is null)

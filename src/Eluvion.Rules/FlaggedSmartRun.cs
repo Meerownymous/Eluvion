@@ -52,9 +52,8 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
     );
 
     /// <summary>
-    /// The methods that run what they are called on, each with the interfaces it runs. The
-    /// library's own, and the scalar of Tonga, which Eluvion is built on and which the guide's
-    /// example reads too early.
+    /// The methods that run what they are called on, each with the interfaces it runs: the library's
+    /// own, and the scalar of Tonga.
     /// </summary>
     private static readonly (string Method, Primitives On)[] Runs =
     [

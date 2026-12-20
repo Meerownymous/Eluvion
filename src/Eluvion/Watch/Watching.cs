@@ -1,6 +1,6 @@
 namespace Eluvion.Watch;
 
-/// <summary>The watch of the run in progress, to which the envelopes hand their passages.</summary>
+/// <summary>The watch of the run in progress.</summary>
 /// <remarks>
 /// It is the one state that no constructor hands over: see
 /// <c>docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md</c>.
@@ -9,14 +9,14 @@ public static class Watching
 {
     private static readonly AsyncLocal<IEffect<Passage>?> Current = new();
 
-    /// <summary>What a run gives, while every envelope in it hands its passages to the given watch.</summary>
+    /// <summary>What a run gives, watched by the given watch.</summary>
     public static async Task<T> During<T>(IEffect<Passage> watch, Func<Task<T>> run)
     {
         Current.Value = watch;
         return await run();
     }
 
-    /// <summary>A watched stretch of code from here on, until it is disposed.</summary>
+    /// <summary>A watched stretch of code that lasts until it is disposed.</summary>
     public static IDisposable Over(IEffect<Passage> watch)
     {
         var before = Current.Value;

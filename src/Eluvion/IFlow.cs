@@ -1,9 +1,10 @@
 namespace Eluvion;
 
-/// <summary>An origin of nought to many values, where the rest of the chain runs once for each.</summary>
+/// <summary>An origin of nought to many values.</summary>
 /// <remarks>
-/// Name it for what it spawns: <c>OverdueOrders</c>. An empty flow is a normal outcome, and a later step reacts to it.
-/// <c>Spread</c>, <c>Drained</c>, <c>FirstOf</c> and <c>LastOf</c> lead between one value and many.
+/// Name it for what it spawns: <c>OverdueOrders</c>. The rest of the chain runs once for each value. An empty flow is
+/// a normal outcome, and a later step reacts to it. <c>Spread</c>, <c>Drained</c>, <c>FirstOf</c> and <c>LastOf</c>
+/// lead between one value and many.
 /// </remarks>
 public interface IFlow<TSpawned>
 {

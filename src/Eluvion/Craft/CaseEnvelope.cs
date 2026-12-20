@@ -3,7 +3,7 @@ using Tonga;
 
 namespace Eluvion.Craft;
 
-/// <summary>A case of a switch, delegating to another one.</summary>
+/// <summary>A case on the value, delegating to another one.</summary>
 public abstract class CaseEnvelope<TIn, TOut>(ICraft<TIn, IOptional<TOut>> inner)
     : CraftEnvelope<TIn, IOptional<TOut>>(inner)
 {

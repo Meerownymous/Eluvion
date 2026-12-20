@@ -37,7 +37,7 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
         );
 
     /// <summary>
-    /// The library's own interfaces whose type arguments are a chain's value: what a seed spawns,
+    /// The library's own interfaces whose type arguments are a chain's value: what a seed yields,
     /// what a craft takes and yields, what an effect acts on, what a flow spawns and what a
     /// reversible section carries on.
     /// </summary>

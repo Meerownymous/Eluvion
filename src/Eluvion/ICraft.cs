@@ -3,7 +3,7 @@ namespace Eluvion;
 /// <summary>A step that turns the value into another one.</summary>
 /// <remarks>
 /// Name it for its result: <c>WithAuthor</c>, <c>AsApproved</c>. It leaves the world alone, so a write stands in an
-/// <see cref="IEffect{T}"/>. A decision is a count or a union in place of a <c>bool</c>.
+/// <see cref="IEffect{T}"/>. A decision is a count or a union.
 /// </remarks>
 public interface ICraft<in TIn, TOut>
 {

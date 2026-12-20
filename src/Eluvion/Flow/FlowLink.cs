@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Eluvion.Flow;
 
-/// <summary>A flow chained with a side effect on every value it spawns.</summary>
+/// <summary>A flow that acts on every value it spawns.</summary>
 public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> act)
     : FlowEnvelope<T>(ct => Acted(inner, act, ct))
 {
