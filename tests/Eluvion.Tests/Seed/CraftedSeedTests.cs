@@ -67,7 +67,7 @@ public sealed class CraftedSeedTests
             42,
             await new AsSeed<int>(42)
                 .Craft(
-                    new AsCraft<int, int>(x => x)
+                    new AsCraft<int, int>(value => value)
                 ).Yield()
         );
 }

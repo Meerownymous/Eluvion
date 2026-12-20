@@ -90,7 +90,7 @@ public sealed class FlowTests
             await new Drained<int>(
                 new OneToThree()
                     .Craft(
-                        new AsCraft<int, int>(x => x)
+                        new AsCraft<int, int>(value => value)
                     )
             ).Yield()
         );
