@@ -45,8 +45,8 @@ that installs the package.
   taken back once it is out.
 - The package is a `DevelopmentDependency`, so installing it does not pass the rules on to
   the consumers of whoever installed it. Each repository opts in for itself.
-- This repository references the project `src/Eluvion.Rules`. It keeps the three ids at `error` in
-  its own `.editorconfig` and has no violation.
+- This repository references the project `src/Eluvion.Rules`. The project reference replaces the
+  package here. It keeps the three ids at `error` in its own `.editorconfig` and has no violation.
 - The rules run over every project but `src/Eluvion.Rules`. A project cannot analyze itself, so
   they hold there by hand.
 - Because an analyzer fails silently — a `Microsoft.CodeAnalysis.CSharp` above the compiler in

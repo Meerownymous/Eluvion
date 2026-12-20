@@ -10,7 +10,8 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <!-- The doc file lets Strictify read the docs of the shared test types; a test class needs none. -->
+        <!-- The doc file lets Strictify read the docs of the shared test types. -->
+        <!-- A test class needs no doc. -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
     </PropertyGroup>
