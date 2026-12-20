@@ -174,27 +174,28 @@ how that step learns which way to go.
 
 ## Null At The Boundary
 
-Both projects compile with nullable reference types on and nullable warnings as
-errors, so a value that might be null is a `CS` error rather than a hint. Nothing
-inside the library checks for null: its own objects are built so that null cannot
-occur, and a check would concede that it might.
+Every project compiles with nullable reference types on and nullable warnings as
+errors, so a value that might be null is a `CS` error rather than a hint. The code
+holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
+[STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and
+[STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) say why.
 
-A third party makes no such promise. `Arrived<T>` is the one class in `src/Eluvion`
-that compares against null. It takes a value from outside, hands it on when it is there,
-and throws `NullArrivedException` when it is not:
+A third party makes no such promise. `ArrivedScalar<T>` is the one class in `src/Eluvion`
+that compares against null, under a pragma for `STRICT1016`. It takes a value from outside,
+hands it on when it is there, and throws `NullArrivedException` when it is not:
 
-    new Arrived<Post>(() => JsonSerializer.Deserialize<Post>(body)).Value()
+    new ArrivedScalar<Post>(() => JsonSerializer.Deserialize<Post>(body)).Value()
 
 JSON deserialisation goes through it, because the serialiser returns null for the
 JSON literal `null`. Anything else that takes a value from outside routes through
 this class rather than looking for null itself.
 
 `src/Eluvion.Rules` stands at a boundary of its own, the first of two other places in `src`
-that compare against null. A rule asks the compiler for the type or the symbol
-behind a piece of syntax, and the compiler answers with nothing where there is nothing
-to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
+that compare against null. Neither marks its comparisons, so Strictify warns of them there.
+A rule asks the compiler for the type or the symbol behind a piece of syntax, and the compiler
+answers with nothing where there is nothing to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
 is an answer there rather than a failure: the rule has no violation to report and
-stays silent. `Arrived<T>` would throw instead, and throwing is the one thing an
+stays silent. `ArrivedScalar<T>` would throw instead, and throwing is the one thing an
 analyzer must not do.
 
 The pictures are the second. `src/Eluvion.Pictures` writes whatever a use case yields, null
@@ -203,15 +204,17 @@ rules do, and the JSON of the pictures, where a ring may have no doc and no reve
 absence can be a count, they read it as one: the parameter list a class declares is none or one,
 selected with `OfType` rather than looked for. Where it is an answer, `is null` or `is { }` takes
 it, and `??` and `!` stay out there as everywhere. What the tool needs from outside — a resource
-it carries, a process it starts, a picture it reads — comes through `Arrived<T>`, and its absence
-stops the tool.
+it carries, a process it starts, a picture it reads — comes through `ArrivedScalar<T>`, and its
+absence stops the tool.
 
-One line in the pictures asks an object for its type, and `ELV16` is switched off around it alone.
+One line in the pictures asks an object for its type, and
+[STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) is switched off around it alone.
 A step, a use case and an exception reach a picture as an object: a step hands itself on as
 `this`, so the class behind it is known only to the object. `ClassName` calls `GetType()` for the
 name of that class, writes the name down and decides nothing by it. A step that names itself
-through an interface of its own would break `ELV7`, and its text is no name: a step may write
-itself as anything.
+through an interface of its own would implement two, against
+[STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md), and its text is no name: a step
+may write itself as anything.
 
 ---
 
@@ -226,7 +229,13 @@ a flow spawned, a step threw.
 The envelopes note the passages, so every step that wears one is seen, and a chain is written
 without any of this. The watch reaches the envelopes through `Watching`, the one ambient state of
 the library; [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says why.
-`Watching` holds the second null check of `src/Eluvion`: an unwatched run finds no watch.
+An unwatched run finds no watch, and `Watching` asks for one with `is { }`.
+
+The links of a seed, a craft, an effect and a trigger hand no passage to the watch, for an envelope
+would note each of them as a step of its own. They implement their interface themselves.
+[STRICT1020](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1020.md) reports
+five of them and is switched off in their files: `CraftLink`, `Effected`, `Triggered`, `Unchanged`
+and `TriggerLink`.
 
 ---
 
@@ -247,23 +256,22 @@ Correct:
 
 Incorrect:
 - NeedsEvaluation
-- IsValid
 - StorePost
 - HandleX
 
-Home lets a fact take `Is…`, as in `IsPayable`. Eluvion names the result instead, so `IsValid` is
-turned down.
+A seed, a craft, an effect, a trigger and a flow are named this way, and a fact for what holds. A
+fact may begin with `Is`, as `IsPayable` does. Every other class carries the noun of its interface:
+`ArrivedScalar` is an `IScalar`, and `GatheredReversible` an `IReversible`.
 
 A name that ends in -er or -or names an activity, and Eluvion turns it down. Home turns down only
 `Handler`, `Producer`, `Factory`, `Manager`, `Service` and `Helper`.
 
 - WithX → enriched object
-- ToX / AsX → transformation
+- AsX → transformation
 - Xing → resulting set
 - InX → state after effect
 
-Home names a decorator with a verb in -ing, and a transformation with `AsX` alone. In Eluvion,
-`Xing` names the resulting set, and `ToX` stands beside `AsX`.
+Home names a decorator with a verb in -ing. In Eluvion, `Xing` names the resulting set.
 
 ---
 
@@ -289,8 +297,9 @@ site: there is a constructor for each, because no implicit conversion reaches a 
 or an interface.
 
 The description is optional and comes second. A fact of its own passes its own class name —
-`nameof(TitleWithinLimit)`, a compile-time constant rather than reflection, so ELV16 holds —
-and a bare function describes itself as `AsFact`.
+`nameof(TitleWithinLimit)`, a compile-time constant that
+[STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) lets
+pass — and a bare function describes itself as `AsFact`.
 
 It is an Effect: where every fact holds, the value travels on unchanged. Where one does not,
 the break is a `UnfulfilledFactException` (ELV19) and its message names the fact — its description
@@ -309,14 +318,14 @@ HTTP → UseCase → Domain
 
 Explicit mapping:
 
-.Craft(ToCommand)
+.Craft(AsCommand)
 
 ---
 
 ## Example: Create Post
 
-var post = await new SeedFromJson<CreatePostRequest>(body)
-    .Craft(ToCreatePostCommand)
+var post = await new FromJson<CreatePostRequest>(body)
+    .Craft(AsCreatePostCommand)
     .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
     .Craft(WithAuthor)
     .Craft(AsPost)
@@ -338,14 +347,14 @@ A chain of objects representing facts.
 
 ## Design Rules
 
-There are four kinds of rule here, and which kind a rule is decides where it
+There are three kinds of rule here, and which kind a rule is decides where it
 reaches. Reading a composition rule as a language ban is the most common way to
 get this library wrong.
 
-The general C# rules stand in the Home repo: `docs/naming.md`, `docs/csharp-design.md`,
-`docs/csharp-stack.md`, `docs/writing.md` and `docs/workflow.md`. This guide names only what
-Eluvion adds to them or does differently. Home is the maintainer's private repo, so every ELV id
-keeps its rule in one line here. Enforced By The Build explains each rule the analyzer holds.
+The general C# rules stand in the maintainer's private Home repo, and
+[Strictify](https://github.com/Meerownymous/Strictify/tree/main/docs/rules) holds a build to them.
+This guide names only what Eluvion adds to them or does differently, each rule under an ELV id.
+Enforced By The Build explains the three that an analyzer holds.
 
 ### Composing a use case
 
@@ -370,67 +379,67 @@ How a class looks. Inside its own methods the language is the language: an `if`,
 `bool`, a loop are ordinary there, and none of these rules reach into them.
 
 - **ELV6** Naming = result
-- **ELV7** One interface per class
 - **ELV8** Never name a class after an interface or a namespace
-- **ELV9** Every class is public
-- **ELV10** A class with behaviour implements an interface
-- **ELV11** A class with behaviour has no properties
-- **ELV12** Pure data is a record
+- **ELV10** A class with behaviour implements an interface, one of the library's first
 - **ELV13** Nothing changes after it is built
 - **ELV14** Smarts only wrap
 - **ELV19** An exception type carries the `Exception` suffix
 
-Home's `docs/csharp-design.md` explains these under Objects, Interfaces and Smarts wrap. Its
-`docs/naming.md` explains ELV6, ELV8 and ELV19. Eluvion adds the points below, or differs in them.
+Eluvion adds these points to them:
 
-- **ELV8** A class takes no interface's name and no namespace's name. Home has a class carry a word
-  of its own and the noun of its interface. Eluvion names the intent alone:
+- **ELV8** A class takes no interface's name and no namespace's name. A step and a fact name the
+  intent alone and leave out the noun that [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md)
+  asks of every other class:
   - `CraftLink : ICraft`, two crafts composed
   - `Effected : ICraft`, an input given to an effect first
   - `Drained : ISeed`, everything a flow spawned
   - `Reversible : IReversible` is turned down, for it names the interface and its namespace.
-- **ELV9** There are no internal classes and no private nested types. Home lets a helper be a private
-  type nested in its class. In Eluvion, a type that carries something between two classes is a
-  concept, and concepts are public.
 - **ELV10** A new step looks for one of the library's interfaces first: `ISeed`, `ICraft`, `IEffect`,
-  `ITrigger`, `IFlow`, `IReversible`, `IFact`. A reversal bound to its value needs no input any
+  `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IFact`. A reversal bound to its value needs no input any
   more, so it is an `ITrigger`.
 - **ELV13** A reversible section carries how far it got in the value it passes on:
-  `record Noted<T>(T Value, ITrigger Reversal)`. Its steps share no ledger.
+  `IReachedValue<T>`, the value with the way back from it. Its steps share no ledger.
 
-### Elegant objects
+### The rules of Strictify
 
-These hold everywhere, inside a method as much as in a chain. Each of them settles at compile time
-what a run would otherwise decide.
+These hold everywhere, inside a method as much as in a chain. Each page gives the reason and an
+example.
 
-- **ELV15** No casting: no reference cast, no `as`
-- **ELV16** No type inspection: no `is T`, no `GetType`, no switch on a type
-- **ELV17** No `??`
-- **ELV18** No `!`
+| What it is about | Rules |
+| --- | --- |
+| Interfaces and the classes behind them | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md), [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1004.md), [STRICT1005](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1005.md), [STRICT1006](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1006.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md), [STRICT1013](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1013.md), [STRICT1020](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1020.md) |
+| Public or private only, static code, static fields | [STRICT1007](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1007.md), [STRICT1001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1001.md), [STRICT1012](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1012.md) |
+| Records and empty types | [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1011](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1011.md) |
+| Null, `??` and `!` | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md), [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md), [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) |
+| Types settled at compile time | [STRICT1017](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1017.md), [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md), [STRICT1019](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1019.md), [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) |
+| Doc comments | [STRICT1014](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1014.md), [STRICT1015](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1015.md), [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md) |
+| Layout | [STRICT2001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2001.md), [STRICT2002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2002.md), [STRICT2003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2003.md), [STRICT2004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2004.md), [STRICT2005](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2005.md), [STRICT2006](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT2006.md) |
+| One return, no needless local | [STRICT3001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT3001.md), [STRICT3002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT3002.md) |
+| Names | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md), [STRICT4002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4002.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md), [STRICT4005](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4005.md), [STRICT4006](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4006.md), [STRICT4007](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4007.md), [STRICT4009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4009.md) |
+| Tests | [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md), [STRICT5002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5002.md) |
 
-Home's `docs/csharp-design.md` explains these under Types are settled at compile time and Null.
-ELV16 lets `is null` and `is { }` pass anywhere, and Eluvion's borders compare with them unmarked.
-Home allows the null literal only in one statement at a border, under a marked suppression.
+`src/Eluvion` and `tests/Eluvion.Tests` reference `Strictify.Harsh`, which fails their build, save
+for the few rules that only warn. Every other project of the solution references
+`Strictify.Tolerant`, which warns.
 
-### Layout
+Eluvion departs from them in these places. The options stand in `.editorconfig`, and a pragma stands
+beside its line:
 
-How code stands on the page. These hold everywhere as well. They are the layout rules of
-[Apia](https://github.com/Meerownymous/Apia).
-
-- **ELV20** A closing parenthesis stands level with the line that opened its pair
-- **ELV21** A broken chain takes a line for each further call
-- **ELV22** A broken conditional begins a line with each of its signs
-- **ELV23** A broken expression body begins below its arrow
-- **ELV24** A line holds one step
-
-Home's `docs/csharp-design.md` explains these under Layout. Home lets a call follow the closing
-line before it, as in `).ToListAsync();`. ELV21 flags that call in Eluvion.
+| Where | What is different | Why |
+| --- | --- | --- |
+| `STRICT4001` | The six interfaces of steps and facts need no noun. | A step is named for its result, a fact for what holds. |
+| `STRICT4006` | `Craft`, `Effect` and `Trigger` may echo what they are handed. | They are the words of the chain. |
+| `STRICT4008` | The seven interfaces of a chain may carry longer remarks. | The remarks teach how to design a step. |
+| `Watching` | `STRICT1001`, `STRICT1003`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
+| The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
+| `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
+| `ClassName` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
 
 ### Enforced By The Build
 
 Some of these rules are an analyzer rather than prose, so breaking one stops the build and
 cannot be read past. `src/Eluvion.Rules` holds them, `.editorconfig` raises each id to
-`error`, the layout rules ELV21 to ELV24 excepted, which warn, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
+`error`, and the diagnostic states the correction and carries its `ELV` id, so the reasoning
 behind it is found here.
 
 The same rules are published as **`Eluvion.Rules`**, for the projects that write use cases —
@@ -463,38 +472,13 @@ examples, and the tests of each:
   fires or asks what it is called on — `Yield`, `Act`, `Fire`, `Holds`, and `Value` on a scalar —
   and every `await`. What a lambda, an anonymous method or a local function in the smart does
   runs with the chain and is not touched, and neither is a method that is no smart.
-- **ELV15** — a reference cast, an unboxing and an `as`: each writes a type down and leaves the
-  run to agree with it. A conversion of the value is not one, so `(int)someLong` stays, and
-  neither is a cast of an expression that has no type of its own, so `(Func<int>)(() => 42)`
-  stays as well — that cast is what gives a lambda the type an overload asks for.
-- **ELV16** — a type test, a pattern that names a type, a case or a switch arm on a type, and a
-  `GetType` call. A pattern that asks about a value — `is null`, `is false`, `is { Length: 0 }`
-  — is a different question and is not touched, and `nameof` and `typeof` are compile-time
-  constants rather than a look at a run's types. An `as` is ELV15's to report, not this one's.
-- **ELV17** — `??` and `??=`
-- **ELV18** — the null-forgiving `!`. The rule reads wider than that, and the rest of it stays
-  prose: an inequality and a logical not are not touched.
-- **ELV20** — a `)` closing a pair that spans lines, unless it begins its line, behind at most
-  other closing signs, at the indentation of the line holding its `(`. It fails the build.
-- **ELV21** — in a chain that breaks at a `.`, a call behind the first that shares its line,
-  and a `.` beginning a line at another depth than one level under the line the chain starts on.
-- **ELV22** — a `?` or `:` of a conditional spanning lines that does not begin a line one level
-  under the line the conditional starts on, two levels where its condition holds a broken chain.
-- **ELV23** — an expression body whose `=>` begins a line, whose `await` stands below its `=>`,
-  or whose broken chain or conditional begins behind the `=>`.
-- **ELV24** — a step that shares its line with another one: a call behind the first of its
-  chain, an argument beside one that holds a call with arguments, and a body of more than one
-  step beside its `=>` or its `in`. An interpolated string and an attribute are read as one piece.
-
-`.editorconfig` raises ELV20 to `error` and keeps ELV21 to ELV24 at `warning`, the severities
-Apia gives the same rules.
 
 That the analyzer ran at all is checked too, because the way it stops working is silent:
 a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis, reports
 nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
 purpose and is expected not to compile, so a green build there is the alarm:
 
-    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV14 to ELV18 and ELV20, and warn ELV21 to ELV24
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4 and ELV14
 
 It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
 or where an expected id is missing. A rule the analyzer gains gets a method in the canary and
@@ -512,25 +496,21 @@ and nothing else.
 
 Each primitive interface gets:
 
-- **`<summary>`** — what the thing *is*, one or two sentences. Present tense, no activity verbs.
-- **`<remarks>`** — how to name an implementation, with two or three real examples; the mistake
-  this primitive invites; a link to this guide.
+- **`<summary>`** — what the thing *is*, in one sentence. Present tense, no activity verbs.
+- **`<remarks>`** — how to name an implementation, with one or two real examples, and the mistake
+  this primitive invites. They are short and stand without a link.
 
 Example:
 
-    /// <summary>
-    /// A step that acts on the world outside and lets the value travel on unchanged.
-    /// </summary>
+    /// <summary>A step that acts on the world outside and lets the value travel on unchanged.</summary>
     /// <remarks>
-    /// Name an implementation after the state it establishes — InRepo, ReservedStock —
-    /// never after an activity. If the write produces a new value, it is an ICraft instead.
+    /// Name it for the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A write that makes a new value, such as an id, is
+    /// an <see cref="ICraft{TIn,TOut}"/>. A check that fails throws.
     /// </remarks>
 
-Implementations inherit their meaning from the interface. Envelopes, links and morphs that
-only delegate stay undocumented; CS1591 is suppressed for them in the csproj.
-
-Home's `docs/csharp-design.md` and `docs/writing.md` hold the general form of a doc comment. Home
-asks for one sentence, and for a doc comment on every public type, a delegating one too.
+Every public type carries a doc comment of one sentence, a delegating one too:
+[STRICT1014](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1014.md) and [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md).
+A member that implements an interface is documented there, so CS1591 is suppressed in the csproj.
 
 ---
 
@@ -565,11 +545,9 @@ itself is a step, `Answered`, so a chain that is handed on rather than run says
 
 ## Tests
 
-Home's `docs/csharp-design.md` holds the rules for tests. Eluvion differs in one point.
-
-A test class has no members: no fields, no helper methods, no nested types.
-What several tests need is a class of its own, beside the examples. Home lets a
-private static helper, a private nested type and a private constant stand beside the tests.
+A test class holds tests alone, and a test asserts once:
+[STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md) and [STRICT5002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5002.md).
+What several tests need is a class of its own, beside the examples.
 
 ---
 

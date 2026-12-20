@@ -11,7 +11,7 @@ Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Obje
 ## What it looks like
 
 ```csharp
-var post = await new SeedFromJson<CreatePostCommand>(body)
+var post = await new FromJson<CreatePostCommand>(body)
     .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
     .Craft(new WithAuthor(userId, userRepo))
     .Craft(new AsPost())
@@ -54,7 +54,7 @@ Everything here is reachable only through `CreatePost`. Storing a post and index
 | **Effect** | `T → T` | Acts on the world, passes the value on |
 | **Trigger** | `() → ()` | Fires without caring about the value |
 
-Objects are named after their result, never after an activity. `WithAuthor` is a value that has an author. `InRepo` is the state after storing. There is no `HandlePost`, no `StorePost`, no `IsValid`.
+Objects are named after their result, never after an activity. `WithAuthor` is a value that has an author. `InRepo` is the state after storing. There is no `HandlePost` and no `StorePost`.
 
 Nothing runs while you build the chain. The work starts at `Yield()`.
 
