@@ -4,7 +4,7 @@ using Tonga.Optional;
 
 namespace Eluvion.Craft;
 
-/// <summary>The outcome crafted where a condition holds for the value, and nothing where it does not.</summary>
+/// <summary>A case that crafts its outcome where a condition holds for the value, and nothing where it does not.</summary>
 /// <remarks>A case that knows nothing of the value is a seed: <see cref="Eluvion.Seed.AsCase{TOut}"/>.</remarks>
 public sealed class AsCase<TIn, TOut>(Func<TIn, Task<bool>> holds, ICraft<TIn, TOut> outcome)
     : CraftEnvelope<TIn, IOptional<TOut>>(async value =>

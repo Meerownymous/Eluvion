@@ -60,7 +60,7 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
             .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
             .Any(call => YieldsChain(context, call));
 
-    /// <summary>Whether the call hands back a chain, by the type it yields or an interface that type implements.</summary>
+    /// <summary>Whether the call hands back a chain.</summary>
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, SyntaxNode call)
     {
         // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
