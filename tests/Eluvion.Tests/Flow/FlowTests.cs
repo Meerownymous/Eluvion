@@ -2,6 +2,7 @@ using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Flow;
 using Eluvion.Seed;
+using Eluvion.Tests.Examples;
 using Eluvion.Trigger;
 using Xunit;
 
@@ -9,16 +10,11 @@ namespace Eluvion.Tests.Flow;
 
 public sealed class FlowTests
 {
-    private static IFlow<int> Three() =>
-        new AsFlow<int>(
-            new AsAsync<int>([1, 2, 3])
-        );
-
     [Fact]
     public async Task AsFlow_SpawnsEveryValue() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(Three())
+            await new Drained<int>(new OneToThree())
                 .Yield()
         );
 
@@ -27,7 +23,7 @@ public sealed class FlowTests
         Assert.Equal(
             ["1", "2", "3"],
             await new Drained<string>(
-                Three()
+                new OneToThree()
                     .Craft(
                         new AsCraft<int, string>(x => x.ToString())
                     )
@@ -39,7 +35,7 @@ public sealed class FlowTests
     {
         var seen = new List<int>();
         await new Drained<int>(
-            Three()
+            new OneToThree()
                 .Effect(
                     new AsEffect<int>(seen.Add)
                 )
@@ -52,7 +48,7 @@ public sealed class FlowTests
         Assert.Equal(
             [1, 2, 3],
             await new Drained<int>(
-                Three()
+                new OneToThree()
                     .Effect(
                         new AsEffect<int>(_ => { })
                     )
@@ -64,7 +60,7 @@ public sealed class FlowTests
     {
         var count = 0;
         await new Drained<int>(
-            Three()
+            new OneToThree()
                 .Trigger(
                     new AsTrigger(() => count++)
                 )
@@ -77,7 +73,7 @@ public sealed class FlowTests
     {
         var seen = new List<string>();
         await new Drained<string>(
-            Three()
+            new OneToThree()
                 .Craft(
                     new AsCraft<int, string>(x => $"item-{x}")
                 ).Effect(
@@ -88,12 +84,15 @@ public sealed class FlowTests
     }
 
     [Fact]
-    public void Craft_KeepsChainStructure() =>
-        Assert.IsType<CraftedFlow<int, int>>(
-            Three()
-                .Craft(
-                    new AsCraft<int, int>(x => x)
-                )
+    public async Task Craft_KeepsChainStructure() =>
+        Assert.Equal(
+            [1, 2, 3],
+            await new Drained<int>(
+                new OneToThree()
+                    .Craft(
+                        new AsCraft<int, int>(x => x)
+                    )
+            ).Yield()
         );
 
     [Fact]
@@ -140,7 +139,7 @@ public sealed class FlowTests
     [Fact]
     public async Task LastOf_HoldsTheLastValue()
     {
-        var last = await new LastOf<int>(Three())
+        var last = await new LastOf<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 3), (last.Has(), last.Value()));
     }
@@ -148,18 +147,19 @@ public sealed class FlowTests
     [Fact]
     public async Task LastOf_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
-            (await new LastOf<int>(
-                new AsFlow<int>(
-                    new AsAsync<int>([])
-                )
-            ).Yield()
+            (
+                await new LastOf<int>(
+                    new AsFlow<int>(
+                        new AsAsync<int>([])
+                    )
+                ).Yield()
             ).Has()
         );
 
     [Fact]
     public async Task FirstOf_HoldsTheFirstValue()
     {
-        var first = await new FirstOf<int>(Three())
+        var first = await new FirstOf<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 1), (first.Has(), first.Value()));
     }
@@ -167,11 +167,12 @@ public sealed class FlowTests
     [Fact]
     public async Task FirstOf_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
-            (await new FirstOf<int>(
-                new AsFlow<int>(
-                    new AsAsync<int>([])
-                )
-            ).Yield()
+            (
+                await new FirstOf<int>(
+                    new AsFlow<int>(
+                        new AsAsync<int>([])
+                    )
+                ).Yield()
             ).Has()
         );
 
@@ -180,7 +181,7 @@ public sealed class FlowTests
     {
         var seen = 0;
         await new FirstOf<int>(
-            Three()
+            new OneToThree()
                 .Effect(
                     new AsEffect<int>(_ => seen++)
                 )

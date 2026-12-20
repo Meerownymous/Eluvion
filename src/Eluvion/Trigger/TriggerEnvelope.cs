@@ -4,8 +4,8 @@ using Eluvion.Watch;
 
 namespace Eluvion.Trigger;
 
-/// <summary>A trigger delegating to the given trigger.</summary>
-public abstract class TriggerEnvelope(ITrigger origin) : ITrigger
+/// <summary>A trigger delegating to another one.</summary>
+public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
 {
     /// <summary>A trigger delegating to the given synchronous action.</summary>
     public TriggerEnvelope(Action act) : this(
@@ -19,7 +19,7 @@ public abstract class TriggerEnvelope(ITrigger origin) : ITrigger
     )
     { }
 
-    public Task Fire() => Watching.Fired(this, origin.Fire);
+    public Task Fire() => Watching.Fired(this, inner.Fire);
 
     public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
 

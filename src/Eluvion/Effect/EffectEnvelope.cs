@@ -3,8 +3,8 @@ using Eluvion.Watch;
 
 namespace Eluvion.Effect;
 
-/// <summary>An effect delegating to the given effect.</summary>
-public abstract class EffectEnvelope<TIn>(IEffect<TIn> origin) : IEffect<TIn>
+/// <summary>An effect delegating to another one.</summary>
+public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
 {
     /// <summary>An effect delegating to the given async function.</summary>
     public EffectEnvelope(Func<TIn, Task> act) : this(
@@ -21,9 +21,9 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> origin) : IEffect<TIn>
         })
     )
     { }
-    
-    public Task Act(TIn ipt) => Watching.Acted(this, ipt, () => origin.Act(ipt));
-    
+
+    public Task Act(TIn ipt) => Watching.Acted(this, ipt, () => inner.Act(ipt));
+
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
             this,
@@ -35,4 +35,3 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> origin) : IEffect<TIn>
     public ICraft<TIn, TOut> Craft<TOut>(ICraft<TIn, TOut> craft) =>
         new Effected<TIn, TOut>(this, craft);
 }
-

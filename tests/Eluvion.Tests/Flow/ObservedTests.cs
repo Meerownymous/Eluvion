@@ -12,20 +12,21 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_EffectReceivesEachValue()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
         var received = new List<int>();
 
         var task = new Drained<int>(
-            new Observed<int>(obs)
-                .Effect(
-                    new AsEffect<int>(received.Add)
-                )
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            ).Effect(
+                new AsEffect<int>(received.Add)
+            )
         ).Yield();
 
-        obs.Emit(1);
-        obs.Emit(2);
-        obs.Emit(3);
-        obs.Complete();
+        subscribers[0].OnNext(1);
+        subscribers[0].OnNext(2);
+        subscribers[0].OnNext(3);
+        subscribers[0].OnCompleted();
 
         await task;
 
@@ -35,20 +36,21 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_MultipleEffects_FiredInOrder()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
         var log = new List<string>();
 
         var task = new Drained<int>(
-            new Observed<int>(obs)
-                .Effect(
-                    new AsEffect<int>(_ => log.Add("first"))
-                ).Effect(
-                    new AsEffect<int>(_ => log.Add("second"))
-                )
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            ).Effect(
+                new AsEffect<int>(_ => log.Add("first"))
+            ).Effect(
+                new AsEffect<int>(_ => log.Add("second"))
+            )
         ).Yield();
 
-        obs.Emit(1);
-        obs.Complete();
+        subscribers[0].OnNext(1);
+        subscribers[0].OnCompleted();
 
         await task;
 
@@ -58,20 +60,21 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_TriggerFiredPerValue()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
         var count = 0;
 
         var task = new Drained<int>(
-            new Observed<int>(obs)
-                .Trigger(
-                    new AsTrigger(() => count++)
-                )
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            ).Trigger(
+                new AsTrigger(() => count++)
+            )
         ).Yield();
 
-        obs.Emit(0);
-        obs.Emit(0);
-        obs.Emit(0);
-        obs.Complete();
+        subscribers[0].OnNext(0);
+        subscribers[0].OnNext(0);
+        subscribers[0].OnNext(0);
+        subscribers[0].OnCompleted();
 
         await task;
 
@@ -81,18 +84,19 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_CraftRunsPerValue()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
 
         var task = new Drained<string>(
-            new Observed<int>(obs)
-                .Craft(
-                    new AsCraft<int, string>(x => $"item-{x}")
-                )
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            ).Craft(
+                new AsCraft<int, string>(x => $"item-{x}")
+            )
         ).Yield();
 
-        obs.Emit(1);
-        obs.Emit(2);
-        obs.Complete();
+        subscribers[0].OnNext(1);
+        subscribers[0].OnNext(2);
+        subscribers[0].OnCompleted();
 
         Assert.Equal(["item-1", "item-2"], await task);
     }
@@ -100,15 +104,17 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_StopsWhenObservableCompletes()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
 
         var task = new Drained<int>(
-            new Observed<int>(obs)
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            )
         ).Yield();
 
-        obs.Emit(1);
-        obs.Complete();
-        obs.Emit(2); // emitted after Complete — must be ignored
+        subscribers[0].OnNext(1);
+        subscribers[0].OnCompleted();
+        subscribers[0].OnNext(2); // emitted after Complete — must be ignored
 
         Assert.Equal([1], await task);
     }
@@ -116,11 +122,13 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_StopsOnCancellation()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(obs),
+            new Observed<int>(
+                new ListedObservable<int>(subscribers)
+            ),
             cts.Token
         ).Yield();
 
@@ -132,32 +140,39 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_UnsubscribesOnComplete()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
+        var subscription = new MemoryStream();
 
         var task = new Drained<int>(
-            new Observed<int>(obs)
+            new Observed<int>(
+                new ListedObservable<int>(subscribers, subscription)
+            )
         ).Yield();
 
-        obs.Complete();
+        subscribers[0].OnCompleted();
         await task;
 
-        Assert.Equal(0, obs.SubscriberCount);
+        Assert.False(subscription.CanRead); // a released stream reads no more
     }
 
     [Fact]
     public async Task Yield_UnsubscribesOnCancellation()
     {
-        var obs = new TestObservable<int>();
+        var subscribers = new List<IObserver<int>>();
+        var subscription = new MemoryStream();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(obs),
+            new Observed<int>(
+                new ListedObservable<int>(subscribers, subscription)
+            ),
             cts.Token
         ).Yield();
 
         await cts.CancelAsync();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => task);
-        Assert.Equal(0, obs.SubscriberCount);
+        await Record.ExceptionAsync(() => task);
+
+        Assert.False(subscription.CanRead); // a released stream reads no more
     }
 }

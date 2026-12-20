@@ -3,42 +3,49 @@ using Eluvion.Effect;
 
 namespace Eluvion.Trigger;
 
+/// <summary>Extension methods on a trigger: steps written as functions, and a branch.</summary>
 public static partial class TriggerSmarts
 {
-    public static ITrigger Trigger(this ITrigger origin, Action trigger) => 
+    /// <summary>This trigger with an action fired after itself.</summary>
+    public static ITrigger Trigger(this ITrigger origin, Action trigger) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
-    public static ITrigger Trigger(this ITrigger origin, Func<Task> trigger) => 
+
+    /// <summary>This trigger with an async action fired after itself.</summary>
+    public static ITrigger Trigger(this ITrigger origin, Func<Task> trigger) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
-    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> effect) => 
+
+    /// <summary>An effect that fires this trigger before an action takes its input.</summary>
+    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> effect) =>
         origin.Effect(
             new AsEffect<TInput>(effect)
         );
 
-    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> effect) => 
+    /// <summary>An effect that fires this trigger before an async function takes its input.</summary>
+    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> effect) =>
         origin.Effect(
             new AsEffect<TInput>(effect)
         );
-    
+
+    /// <summary>A craft that fires this trigger before a function crafts its input.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
-        this ITrigger origin, 
-        Func<TInput, TCrafted> craft
+        this ITrigger origin,
+        Func<TInput, TCrafted> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TInput, TCrafted>(craft)
+            new AsCraft<TInput, TCrafted>(valueAsCrafted)
         );
-    
+
+    /// <summary>A craft that fires this trigger before an async function crafts its input.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
-        this ITrigger origin, 
-        Func<TInput, Task<TCrafted>> craft
+        this ITrigger origin,
+        Func<TInput, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TInput, TCrafted>(craft)
+            new AsCraft<TInput, TCrafted>(valueAsCrafted)
         );
 
     /// <summary>An effect firing this trigger and then acting through one of two reactions, the one the condition picks at every yield.</summary>

@@ -3,11 +3,7 @@ using System.Threading.Channels;
 
 namespace Eluvion.Flow;
 
-/// <summary>
-/// A flow spawning every value an observable emits. The subscription is released
-/// when the observable completes, when the token is cancelled, or when the
-/// consumer stops enumerating.
-/// </summary>
+/// <summary>A flow spawning every value an observable emits, subscribed for as long as the flow is enumerated.</summary>
 public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => Emitted(source, ct))
 {
     private static async IAsyncEnumerable<T> Emitted(

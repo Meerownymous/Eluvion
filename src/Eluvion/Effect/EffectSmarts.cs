@@ -3,54 +3,61 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Effect;
 
+/// <summary>Extension methods on an effect: steps written as functions, and a branch.</summary>
 public static partial class EffectSmarts
 {
+    /// <summary>This effect with an action fired after acting.</summary>
     public static IEffect<TInput> Trigger<TInput>(
-        this IEffect<TInput> origin, 
+        this IEffect<TInput> origin,
         Action trigger
     ) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
+
+    /// <summary>This effect with an async action fired after acting.</summary>
     public static IEffect<TInput> Trigger<TInput>(
-        this IEffect<TInput> origin, 
+        this IEffect<TInput> origin,
         Func<Task> trigger
     ) =>
         origin.Trigger(
             new AsTrigger(trigger)
         );
-    
+
+    /// <summary>This effect with an action applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
-        this IEffect<TInput> origin, 
+        this IEffect<TInput> origin,
         Action<TInput> effect
     ) =>
         origin.Effect(
             new AsEffect<TInput>(effect)
         );
-    
+
+    /// <summary>This effect with an async function applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
-        this IEffect<TInput> origin, 
+        this IEffect<TInput> origin,
         Func<TInput, Task> effect
     ) =>
         origin.Effect(
             new AsEffect<TInput>(effect)
         );
-    
+
+    /// <summary>A craft that applies this effect to its input before a function crafts it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
-        this IEffect<TInput> origin, 
-        Func<TInput, TCrafted> craft
+        this IEffect<TInput> origin,
+        Func<TInput, TCrafted> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TInput, TCrafted>(craft)
+            new AsCraft<TInput, TCrafted>(valueAsCrafted)
         );
-    
+
+    /// <summary>A craft that applies this effect to its input before an async function crafts it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
-        this IEffect<TInput> origin, 
-        Func<TInput, Task<TCrafted>> craft
+        this IEffect<TInput> origin,
+        Func<TInput, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TInput, TCrafted>(craft)
+            new AsCraft<TInput, TCrafted>(valueAsCrafted)
         );
 
     /// <summary>This effect with one of two reactions acting on the same input after it, the one the condition picks at every yield.</summary>

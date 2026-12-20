@@ -3,27 +3,22 @@ using Eluvion.Fact;
 
 namespace Eluvion.Flow;
 
-/// <summary>
-/// A flow spawning the values a fact holds for and leaving out the rest. It is a Select: every
-/// value the origin spawned goes in and nought or one comes out, so the count carries the
-/// decision. The fact is asked per value at yield time, not while the chain is built, and a
-/// fact that holds for nothing leaves an empty flow.
-/// </summary>
-public sealed class Matching<T>(IFlow<T> origin, IFact<T> fact)
-    : FlowEnvelope<T>(ct => Matched(origin, fact, ct))
+/// <summary>A flow spawning the values that a fact holds for, and leaving out the rest.</summary>
+public sealed class Matching<T>(IFlow<T> inner, IFact<T> fact)
+    : FlowEnvelope<T>(ct => Matched(inner, fact, ct))
 {
     /// <summary>A flow spawning the values the given condition holds for.</summary>
-    public Matching(IFlow<T> origin, Func<T, bool> holds) : this(
-        origin,
+    public Matching(IFlow<T> inner, Func<T, bool> holds) : this(
+        inner,
         new AsFact<T>(holds)
     )
     { }
 
     private static async IAsyncEnumerable<T> Matched(
-        IFlow<T> origin, IFact<T> fact, [EnumeratorCancellation] CancellationToken ct
+        IFlow<T> inner, IFact<T> fact, [EnumeratorCancellation] CancellationToken ct
     )
     {
-        await foreach (var spawned in origin.Yield(ct))
+        await foreach (var spawned in inner.Yield(ct))
             if (fact.Holds(spawned))
                 yield return spawned;
     }
