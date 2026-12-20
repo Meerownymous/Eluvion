@@ -882,14 +882,14 @@ public sealed class InOutcomeStore(IStore store) : EffectEnvelope<object>(o =>
 ```
 
 ```csharp
-// the union lists the cases, and the compiler checks that each has a handler
+// the union lists the cases, and the compiler checks that each has its effect
 .Effect(new Cases<Approvable, Declined>(
     approvable => new InApprovalQueue(queue),
     declined   => new InDeclineLog(log)
 ))
 ```
 
-`Cases` hands each handler the concrete type, so a handler is an ordinary
+`Cases` hands each case its concrete type, so the effect of a case is an ordinary
 `IEffect<Approvable>` and testable on its own.
 
 ### 5.9 Few dependencies per step

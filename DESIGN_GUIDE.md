@@ -26,7 +26,7 @@ Pure transformation or selection.
 
 T → T
 
-- performs side effects (DB, cache)
+- acts on the world outside (DB, cache)
 - does NOT change the value the chain carries
 - must describe resulting state
 
@@ -90,7 +90,7 @@ a chain also validates against, and the Expand where the step builds what it han
 The count carries the decision and nothing asks whether anything was found. The fact is asked
 per value at yield time, and it travels as a function or as an object of its own.
 
-Cardinality lives in the type, not in a flag:
+Cardinality lives in the type:
 
 - ISeed<T>       → exactly one value
 - IFlow<T>       → 0..n values, the chain runs once per value
@@ -233,8 +233,9 @@ without any of this. The watch reaches the envelopes through `Watching`, the one
 the library; [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says why.
 An unwatched run finds no watch, and `Watching` asks for one with `is { }`.
 
-The links of a seed, a craft, an effect and a trigger hand no passage to the watch. An envelope
-would note each of them as a step of its own. They implement their interface themselves.
+The links of a seed, a craft, an effect and a trigger hand no passage to the watch. We do not want
+a watch to note a link as a step of its own if the link only joins two steps. So a link implements
+its interface itself and wears no envelope.
 [STRICT1020](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1020.md) reports
 five of them and is switched off in their files: `CraftLink`, `Effected`, `Triggered`, `Unchanged`
 and `TriggerLink`.
@@ -265,11 +266,23 @@ A seed, a craft, an effect, a trigger and a flow are named this way, and a fact 
 fact may begin with `Is`, as `IsPayable` does. Every other class carries the noun of its interface:
 `ArrivedScalar` is an `IScalar`, and `GatheredReversible` an `IReversible`.
 
+A family of steps keeps its noun, for the word of each family stands over several interfaces:
+
+- Link: `CraftLink`, `SeedLink`
+- Branch: `CraftBranch`, `EffectBranch`
+- Switch: `CraftSwitch`, `SeedSwitch`
+- Morph: `CraftMorph`, `TriggerMorph`
+- Crafted…: `CraftedSeed`, `CraftedFlow`
+- AsX: `AsCraft`, `AsSeed`
+- XEnvelope: `CraftEnvelope`, `FactEnvelope`
+
 A name that ends in -er or -or names an activity, and Eluvion turns it down. Home turns down only
 `Handler`, `Producer`, `Factory`, `Manager`, `Service` and `Helper`.
 
 A class that implements an interface of .NET carries its noun, -er included: the private
-`ChannelObserver` of `Observed` is an `IObserver<T>`.
+`ChannelObserver` of `Observed` is an `IObserver<T>`. Home's `docs/naming.md` and
+[STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) give
+every class the noun of its interface, so a reader who meets that noun knows the members.
 
 - WithX → enriched object
 - AsX → transformation
@@ -393,23 +406,10 @@ How a class looks. Inside its own methods the language is the language: an `if`,
 Eluvion adds these points to them:
 
 - **ELV8** A class never takes the bare name of an interface or of a namespace: `Reversible : IReversible`
-  is turned down. A step and a fact name the intent alone and leave out the noun that
+  is turned down. A step and a fact name the intent alone, as `Effected : ICraft` and `Drained : ISeed`
+  do, and leave out the noun that
   [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of
-  every other class:
-  - `Effected : ICraft`, an input given to an effect first
-  - `Drained : ISeed`, everything a flow spawned
-
-  These families of steps keep the noun, for the word of each stands over several interfaces:
-  - Link: `CraftLink`, `SeedLink`
-  - Branch: `CraftBranch`, `EffectBranch`
-  - Switch: `CraftSwitch`, `SeedSwitch`
-  - Morph: `CraftMorph`, `TriggerMorph`
-  - Crafted…: `CraftedSeed`, `CraftedFlow`
-  - AsX: `AsCraft`, `AsSeed`
-  - XEnvelope: `CraftEnvelope`, `FactEnvelope`
-
-  Every other class carries a word of its own and the noun of its interface: `ArrivedScalar : IScalar`,
-  `GatheredReversible : IReversible` and `OpenedReversibleSeed : IReversibleSeed`.
+  every other class (see Naming).
 - **ELV10** A new step looks for one of the library's interfaces first: `ISeed`, `ICraft`, `IEffect`,
   `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IFact`. A reversal bound to its value needs no input any
   more, so it is an `ITrigger`.
@@ -447,7 +447,8 @@ beside its line:
 | `STRICT4006` | `Craft`, `Effect` and `Trigger` may echo what they are handed. | They are the words of the chain. |
 | `STRICT4008` | The seven interfaces of a chain may carry longer remarks. | The remarks teach how to design a step. |
 | `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
-| `Watching` | Six `is { }` compare with null, unmarked. Five ask the `AsyncLocal` for the watch, and one boxes a yielded value. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch. The compiler holds a value of an open `T` possibly null. |
+| `Watching` | Five `is { }` ask the `AsyncLocal` for the watch, a comparison with null, unmarked. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch. |
+| `Boxed` in `Watching` | One `is { }` compares a yielded value with null, unmarked. | The compiler holds a value of an open `T` possibly null. |
 | `Stretch` in `Watching` | `STRICT1003` is off around the class. | A `using` ends a watched stretch, so it is an `IDisposable` alone. |
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
