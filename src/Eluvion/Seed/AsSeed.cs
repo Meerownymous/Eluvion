@@ -6,19 +6,19 @@ namespace Eluvion.Seed;
 public sealed class AsSeed<TSeed>(Func<Task<TSeed>> seed) : ISeed<TSeed>
 {
     /// <summary>A seed whose value is the result of the given task.</summary>
-    public AsSeed(Task<TSeed> seed) : this(() => seed)
+    public AsSeed(Task<TSeed> task) : this(() => task)
     { }
 
     /// <summary>A seed holding the given fixed value.</summary>
-    public AsSeed(TSeed seed) : this(() => Task.FromResult(seed))
+    public AsSeed(TSeed value) : this(() => Task.FromResult(value))
     { }
 
     /// <summary>A seed whose value the given synchronous function gives.</summary>
-    public AsSeed(Func<TSeed> seed) : this(() => Task.FromResult(seed()))
+    public AsSeed(Func<TSeed> value) : this(() => Task.FromResult(value()))
     { }
 
     /// <summary>A seed whose value the given scalar gives.</summary>
-    public AsSeed(IScalar<TSeed> seed) : this(() => Task.FromResult(seed.Value()))
+    public AsSeed(IScalar<TSeed> scalar) : this(() => Task.FromResult(scalar.Value()))
     { }
 
     public async Task<TSeed> Yield() => await seed();
@@ -36,17 +36,17 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> seed) : ISeed<TSeed>
 public static partial class SeedSmarts
 {
     /// <summary>A seed holding this value.</summary>
-    public static ISeed<TSeed> AsSeed<TSeed>(this TSeed seed) => new AsSeed<TSeed>(seed);
+    public static ISeed<TSeed> AsSeed<TSeed>(this TSeed value) => new AsSeed<TSeed>(value);
 
     /// <summary>A seed whose value is the result of this task.</summary>
-    public static ISeed<TSeed> AsSeed<TSeed>(this Task<TSeed> seed) => new AsSeed<TSeed>(seed);
+    public static ISeed<TSeed> AsSeed<TSeed>(this Task<TSeed> task) => new AsSeed<TSeed>(task);
 
     /// <summary>A seed whose value this function gives.</summary>
-    public static ISeed<TSeed> AsSeed<TSeed>(this Func<TSeed> seed) => new AsSeed<TSeed>(seed);
+    public static ISeed<TSeed> AsSeed<TSeed>(this Func<TSeed> value) => new AsSeed<TSeed>(value);
 
     /// <summary>A seed whose value this async function gives.</summary>
     public static ISeed<TSeed> AsSeed<TSeed>(this Func<Task<TSeed>> seed) => new AsSeed<TSeed>(seed);
 
     /// <summary>A seed whose value this scalar gives.</summary>
-    public static ISeed<TSeed> AsSeed<TSeed>(this IScalar<TSeed> seed) => new AsSeed<TSeed>(seed);
+    public static ISeed<TSeed> AsSeed<TSeed>(this IScalar<TSeed> scalar) => new AsSeed<TSeed>(scalar);
 }
