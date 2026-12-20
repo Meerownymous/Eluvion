@@ -12,7 +12,7 @@ namespace Eluvion.Rules;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     Elv4,
-    Flagged,
+    HoldsChainCall,
     SyntaxKind.IfStatement,
     SyntaxKind.SwitchStatement,
     SyntaxKind.SwitchExpression,
@@ -43,7 +43,7 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     /// or a type that implements one, hands back a chain whichever type answered it: every
     /// chaining method of the interfaces, every Settled, and every smart that wraps them.
     /// </summary>
-    private static readonly Primitives Chains = new Primitives(
+    private static readonly Primitives ChainPrimitives = new Primitives(
         "Eluvion.ISeed`1",
         "Eluvion.ICraft`2",
         "Eluvion.IEffect`1",
@@ -54,26 +54,21 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     );
 
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
-    private static bool Flagged(SyntaxNodeAnalysisContext context) =>
+    private static bool HoldsChainCall(SyntaxNodeAnalysisContext context) =>
         context.Node
             .DescendantNodes()
             .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
-            .Any(call => BuildingAChain(context, call));
+            .Any(call => YieldsChain(context, call));
 
-    /// <summary>
-    /// Whether the call hands back a chain. The type of the call is what it yields, so a
-    /// chaining method answers with one and so does a smart; a step picked out of a variable,
-    /// a field or a constructor is no call and travels past, which is the gap this rule keeps
-    /// on purpose.
-    /// </summary>
-    private static bool BuildingAChain(SyntaxNodeAnalysisContext context, SyntaxNode call)
+    /// <summary>Whether the call hands back a chain, by the type it yields or an interface that type implements.</summary>
+    private static bool YieldsChain(SyntaxNodeAnalysisContext context, SyntaxNode call)
     {
         // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
         ITypeSymbol? yielded = context.SemanticModel.GetTypeInfo(call, context.CancellationToken).Type;
         // A call the model cannot name a type for yields no chain - see Null At The Boundary.
         if (yielded is null)
             return false;
-        return Chains.Holds(context.Compilation, yielded)
-            || yielded.AllInterfaces.Any(implemented => Chains.Holds(context.Compilation, implemented));
+        return ChainPrimitives.Holds(context.Compilation, yielded)
+            || yielded.AllInterfaces.Any(implemented => ChainPrimitives.Holds(context.Compilation, implemented));
     }
 }

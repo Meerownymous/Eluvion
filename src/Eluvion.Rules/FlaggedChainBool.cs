@@ -11,7 +11,7 @@ namespace Eluvion.Rules;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedChainBool() : FlaggedSyntax(
     Elv1,
-    Flagged,
+    CarriesBool,
     SyntaxKind.GenericName,
     // A step built in place names its value on itself, and the compiler names no type for the
     // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
@@ -32,7 +32,7 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
             isEnabledByDefault: true,
             description:
                 "A bool as a chain's value hands the next step a yes or no to make sense of, so "
-                + "the two outcomes the chain should carry as objects travel it as a flag.",
+                + "the two outcomes the chain should carry as objects travel it as one bool.",
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
         );
 
@@ -46,7 +46,7 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
     /// carrying one, and inside a step's own computation a bool is ordinary language; a chain
     /// that does carry a bool is reported at the interface carrying it.
     /// </remarks>
-    private static readonly Primitives Carrying = new Primitives(
+    private static readonly Primitives CarryingPrimitives = new Primitives(
         "Eluvion.ISeed`1",
         "Eluvion.ICraft`2",
         "Eluvion.IEffect`1",
@@ -56,8 +56,8 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
     );
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
-    private static bool Flagged(SyntaxNodeAnalysisContext context) =>
-        Carried(context)
+    private static bool CarriesBool(SyntaxNodeAnalysisContext context) =>
+        CarriedValues(context)
             .Any(value => value?.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
@@ -68,20 +68,20 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
     /// carries it on. Where the node names no type, there is no chain and no value to answer
     /// with - see Null At The Boundary.
     /// </summary>
-    private static IEnumerable<ITypeSymbol?> Carried(SyntaxNodeAnalysisContext context)
+    private static IEnumerable<ITypeSymbol?> CarriedValues(SyntaxNodeAnalysisContext context)
     {
         ITypeSymbol? named = context.SemanticModel.GetTypeInfo(context.Node, context.CancellationToken).Type;
         if (named is null)
             return [];
-        if (Carrying.Holds(context.Compilation, named))
-            return Written(context);
+        if (CarryingPrimitives.Holds(context.Compilation, named))
+            return WrittenArguments(context);
         return named.AllInterfaces
-            .Where(implemented => Carrying.Holds(context.Compilation, implemented))
+            .Where(implemented => CarryingPrimitives.Holds(context.Compilation, implemented))
             .SelectMany(implemented => implemented.TypeArguments);
     }
 
     /// <summary>The type arguments the name was written with, as the compiler reads each of them.</summary>
-    private static IEnumerable<ITypeSymbol?> Written(SyntaxNodeAnalysisContext context) =>
+    private static IEnumerable<ITypeSymbol?> WrittenArguments(SyntaxNodeAnalysisContext context) =>
         // A generic name's child nodes are the list of type arguments it carries, and that
         // list's own children are the arguments themselves.
         context.Node

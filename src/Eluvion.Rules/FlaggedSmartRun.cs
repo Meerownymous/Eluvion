@@ -11,7 +11,7 @@ namespace Eluvion.Rules;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedSmartRun() : FlaggedSyntax(
     Elv14,
-    Flagged,
+    RunsInSmart,
     SyntaxKind.InvocationExpression,
     SyntaxKind.AwaitExpression
 )
@@ -39,7 +39,7 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
     /// The library's own interfaces a smart extends or hands back. An extension method on one of
     /// them, or one that answers with one, is a smart.
     /// </summary>
-    private static readonly Primitives Chains = new Primitives(
+    private static readonly Primitives AllPrimitives = new Primitives(
         "Eluvion.ISeed`1",
         "Eluvion.ICraft`2",
         "Eluvion.IEffect`1",
@@ -55,7 +55,7 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
     /// The methods that run what they are called on, each with the interfaces it runs: the library's
     /// own, and the scalar of Tonga.
     /// </summary>
-    private static readonly (string Method, Primitives On)[] Runs =
+    private static readonly (string Method, Primitives On)[] RunningMethods =
     [
         ("Yield", new Primitives("Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2")),
         ("Act", new Primitives("Eluvion.IEffect`1")),
@@ -68,13 +68,13 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
     /// Whether the node the compiler walked past runs something inside a smart. An <c>await</c>
     /// is reported where what it awaits is no run of its own, so a run awaited is reported once.
     /// </summary>
-    private static bool Flagged(SyntaxNodeAnalysisContext context)
+    private static bool RunsInSmart(SyntaxNodeAnalysisContext context)
     {
         if (!InASmart(context))
             return false;
         if (context.Node.IsKind(SyntaxKind.AwaitExpression))
-            return !Running(context, Unwrapped(context.Node.ChildNodes().First()));
-        return Running(context, context.Node);
+            return !Runs(context, Unwrapped(context.Node.ChildNodes().First()));
+        return Runs(context, context.Node);
     }
 
     /// <summary>
@@ -92,33 +92,33 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
                 || around.IsKind(SyntaxKind.LocalFunctionStatement))
                 return false;
             if (around.IsKind(SyntaxKind.MethodDeclaration))
-                return Smart(context, around);
+                return IsSmart(context, around);
         }
         return false;
     }
 
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
-    private static bool Smart(SyntaxNodeAnalysisContext context, SyntaxNode declaration)
+    private static bool IsSmart(SyntaxNodeAnalysisContext context, SyntaxNode declaration)
     {
         // A method the model cannot name is no smart - see Null At The Boundary.
         if (context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IMethodSymbol method)
             return false;
         return method.IsExtensionMethod
             && (
-                Chain(context, method.Parameters[0].Type)
-                || Chain(context, method.ReturnType)
+                IsPrimitive(context, method.Parameters[0].Type)
+                || IsPrimitive(context, method.ReturnType)
             );
     }
 
-    private static bool Chain(SyntaxNodeAnalysisContext context, ITypeSymbol type) =>
-        Chains.Holds(context.Compilation, type)
-        || type.AllInterfaces.Any(implemented => Chains.Holds(context.Compilation, implemented));
+    private static bool IsPrimitive(SyntaxNodeAnalysisContext context, ITypeSymbol type) =>
+        AllPrimitives.Holds(context.Compilation, type)
+        || type.AllInterfaces.Any(implemented => AllPrimitives.Holds(context.Compilation, implemented));
 
     /// <summary>
     /// Whether the call runs what it is called on: one of the running methods, on a value of an
     /// interface it runs or of a type implementing one, as an extension of that name does too.
     /// </summary>
-    private static bool Running(SyntaxNodeAnalysisContext context, SyntaxNode call)
+    private static bool Runs(SyntaxNodeAnalysisContext context, SyntaxNode call)
     {
         if (!call.IsKind(SyntaxKind.InvocationExpression))
             return false;
@@ -131,7 +131,7 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
         // A call or a receiver the model cannot name runs nothing it can tell - see Null At The Boundary.
         if (called is null || receiver is null)
             return false;
-        return Runs.Any(run =>
+        return RunningMethods.Any(run =>
             run.Method == called.Name
             && (
                 run.On.Holds(context.Compilation, receiver)
