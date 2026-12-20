@@ -55,7 +55,7 @@ namespace Eluvion.Tests.Seed
             Assert.Equal(
                 9,
                 await new SeedSwitch<int>(
-                    new List<(Func<bool> condition, ISeed<int> seed)>
+                    new List<(Func<bool> holds, ISeed<int> seed)>
                     {
                         (() => false, new AsSeed<int>(8)),
                         (() => true,  new AsSeed<int>(9))
@@ -68,7 +68,7 @@ namespace Eluvion.Tests.Seed
             Assert.Equal(
                 5,
                 await new SeedSwitch<int>(
-                    new List<(Func<bool> condition, AsSeed<int> seed)>
+                    new List<(Func<bool> holds, AsSeed<int> seed)>
                     {
                         (() => false, new AsSeed<int>(4)),
                         (() => true,  new AsSeed<int>(5))
