@@ -1,13 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- This project is meant to FAIL to build, so it is deliberately not in Eluvion.sln and
-         not in the CI build list. The CI step "Prove The Analyzer Runs" builds it on its own
+    <!-- This project is meant to FAIL to build, so it is deliberately not in Eluvion.sln,
+         which CI builds whole. The CI step "Prove The Analyzer Runs" builds it on its own
          and expects the failure; a green build here means the analyzer did not run at all,
          which is what a Microsoft.CodeAnalysis.CSharp above the SDK's compiler does silently.
          See docs/adr/0002-the-rules-ship-as-their-own-package.md. -->
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Eluvion.Canary</RootNamespace>

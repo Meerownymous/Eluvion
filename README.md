@@ -6,7 +6,7 @@ Use cases as objects, for .NET.
 
 A use case usually ends up as one long method. Eluvion breaks it into four kinds of object, chained in the order they run. You can name each one, test it alone, and reuse it in the next use case.
 
-Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Objects](http://www.elegantobjects.org). `net9.0`. No release yet, so names still move.
+Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Objects](http://www.elegantobjects.org). `net10.0`. No release yet, so names still move.
 
 ## What it looks like
 
@@ -272,7 +272,7 @@ Also worth knowing before you adopt it:
 
 - Everything is `Task`-based. A synchronous domain pays for state machines it doesn't need.
 - A reversible section compensates, it is not atomic. The writes are real while it runs, and a reversal can fail. It also can't wrap a fan-out: `Spread` and `Drained` don't exist inside a section.
-- `net9.0` only, and 0.x.
+- `net10.0` only, and 0.x.
 
 The question that decides it: should a use case be a sequence of named things, or a procedure? For the second, everything here is in the way.
 
