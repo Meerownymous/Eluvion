@@ -175,9 +175,10 @@ how that step learns which way to go.
 
 ## Null At The Boundary
 
-Every project compiles with nullable reference types on and nullable warnings as
-errors, so a value that might be null is a `CS` error rather than a hint. The code
-holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
+Every project compiles with nullable reference types on. The projects under `src`, their tests,
+Timelines, SocialNetwork, the tests of both and `Apia.Steps` take nullable warnings as errors, so a
+value that might be null stops their build. It is a warning in `Blog`, `Blog.Tests`, `Apia`,
+`Apia.StandIn` and the canary. The code holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
 [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and
 [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) say why.
 
@@ -391,10 +392,18 @@ Eluvion adds these points to them:
 - **ELV8** A class takes no interface's name and no namespace's name. A step and a fact name the
   intent alone and leave out the noun that [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md)
   asks of every other class:
-  - `CraftLink : ICraft`, two crafts composed
   - `Effected : ICraft`, an input given to an effect first
   - `Drained : ISeed`, everything a flow spawned
   - `Reversible : IReversible` is turned down, for it names the interface and its namespace.
+
+  These families keep the noun, for the word of each stands over several interfaces:
+  - Link: `CraftLink`, `SeedLink`
+  - Branch: `CraftBranch`, `EffectBranch`
+  - Switch: `CraftSwitch`, `SeedSwitch`
+  - Morph: `CraftMorph`, `TriggerMorph`
+  - Crafted…: `CraftedSeed`, `CraftedFlow`
+  - AsX: `AsCraft`, `AsSeed`
+  - XEnvelope: `CraftEnvelope`, `FactEnvelope`
 - **ELV10** A new step looks for one of the library's interfaces first: `ISeed`, `ICraft`, `IEffect`,
   `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IFact`. A reversal bound to its value needs no input any
   more, so it is an `ITrigger`.
