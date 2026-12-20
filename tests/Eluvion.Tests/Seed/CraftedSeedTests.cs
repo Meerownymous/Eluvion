@@ -60,4 +60,14 @@ public sealed class CraftedSeedTests
                 new AsCraft<int, int>(x => x + 1)
             ).Yield()
         );
+
+    [Fact]
+    public async Task Craft_ThatKeepsTheValue_YieldsTheValueOfTheSeed() =>
+        Assert.Equal(
+            42,
+            await new AsSeed<int>(42)
+                .Craft(
+                    new AsCraft<int, int>(x => x)
+                ).Yield()
+        );
 }

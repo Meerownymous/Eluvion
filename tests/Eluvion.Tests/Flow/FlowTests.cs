@@ -84,6 +84,18 @@ public sealed class FlowTests
     }
 
     [Fact]
+    public async Task Craft_ThatKeepsTheValue_LetsEveryValueOnInOrder() =>
+        Assert.Equal(
+            [1, 2, 3],
+            await new Drained<int>(
+                new OneToThree()
+                    .Craft(
+                        new AsCraft<int, int>(x => x)
+                    )
+            ).Yield()
+        );
+
+    [Fact]
     public async Task Spread_TurnsASeedOfManyIntoAFlow() =>
         Assert.Equal(
             [1, 2, 3],
