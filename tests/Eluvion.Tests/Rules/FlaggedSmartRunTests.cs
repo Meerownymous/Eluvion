@@ -47,7 +47,7 @@ public sealed class FlaggedSmartRunTests
         );
 
     [Fact]
-    public async Task ReportsElv14ForASmartThatFiresAnEffect() =>
+    public async Task ReportsElv14ForASmartThatLetsAnEffectAct() =>
         Assert.Equal<string>(
             ["ELV14"],
             await new Diagnosed(

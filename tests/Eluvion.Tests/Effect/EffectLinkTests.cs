@@ -90,7 +90,7 @@ public sealed class EffectLinkTests
         );
 
     [Fact]
-    public async Task Craft_FiresBothEffectsOnInput()
+    public async Task Craft_LetsBothEffectsActOnTheInput()
     {
         var first = 0;
         var second = 0;

@@ -35,7 +35,7 @@ public sealed class AsEffectTests
     }
 
     [Fact]
-    public async Task Act_WithTrigger_ExecutesTrigger()
+    public async Task Act_WithTrigger_FiresTheTrigger()
     {
         var called = false;
         await new AsEffect<int>(
@@ -77,7 +77,7 @@ public sealed class AsEffectTests
         );
 
     [Fact]
-    public async Task Craft_FiresEffectOnInput()
+    public async Task Craft_LetsTheEffectActOnTheInput()
     {
         var seen = 0;
         Assert.Equal(

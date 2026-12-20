@@ -8,7 +8,7 @@ namespace Eluvion.Tests.Craft;
 public sealed class EffectedTests
 {
     [Fact]
-    public async Task Yield_FiresEffectOnInputBeforeCrafting()
+    public async Task Yield_LetsTheEffectActOnTheInputBeforeCrafting()
     {
         var seen = 0;
         Assert.Equal(
@@ -24,7 +24,7 @@ public sealed class EffectedTests
     }
 
     [Fact]
-    public async Task Yield_FiresEffectBeforeCraft()
+    public async Task Yield_LetsTheEffectActBeforeTheCraft()
     {
         var order = new List<string>();
         await new Effected<int, int>(

@@ -10,7 +10,7 @@ namespace Eluvion.Tests.Reversible;
 public sealed class ReversibleSeedTests
 {
     [Fact]
-    public async Task Settled_FiresEffectsInOrder()
+    public async Task Settled_LetsTheEffectsActInOrder()
     {
         var order = new List<string>();
         await 0

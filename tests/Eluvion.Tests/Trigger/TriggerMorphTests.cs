@@ -6,7 +6,7 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerMorphTests
 {
     [Fact]
-    public async Task Act_DelegatesToWrappedTrigger()
+    public async Task Fire_DelegatesToTheInnerTrigger()
     {
         var called = false;
         await new TriggerMorph(
@@ -16,7 +16,7 @@ public sealed class TriggerMorphTests
     }
 
     [Fact]
-    public async Task ImplicitFromAction_ExecutesOnAct()
+    public async Task ImplicitFromAction_RunsOnFire()
     {
         var called = false;
         TriggerMorph triggerMorph = (Action)(() => called = true);

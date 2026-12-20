@@ -34,7 +34,7 @@ public sealed class ObservedTests
     }
 
     [Fact]
-    public async Task Yield_MultipleEffects_FiredInOrder()
+    public async Task Yield_MultipleEffects_ActInOrder()
     {
         var subscribers = new List<IObserver<int>>();
         var log = new List<string>();

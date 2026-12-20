@@ -8,7 +8,7 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerLinkTests
 {
     [Fact]
-    public async Task Act_FirstTriggerExecutes()
+    public async Task Fire_FiresTheFirstTrigger()
     {
         var called = false;
         await new TriggerLink(
@@ -19,7 +19,7 @@ public sealed class TriggerLinkTests
     }
 
     [Fact]
-    public async Task Act_SecondTriggerExecutes()
+    public async Task Fire_FiresTheSecondTrigger()
     {
         var called = false;
         await new TriggerLink(
@@ -30,7 +30,7 @@ public sealed class TriggerLinkTests
     }
 
     [Fact]
-    public async Task Act_FirstExecutesBeforeSecond()
+    public async Task Fire_FiresTheFirstBeforeTheSecond()
     {
         var order = new List<int>();
         await new TriggerLink(

@@ -17,7 +17,7 @@ public sealed class UnchangedTests
         );
 
     [Fact]
-    public async Task Yield_WithEffect_FiresOnInput()
+    public async Task Yield_WithEffect_ActsOnTheInput()
     {
         var seen = 0;
         await new Unchanged<int>(

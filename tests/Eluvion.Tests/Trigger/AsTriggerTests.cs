@@ -8,7 +8,7 @@ namespace Eluvion.Tests.Trigger;
 public sealed class AsTriggerTests
 {
     [Fact]
-    public async Task Act_WithSyncAction_Executes()
+    public async Task Fire_WithSyncAction_RunsIt()
     {
         var called = false;
         await new AsTrigger(() => called = true)
@@ -17,7 +17,7 @@ public sealed class AsTriggerTests
     }
 
     [Fact]
-    public async Task Act_WithAsyncFunc_Executes()
+    public async Task Fire_WithAsyncFunc_RunsIt()
     {
         var called = false;
         await new AsTrigger(async () => { await Task.CompletedTask; called = true; })
@@ -37,7 +37,7 @@ public sealed class AsTriggerTests
     }
 
     [Fact]
-    public async Task Effect_TriggerExecutesOnAct()
+    public async Task Effect_TriggerFiresWhereTheEffectActs()
     {
         var called = false;
         await new AsTrigger(() => called = true)
@@ -60,7 +60,7 @@ public sealed class AsTriggerTests
         );
 
     [Fact]
-    public async Task TriggerExecutesDuringAct()
+    public async Task TriggerFiresWhereTheCraftYields()
     {
         var called = false;
         await new AsTrigger(() => called = true)

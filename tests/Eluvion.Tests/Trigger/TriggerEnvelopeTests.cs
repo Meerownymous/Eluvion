@@ -11,7 +11,7 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerEnvelopeTests
 {
     [Fact]
-    public async Task Act_DelegatesToWrappedTrigger()
+    public async Task Fire_DelegatesToTheInnerTrigger()
     {
         var called = false;
         await new TriggerMorph(

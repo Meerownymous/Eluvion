@@ -8,7 +8,7 @@ namespace Eluvion.Tests.Effect;
 public sealed class CasesTests
 {
     [Fact]
-    public async Task TwoCases_FiresFirstHandler()
+    public async Task TwoCases_ActsThroughTheFirstEffect()
     {
         var fired = "";
         await new Cases<string, int>(
@@ -21,7 +21,7 @@ public sealed class CasesTests
     }
 
     [Fact]
-    public async Task TwoCases_FiresSecondHandler()
+    public async Task TwoCases_ActsThroughTheSecondEffect()
     {
         var fired = "";
         await new Cases<string, int>(
@@ -34,7 +34,7 @@ public sealed class CasesTests
     }
 
     [Fact]
-    public async Task ThreeCases_FiresMatchingHandler()
+    public async Task ThreeCases_ActsThroughTheMatchingEffect()
     {
         var fired = "";
         await new Cases<string, int, long>(

@@ -90,7 +90,7 @@ public sealed class FlaggedBranchedChainTests
         );
 
     [Fact]
-    public async Task ReportsNothingForABranchingStepPickingWhichStepYields() =>
+    public async Task ReportsNothingForABranchPickingTheStepToRun() =>
         Assert.Empty(
             await new Diagnosed(
                 new FlaggedBranchedChain(),

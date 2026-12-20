@@ -63,7 +63,7 @@ public sealed class EffectEnvelopeTests
         );
 
     [Fact]
-    public async Task Craft_FiresEffectOnInput()
+    public async Task Craft_LetsTheEffectActOnTheInput()
     {
         var seen = 0;
         Assert.Equal(
