@@ -9,7 +9,7 @@ namespace Eluvion.Rules;
 /// yields, acts, fires or asks what the smart is handed, and every <c>await</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedRunInASmart() : FlaggedSyntax(
+public sealed class FlaggedSmartRun() : FlaggedSyntax(
     Elv14,
     Flagged,
     SyntaxKind.InvocationExpression,

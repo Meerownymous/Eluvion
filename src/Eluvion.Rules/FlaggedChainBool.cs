@@ -9,7 +9,7 @@ namespace Eluvion.Rules;
 /// interfaces, which is a chain carrying a yes or no as its value.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedBoolInAChain() : FlaggedSyntax(
+public sealed class FlaggedChainBool() : FlaggedSyntax(
     Elv1,
     Flagged,
     SyntaxKind.GenericName,

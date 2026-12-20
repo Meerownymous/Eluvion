@@ -10,7 +10,7 @@ namespace Eluvion.Rules;
 /// own interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedChainInABranch() : FlaggedSyntax(
+public sealed class FlaggedBranchedChain() : FlaggedSyntax(
     Elv4,
     Flagged,
     SyntaxKind.IfStatement,
