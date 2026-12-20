@@ -11,8 +11,7 @@ public sealed class TriggerMorphTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
@@ -31,11 +30,9 @@ public sealed class TriggerMorphTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => { })
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Fire();
         Assert.True(called);
     }
 }

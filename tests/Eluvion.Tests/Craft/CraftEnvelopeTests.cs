@@ -16,8 +16,7 @@ public sealed class CraftEnvelopeTests
             42,
             await new CraftMorph<int, int>(
                 new AsCraft<int, int>(x => x * 2)
-            )
-                .Yield(21)
+            ).Yield(21)
         );
 
     [Fact]
@@ -26,11 +25,9 @@ public sealed class CraftEnvelopeTests
         var called = false;
         await new CraftMorph<int, int>(
             new AsCraft<int, int>(x => x)
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Yield(0);
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Yield(0);
         Assert.True(called);
     }
 
@@ -40,11 +37,9 @@ public sealed class CraftEnvelopeTests
         var received = 0;
         await new CraftMorph<int, int>(
             new AsCraft<int, int>(x => x * 2)
-        )
-            .Effect(
-                new AsEffect<int>(ipt => received = ipt)
-            )
-            .Yield(21);
+        ).Effect(
+            new AsEffect<int>(ipt => received = ipt)
+        ).Yield(21);
         Assert.Equal(42, received);
     }
 
@@ -54,11 +49,9 @@ public sealed class CraftEnvelopeTests
             "42",
             await new CraftMorph<int, int>(
                 new AsCraft<int, int>(x => x * 2)
-            )
-                .Craft(
-                    new AsCraft<int, string>(x => x.ToString())
-                )
-                .Yield(21)
+            ).Craft(
+                new AsCraft<int, string>(x => x.ToString())
+            ).Yield(21)
         );
 
     [Fact]
@@ -75,8 +68,7 @@ public sealed class CraftEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == doubled);
     }
 
@@ -94,8 +86,7 @@ public sealed class CraftEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == doubled);
     }
 
@@ -113,8 +104,7 @@ public sealed class CraftEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == doubled);
     }
 }

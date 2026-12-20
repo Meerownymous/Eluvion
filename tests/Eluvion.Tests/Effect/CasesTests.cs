@@ -14,10 +14,9 @@ public sealed class CasesTests
         await new Cases<string, int>(
             t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
             t1 => new AsEffect<int>(v => fired = $"t1:{v}")
-        )
-            .Act(
-                OneOf<string, int>.FromT0("hello")
-            );
+        ).Act(
+            OneOf<string, int>.FromT0("hello")
+        );
         Assert.Equal("t0:hello", fired);
     }
 
@@ -28,10 +27,9 @@ public sealed class CasesTests
         await new Cases<string, int>(
             t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
             t1 => new AsEffect<int>(v => fired = $"t1:{v}")
-        )
-            .Act(
-                OneOf<string, int>.FromT1(42)
-            );
+        ).Act(
+            OneOf<string, int>.FromT1(42)
+        );
         Assert.Equal("t1:42", fired);
     }
 
@@ -43,10 +41,9 @@ public sealed class CasesTests
             t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
             t1 => new AsEffect<int>(v => fired = $"t1:{v}"),
             t2 => new AsEffect<long>(v => fired = $"t2:{v}")
-        )
-            .Act(
-                OneOf<string, int, long>.FromT2(7L)
-            );
+        ).Act(
+            OneOf<string, int, long>.FromT2(7L)
+        );
         Assert.Equal("t2:7", fired);
     }
 
@@ -56,14 +53,12 @@ public sealed class CasesTests
         var fired = "";
         await new AsSeed<OneOf<string, int>>(
             OneOf<string, int>.FromT0("hello")
-        )
-            .Effect(
-                new Cases<string, int>(
-                    t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
-                    t1 => new AsEffect<int>(v => fired = $"t1:{v}")
-                )
+        ).Effect(
+            new Cases<string, int>(
+                t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
+                t1 => new AsEffect<int>(v => fired = $"t1:{v}")
             )
-            .Yield();
+        ).Yield();
         Assert.Equal("t0:hello", fired);
     }
 
@@ -75,8 +70,7 @@ public sealed class CasesTests
         await new Cases<string, int>(
             t0 => new AsEffect<string>(v => fired = $"t0:{v}"),
             t1 => new AsEffect<int>(v => fired = $"t1:{v}")
-        )
-            .Act(oneOf);
+        ).Act(oneOf);
         Assert.Equal("t0:implicit", fired);
     }
 }

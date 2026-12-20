@@ -12,8 +12,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => true, () => 1),
                     (() => true, () => 2)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -23,8 +22,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => false, () => 1),
                     (() => true,  () => 2)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -33,8 +31,7 @@ namespace Eluvion.Tests.Seed
                 42,
                 await new SeedSwitch<int>(
                     (() => true, new AsSeed<int>(42))
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -50,8 +47,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => false, 1),
                     (() => true,  7)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -64,8 +60,7 @@ namespace Eluvion.Tests.Seed
                         (() => false, new AsSeed<int>(8)),
                         (() => true,  new AsSeed<int>(9))
                     }
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -78,8 +73,7 @@ namespace Eluvion.Tests.Seed
                         (() => false, new AsSeed<int>(4)),
                         (() => true,  new AsSeed<int>(5))
                     }
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]

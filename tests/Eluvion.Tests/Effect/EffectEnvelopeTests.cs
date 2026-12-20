@@ -13,8 +13,7 @@ public sealed class EffectEnvelopeTests
         var called = false;
         await new CraftAsEffect<int, int>(
             new AsCraft<int, int>(x => { called = true; return x; })
-        )
-            .Act(0);
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -24,8 +23,7 @@ public sealed class EffectEnvelopeTests
         var received = 0;
         await new CraftAsEffect<int, int>(
             new AsCraft<int, int>(x => { received = x; return x; })
-        )
-            .Act(42);
+        ).Act(42);
         Assert.Equal(42, received);
     }
 
@@ -35,11 +33,9 @@ public sealed class EffectEnvelopeTests
         var called = false;
         await new CraftAsEffect<int, int>(
             new AsCraft<int, int>(x => x)
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Act(0);
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -49,11 +45,9 @@ public sealed class EffectEnvelopeTests
         var received = 0;
         await new CraftAsEffect<int, int>(
             new AsCraft<int, int>(x => x)
-        )
-            .Effect(
-                new AsEffect<int>(ipt => received = ipt)
-            )
-            .Act(42);
+        ).Effect(
+            new AsEffect<int>(ipt => received = ipt)
+        ).Act(42);
         Assert.Equal(42, received);
     }
 
@@ -63,11 +57,9 @@ public sealed class EffectEnvelopeTests
             42,
             await new CraftAsEffect<int, int>(
                 new AsCraft<int, int>(x => x)
-            )
-                .Craft(
-                    new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+            ).Craft(
+                new AsCraft<int, int>(x => x)
+            ).Yield(42)
         );
 
     [Fact]
@@ -82,11 +74,9 @@ public sealed class EffectEnvelopeTests
                         return x;
                     }
                 )
-            )
-                .Craft(
-                    new AsCraft<int, int>(x => x + 1)
-                )
-                .Yield(42);
+            ).Craft(
+                new AsCraft<int, int>(x => x + 1)
+            ).Yield(42);
         Assert.Equal((42, 43), (seen, crafted));
     }
 }

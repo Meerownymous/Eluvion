@@ -120,8 +120,7 @@ public sealed class SmartsTests
                 .AsFlow()
                 .LastOf()
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     [Fact]
@@ -132,8 +131,7 @@ public sealed class SmartsTests
                 .AsFlow()
                 .FirstOf()
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     // ---- the whole chain, without a single new ----

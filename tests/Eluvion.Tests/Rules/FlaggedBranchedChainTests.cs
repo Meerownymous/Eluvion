@@ -15,8 +15,7 @@ public sealed class FlaggedBranchedChainTests
                 "class Used { Eluvion.ISeed<string> Built("
                     + "bool flag, Eluvion.ISeed<string> seed, Eluvion.ICraft<string, string> craft"
                     + ") { if (flag) return seed.Craft(craft); return seed; } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -28,8 +27,7 @@ public sealed class FlaggedBranchedChainTests
                 "class Used { Eluvion.ISeed<string> Built("
                     + "bool flag, Eluvion.ISeed<string> seed, Eluvion.ICraft<string, string> craft"
                     + ") => flag ? seed.Craft(craft) : seed; }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -41,8 +39,7 @@ public sealed class FlaggedBranchedChainTests
                 "class Used { Eluvion.ISeed<string> Built("
                     + "int kind, Eluvion.ISeed<string> seed, Eluvion.ICraft<string, string> craft"
                     + ") { switch (kind) { case 1: return seed.Craft(craft); default: return seed; } } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -54,8 +51,7 @@ public sealed class FlaggedBranchedChainTests
                 "class Used { Eluvion.ISeed<string> Built("
                     + "int kind, Eluvion.ISeed<string> seed, Eluvion.ICraft<string, string> craft"
                     + ") => kind switch { 1 => seed.Craft(craft), _ => seed }; }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -67,8 +63,7 @@ public sealed class FlaggedBranchedChainTests
                     + "bool flag, Eluvion.ISeed<string> seed, "
                     + "Eluvion.ICraft<string, string> first, Eluvion.ICraft<string, string> second"
                     + ") => seed.Craft(flag ? first : second); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -79,8 +74,7 @@ public sealed class FlaggedBranchedChainTests
                 "class Counted : Eluvion.Craft.CraftEnvelope<string, int> "
                     + "{ public Counted() : base(given => given.Length) { } "
                     + "int Longer(string given) { if (given.Length > 0) return given.Length; return 0; } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -92,8 +86,7 @@ public sealed class FlaggedBranchedChainTests
                     + "System.Func<bool> condition, Eluvion.ICraft<string, string> onTrue, "
                     + "Eluvion.ICraft<string, string> onFalse"
                     + ") => new Eluvion.Craft.CraftBranch<string, string>(condition, onTrue, onFalse); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -105,8 +98,7 @@ public sealed class FlaggedBranchedChainTests
                     + "System.Func<bool> condition, Eluvion.ICraft<string, string> onTrue, "
                     + "Eluvion.ICraft<string, string> onFalse, string ipt"
                     + ") => (condition() ? onTrue : onFalse).Yield(ipt); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -117,7 +109,6 @@ public sealed class FlaggedBranchedChainTests
                 "class Used { Eluvion.ISeed<string> Built("
                     + "Eluvion.ISeed<string> seed, Eluvion.ICraft<string, string> craft"
                     + ") => seed.Craft(craft); }"
-            )
-                .Yield()
+            ).Yield()
         );
 }

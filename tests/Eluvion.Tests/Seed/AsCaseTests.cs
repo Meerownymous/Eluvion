@@ -11,8 +11,7 @@ public sealed class AsCaseTests
             "given",
             (await new AsCase<string>(() => true, "given")
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     [Fact]
@@ -20,8 +19,7 @@ public sealed class AsCaseTests
         Assert.False(
             (await new AsCase<string>(() => false, "given")
                 .Yield()
-            )
-                .Has()
+            ).Has()
         );
 
     [Fact]
@@ -30,8 +28,7 @@ public sealed class AsCaseTests
             "asked",
             (await new AsCase<string>(() => Task.FromResult(true), "asked")
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     [Fact]
@@ -41,8 +38,7 @@ public sealed class AsCaseTests
         await new AsCase<string>(
             () => Task.FromResult(false),
             new AsSeed<string>(() => { yielded++; return "given"; })
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(0, yielded);
     }
 }

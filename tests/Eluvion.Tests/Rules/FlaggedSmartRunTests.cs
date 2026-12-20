@@ -13,8 +13,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this ISeed<int> seed) => seed.Yield(); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -24,8 +23,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<int> Doubled(this ISeed<int> seed) => await seed.Yield() * 2; }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -35,8 +33,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using Eluvion; using Eluvion.Seed; using Tonga; public static class Smarts { public static ISeed<int> Seeded(this IScalar<int> scalar) => new AsSeed<int>(scalar.Value()); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -46,8 +43,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<ISeed<int>> Later(this ISeed<int> seed) { await Task.Delay(1); return seed; } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -57,8 +53,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static IEffect<int> Acted(this IEffect<int> effect) { effect.Act(1); return effect; } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -67,8 +62,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using Eluvion; using Eluvion.Craft; public static class Smarts { public static ISeed<int> Doubled(this ISeed<int> seed) => seed.Craft(new AsCraft<int, int>(number => number * 2)); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -77,8 +71,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using Eluvion; using Eluvion.Seed; public static class Smarts { public static ISeed<int> Later(this ISeed<int> seed) => new AsSeed<int>(async () => await seed.Yield()); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -87,8 +80,7 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; using Eluvion; public sealed class Edge { public async Task<int> Run(ISeed<int> seed) => await seed.Yield(); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -97,7 +89,6 @@ public sealed class FlaggedSmartRunTests
             await new Diagnosed(
                 new FlaggedSmartRun(),
                 "using System.Threading.Tasks; public static class Texts { public static async Task<string> Read(this Task<string> text) => await text; }"
-            )
-                .Yield()
+            ).Yield()
         );
 }

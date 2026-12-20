@@ -15,8 +15,7 @@ public sealed class CraftedSeedTests
             await new CraftedSeed<int, string>(
                 new AsSeed<int>(42),
                 new AsCraft<int, string>(x => x.ToString())
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -26,11 +25,9 @@ public sealed class CraftedSeedTests
         await new CraftedSeed<int, string>(
             new AsSeed<int>(42),
             new AsCraft<int, string>(x => x.ToString())
-        )
-            .Effect(
-                new AsEffect<string>(ipt => seen = ipt)
-            )
-            .Yield();
+        ).Effect(
+            new AsEffect<string>(ipt => seen = ipt)
+        ).Yield();
         Assert.Equal("42", seen);
     }
 
@@ -42,11 +39,9 @@ public sealed class CraftedSeedTests
             await new CraftedSeed<int, int>(
                 new AsSeed<int>(42),
                 new AsCraft<int, int>(x => x + 1)
-            )
-                .Trigger(
-                    new AsTrigger(() => called = true)
-                )
-                .Yield();
+            ).Trigger(
+                new AsTrigger(() => called = true)
+            ).Yield();
         Assert.Equal((true, 43), (called, result));
     }
 
@@ -57,11 +52,9 @@ public sealed class CraftedSeedTests
             await new CraftedSeed<int, int>(
                 new AsSeed<int>(42),
                 new AsCraft<int, int>(x => x + 1)
-            )
-                .Craft(
-                    new AsCraft<int, int>(x => x + 1)
-                )
-                .Yield()
+            ).Craft(
+                new AsCraft<int, int>(x => x + 1)
+            ).Yield()
         );
 
     [Fact]

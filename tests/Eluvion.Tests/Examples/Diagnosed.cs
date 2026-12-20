@@ -23,12 +23,9 @@ public sealed class Diagnosed(DiagnosticAnalyzer rule, string code) : SeedEnvelo
                     OutputKind.DynamicallyLinkedLibrary,
                     nullableContextOptions: NullableContextOptions.Enable
                 )
-            )
-                .WithAnalyzers(
-                    ImmutableArray.Create(rule)
-                )
-                .GetAnalyzerDiagnosticsAsync()
-        )
-            .Select(diagnostic => diagnostic.Id)
+            ).WithAnalyzers(
+                ImmutableArray.Create(rule)
+            ).GetAnalyzerDiagnosticsAsync()
+        ).Select(diagnostic => diagnostic.Id)
 )
 { }

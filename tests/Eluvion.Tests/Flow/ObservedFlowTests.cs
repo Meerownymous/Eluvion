@@ -20,8 +20,7 @@ public sealed class ObservedFlowTests
                 .Effect(
                     new AsEffect<int>(received.Add)
                 )
-        )
-            .Yield();
+        ).Yield();
 
         obs.Emit(1);
         obs.Emit(2);
@@ -43,12 +42,10 @@ public sealed class ObservedFlowTests
             new ObservedFlow<int>(obs)
                 .Effect(
                     new AsEffect<int>(_ => log.Add("first"))
-                )
-                .Effect(
+                ).Effect(
                     new AsEffect<int>(_ => log.Add("second"))
                 )
-        )
-            .Yield();
+        ).Yield();
 
         obs.Emit(1);
         obs.Complete();
@@ -69,8 +66,7 @@ public sealed class ObservedFlowTests
                 .Trigger(
                     new AsTrigger(() => count++)
                 )
-        )
-            .Yield();
+        ).Yield();
 
         obs.Emit(0);
         obs.Emit(0);
@@ -92,8 +88,7 @@ public sealed class ObservedFlowTests
                 .Craft(
                     new AsCraft<int, string>(x => $"item-{x}")
                 )
-        )
-            .Yield();
+        ).Yield();
 
         obs.Emit(1);
         obs.Emit(2);
@@ -109,8 +104,7 @@ public sealed class ObservedFlowTests
 
         var task = new Drained<int>(
             new ObservedFlow<int>(obs)
-        )
-            .Yield();
+        ).Yield();
 
         obs.Emit(1);
         obs.Complete();
@@ -128,8 +122,7 @@ public sealed class ObservedFlowTests
         var task = new Drained<int>(
             new ObservedFlow<int>(obs),
             cts.Token
-        )
-            .Yield();
+        ).Yield();
 
         await cts.CancelAsync();
 
@@ -143,8 +136,7 @@ public sealed class ObservedFlowTests
 
         var task = new Drained<int>(
             new ObservedFlow<int>(obs)
-        )
-            .Yield();
+        ).Yield();
 
         obs.Complete();
         await task;
@@ -161,8 +153,7 @@ public sealed class ObservedFlowTests
         var task = new Drained<int>(
             new ObservedFlow<int>(obs),
             cts.Token
-        )
-            .Yield();
+        ).Yield();
 
         await cts.CancelAsync();
 

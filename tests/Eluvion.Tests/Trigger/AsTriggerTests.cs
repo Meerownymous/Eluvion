@@ -32,8 +32,7 @@ public sealed class AsTriggerTests
         await new AsTrigger(() => count++)
             .Trigger(
                 new AsTrigger(() => count++)
-            )
-            .Fire();
+            ).Fire();
         Assert.Equal(2, count);
     }
 
@@ -44,8 +43,7 @@ public sealed class AsTriggerTests
         await new AsTrigger(() => called = true)
             .Effect(
                 new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+            ).Act(0);
         Assert.True(called);
     }
 
@@ -56,11 +54,9 @@ public sealed class AsTriggerTests
             await new AsTrigger(() => { })
                 .Effect(
                     new AsEffect<int>(_ => { })
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+                ).Yield(42)
         );
 
     [Fact]
@@ -70,8 +66,7 @@ public sealed class AsTriggerTests
         await new AsTrigger(() => called = true)
             .Craft<int, int>(
                 new AsCraft<int, int>(x => x)
-            )
-            .Yield(0);
+            ).Yield(0);
         Assert.True(called);
     }
 
@@ -82,7 +77,6 @@ public sealed class AsTriggerTests
             await new AsTrigger(() => { })
                 .Craft<int, int>(
                     new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+                ).Yield(42)
         );
 }

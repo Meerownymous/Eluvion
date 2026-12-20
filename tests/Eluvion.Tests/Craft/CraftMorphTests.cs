@@ -11,8 +11,7 @@ public sealed class CraftMorphTests
             42,
             await new CraftMorph<int, int>(
                 new AsCraft<int, int>(x => x * 2)
-            )
-                .Yield(21)
+            ).Yield(21)
         );
 
     [Fact]

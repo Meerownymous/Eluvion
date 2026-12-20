@@ -31,8 +31,7 @@ public sealed class FlowTests
                     .Craft(
                         new AsCraft<int, string>(x => x.ToString())
                     )
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -44,8 +43,7 @@ public sealed class FlowTests
                 .Effect(
                     new AsEffect<int>(seen.Add)
                 )
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal([1, 2, 3], seen);
     }
 
@@ -58,8 +56,7 @@ public sealed class FlowTests
                     .Effect(
                         new AsEffect<int>(_ => { })
                     )
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -71,8 +68,7 @@ public sealed class FlowTests
                 .Trigger(
                     new AsTrigger(() => count++)
                 )
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(3, count);
     }
 
@@ -84,12 +80,10 @@ public sealed class FlowTests
             Three()
                 .Craft(
                     new AsCraft<int, string>(x => $"item-{x}")
-                )
-                .Effect(
+                ).Effect(
                     new AsEffect<string>(seen.Add)
                 )
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(["item-1", "item-2", "item-3"], seen);
     }
 
@@ -110,8 +104,7 @@ public sealed class FlowTests
                 new Spread<int>(
                     new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 })
                 )
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -121,12 +114,10 @@ public sealed class FlowTests
             await new Drained<int>(
                 new Spread<int>(
                     new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 })
+                ).Craft(
+                    new AsCraft<int, int>(x => x + 1)
                 )
-                    .Craft(
-                        new AsCraft<int, int>(x => x + 1)
-                    )
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -139,8 +130,7 @@ public sealed class FlowTests
             await foreach (var spawned in
                 new Spread<int>(
                     new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 })
-                )
-                    .Yield()
+                ).Yield()
                     .WithCancellation(cts.Token)
             )
             { }
@@ -162,10 +152,8 @@ public sealed class FlowTests
                 new AsFlow<int>(
                     new AsAsync<int>([])
                 )
-            )
-                .Yield()
-            )
-                .Has()
+            ).Yield()
+            ).Has()
         );
 
     [Fact]
@@ -183,10 +171,8 @@ public sealed class FlowTests
                 new AsFlow<int>(
                     new AsAsync<int>([])
                 )
-            )
-                .Yield()
-            )
-                .Has()
+            ).Yield()
+            ).Has()
         );
 
     [Fact]
@@ -198,8 +184,7 @@ public sealed class FlowTests
                 .Effect(
                     new AsEffect<int>(_ => seen++)
                 )
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(1, seen);
     }
 
@@ -210,7 +195,6 @@ public sealed class FlowTests
                 new AsFlow<int>(
                     new AsAsync<int>([])
                 )
-            )
-                .Yield()
+            ).Yield()
         );
 }

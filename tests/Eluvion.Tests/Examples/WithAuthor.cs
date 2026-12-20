@@ -12,8 +12,7 @@ public sealed class WithAuthor<TInput>(string userId, IList<User> catalog) : Cra
         catalog.FirstOne(
             user => user.UserId == userId,
             new ArgumentException($"UserId '{userId}' not found")
-        )
-            .Value() 
+        ).Value() 
     )
 )
 { }

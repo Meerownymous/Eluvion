@@ -13,8 +13,7 @@ public sealed class UnchangedTests
             42,
             await new Unchanged<int>(
                 new AsEffect<int>(_ => { })
-            )
-                .Yield(42)
+            ).Yield(42)
         );
 
     [Fact]
@@ -23,8 +22,7 @@ public sealed class UnchangedTests
         var seen = 0;
         await new Unchanged<int>(
             new AsEffect<int>(ipt => seen = ipt)
-        )
-            .Yield(42);
+        ).Yield(42);
         Assert.Equal(42, seen);
     }
 
@@ -34,8 +32,7 @@ public sealed class UnchangedTests
         var called = false;
         var result = await new Unchanged<int>(
             new AsTrigger(() => called = true)
-        )
-            .Yield(42);
+        ).Yield(42);
         Assert.Equal((true, 42), (called, result));
     }
 
@@ -46,11 +43,9 @@ public sealed class UnchangedTests
         var result =
             await new Unchanged<int>(
                 new AsEffect<int>(ipt => seen = ipt)
-            )
-                .Craft(
-                    new AsCraft<int, int>(x => x + 1)
-                )
-                .Yield(42);
+            ).Craft(
+                new AsCraft<int, int>(x => x + 1)
+            ).Yield(42);
         Assert.Equal((42, 43), (seen, result));
     }
 }

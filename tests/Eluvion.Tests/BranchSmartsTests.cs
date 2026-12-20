@@ -21,8 +21,7 @@ public sealed class BranchSmartsTests
                     () => true,
                     new AsCraft<int, int>(ipt => ipt + 1),
                     new AsCraft<int, int>(ipt => ipt - 1)
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -34,8 +33,7 @@ public sealed class BranchSmartsTests
                 () => false,
                 new AsTrigger(() => fired.Add("true")),
                 new AsTrigger(() => fired.Add("false"))
-            )
-            .Yield();
+            ).Yield();
         Assert.Equal(["false"], fired);
     }
 
@@ -50,8 +48,7 @@ public sealed class BranchSmartsTests
                     () => true,
                     new AsCraft<int, int>(crafted => crafted + 1),
                     new AsCraft<int, int>(crafted => crafted - 1)
-                )
-                .Yield(2)
+                ).Yield(2)
         );
 
     [Fact]
@@ -63,8 +60,7 @@ public sealed class BranchSmartsTests
                 () => true,
                 new AsTrigger(() => fired.Add("true")),
                 new AsTrigger(() => fired.Add("false"))
-            )
-            .Yield(1);
+            ).Yield(1);
         Assert.Equal(["true"], fired);
     }
 
@@ -80,8 +76,7 @@ public sealed class BranchSmartsTests
                     () => true,
                     new AsCraft<int, int>(spawned => spawned + 1),
                     new AsCraft<int, int>(spawned => spawned - 1)
-                )
-                .Drained()
+                ).Drained()
                 .Yield()
         );
 
@@ -95,8 +90,7 @@ public sealed class BranchSmartsTests
                 () => false,
                 new AsTrigger(() => fired.Add("true")),
                 new AsTrigger(() => fired.Add("false"))
-            )
-            .Drained()
+            ).Drained()
             .Yield();
         Assert.Equal(["false", "false"], fired);
     }
@@ -112,8 +106,7 @@ public sealed class BranchSmartsTests
                 () => true,
                 new InOrder<int>(acted, "true"),
                 new InOrder<int>(acted, "false")
-            )
-            .Act(1);
+            ).Act(1);
         Assert.Equal(["origin", "true"], acted);
     }
 
@@ -126,8 +119,7 @@ public sealed class BranchSmartsTests
                     () => true,
                     new AsCraft<int, int>(ipt => ipt + 1),
                     new AsCraft<int, int>(ipt => ipt - 1)
-                )
-                .Yield(1)
+                ).Yield(1)
         );
 
     [Fact]
@@ -139,8 +131,7 @@ public sealed class BranchSmartsTests
                 () => false,
                 new AsTrigger(() => fired.Add("true")),
                 new AsTrigger(() => fired.Add("false"))
-            )
-            .Act(1);
+            ).Act(1);
         Assert.Equal(["false"], fired);
     }
 
@@ -155,8 +146,7 @@ public sealed class BranchSmartsTests
                 () => false,
                 new InOrder<int>(acted, "true"),
                 new InOrder<int>(acted, "false")
-            )
-            .Act(1);
+            ).Act(1);
         Assert.Equal(["origin", "false"], acted);
     }
 
@@ -169,8 +159,7 @@ public sealed class BranchSmartsTests
                     () => false,
                     new AsCraft<int, int>(ipt => ipt + 1),
                     new AsCraft<int, int>(ipt => ipt - 1)
-                )
-                .Yield(1)
+                ).Yield(1)
         );
 
     [Fact]
@@ -182,8 +171,7 @@ public sealed class BranchSmartsTests
                 () => true,
                 new AsTrigger(() => fired.Add("true")),
                 new AsTrigger(() => fired.Add("false"))
-            )
-            .Fire();
+            ).Fire();
         Assert.Equal(["origin", "true"], fired);
     }
 }

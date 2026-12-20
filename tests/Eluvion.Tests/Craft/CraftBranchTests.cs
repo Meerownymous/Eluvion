@@ -14,8 +14,7 @@ public sealed class CraftBranchTests
                 () => true,
                 new AsCraft<int, int>(ipt => ipt + 1),
                 new AsCraft<int, int>(ipt => ipt - 1)
-            )
-                .Yield(1)
+            ).Yield(1)
         );
 
     [Fact]
@@ -26,8 +25,7 @@ public sealed class CraftBranchTests
                 () => false,
                 new AsCraft<int, int>(ipt => ipt + 1),
                 new AsCraft<int, int>(ipt => ipt - 1)
-            )
-                .Yield(1)
+            ).Yield(1)
         );
 
     [Fact]

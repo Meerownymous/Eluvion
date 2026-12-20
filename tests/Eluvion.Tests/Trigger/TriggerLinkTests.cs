@@ -14,8 +14,7 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => called = true),
             new AsTrigger(() => { })
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
@@ -26,8 +25,7 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => { }),
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
@@ -38,8 +36,7 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => order.Add(1)),
             new AsTrigger(() => order.Add(2))
-        )
-            .Fire();
+        ).Fire();
         Assert.Equal(1, order[0]);
     }
 
@@ -50,11 +47,9 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => count++),
             new AsTrigger(() => count++)
-        )
-            .Trigger(
-                new AsTrigger(() => count++)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => count++)
+        ).Fire();
         Assert.Equal(3, count);
     }
 
@@ -65,11 +60,9 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => count++),
             new AsTrigger(() => count++)
-        )
-            .Effect(
-                new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+        ).Effect(
+            new AsEffect<int>(_ => { })
+        ).Act(0);
         Assert.Equal(2, count);
     }
 
@@ -80,10 +73,8 @@ public sealed class TriggerLinkTests
             await new TriggerLink(
                 new AsTrigger(() => { }),
                 new AsTrigger(() => { })
-            )
-                .Craft<int, int>(
-                    new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+            ).Craft<int, int>(
+                new AsCraft<int, int>(x => x)
+            ).Yield(42)
         );
 }

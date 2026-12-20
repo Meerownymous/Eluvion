@@ -18,8 +18,7 @@ public sealed class EffectBranchTests
             () => true,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
-        )
-            .Act(1);
+        ).Act(1);
         Assert.Equal(["true"], acted);
     }
 
@@ -31,8 +30,7 @@ public sealed class EffectBranchTests
             () => false,
             new InOrder<int>(acted, "true"),
             new InOrder<int>(acted, "false")
-        )
-            .Act(1);
+        ).Act(1);
         Assert.Equal(["false"], acted);
     }
 
@@ -46,8 +44,7 @@ public sealed class EffectBranchTests
             new AsEffect<int>(
                 new AsTrigger(() => acted.Add("false"))
             )
-        )
-            .Act(1);
+        ).Act(1);
         Assert.Equal(["false"], acted);
     }
 
@@ -60,8 +57,7 @@ public sealed class EffectBranchTests
                     () => true,
                     new AsEffect<int>(_ => { }),
                     new AsEffect<int>(_ => { })
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -73,8 +69,7 @@ public sealed class EffectBranchTests
                 () => { asked++; return true; },
                 new AsEffect<int>(_ => { }),
                 new AsEffect<int>(_ => { })
-            )
-            .Yield();
+            ).Yield();
         Assert.Equal(1, asked);
     }
 
@@ -117,8 +112,7 @@ public sealed class EffectBranchTests
                 () => true,
                 new InOrder<int>(acted, crafted => $"true:{crafted}"),
                 new InOrder<int>(acted, "false")
-            )
-            .Yield(1);
+            ).Yield(1);
         Assert.Equal(["true:2"], acted);
     }
 
@@ -132,8 +126,7 @@ public sealed class EffectBranchTests
                 () => true,
                 new InOrder<int>(acted, spawned => $"true:{spawned}"),
                 new InOrder<int>(acted, "false")
-            )
-            .Drained()
+            ).Drained()
             .Yield();
         Assert.Equal(["true:1", "true:2"], acted);
     }

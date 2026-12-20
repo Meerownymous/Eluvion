@@ -13,8 +13,7 @@ public sealed class FlaggedChainBoolTests
             await new Diagnosed(
                 new FlaggedChainBool(),
                 "class Used { void Takes(Eluvion.ISeed<bool> given) { } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -25,8 +24,7 @@ public sealed class FlaggedChainBoolTests
                 new FlaggedChainBool(),
                 "class Checked : Eluvion.Craft.CraftEnvelope<string, bool> "
                     + "{ public Checked() : base(given => given.Length > 0) { } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -36,8 +34,7 @@ public sealed class FlaggedChainBoolTests
             await new Diagnosed(
                 new FlaggedChainBool(),
                 "class Used { object Built() => new Eluvion.Effect.AsEffect<bool>(given => { }); }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -46,8 +43,7 @@ public sealed class FlaggedChainBoolTests
             await new Diagnosed(
                 new FlaggedChainBool(),
                 "class Used { void Takes(Eluvion.ICraft<string, int> given) { } }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -58,8 +54,7 @@ public sealed class FlaggedChainBoolTests
                 "class Longest : Eluvion.Craft.CraftEnvelope<string, string> "
                     + "{ public Longest() : base(given => given) { } "
                     + "bool Longer(string given) => given.Length > 0; }"
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -71,7 +66,6 @@ public sealed class FlaggedChainBoolTests
                     + "System.Func<bool> condition, Eluvion.ICraft<string, string> onTrue, "
                     + "Eluvion.ICraft<string, string> onFalse"
                     + ") => new Eluvion.Craft.CraftBranch<string, string>(condition, onTrue, onFalse); }"
-            )
-                .Yield()
+            ).Yield()
         );
 }

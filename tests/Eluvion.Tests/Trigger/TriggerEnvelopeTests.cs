@@ -16,8 +16,7 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
@@ -27,11 +26,9 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => { })
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Fire();
         Assert.True(called);
     }
 
@@ -41,11 +38,9 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Effect(
-                new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+        ).Effect(
+            new AsEffect<int>(_ => { })
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -55,11 +50,9 @@ public sealed class TriggerEnvelopeTests
             42,
             await new TriggerMorph(
                 new AsTrigger(() => { })
-            )
-                .Craft<int, int>(
-                    new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+            ).Craft<int, int>(
+                new AsCraft<int, int>(x => x)
+            ).Yield(42)
         );
 
     [Fact]
@@ -76,8 +69,7 @@ public sealed class TriggerEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == rung);
     }
 
@@ -95,8 +87,7 @@ public sealed class TriggerEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == rung);
     }
 
@@ -114,8 +105,7 @@ public sealed class TriggerEnvelopeTests
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Contains(passages, passage => passage.Step == rung);
     }
 }
