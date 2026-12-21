@@ -27,33 +27,13 @@ public sealed class DrawnCaseTests
         );
 
     [Fact]
-    public void ShowsWhereAStepThrew() =>
+    public async Task ShowsWhereAStepThrew() =>
         Assert.Equal(
             "throws IOException: down",
-            (string?)new DrawnCase(
-                new Chain(
-                    [
-                        new Ring("post", "seed", "await post.AsSeed()"),
-                        new Ring(
-                            "InRepo",
-                            "effect",
-                            ".Effect(new InRepo(repo))",
-                            Doc: new Doc("InRepo(Store repo)", "An effect that adds the post it is given to the given repo.")
-                        )
-                    ],
-                    [],
-                    [],
-                    []
-                ),
-                new Picture(
-                    "stores",
-                    new DeserializedScalar<List<PicturedPassage>>("""[{"step":"InRepo","deed":"Threw","value":"IOException: down"}]""")
-                        .Value(),
-                    "Creation",
-                    Escaped: "IOException"
-                ),
-                new Docs([])
-            ).Case()["runs"]?[0]?["out"]?["1"]
+            (string?)(
+                await new DrawnCreation("""[{"step":"InRepo","deed":"Threw","value":"IOException: down"}]""")
+                    .Yield()
+            )["runs"]?[0]?["out"]?["1"]
         );
 
     [Fact]
@@ -63,7 +43,7 @@ public sealed class DrawnCaseTests
             new DrawnCase(
                 new Chain([], [], [], []),
                 new Picture("breaks", [], "Creation", Escaped: "IOException"),
-                new Docs([])
+                new SourceClassDocs([])
             ).End()
         );
 
@@ -134,8 +114,8 @@ public sealed class DrawnCaseTests
             (string?)new DrawnCase(
                 new Chain(
                     [
-                        new Ring("posts", "seed", "await posts.AsSeed()"),
-                        new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)")
+                        new Ring("posts", "seed", "await posts.AsSeed()", new Doc(), new Doc(), [], [], [], []),
+                        new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)", new Doc(), new Doc(), [], [], [], [])
                     ],
                     [],
                     [],
@@ -148,7 +128,7 @@ public sealed class DrawnCaseTests
                     "Reading",
                     "Post"
                 ),
-                new Docs([])
+                new SourceClassDocs([])
             ).Case()["runs"]?[0]?["out"]?["1"]
         );
 }

@@ -98,13 +98,13 @@ public sealed class PicturedTests
             .Yield();
         await new Pictured<IScalar<PostAndLabels>>(
             "boxed",
-            new BoxedScalar<PostAndLabels>(
+            new GivenScalar<PostAndLabels>(
                 new PostAndLabels("Hi", [])
             ).AsSeed<IScalar<PostAndLabels>>(),
             folder
         ).Yield();
         Assert.Equal(
-            "BoxedScalar<PostAndLabels>",
+            "GivenScalar<PostAndLabels>",
             (
                 await new WrittenPicture(folder)
                     .Yield()

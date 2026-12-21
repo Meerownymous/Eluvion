@@ -6,7 +6,7 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
 public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : ICase
 {
-    private sealed record Ev(int Ring, string Kind, string V = "", string X = "");
+    private sealed record PlacedPassage(int Ring, string Kind, string Value = "", string Note = "");
 
     public IEnumerable<string> End() =>
         new[] { picture.Result, picture.Escaped }
@@ -34,8 +34,8 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
-        var runs = new List<List<Ev>>();
-        var revs = new List<Ev>();
+        var runs = new List<List<PlacedPassage>>();
+        var revs = new List<PlacedPassage>();
         var prev = n + 1;
         foreach (var e in Passed(rings))
         {
@@ -46,27 +46,27 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
         }
         for (var k = 0; k < runs.Count; k++)
         {
-            var evs = runs[k];
+            var placed = runs[k];
             // a value that came out of a ring and not out of the Matching above it stayed there
-            var tail = evs[^1];
+            var tail = placed[^1];
             if (k < runs.Count - 1 && tail.Kind == "out" && tail.Ring + 1 < n && Name(tail.Ring + 1) == "Matching")
-                evs.Add(
-                    new Ev(
+                placed.Add(
+                    new PlacedPassage(
                         tail.Ring + 1,
                         "stays",
-                        tail.V,
+                        tail.Value,
                         Fact(tail.Ring + 1)
                     )
                 );
             // a Spread the run passed without a value spawned none
-            runs[k] = evs.SelectMany((a, at) =>
+            runs[k] = placed.SelectMany((a, at) =>
                 new[] { a }
                     .Concat(
                         Enumerable.Range(
                             a.Ring + 1,
-                            Math.Max(0, (at + 1 < evs.Count ? evs[at + 1].Ring : a.Ring) - a.Ring - 1)
+                            Math.Max(0, (at + 1 < placed.Count ? placed[at + 1].Ring : a.Ring) - a.Ring - 1)
                         ).Where(j => Name(j) == "Spread")
-                            .Select(j => new Ev(j, "end", X: "0"))
+                            .Select(j => new PlacedPassage(j, "end", Note: "0"))
                     )
             ).ToList();
         }
@@ -77,8 +77,8 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
         var up = n;
         for (var ui = 0; ui < runs.Count; ui++)
         {
-            var evs = runs[ui];
-            var (first, last, final) = (evs[0], evs[^1], ui == runs.Count - 1);
+            var placed = runs[ui];
+            var (first, last, final) = (placed[0], placed[^1], ui == runs.Count - 1);
             var v = new JsonObject();
             // the values v writes, each at its ring
             var held = new Dictionary<int, string>();
@@ -90,18 +90,18 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
             var u = new JsonObject { ["from"] = from, ["to"] = first.Ring, ["v"] = v, ["out"] = said, ["in"] = pulled, ["idle"] = idle };
             // the rings above a Spread that spawned nothing, up to the next ring that acts, get no value
             var idling = new List<int>();
-            for (var at = 0; at + 1 < evs.Count; at++)
-                if (evs[at].Kind == "end")
-                    for (var j = evs[at].Ring + 1; j < evs[at + 1].Ring; j++)
+            for (var at = 0; at + 1 < placed.Count; at++)
+                if (placed[at].Kind == "end")
+                    for (var j = placed[at].Ring + 1; j < placed[at + 1].Ring; j++)
                     {
                         idle[$"{j}"] = "does not run, for no value arrives";
                         idling.Add(j);
                     }
             // the values the run carried, the one it carries now last
             var carried = new List<string>();
-            foreach (var e in evs)
+            foreach (var e in placed)
             {
-                var (i, value, x) = (e.Ring, e.V, e.X);
+                var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
                 var does = new StepText(ring.Doc.Txt)
                     .Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
@@ -118,16 +118,16 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
                     held.Remove(i);
                     if (value.Length > 0) held[i] = value;
                 }
-                if (e.Kind == "throw") { said[$"{i}"] = $"throws {x}"; value = carried.LastOrDefault(""); }
+                if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{x} does not hold ({FactDeed(x)}), {value} stays here";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{note} does not hold ({FactDeed(note)}), {value} stays here";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDeed(Fact(i))}), {value} travels on";
-                else if (x == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
+                else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
                 {
-                    picks[i] = int.Parse(x);
-                    said[$"{i}"] = $"{does}, and {ring.Branches[int.Parse(x)]} runs";
+                    picks[i] = int.Parse(note);
+                    said[$"{i}"] = $"{does}, and {ring.Branches[int.Parse(note)]} runs";
                 }
                 else if (ring.Kind is "effect" or "trigger") said[$"{i}"] = does;
                 else said[$"{i}"] = $"{does}: {value}";
@@ -238,7 +238,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
     }
 
     // the passages of the picture, each placed on its ring; steps that are no ring of the chain are left out
-    private List<Ev> Passed(IReadOnlyList<Ring> rings)
+    private List<PlacedPassage> Passed(IReadOnlyList<Ring> rings)
     {
         var backs = new Dictionary<string, int>();
         var branches = new Dictionary<string, (int Ring, int At)>();
@@ -247,7 +247,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
             if (rings[i].Back.Length > 0) backs[rings[i].Back] = i;
             for (var j = 0; j < rings[i].Branches.Count; j++) branches[rings[i].Branches[j]] = (i, j);
         }
-        var evs = new List<Ev>();
+        var placed = new List<PlacedPassage>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
         // a ring that holds the steps after it, entered and not yet passed: the value it took
@@ -258,8 +258,8 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
             var value = deed == "Fired" ? "" : passage.Value;
             if (backs.TryGetValue(step, out var undone))
             {
-                if (deed == "Acted") evs.Add(
-                    new Ev(undone, "rev", value)
+                if (deed == "Acted") placed.Add(
+                    new PlacedPassage(undone, "rev", value)
                 );
                 continue;
             }
@@ -276,8 +276,8 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
                 .First();
             // a later ring runs, so no refusal answered: the value passed the holding ring
             foreach (var through in entered.Where(through => r > through.Ring))
-                evs.Add(
-                    new Ev(through.Ring, "out", through.Value, "pass")
+                placed.Add(
+                    new PlacedPassage(through.Ring, "out", through.Value, "pass")
                 );
             entered = entered.Where(through => r <= through.Ring)
                 .ToList();
@@ -285,21 +285,21 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
             if (rings[r].Step.Length > 0 && deed == "Yielded") entered = [];
             last = r;
             // a seed that wears no envelope hands its value to the first step
-            if (!seed && r > 0 && deed is "Took" or "Acted") evs.Add(
-                new Ev(0, "out", value)
+            if (!seed && r > 0 && deed is "Took" or "Acted") placed.Add(
+                new PlacedPassage(0, "out", value)
             );
             if (r == 0 || deed is "Took" or "Acted") seed = true;
             if (deed == "Took") continue;
             if (deed == "Threw")
             {
-                if (!threw) evs.Add(
-                    new Ev(r, "throw", X: passage.Value)
+                if (!threw) placed.Add(
+                    new PlacedPassage(r, "throw", Note: passage.Value)
                 );
                 threw = true;
                 continue;
             }
-            evs.Add(
-                new Ev(
+            placed.Add(
+                new PlacedPassage(
                     r,
                     deed == "Fired" ? "fire" : "out",
                     value,
@@ -307,6 +307,6 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
                 )
             );
         }
-        return evs;
+        return placed;
     }
 }

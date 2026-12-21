@@ -10,7 +10,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
     public UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs) : this(
         trees,
         docs,
-        new Outside(trees)
+        new SourceUseCaseOutside(trees)
     )
     { }
 
@@ -273,8 +273,13 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
             name,
             kind,
             code,
-            Doc: docs.Of(described)
-                .FirstOrDefault(new Doc())
+            docs.Of(described)
+                .FirstOrDefault(new Doc()),
+            new Doc(),
+            [],
+            [],
+            [],
+            []
         );
 
     // the class a step is made of, where it is made in place; the step as it stands otherwise

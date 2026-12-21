@@ -4,13 +4,13 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class PageTests
+public sealed class UseCasePageTests
 {
     [Fact]
     public void HeadsTheTableWithTheUseCase() =>
         Assert.Contains(
             "<h1>PostTagging</h1>",
-            new Page("depth", "PostTagging in Depth", "", new JsonObject(), [], "PostTagging", "A tag on a post.")
+            new UseCasePage("depth", "PostTagging in Depth", "", new JsonObject(), [], "PostTagging", "A tag on a post.")
                 .Html()
         );
 
@@ -18,7 +18,7 @@ public sealed class PageTests
     public void WritesTheDocOfTheUseCaseUnderItsName() =>
         Assert.Contains(
             "<p class=\"ucdoc\">A tag on a post &amp; its label.</p>",
-            new Page("depth", "PostTagging in Depth", "", new JsonObject(), [], "PostTagging", "A tag on a post & its label.")
+            new UseCasePage("depth", "PostTagging in Depth", "", new JsonObject(), [], "PostTagging", "A tag on a post & its label.")
                 .Html()
         );
 }

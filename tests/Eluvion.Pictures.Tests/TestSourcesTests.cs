@@ -10,7 +10,7 @@ public sealed class TestSourcesTests
     public async Task ReadsTheTestThatPicturesTheUseCase() =>
         Assert.Equal(
             ["[Fact]\npublic async Task IsStaleWhereTheCommitIsStale()\n    => Assert.True((await new PostTagging(wish, branch).Pictured(\"Is stale where the commit is stale\").Yield()).IsT3);"],
-            await new StaleTestSources("PostTagging", "Is stale where the commit is stale")
+            await new StaleCommitTestSources("PostTagging", "Is stale where the commit is stale")
                 .Yield()
         );
 
@@ -19,7 +19,7 @@ public sealed class TestSourcesTests
         Assert.Contains(
             "var memory = new StandInMemory();",
             string.Concat(
-                await new StaleTestSources("PostDeletion", "Is stale where the commit is stale")
+                await new StaleCommitTestSources("PostDeletion", "Is stale where the commit is stale")
                     .Yield()
             )
         );
@@ -135,7 +135,7 @@ public sealed class TestSourcesTests
     [Fact]
     public async Task HasNoTestForATitleNoTestPictures() =>
         Assert.Empty(
-            await new StaleTestSources("PostTagging", "Keeps the tag")
+            await new StaleCommitTestSources("PostTagging", "Keeps the tag")
                 .Yield()
         );
 }

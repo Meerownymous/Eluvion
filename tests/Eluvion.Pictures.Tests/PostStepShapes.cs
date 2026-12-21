@@ -15,7 +15,7 @@ public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonArr
         ];
         return new ClassShapes(
             trees,
-            new Docs(trees)
+            new SourceClassDocs(trees)
         ).Of(names);
     })
 )

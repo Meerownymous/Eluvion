@@ -73,10 +73,10 @@ public sealed class GenericLabelTests
     [Fact]
     public void WritesAGenericValueByItsNameAndWhatItIsOf() =>
         Assert.Equal(
-            ["BoxedScalar<List<PostAndLabels>>"],
+            ["GivenScalar<List<PostAndLabels>>"],
             new GenericLabel()
                 .Written(
-                    new BoxedScalar<List<PostAndLabels>>([])
+                    new GivenScalar<List<PostAndLabels>>([])
                 )
         );
 
@@ -110,10 +110,9 @@ public sealed class ReadableLabelTests
             [""],
             new ReadableLabel()
                 .Written(
-                    // A use case may yield null, and a picture writes it: DESIGN_GUIDE.md, Null At The Boundary.
-#pragma warning disable STRICT1016
-                    null
-#pragma warning restore STRICT1016
+                    // a use case may yield nothing, as the first of no likes is
+                    Array.Empty<Like>()
+                        .FirstOrDefault()
                 )
         );
 }
@@ -178,19 +177,19 @@ public sealed class ClassLabelTests
     [Fact]
     public void WritesTheClassWithWhatItIsOf() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]"],
+            ["Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]"],
             new ClassLabel()
                 .Written(
-                    new BoxedScalar<int>(7)
+                    new GivenScalar<int>(7)
                 )
         );
 
     [Fact]
     public void WritesTheClassOfAStepThatWritesItselfOtherwise() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.Spoken"],
+            ["Eluvion.Pictures.Tests.SelfWrittenCraft"],
             new ClassLabel()
-                .Written(new Spoken())
+                .Written(new SelfWrittenCraft())
         );
 
     [Fact]
@@ -210,7 +209,7 @@ public sealed class BareLabelTests
     public void NamesAClassWithoutWhatItIsOf() =>
         Assert.Equal(
             ["OptEmpty"],
-            new BareLabel()
+            new BareLabel(new VerbatimTextLabel())
                 .Written("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
         );
 
@@ -218,7 +217,7 @@ public sealed class BareLabelTests
     public void NamesAClassNestedInAnother() =>
         Assert.Equal(
             ["Wish"],
-            new BareLabel()
+            new BareLabel(new VerbatimTextLabel())
                 .Written("App.PostTagging+Wish")
         );
 
@@ -226,7 +225,7 @@ public sealed class BareLabelTests
     public void NamesTheItemsOfAnArray() =>
         Assert.Equal(
             ["Post"],
-            new BareLabel()
+            new BareLabel(new VerbatimTextLabel())
                 .Written("App.Post[]")
         );
 }
@@ -236,9 +235,9 @@ public sealed class QualifiedLabelTests
     [Fact]
     public void WritesTheNamespaceAndNameOfTheClass() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.BoxedScalar"],
-            new QualifiedLabel()
-                .Written("Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]")
+            ["Eluvion.Pictures.Tests.GivenScalar"],
+            new QualifiedLabel(new VerbatimTextLabel())
+                .Written("Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]")
         );
 }
 
@@ -248,7 +247,7 @@ public sealed class NamedLabelTests
     public void NamesAClassByItsNameAndWhatItIsOf() =>
         Assert.Equal(
             ["OptEmpty<OneOf<AsBlob<Photo>, NoSuchPhoto>>"],
-            new NamedLabel()
+            new NamedLabel(new VerbatimTextLabel())
                 .Written("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
         );
 
@@ -256,7 +255,7 @@ public sealed class NamedLabelTests
     public void NamesAClassNestedInAnother() =>
         Assert.Equal(
             ["Wish"],
-            new NamedLabel()
+            new NamedLabel(new VerbatimTextLabel())
                 .Written("App.PostTagging+Wish")
         );
 
@@ -264,7 +263,7 @@ public sealed class NamedLabelTests
     public void KeepsTheBracketsOfAnArray() =>
         Assert.Equal(
             ["Post[]"],
-            new NamedLabel()
+            new NamedLabel(new VerbatimTextLabel())
                 .Written("App.Post[]")
         );
 
@@ -272,7 +271,7 @@ public sealed class NamedLabelTests
     public void KeepsTheBracketsOfAnArrayItIsOf() =>
         Assert.Equal(
             ["Dictionary<String, Post[]>"],
-            new NamedLabel()
+            new NamedLabel(new VerbatimTextLabel())
                 .Written("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
         );
 }
@@ -283,7 +282,7 @@ public sealed class HeldLabelTests
     public void HoldsTheItemsOfAnArray() =>
         Assert.Equal(
             ["Post"],
-            new HeldLabel()
+            new HeldLabel(new VerbatimTextLabel())
                 .Written("App.Post[]")
         );
 
@@ -291,7 +290,7 @@ public sealed class HeldLabelTests
     public void HoldsWhatAProjectionYields() =>
         Assert.Equal(
             ["Guid"],
-            new HeldLabel()
+            new HeldLabel(new VerbatimTextLabel())
                 .Written("System.Linq.Enumerable+SelectListIterator`2[App.Post,System.Guid]")
         );
 
@@ -299,7 +298,7 @@ public sealed class HeldLabelTests
     public void HoldsTheLastArgumentWhereAnotherHoldsACommaOfItsOwn() =>
         Assert.Equal(
             ["List"],
-            new HeldLabel()
+            new HeldLabel(new VerbatimTextLabel())
                 .Written("System.Collections.Generic.Dictionary`2[OneOf.OneOf`2[App.Post,App.Tag],System.Collections.Generic.List`1[App.Post]]")
         );
 
@@ -307,8 +306,29 @@ public sealed class HeldLabelTests
     public void HoldsAValueWhereTheTextTellsNothing() =>
         Assert.Equal(
             ["value"],
-            new HeldLabel()
+            new HeldLabel(new VerbatimTextLabel())
                 .Written("App.Posts")
+        );
+}
+
+public sealed class VerbatimTextLabelTests
+{
+    [Fact]
+    public void WritesATextAsItStands() =>
+        Assert.Equal(
+            ["App.Post`1[App.Tag]"],
+            new VerbatimTextLabel()
+                .Written("App.Post`1[App.Tag]")
+        );
+}
+
+public sealed class ClassArgumentsTests
+{
+    [Fact]
+    public void ReadsEachArgumentWithTheBracketsOfItsOwn() =>
+        Assert.Equal(
+            ["System.String", "App.Post[]"],
+            new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
         );
 }
 
@@ -332,12 +352,12 @@ public sealed class InPictureTests
         await new InPicture(passages)
             .Act(
                 new Passage(
-                    new BoxedScalar<int>(7),
+                    new GivenScalar<int>(7),
                     Deed.Yielded,
                     7
                 )
             );
-        Assert.Equal("Eluvion.Pictures.Tests.BoxedScalar", (string?)passages[0]?["type"]);
+        Assert.Equal("Eluvion.Pictures.Tests.GivenScalar", (string?)passages[0]?["type"]);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ namespace Eluvion.Rules;
 /// A rule reported wherever the compiler walks past one of the given syntax kinds and the decision
 /// holds for it.
 /// </summary>
-/// <remarks>Its severity lives in <c>.editorconfig</c>, so the repository that installs it decides whether it fails a build.</remarks>
+// Its severity lives in .editorconfig, so the repository that installs it decides whether it fails a build.
 public abstract class FlaggedSyntax(
     Func<SyntaxNodeAnalysisContext, bool> flagged,
     params SyntaxKind[] kinds

@@ -4,7 +4,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A watch that adds each passage to the given passages of a picture as one object: the step, what it did, and its value.</summary>
+/// <summary>A watch with each passage in the given passages of a picture, as its step, its deed and its value.</summary>
 public sealed class InPicture(JsonArray passages) : EffectEnvelope<Passage>(passage =>
     passages.Add(
         Noted(passage)
@@ -14,13 +14,11 @@ public sealed class InPicture(JsonArray passages) : EffectEnvelope<Passage>(pass
     private static JsonObject Noted(Passage passage) =>
         new()
         {
-            ["step"] = new ClassLabel()
+            ["step"] = new BareLabel()
                 .Written(passage.Step)
-                .SelectMany(new BareLabel().Written)
                 .First(),
-            ["type"] = new ClassLabel()
+            ["type"] = new QualifiedLabel()
                 .Written(passage.Step)
-                .SelectMany(new QualifiedLabel().Written)
                 .First(),
             ["deed"] = passage.Deed.ToString(),
             ["value"] = new FirstLabel(

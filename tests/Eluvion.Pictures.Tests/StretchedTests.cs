@@ -10,7 +10,7 @@ public sealed class StretchedTests
         Assert.Equal(
             ["App.Tagging.PostTagging"],
             new Stretched(
-                await new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"))
+                await new StretchPicture(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"))
                     .Yield(),
                 ["PostTagging"]
             ).Select(run => run.UseCase)
@@ -21,7 +21,7 @@ public sealed class StretchedTests
         Assert.Equal(
             ["Tag { Label = travel }"],
             new Stretched(
-                await new Stretch(("PostTagging", "Yielded", "Tag { Label = travel }"))
+                await new StretchPicture(("PostTagging", "Yielded", "Tag { Label = travel }"))
                     .Yield(),
                 ["PostTagging"]
             ).Select(run => run.Result)
@@ -32,7 +32,7 @@ public sealed class StretchedTests
         Assert.Equal(
             ["InvalidOperationException"],
             new Stretched(
-                await new Stretch(("PostTagging", "Threw", "InvalidOperationException: broken"))
+                await new StretchPicture(("PostTagging", "Threw", "InvalidOperationException: broken"))
                     .Yield(),
                 ["PostTagging"]
             ).Select(run => run.Escaped)
@@ -43,7 +43,7 @@ public sealed class StretchedTests
         Assert.Equal(
             [2],
             new Stretched(
-                await new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag"))
+                await new StretchPicture(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag"))
                     .Yield(),
                 ["PostTagging", "TagsByPost"]
             ).Select(run => run.Passages.Count)
@@ -54,7 +54,7 @@ public sealed class StretchedTests
         Assert.Equal(
             ["App.Tagging.FeedByMember"],
             new Stretched(
-                await new Stretch(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts"))
+                await new StretchPicture(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts"))
                     .Yield(),
                 new Dictionary<string, IReadOnlyCollection<string>> { ["FollowedIds"] = [], ["FeedByMember"] = ["FollowedIds", "Listed"] }
             ).Select(run => run.UseCase)
@@ -74,7 +74,7 @@ public sealed class StretchedTests
     public async Task HasNoRunWhereNoUseCaseEndsInTheStretch() =>
         Assert.Empty(
             new Stretched(
-                await new Stretch(("WishedTag", "Yielded", "Tag"))
+                await new StretchPicture(("WishedTag", "Yielded", "Tag"))
                     .Yield(),
                 ["PostTagging"]
             )

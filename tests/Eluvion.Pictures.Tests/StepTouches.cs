@@ -7,7 +7,7 @@ namespace Eluvion.Pictures.Tests;
 /// <summary>What the step that the given code makes does with the wish and the branch of a tagging, among four steps.</summary>
 public sealed class StepTouches(string made) : SeedEnvelope<IReadOnlyList<Touch>>(
     new AsSeed<IReadOnlyList<Touch>>(() =>
-        new Outside(
+        new SourceUseCaseOutside(
             [
                 CSharpSyntaxTree.ParseText(STEPS)
             ]

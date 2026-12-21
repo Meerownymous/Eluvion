@@ -11,12 +11,17 @@ public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
         new DrawnCase(
             new Chain(
                 [
-                    new Ring("post", "seed", "await post.AsSeed()"),
+                    new Ring("post", "seed", "await post.AsSeed()", new Doc(), new Doc(), [], [], [], []),
                     new Ring(
                         "InRepo",
                         "effect",
                         ".Effect(new InRepo(repo))",
-                        Doc: new Doc("InRepo(Store repo)", "An effect that adds the post it is given to the given repo.")
+                        new Doc("InRepo(Store repo)", "An effect that adds the post it is given to the given repo."),
+                        new Doc(),
+                        [],
+                        [],
+                        [],
+                        []
                     )
                 ],
                 [],
@@ -30,7 +35,7 @@ public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
                 "Creation",
                 "Post"
             ),
-            new Docs([])
+            new SourceClassDocs([])
         ).Case()
     )
 );

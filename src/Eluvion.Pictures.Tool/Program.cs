@@ -40,7 +40,10 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 Path.GetFullPath(options["tests"])
             ]
         );
-        test.Environment[Pictured<object>.FOLDER_VARIABLE] = passages;
+        test.Environment[
+            new FolderVariableText()
+                .Text()
+        ] = passages;
         using var run = new ArrivedScalar<Process>(() => Process.Start(test))
             .Value();
         await run.WaitForExitAsync();
@@ -59,7 +62,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 ).Trees()
             ).ToList()
         : [];
-    var docs = new Docs(
+    var docs = new SourceClassDocs(
         trees.Concat(steps)
             .Concat(
                 new ParsedSources()
@@ -73,7 +76,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     var useCases = new UseCaseChains(
         trees,
         docs,
-        new Outside(
+        new SourceUseCaseOutside(
             trees.Concat(steps)
         )
     ).All();
@@ -141,7 +144,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         );
         File.WriteAllText(
             Path.Combine(output, $"{name}.shapes.html"),
-            new Page(
+            new UseCasePage(
                 "shapes",
                 $"{name} in Shapes",
                 $"The shapes are read from the sources of Eluvion, the rings from the sources of {appName}, the runs from its tests. Pure helper objects such as envelopes, morphs and adapters are left out.",
@@ -157,7 +160,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         );
         File.WriteAllText(
             Path.Combine(output, $"{name}.depth.html"),
-            new Page(
+            new UseCasePage(
                 "depth",
                 $"{name} in Depth",
                 $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
@@ -173,7 +176,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         );
         File.WriteAllText(
             Path.Combine(output, $"{name}.flow.html"),
-            new Page(
+            new UseCasePage(
                 "flow",
                 $"{name} as a Flow",
                 $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",

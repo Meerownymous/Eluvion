@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The sources of the tests that picture the given use case under a title, among two tests of a stale commit.</summary>
-public sealed class StaleTestSources(string useCase, string title) : SeedEnvelope<IEnumerable<string>>(
+public sealed class StaleCommitTestSources(string useCase, string title) : SeedEnvelope<IEnumerable<string>>(
     new AsSeed<IEnumerable<string>>(() =>
         new TestSources(
             [

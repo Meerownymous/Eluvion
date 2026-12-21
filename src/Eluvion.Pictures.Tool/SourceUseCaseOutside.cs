@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>What reaches the rings of a use case from outside it, read from the classes in the given sources.</summary>
-public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
+public sealed class SourceUseCaseOutside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
 {
     // several folders may hold a class of the same name, each with its own constructor
     private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>> classes = new(() =>
@@ -111,9 +111,9 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
             ).ToList();
 
     // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
-    private IEnumerable<string> Fields(string written, string home)
+    private IEnumerable<string> Fields(string className, string home)
     {
-        var parts = written.Split('<')[0]
+        var parts = className.Split('<')[0]
             .Split('.');
         return trees.SelectMany(tree =>
             tree.GetRoot()
@@ -251,11 +251,11 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
             );
 
     // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
-    private static string Plain(string written) =>
-        !Memory(written) ? "takes" : Bare(written) == "IRecall" ? "reads" : "uses";
+    private static string Plain(string className) =>
+        !Memory(className) ? "takes" : Bare(className) == "IRecall" ? "reads" : "uses";
 
-    private static bool Memory(string written) =>
-        Bare(written) is "IRecall" or "IBranch" or "IMemory" or "IMemorizing";
+    private static bool Memory(string className) =>
+        Bare(className) is "IRecall" or "IBranch" or "IMemory" or "IMemorizing";
 
     // what a call on the memory does, by the name of the method; any other call reads
     private static string Deed(string method) =>
@@ -278,7 +278,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
             _ => -1
         };
 
-    private static string Bare(string written) =>
-        written.Split('<')[0]
+    private static string Bare(string className) =>
+        className.Split('<')[0]
             .Split('.')[^1];
 }

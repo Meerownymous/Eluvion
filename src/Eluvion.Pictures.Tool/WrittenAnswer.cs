@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A declaration as a picture writes it: a list as what it holds, a generic with its arguments, a qualified name by its last part.</summary>
+/// <summary>A class reference as a picture writes it: a list as what it holds, a generic with its arguments, a name by its last part.</summary>
 public sealed class WrittenAnswer : NodeAnswer<string>
 {
     public override string VisitGenericName(GenericNameSyntax node) =>
