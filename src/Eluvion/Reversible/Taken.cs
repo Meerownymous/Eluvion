@@ -5,7 +5,7 @@ namespace Eluvion.Reversible;
 
 /// <summary>A reversal bound to the value it takes back, which reports its own failure.</summary>
 public sealed class Taken<TOrigin, T>(
-    IEffect<ReversalFailure<TOrigin>> failureEffect,
+    IEffect<ReversalFailure<TOrigin>> failureBucket,
     TOrigin origin,
     IEffect<T> reversal,
     T value
@@ -17,24 +17,24 @@ public sealed class Taken<TOrigin, T>(
     }
     catch (Exception cause)
     {
-        await new Reported(failureEffect)
+        await new Reported(failureBucket)
             .Act(
                 new ReversalFailure<TOrigin>(origin, cause)
             );
     }
 })
 {
-    /// <summary>A failure effect that keeps its own failure from raising.</summary>
-    private sealed class Reported(IEffect<ReversalFailure<TOrigin>> failureEffect)
+    /// <summary>A failure bucket that keeps its own failure from raising.</summary>
+    private sealed class Reported(IEffect<ReversalFailure<TOrigin>> failureBucket)
         : EffectEnvelope<ReversalFailure<TOrigin>>(async failure =>
         {
             try
             {
-                await failureEffect.Act(failure);
+                await failureBucket.Act(failure);
             }
             catch
             {
-                // the failure effect is the last route a failed reversal has; there is none behind it
+                // the failure bucket is the last route a failed reversal has; there is none behind it
             }
         });
 }

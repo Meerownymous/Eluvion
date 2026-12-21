@@ -4,7 +4,7 @@ namespace Eluvion.Reversible;
 
 /// <summary>A section under construction, running the steps gathered so far.</summary>
 public sealed class GatheredReversible<TOrigin, T>(
-    IEffect<ReversalFailure<TOrigin>> failureEffect,
+    IEffect<ReversalFailure<TOrigin>> failureBucket,
     Func<TOrigin, Task<IReachedValue<T>>> originAsReachedValue
 ) : IReversible<TOrigin, T>
 {
@@ -12,12 +12,12 @@ public sealed class GatheredReversible<TOrigin, T>(
 
     public IReversible<TOrigin, T> Effect(IEffect<T> effect, IEffect<T> reversal) =>
         new GatheredReversible<TOrigin, T>(
-            failureEffect,
+            failureBucket,
             async origin =>
             {
                 var reached = await originAsReachedValue(origin);
                 var taken = new TriggerLink(
-                    new Taken<TOrigin, T>(failureEffect, origin, reversal, reached.Value()),
+                    new Taken<TOrigin, T>(failureBucket, origin, reversal, reached.Value()),
                     reached.Reversal()
                 );
                 try
@@ -35,7 +35,7 @@ public sealed class GatheredReversible<TOrigin, T>(
 
     public IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new GatheredReversible<TOrigin, TNext>(
-            failureEffect,
+            failureBucket,
             async origin =>
             {
                 var reached = await originAsReachedValue(origin);

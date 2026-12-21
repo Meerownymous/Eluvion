@@ -29,12 +29,12 @@ public sealed class OpenedReversibleSection<TOrigin, T, TOutcome>(
 
 public static partial class ReversibleSmarts
 {
-    /// <summary>A reversible section opened on this section, which its failed reversals are reported to.</summary>
+    /// <summary>A reversible section opened on this section, its failed reversals going to the given failure bucket.</summary>
     public static IReversibleSection<T, T, TOutcome> Reversible<T, TOutcome>(
-        this ISection<T, TOutcome> origin, IEffect<ReversalFailure<T>> failureEffect
+        this ISection<T, TOutcome> origin, IEffect<ReversalFailure<T>> failureBucket
     ) =>
         new OpenedReversibleSection<T, T, TOutcome>(
             origin,
-            new AsReversible<T>(failureEffect)
+            new AsReversible<T>(failureBucket)
         );
 }

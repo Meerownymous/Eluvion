@@ -255,7 +255,7 @@ public sealed class ReversibleTests
     }
 
     [Fact]
-    public async Task Settled_UnwindsOnThoughTheFailureEffectThrows()
+    public async Task Settled_UnwindsOnThoughTheFailureBucketThrows()
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
