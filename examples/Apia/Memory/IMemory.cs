@@ -1,4 +1,5 @@
 using Apia.Memory.Branch;
+using Apia.Memory.Scope;
 
 namespace Apia.Memory;
 
@@ -8,6 +9,9 @@ public interface IMemory
     /// <summary>What this memory holds.</summary>
     IRecall Recall();
 
-    /// <summary>The branches that change what this memory holds.</summary>
-    IBranches Branches();
+    /// <summary>The side that changes what this memory holds.</summary>
+    IMemorizing Memorizing();
+
+    /// <summary>This memory within the given scopes.</summary>
+    IMemory Scoped(IScopes scopes);
 }

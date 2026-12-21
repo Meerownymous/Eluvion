@@ -36,8 +36,8 @@ public sealed class TimelineDeletionTests
         using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -78,8 +78,8 @@ public sealed class TimelineDeletionTests
         using var picture = new Pictured("Keeps the posts of other timelines");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -98,8 +98,8 @@ public sealed class TimelineDeletionTests
             (await new TimelineDeletion(
                 new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -120,8 +120,8 @@ public sealed class TimelineDeletionTests
         Assert.True(
             (await new TimelineDeletion(
                 new(travel.OwnerId, travel.TimelineId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2

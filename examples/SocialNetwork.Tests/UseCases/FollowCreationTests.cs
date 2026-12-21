@@ -24,8 +24,8 @@ public sealed class FollowCreationTests
         using var picture = new Pictured("Makes the member a follower of the other");
         await new FollowCreation(
             new(follower, ada.MemberId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -49,16 +49,16 @@ public sealed class FollowCreationTests
             .Plant(memory);
         await new FollowCreation(
             new(grace.MemberId, ada.MemberId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers the follow when the followed member follows back");
         Assert.True(
             (await new FollowCreation(
                 new(ada.MemberId, grace.MemberId),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT0
@@ -73,8 +73,8 @@ public sealed class FollowCreationTests
             (await new FollowCreation(
                 new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -88,8 +88,8 @@ public sealed class FollowCreationTests
         using var picture = new Pictured("Leaves no follow when nobody has the id");
         await new FollowCreation(
             new(Guid.NewGuid(), Guid.NewGuid()),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(
@@ -109,8 +109,8 @@ public sealed class FollowCreationTests
         Assert.True(
             (await new FollowCreation(
                 new(ada.MemberId, ada.MemberId),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -127,8 +127,8 @@ public sealed class FollowCreationTests
         using var picture = new Pictured("Leaves no follow when members follow themselves");
         await new FollowCreation(
             new(ada.MemberId, ada.MemberId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(
@@ -147,16 +147,16 @@ public sealed class FollowCreationTests
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
         await new FollowCreation(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers already followed when the member follows again");
         Assert.True(
             (await new FollowCreation(
                 wish,
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT3
@@ -173,15 +173,15 @@ public sealed class FollowCreationTests
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
         await new FollowCreation(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Keeps one follow when the member follows again");
         await new FollowCreation(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -202,8 +202,8 @@ public sealed class FollowCreationTests
         Assert.True(
             (await new FollowCreation(
                 new(Guid.NewGuid(), ada.MemberId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
             )
                 .Yield()
             ).IsT3

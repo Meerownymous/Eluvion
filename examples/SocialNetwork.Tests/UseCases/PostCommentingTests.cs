@@ -23,8 +23,8 @@ public sealed class PostCommentingTests
         using var picture = new Pictured("Puts the comment of the member under the post");
         await new PostCommenting(
             new(author, postId, "Hi"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
@@ -44,8 +44,8 @@ public sealed class PostCommentingTests
             (await new PostCommenting(
                 new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()
@@ -60,8 +60,8 @@ public sealed class PostCommentingTests
         using var picture = new Pictured("Leaves no comment when there is no post");
         await new PostCommenting(
             new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
@@ -82,8 +82,8 @@ public sealed class PostCommentingTests
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), postId, " "),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()
@@ -99,8 +99,8 @@ public sealed class PostCommentingTests
             (await new PostCommenting(
                 new(Guid.NewGuid(), Guid.NewGuid(), " "),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()
@@ -119,8 +119,8 @@ public sealed class PostCommentingTests
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), postId, "Hi"),
-                new StaleBranches(memory.Branches())
-                    .Branch(),
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()

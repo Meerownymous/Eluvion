@@ -17,8 +17,8 @@ public sealed class MemberRegistrationTests
         using var picture = new Pictured("Makes the person a member");
         await new MemberRegistration(
             new("grace"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -38,8 +38,8 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 new("  Grace "),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).AsT0.Username
@@ -52,16 +52,16 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("grace"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it");
         Assert.True(
             (await new MemberRegistration(
                 new("grace"),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -74,16 +74,16 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("grace"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals");
         Assert.True(
             (await new MemberRegistration(
                 new("GRACE"),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -96,16 +96,16 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("ödön"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals of another alphabet");
         Assert.True(
             (await new MemberRegistration(
                 new("ÖDÖN"),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -118,16 +118,16 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("grace"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers username taken when a member holds it without the blanks around");
         Assert.True(
             (await new MemberRegistration(
                 new(" grace  "),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -140,15 +140,15 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("grace"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Keeps the member as they are when another asks for their username");
         await new MemberRegistration(
             new("GRACE"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -165,16 +165,16 @@ public sealed class MemberRegistrationTests
         var memory = new StandInMemory(SocialNetworkIds.Of);
         await new MemberRegistration(
             new("grace hopper"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Tells usernames apart by the blanks within");
         Assert.True(
             (await new MemberRegistration(
                 new("gracehopper"),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT0
@@ -189,8 +189,8 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 new("   "),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -204,8 +204,8 @@ public sealed class MemberRegistrationTests
         using var picture = new Pictured("Leaves no member when the username is blank");
         await new MemberRegistration(
             new("   "),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(
@@ -221,11 +221,11 @@ public sealed class MemberRegistrationTests
         Assert.True(
             (await new MemberRegistration(
                 new("grace"),
-                new StaleBranches(
+                new StaleAnsweringMemorizing(
                     new StandInMemory(SocialNetworkIds.Of)
-                        .Branches()
+                        .Memorizing()
                 )
-                    .Branch()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2

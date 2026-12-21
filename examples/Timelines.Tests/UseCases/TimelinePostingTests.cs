@@ -21,8 +21,8 @@ public sealed class TimelinePostingTests
             .Plant(memory);
         await new TimelinePosting(
             new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(1)
         )
             .Yield();
@@ -48,8 +48,8 @@ public sealed class TimelinePostingTests
             Noon.On(3),
             (await new TimelinePosting(
                 new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(3)
             )
                 .Yield()
@@ -65,8 +65,8 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1)
             )
                 .Yield()
@@ -86,8 +86,8 @@ public sealed class TimelinePostingTests
             "A link needs a web address, and \"not a link\" is none.",
             (await new TimelinePosting(
                 new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1)
             )
                 .Yield()
@@ -107,8 +107,8 @@ public sealed class TimelinePostingTests
             "A photo comes with its picture, so it is posted through photo posting.",
             (await new TimelinePosting(
                 new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1)
             )
                 .Yield()
@@ -124,8 +124,8 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1)
             )
                 .Yield()
@@ -144,8 +144,8 @@ public sealed class TimelinePostingTests
         Assert.True(
             (await new TimelinePosting(
                 new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
-                new StaleBranches(memory.Branches())
-                    .Branch(),
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch(),
                 () => Noon.On(1)
             )
                 .Yield()

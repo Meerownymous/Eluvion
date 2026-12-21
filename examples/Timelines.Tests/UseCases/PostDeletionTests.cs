@@ -34,8 +34,8 @@ public sealed class PostDeletionTests
         using var picture = new Pictured("Forgets the tags with the post");
         await new PostDeletion(
             new(travel.OwnerId, postId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(
@@ -65,8 +65,8 @@ public sealed class PostDeletionTests
         using var picture = new Pictured("Forgets every photo with the post");
         await new PostDeletion(
             new(travel.OwnerId, postId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -96,8 +96,8 @@ public sealed class PostDeletionTests
             postId,
             (await new PostDeletion(
                 new(travel.OwnerId, postId),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).AsT0.Id
@@ -112,8 +112,8 @@ public sealed class PostDeletionTests
             (await new PostDeletion(
                 new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -135,8 +135,8 @@ public sealed class PostDeletionTests
         Assert.True(
             (await new PostDeletion(
                 new(travel.OwnerId, postId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2

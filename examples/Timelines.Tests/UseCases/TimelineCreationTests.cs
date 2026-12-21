@@ -18,8 +18,8 @@ public sealed class TimelineCreationTests
         using var picture = new Pictured("Keeps the timeline under its title");
         await new TimelineCreation(
             new(owner, "Travel"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -38,8 +38,8 @@ public sealed class TimelineCreationTests
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "  "),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -53,11 +53,11 @@ public sealed class TimelineCreationTests
         Assert.True(
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "Travel"),
-                new StaleBranches(
+                new StaleAnsweringMemorizing(
                     new StandInMemory(TimelinesIds.Of)
-                        .Branches()
+                        .Memorizing()
                 )
-                    .Branch()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -71,8 +71,8 @@ public sealed class TimelineCreationTests
         using var picture = new Pictured("Writes nothing when refused");
         await new TimelineCreation(
             new(Guid.NewGuid(), ""),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(

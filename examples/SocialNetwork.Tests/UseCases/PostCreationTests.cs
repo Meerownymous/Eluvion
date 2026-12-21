@@ -18,8 +18,8 @@ public sealed class PostCreationTests
         using var picture = new Pictured("Posts the text of the member at this moment");
         await new PostCreation(
             new(author, "Hello"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
@@ -40,16 +40,16 @@ public sealed class PostCreationTests
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Hello");
         await new PostCreation(
             wish,
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
         using var picture = new Pictured("Posts one text twice when the member wishes it twice");
         await new PostCreation(
             wish,
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
@@ -68,8 +68,8 @@ public sealed class PostCreationTests
             (await new PostCreation(
                 new(Guid.NewGuid(), " "),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()
@@ -84,8 +84,8 @@ public sealed class PostCreationTests
         using var picture = new Pictured("Leaves no post when the text is blank");
         await new PostCreation(
             new(Guid.NewGuid(), " "),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(2)
         )
             .Yield();
@@ -102,11 +102,11 @@ public sealed class PostCreationTests
         Assert.True(
             (await new PostCreation(
                 new(Guid.NewGuid(), "Hello"),
-                new StaleBranches(
+                new StaleAnsweringMemorizing(
                     new StandInMemory(SocialNetworkIds.Of)
-                        .Branches()
+                        .Memorizing()
                 )
-                    .Branch(),
+                    .NewBranch(),
                 () => Noon.On(2)
             )
                 .Yield()

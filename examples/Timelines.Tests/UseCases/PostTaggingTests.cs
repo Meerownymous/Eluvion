@@ -27,15 +27,15 @@ public sealed class PostTaggingTests
             .Plant(memory);
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Keeps the same label on the same post as one tag");
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Single(
@@ -59,8 +59,8 @@ public sealed class PostTaggingTests
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, " "),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -75,8 +75,8 @@ public sealed class PostTaggingTests
             (await new PostTagging(
                 new(Guid.NewGuid(), Guid.NewGuid(), "travel"),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -98,8 +98,8 @@ public sealed class PostTaggingTests
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, "travel"),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
             )
                 .Yield()
             ).IsT3

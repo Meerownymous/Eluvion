@@ -23,8 +23,8 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
         var post = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Sunset"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(1),
             [
                 Jpeg.Of("sunset")
@@ -54,8 +54,8 @@ public sealed class TimelinePhotoPostingTests
             .Plant(memory);
         var post = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Coast"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(1),
             [
                 Jpeg.Of("sunset"),
@@ -87,8 +87,8 @@ public sealed class TimelinePhotoPostingTests
         using var picture = new Pictured("Places every picture in the post");
         var post = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Coast"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(1),
             [
                 Jpeg.Of("sunset"),
@@ -118,8 +118,8 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Sunset"),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1),
                 []
             )
@@ -139,8 +139,8 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Notes"),
-                memory.Branches()
-                    .Branch(),
+                memory.Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1),
                 [
                     Jpeg.Of("sunset"),
@@ -165,8 +165,8 @@ public sealed class TimelinePhotoPostingTests
         using var picture = new Pictured("Keeps no photo where one picture is no image");
         await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Notes"),
-            memory.Branches()
-                .Branch(),
+            memory.Memorizing()
+                .NewBranch(),
             () => Noon.On(1),
             [
                 Jpeg.Of("sunset"),
@@ -191,8 +191,8 @@ public sealed class TimelinePhotoPostingTests
             (await new TimelinePhotoPosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"),
                 new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch(),
+                    .Memorizing()
+                    .NewBranch(),
                 () => Noon.On(1),
                 [
                     Jpeg.Of("sunset")
@@ -214,8 +214,8 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Sunset"),
-                new StaleBranches(memory.Branches())
-                    .Branch(),
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch(),
                 () => Noon.On(1),
                 [
                     Jpeg.Of("sunset")

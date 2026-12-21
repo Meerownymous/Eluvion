@@ -23,8 +23,8 @@ public sealed class PostLikingTests
         using var picture = new Pictured("Adds the like of the member to the post");
         await new PostLiking(
             new(member, postId),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -45,16 +45,16 @@ public sealed class PostLikingTests
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await new PostLiking(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers already liked when the member likes the post again");
         Assert.True(
             (await new PostLiking(
                 wish,
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
@@ -71,15 +71,15 @@ public sealed class PostLikingTests
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
         await new PostLiking(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Keeps one like when the member likes the post again");
         await new PostLiking(
             wish,
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Equal(
@@ -103,16 +103,16 @@ public sealed class PostLikingTests
             .Plant(memory);
         await new PostLiking(
             new(member, first),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         using var picture = new Pictured("Answers the like when the member likes another post");
         Assert.True(
             (await new PostLiking(
                 new(member, second),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT0
@@ -127,8 +127,8 @@ public sealed class PostLikingTests
             (await new PostLiking(
                 new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch()
+                    .Memorizing()
+                    .NewBranch()
             )
                 .Yield()
             ).IsT1
@@ -142,8 +142,8 @@ public sealed class PostLikingTests
         using var picture = new Pictured("Leaves no like when there is no post");
         await new PostLiking(
             new(Guid.NewGuid(), Guid.NewGuid()),
-            memory.Branches()
-                .Branch()
+            memory.Memorizing()
+                .NewBranch()
         )
             .Yield();
         Assert.Empty(
@@ -163,8 +163,8 @@ public sealed class PostLikingTests
         Assert.True(
             (await new PostLiking(
                 new(Guid.NewGuid(), postId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
             )
                 .Yield()
             ).IsT2
