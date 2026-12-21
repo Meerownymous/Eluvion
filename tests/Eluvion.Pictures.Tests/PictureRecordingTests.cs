@@ -104,6 +104,58 @@ public sealed class PictureRecordingTests
     }
 
     [Fact]
+    public async Task WritesTheRunAsOneIndentedPicture()
+    {
+        var folder = await new TempFolder()
+            .Yield();
+        var recording = new PictureRecording("doubles", folder);
+        await recording.Record(
+            new Passage(typeof(Doubled), Deed.Took, 21)
+        );
+        await recording.Record(
+            new Passage(typeof(Doubled), Deed.Yielded, "Grüße <42>")
+        );
+        await recording.Record(
+            new Passage(
+                typeof(Doubled),
+                Deed.Threw,
+                new InvalidOperationException("broken")
+            )
+        );
+        Assert.Equal(
+            """
+            {
+              "title": "doubles",
+              "passages": [
+                {
+                  "step": "Doubled",
+                  "type": "Eluvion.Pictures.Tests.Doubled",
+                  "deed": "Took",
+                  "value": "21"
+                },
+                {
+                  "step": "Doubled",
+                  "type": "Eluvion.Pictures.Tests.Doubled",
+                  "deed": "Yielded",
+                  "value": "Gr\u00FC\u00DFe \u003C42\u003E"
+                },
+                {
+                  "step": "Doubled",
+                  "type": "Eluvion.Pictures.Tests.Doubled",
+                  "deed": "Threw",
+                  "value": "InvalidOperationException: broken"
+                }
+              ]
+            }
+            """.ReplaceLineEndings(),
+            await File.ReadAllTextAsync(
+                Directory.GetFiles(folder)
+                    .Single()
+            )
+        );
+    }
+
+    [Fact]
     public async Task WritesNothingWithoutAFolder()
     {
         var folder = await new TempFolder()

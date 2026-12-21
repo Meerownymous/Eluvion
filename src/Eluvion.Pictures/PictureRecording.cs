@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Eluvion.Watch;
@@ -16,9 +17,12 @@ public sealed class PictureRecording(string title, string folder) : IRecording
         )
     { }
 
-    private readonly JsonArray passages = [];
+    private readonly JsonSerializerOptions indented = new() { WriteIndented = true };
 
-    // the file of the picture, one for every passage of the run, written anew as each passage comes
+    // the lines that close the picture, which every later passage writes anew after itself
+    private readonly string end = $"{Environment.NewLine}  ]{Environment.NewLine}}}";
+
+    // the file of the picture, begun with the first passage and extended at its end by every later one
     private readonly Lazy<string> path = new(() => Path.Combine(folder, $"{Guid.NewGuid()}.json"));
 
     public Task Record(Passage passage) =>
@@ -28,16 +32,24 @@ public sealed class PictureRecording(string title, string folder) : IRecording
 
     private async Task Written(Passage passage)
     {
-        passages.Add(
-            Noted(passage)
-        );
         Directory.CreateDirectory(folder);
-        await File.WriteAllTextAsync(
-            path.Value,
-            new JsonObject { ["title"] = title, ["passages"] = passages.DeepClone() }
-                .ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+        await using var picture = new FileStream(path.Value, FileMode.OpenOrCreate, FileAccess.Write);
+        var begun = picture.Length > 0;
+        picture.Seek(begun ? -end.Length : 0, SeekOrigin.End);
+        await picture.WriteAsync(
+            Encoding.UTF8.GetBytes(
+                $"{(begun ? $",{Environment.NewLine}" : Head())}{Entry(passage)}{end}"
+            )
         );
     }
+
+    // the opening of the picture up to its first passage, its title written as JSON writes it
+    private string Head() =>
+        $"{{{Environment.NewLine}  \"title\": {JsonValue.Create(title).ToJsonString(indented)},{Environment.NewLine}  \"passages\": [{Environment.NewLine}";
+
+    // the passage as an entry of the list of passages, indented under it
+    private string Entry(Passage passage) =>
+        $"    {Noted(passage).ToJsonString(indented).Replace(Environment.NewLine, $"{Environment.NewLine}    ")}";
 
     // the passage as the picture keeps it: its step by name and full name, its deed and its value
     private static JsonObject Noted(Passage passage) =>
