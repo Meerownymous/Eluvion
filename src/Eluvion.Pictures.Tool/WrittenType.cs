@@ -9,10 +9,8 @@ namespace Eluvion.Pictures.Tool;
 /// </summary>
 public sealed class WrittenType : NodeAnswer<string>
 {
-    private static readonly HashSet<string> LISTS = ["IReadOnlyList", "IReadOnlyCollection", "IEnumerable", "IList", "List", "ICollection"];
-
     public override string VisitGenericName(GenericNameSyntax node) =>
-        LISTS.Contains(node.Identifier.Text)
+        node.Identifier.Text is "IReadOnlyList" or "IReadOnlyCollection" or "IEnumerable" or "IList" or "List" or "ICollection"
             ? $"{Of(node.TypeArgumentList.Arguments[0])}[]"
             : $"{node.Identifier.Text}<{string.Join(", ", node.TypeArgumentList.Arguments.Select(Of))}>";
 

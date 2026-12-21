@@ -10,16 +10,6 @@ namespace Eluvion.Pictures.Tool;
 /// </summary>
 public sealed class Outside(IEnumerable<SyntaxTree> trees)
 {
-    private static readonly HashSet<string> MEMORY = ["IRecall", "IBranch", "IMemory", "IBranches"];
-
-    // what a call on the memory does, by the name of the method; any other call reads
-    private static readonly Dictionary<string, string> DEEDS = new()
-    {
-        ["Save"] = "stages", ["Delete"] = "stages", ["Commit"] = "commits"
-    };
-
-    private static readonly string[] STRENGTH = ["takes", "uses", "reads", "stages", "commits"];
-
     // several folders may hold a class of the same name, each with its own constructor
     private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Type, ParameterListSyntax Parameters)>> classes = new(() =>
         trees.SelectMany(tree =>
@@ -44,7 +34,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .Select(touch =>
                 new Touch(
                     touch.Key,
-                    touch.MaxBy(each => Array.IndexOf(STRENGTH, each.How))
+                    touch.MaxBy(each => Strength(each.How))
                         .How,
                     Memory(parameters[touch.Key])
                 )
@@ -241,7 +231,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
         type.Where(_ => depth <= 4)
             .Where(each => at < each.Parameters.Parameters.Count)
             .SelectMany(each => Deeds(each.Type, each.Parameters.Parameters[at].Identifier.Text, depth))
-            .OrderByDescending(deed => Array.IndexOf(STRENGTH, deed))
+            .OrderByDescending(Strength)
             .Take(1);
 
     // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
@@ -256,7 +246,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     .Take(1)
                     .OfType<IdentifierNameSyntax>()
                     .Any(target => target.Identifier.Text == parameter)
-            ).Select(access => DEEDS.GetValueOrDefault(access.Name.Identifier.Text, "reads"))
+            ).Select(access => Deed(access.Name.Identifier.Text))
             .Concat(
                 type.DescendantNodes()
                     .SelectMany(Creations)
@@ -286,9 +276,28 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
         !Memory(type) ? "takes" : Bare(type) == "IRecall" ? "reads" : "uses";
 
     private static bool Memory(string type) =>
-        MEMORY.Contains(
-            Bare(type)
-        );
+        Bare(type) is "IRecall" or "IBranch" or "IMemory" or "IBranches";
+
+    // what a call on the memory does, by the name of the method; any other call reads
+    private static string Deed(string method) =>
+        method switch
+        {
+            "Save" or "Delete" => "stages",
+            "Commit" => "commits",
+            _ => "reads"
+        };
+
+    // how much a ring does with a parameter, the least first
+    private static int Strength(string how) =>
+        how switch
+        {
+            "takes" => 0,
+            "uses" => 1,
+            "reads" => 2,
+            "stages" => 3,
+            "commits" => 4,
+            _ => -1
+        };
 
     private static string Bare(string type) =>
         type.Split('<')[0]

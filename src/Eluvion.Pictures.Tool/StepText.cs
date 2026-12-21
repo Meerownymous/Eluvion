@@ -5,7 +5,7 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>What a step does, read from the given doc comment: its first sentence, the subject turned into a verb.</summary>
 public sealed class StepText(string doc)
 {
-    private static readonly (string Pattern, string Replacement)[] Subjects =
+    private readonly (string Pattern, string Replacement)[] subjects =
     [
         (@"^An? (?:effect|trigger|flow|seed|craft) that (.*)$", "$1"),
         (@"^An? \w+ whose value is (.*)$", "yields a value $1"),
@@ -20,7 +20,7 @@ public sealed class StepText(string doc)
             .TrimEnd('.');
         sentence = Regex.Split(sentence, ": |; ")[0];
         if (sentence.Length > 80) sentence = sentence.Split(", ")[0];
-        var subject = Subjects.FirstOrDefault(subject => Regex.IsMatch(sentence, subject.Pattern));
+        var subject = subjects.FirstOrDefault(subject => Regex.IsMatch(sentence, subject.Pattern));
         return sentence.Length == 0
             ? fallback
             : subject.Pattern is not null

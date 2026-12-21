@@ -26,16 +26,16 @@ public sealed class Page(string template, string title, string footer, JsonObjec
             ).Replace(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={JsonSerializer.Serialize(DrawnCase.NOTHING, OPTIONS)};\n"
+                + $"const NOTHING={JsonSerializer.Serialize(DrawnCase.NOTHING, options)};\n"
                 + $"const CASES={Json(cases)};\n"
                 + $"const USES={Json(uses)};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"
             );
 
-    private static readonly JsonSerializerOptions OPTIONS = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private readonly JsonSerializerOptions options = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    private static string Json(JsonNode node) =>
-        node.ToJsonString(OPTIONS)
+    private string Json(JsonNode node) =>
+        node.ToJsonString(options)
             .Replace("</", "<\\/");
 
     private static string Template(string name) =>

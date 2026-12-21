@@ -119,38 +119,41 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
 
     // the statements the picture is taken over: a using statement, a using declaration to the end of its block, or the
     // statement that pictures, or the expression of a test that is one
-    private static (SyntaxNode First, SyntaxNode Last) Pictured(SyntaxNode picture)
-    {
-        var statement = picture.AncestorsAndSelf()
+    private static (SyntaxNode First, SyntaxNode Last) Pictured(SyntaxNode picture) =>
+        picture.AncestorsAndSelf()
             .OfType<StatementSyntax>()
             .Take(1)
-            .ToList();
-        if (statement.Count == 0)
-            return picture.AncestorsAndSelf()
-                .OfType<ArrowExpressionClauseSyntax>()
-                .Select<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
-                .DefaultIfEmpty((picture, picture))
-                .First();
-        foreach (var stretch in
-            picture.AncestorsAndSelf()
-                .OfType<UsingStatementSyntax>()
-                .Take(1)
-                .Where(stretch =>
-                    TextSpan.FromBounds(stretch.OpenParenToken.Span.End, stretch.CloseParenToken.SpanStart)
-                        .Contains(picture.Span)
-                )
-        )
-            return (stretch, stretch);
-        return statement.OfType<LocalDeclarationStatementSyntax>()
-            .Where(declaration => declaration.UsingKeyword.RawKind > 0)
-            .SelectMany(declaration =>
-                declaration.Ancestors()
-                    .Take(1)
-                    .OfType<BlockSyntax>()
-                    .Select(block => (First: statement[0], Last: block.Statements.Last()))
-            ).DefaultIfEmpty((statement[0], statement[0]))
+            .Select(statement => Stated(picture, statement))
+            .DefaultIfEmpty(
+                picture.AncestorsAndSelf()
+                    .OfType<ArrowExpressionClauseSyntax>()
+                    .Select<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
+                    .DefaultIfEmpty((picture, picture))
+                    .First()
+            ).First();
+
+    // the statements a picture in the given statement is taken over: the using statement it stands in, the rest of the
+    // block of a using declaration, or the statement alone
+    private static (SyntaxNode First, SyntaxNode Last) Stated(SyntaxNode picture, StatementSyntax statement) =>
+        picture.AncestorsAndSelf()
+            .OfType<UsingStatementSyntax>()
+            .Take(1)
+            .Where(stretch =>
+                TextSpan.FromBounds(stretch.OpenParenToken.Span.End, stretch.CloseParenToken.SpanStart)
+                    .Contains(picture.Span)
+            ).Select<UsingStatementSyntax, (SyntaxNode First, SyntaxNode Last)>(stretch => (stretch, stretch))
+            .Concat(
+                new[] { statement }
+                    .OfType<LocalDeclarationStatementSyntax>()
+                    .Where(declaration => declaration.UsingKeyword.RawKind > 0)
+                    .SelectMany(declaration =>
+                        declaration.Ancestors()
+                            .Take(1)
+                            .OfType<BlockSyntax>()
+                            .Select<BlockSyntax, (SyntaxNode First, SyntaxNode Last)>(block => (statement, block.Statements.Last()))
+                    )
+            ).DefaultIfEmpty((statement, statement))
             .First();
-    }
 
     // the use case the given node holds, where a class is made in place there
     private static IEnumerable<string> Named(SyntaxNode holding) =>

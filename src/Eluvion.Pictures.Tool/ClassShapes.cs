@@ -17,17 +17,6 @@ namespace Eluvion.Pictures.Tool;
 /// </summary>
 public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
 {
-    private static readonly Dictionary<(string, int), string> INTERFACES = new()
-    {
-        [("SeedEnvelope", 1)] = "ISeed",
-        [("CraftEnvelope", 2)] = "ICraft",
-        [("EffectEnvelope", 1)] = "IEffect",
-        [("TriggerEnvelope", 0)] = "ITrigger",
-        [("FlowEnvelope", 1)] = "IFlow",
-        [("CaseEnvelope", 1)] = "ISeed",
-        [("CaseEnvelope", 2)] = "ICraft"
-    };
-
     /// <summary>The classes of the given names, in their order, each once.</summary>
     public JsonArray Of(IEnumerable<string> names) => Of(names, []);
 
@@ -177,8 +166,8 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             line.TrimStart()
                 .StartsWith(".VerifiedAgainst(")
         );
-        if (at < 0) return [];
-        var cases = Made(code[at])
+        var cases = code.Where((_, line) => line == at)
+            .SelectMany(Made)
             .SelectMany(made =>
                 classes.GetValueOrDefault(made, [])
                     .Take(1)
@@ -189,30 +178,37 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                 envelope.TypeArgumentList.Arguments.Select(argument => argument.ToString())
                     .ToList()
             ).ToList();
-        if (cases.Count == 0) return [];
-        var outcome = cases[0][^1];
-        var value = cases.Where(types => types.Count == 2)
-            .Select(types => types[0])
-            .Concat(
-                at > 0 ? Yielded(code[at - 1], useCase) : []
-            ).Append("TIn")
-            .First();
+        return cases.Take(1)
+            .Select(first =>
+                Switch(
+                    first[^1],
+                    cases.Where(arguments => arguments.Count == 2)
+                        .Select(arguments => arguments[0])
+                        .Concat(
+                            at > 0 ? Yielded(code[at - 1], useCase) : []
+                        ).Append("TIn")
+                        .First()
+                )
+            ).ToList();
+    }
+
+    // the CraftSwitch of the given outcome and value
+    private Shape Switch(string outcome, string value)
+    {
         string Closed(string text) =>
             Regex.Replace(text, @"\b(?:TIn|TOut)\b", parameter => parameter.Value == "TOut" ? outcome : value);
-        return [
-            new Shape(
-                "CraftSwitch",
-                "ICraft",
-                "1000",
-                [
-                    Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
-                    Closed("ICraft<TIn, TOut> otherwise")
-                ],
-                docs.Text("CraftSwitch"),
-                Closed("CraftSwitch<TIn, TOut>"),
-                Closed("ICraft<TIn, TOut>")
-            )
-        ];
+        return new Shape(
+            "CraftSwitch",
+            "ICraft",
+            "1000",
+            [
+                Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
+                Closed("ICraft<TIn, TOut> otherwise")
+            ],
+            docs.Text("CraftSwitch"),
+            Closed("CraftSwitch<TIn, TOut>"),
+            Closed("ICraft<TIn, TOut>")
+        );
     }
 
     // what the step the given code makes yields: the value a seed holds, what a craft turns its value into
@@ -269,8 +265,10 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     private static string Typed(ClassDeclarationSyntax type, string iface) =>
         BaseTypes(type)
             .OfType<GenericNameSyntax>()
-            .Where(generic => INTERFACES.ContainsKey((generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)))
-            .Select(generic => $"{iface}{generic.TypeArgumentList}")
+            .Where(generic =>
+                Enveloped(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
+                    .Any()
+            ).Select(generic => $"{iface}{generic.TypeArgumentList}")
             .FirstOrDefault(iface);
 
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
@@ -278,8 +276,19 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     private static IEnumerable<string> Interface(ClassDeclarationSyntax type) =>
         BaseTypes(type)
             .OfType<SimpleNameSyntax>()
-            .Select(envelope => (envelope.Identifier.Text, envelope.Arity))
-            .Where(INTERFACES.ContainsKey)
-            .Select(envelope => INTERFACES[envelope])
+            .SelectMany(envelope => Enveloped(envelope.Identifier.Text, envelope.Arity))
             .Take(1);
+
+    // the interface of Eluvion that the envelope of the given name and number of type arguments wears; none where it is
+    // no envelope of Eluvion
+    private static IEnumerable<string> Enveloped(string envelope, int arity) =>
+        (envelope, arity) switch
+        {
+            ("SeedEnvelope", 1) or ("CaseEnvelope", 1) => ["ISeed"],
+            ("CraftEnvelope", 2) or ("CaseEnvelope", 2) => ["ICraft"],
+            ("EffectEnvelope", 1) => ["IEffect"],
+            ("TriggerEnvelope", 0) => ["ITrigger"],
+            ("FlowEnvelope", 1) => ["IFlow"],
+            _ => []
+        };
 }
