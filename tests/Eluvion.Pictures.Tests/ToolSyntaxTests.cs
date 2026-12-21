@@ -8,7 +8,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class MadeClassTests
 {
     [Fact]
-    public void NamesAGenericClassWithoutItsTypes() =>
+    public void NamesAGenericClassWithoutWhatItIsOf() =>
         Assert.Equal(
             "CommittedBranch",
             new MadeClass()
@@ -18,7 +18,7 @@ public sealed class MadeClassTests
         );
 
     [Fact]
-    public void WritesAnyOtherTypeAsItStands() =>
+    public void WritesAnythingElseAsItStands() =>
         Assert.Equal(
             "int[]",
             new MadeClass()
@@ -41,7 +41,7 @@ public sealed class WrittenTypeTests
         );
 
     [Fact]
-    public void WritesAGenericTypeWithWhatItIsOf() =>
+    public void WritesAGenericNameWithWhatItIsOf() =>
         Assert.Equal(
             "OneOf<Post, Stale>",
             new WrittenType()

@@ -1,61 +1,57 @@
-using System.Text.Json.Nodes;
-using Eluvion.Pictures.Tool;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
 public sealed class UseCaseCardTests
 {
-    private static JsonObject Card(string place, string[] ends) =>
-        new UseCaseCard(
-            "PostTagging",
-            place,
-            "Labels a post.",
-            new Chain(
-                [
-                    new Ring("WishedTag", "seed", ""),
-                    new Ring("InBranch", "effect", "")
-                ],
-                [],
-                [],
-                ["Tag", "NoSuchPost", "Stale"]
-            ),
-            ends
-        ).Card();
-
     [Fact]
-    public void TakesTheFirstFolderUnderTheUseCasesAsItsEntity() =>
+    public async Task TakesTheFirstFolderUnderTheUseCasesAsItsEntity() =>
         Assert.Equal(
             "Posts",
-            (string?)Card("Discussion.UseCases.Posts.Tagging", [])["ent"]
+            (string?)(
+                await new TaggingCard("Discussion.UseCases.Posts.Tagging", [])
+                    .Yield()
+            )["ent"]
         );
 
     [Fact]
-    public void TakesWhatStandsAboveTheUseCasesAsItsPart() =>
+    public async Task TakesWhatStandsAboveTheUseCasesAsItsPart() =>
         Assert.Equal(
             "Discussion",
-            (string?)Card("Discussion.UseCases.Posts.Tagging", [])["ctx"]
+            (string?)(
+                await new TaggingCard("Discussion.UseCases.Posts.Tagging", [])
+                    .Yield()
+            )["ctx"]
         );
 
     [Fact]
-    public void WritesWhereAStepActs() =>
+    public async Task WritesWhereAStepActs() =>
         Assert.Equal(
             true,
-            (bool?)Card("UseCases.Posts.Tagging", [])["writes"]
+            (bool?)(
+                await new TaggingCard("UseCases.Posts.Tagging", [])
+                    .Yield()
+            )["writes"]
         );
 
     [Fact]
-    public void CountsTheRuns() =>
+    public async Task CountsTheRuns() =>
         Assert.Equal(
             2,
-            (int?)Card("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "Stale"])["runs"]
+            (int?)(
+                await new TaggingCard("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "Stale"])
+                    .Yield()
+            )["runs"]
         );
 
     [Fact]
-    public void MarksTheOutcomesTheRunsReach() =>
+    public async Task MarksTheOutcomesTheRunsReach() =>
         Assert.Equal(
             """[{"y":"Tag","hit":true},{"y":"NoSuchPost","hit":true},{"y":"Stale","hit":false}]""",
-            Card("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "NoSuchPost { PostId = 0a1c… }"])["outs"]
+            (
+                await new TaggingCard("UseCases.Posts.Tagging", ["Tag { TagId = 3d9b… }", "NoSuchPost { PostId = 0a1c… }"])
+                    .Yield()
+            )["outs"]
                 ?.ToJsonString()
         );
 }
