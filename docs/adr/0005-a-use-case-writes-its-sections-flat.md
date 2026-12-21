@@ -13,7 +13,8 @@ section included. A reversible section opens on a verified section and closes wi
 ).Settled()
 ```
 
-The chain starts with `wish.AsSeed()` and a craft such as `WishAsOrder`.
+The chain starts with the seed of the wish and a craft such as `WishAsOrder`. Since
+[ADR 0006](0006-a-watched-run-decorates-the-seed-of-its-chain.md), `UseCaseEnvelope` hands the chain that seed.
 
 This takes back the rejection of the chain spelling in
 [ADR 0001](0001-reversible-sections-instead-of-transactions.md).

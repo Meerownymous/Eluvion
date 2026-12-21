@@ -16,16 +16,15 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `STRICT4006`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
 | `STRICT4008`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | a member that implements an interface has its comment there |
-| `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
-| `Watching` | five `is { }` that ask the `AsyncLocal` for the watch | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch |
-| `Boxed` in `Watching` | one `is { }` on a yielded value | the compiler holds a value of an open `T` possibly null |
-| `CraftLink`, `Effected`, `Triggered`, `Unchanged` and `TriggerLink` | `STRICT1020` in their files | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a link joins two steps, and an envelope would note it as a step of its own |
+| `src/Eluvion/Watch`, in `.editorconfig` | `STRICT1022` on `GetType()` of the step a watched decorator wraps | [ADR 0006](docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md): the passage keeps the class of the step, which the object alone knows; it names the step and decides nothing by it |
+| `Boxed` in the watched decorators | one `is { }` on a yielded value each | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
+| `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
 | `ArrivedScalar` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` around one comparison | Roslyn answers null where a lambda has no type or `nameof` no method; the rule then stays silent, for an analyzer must not throw |
 | `PicturesFolderScalar`, `NodeAnswer` and `AsDrawing` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
 | `StandInBranch` of the examples | `STRICT1016` around one comparison | the `IBranch` of Apia hands over an entity of an open `T`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
-| `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a step hands itself on as `this`, so the object alone knows its class; the label writes the name and decides nothing by it; a name through an interface would give each step a second one |
+| `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a passage hands its value on as `object`, so the object alone knows its class; the label writes the name and decides nothing by it |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
 The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `ArrivedScalar`, and its absence stops the tool.
@@ -72,7 +71,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ## Pictures of the use cases
 
-Every step of an app built on Eluvion carries a one-sentence `<summary>`, and the pictures speak in those sentences. Each use case has a test that runs it under `using var picture = new Pictured("<what happens>");`, and one for every other outcome.
+Every step of an app built on Eluvion carries a one-sentence `<summary>`, and the pictures speak in those sentences. Each use case has a test that runs it as `useCase.Pictured("<what happens>").Yield(wish)`, and one for every other outcome.
 
 After a change to a use case or a step, we draw the pictures and look at the pages the tool names:
 

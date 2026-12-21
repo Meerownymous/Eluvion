@@ -1,5 +1,7 @@
 # A watched run reaches its steps unasked
 
+Superseded by [ADR 0006](0006-a-watched-run-decorates-the-seed-of-its-chain.md): a watched run decorates the seed of its chain.
+
 ## Decision
 
 `Watched<T>` wraps a seed and hands a watch, an `IEffect<Passage>`, every deed of the run. A deed is what a craft took

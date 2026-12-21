@@ -22,7 +22,7 @@ A rule about a chain reaches the chain alone. Inside the method of one step, an 
 
 ## A step is one of five kinds
 
-A use case is a chain of steps, and one `Yield()` at its end runs them. A seed starts it with one value, `() → T`, and a flow with 0..n. Every step after the start is one of five kinds (ELV5), and we pick it by what comes out:
+A use case holds one chain of steps, and one `Yield(…)` runs them. A seed starts it with one value, `() → T`, and a flow with 0..n. Every step after the start is one of five kinds (ELV5), and we pick it by what comes out:
 
 | Kind | Interface | Shape | What comes out |
 | --- | --- | --- | --- |
@@ -173,7 +173,7 @@ An outcome that we store, forward or answer is a value, and a union holds it. A 
 Refusals ahead of the rest of a chain open a section with `.VerifiedAgainst(…)`. The steps stand flat behind it and run only where no refusal answers:
 
 ```csharp
-wish.AsSeed()
+seed
     .Craft(new WishAsOrder())
     .VerifiedAgainst(
         new EmptyOrder(),
@@ -189,7 +189,7 @@ wish.AsSeed()
     .Craft(new OrderAsPlaced())
 ```
 
-A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks what it was built with, such as the wish.
+A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks what it was built with.
 
 | Step | What it does |
 | --- | --- |
@@ -381,28 +381,28 @@ public static ISeed<Invoice> Invoiced(
 
 One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
-## A use case is a chain
+## A use case holds one chain
 
 A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes and bridges.
 
-A use case is a chain, from its seed to its last step, in a class of its own. The class hands the chain to `UseCaseEnvelope` and takes the type `IUseCase<T>`, which is no seed; `useCase.AsSeed()` makes one where a chain goes on behind it, and `wish.AsSeed().Craft(new WishAsOrder())` starts a chain at a value:
+A use case holds one chain, from the seed of its wish to its last step, and starts no other. Its class hands `UseCaseEnvelope<TWish, TOutcome>` a lambda that writes the chain on the seed, and its constructor takes only what the use case needs:
 
 ```csharp
-public sealed class OrderById(Guid orderId, IOrders orders)
-    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
-        orderId.AsSeed()
+public sealed class OrderById(IOrders orders)
+    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+        seed
             .Craft(
                 new FoundOrder(orders)
             )
     );
 ```
 
-A controller, a consumer or a scheduler builds the use case and calls `Yield()`. We keep the edge that thin, so it needs no test of its own:
+A controller, a consumer or a scheduler builds the use case and hands `Yield(…)` the wish. A wish record goes in as `Yield(new("Tea", 2))`, its type unnamed. We keep that edge thin, so it needs no test of its own:
 
 ```csharp
 app.MapGet("/orders/{id}", async (Guid id) =>
     Results.Ok(
-        await new OrderById(id, orders).Yield()
+        await new OrderById(orders).Yield(id)
     )
 );
 ```

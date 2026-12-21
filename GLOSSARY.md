@@ -10,6 +10,11 @@ documentation and the design rules all use.
 One object in a **Chain**, carrying one piece of the use case.
 _Avoid_: handler, stage, middleware, operation
 
+**Use case**:
+A class that holds one **Chain**, started by the **Seed** of its wish, and starts no other. Its
+constructor takes what the use case needs, and `Yield(wish)` hands it the wish.
+_Avoid_: handler, service, interactor
+
 **Chain**:
 The ordered composition of **Steps** that expresses one use case.
 _Avoid_: pipeline, flow, workflow
@@ -74,14 +79,24 @@ _Avoid_: undo, rollback, compensation, revert
 The **Effect** that a **Reversible** section hands each **Reversal** that failed, so that the way back goes on.
 _Avoid_: failure handler, error sink, failures
 
+**Opening**:
+A part of a **Chain** that a **Seed** or a section opens, such as a verified or a reversible
+section. It is built watched where the **Seed** it opens on is watched, and plain otherwise.
+_Avoid_: builder, factory
+
 **Watch**:
-The **Effect** that a watched run hands a **Passage** for every deed of its **Steps**.
+The decoration of a use case that records its run: `Watched(recording)` wraps the use case, and
+the watched **Seed** of its **Chain** wraps each **Step** it is handed.
 _Avoid_: listener, observer, tracer, logger
+
+**Recording**:
+What a watched run hands a **Passage** for every deed of its **Steps**. It is no **Effect**.
+_Avoid_: sink, log, journal
 
 **Passage**:
 One deed of one **Step** in a watched run, with the value it was done with.
 _Avoid_: event, trace, record
 
 **Picture**:
-A **Passage** list of one run of a use case, with its title and what came out, as `Pictured` writes it for `eluvion-pictures`.
-_Avoid_: snapshot, recording
+A **Passage** list of one run of a use case, with its title and what came out, as `PictureRecording` writes it for `eluvion-pictures`.
+_Avoid_: snapshot

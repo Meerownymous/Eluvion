@@ -12,8 +12,8 @@ in them.
 | Folder | What it holds |
 | --- | --- |
 | `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing here keeps an entity. |
-| `Timelines/` | The entities and queries of Apia's example, and its ten use cases rewritten. Each use case is a chain to its outcome, built from the wish and the memory it reads or writes. |
-| `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`. |
+| `Timelines/` | The entities and queries of Apia's example, and its ten use cases rewritten. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
+| `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`. |
 | `Timelines.Tests/` | The tests, which run the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process. |
 
 A breach of `ELV1`, `ELV4`, `ELV14` or a rule of [Strictify](https://github.com/Meerownymous/Strictify) fails the
@@ -24,14 +24,14 @@ of an entity with what belongs to it, or a `Scenario` of several:
 A writing use case reads the same way throughout:
 
 ```csharp
-wish.AsSeed()
+seed
     .Craft(
         // the post the wish asks for
         new WishAsPost(now)
     ).VerifiedAgainst(
         // read by id, so the commit protects it
-        new UnknownTimeline(branch, wish.TimelineId),
-        new UnpostableContent(wish)
+        new UnknownTimeline(branch),
+        new UnpostableContent()
     ).Effect(
         // staged
         new InBranch<Post>(branch)
@@ -40,8 +40,9 @@ wish.AsSeed()
     )
 ```
 
-The use case's `UseCaseEnvelope` is handed that section and settles it. The outcome is the refusal that answers, or what
-came of the commit. Each refusal is an object of its own beside the use case, named for the situation it answers.
+The use case's `UseCaseEnvelope` hands that chain the seed of the wish and settles the section. The outcome is the
+refusal that answers, or what came of the commit. Each refusal is an object of its own beside the use case, named for
+the situation it answers, and asks the post the wish became.
 The refusals are asked in the order of the requirements of Apia's version.
 
 ```csharp
@@ -87,19 +88,20 @@ A stale commit means that another run took what this run read as free: the same 
 username. The use case then answers with that refusal, as Apia's version does:
 
 ```csharp
-wish.AsSeed()
+seed
     .Craft(new WishAsLike())
     .VerifiedAgainst(
-        new UnknownPost(discussion, wish.PostId),
-        new LikedBefore(discussion, wish)
+        new UnknownPost(discussion),
+        new LikedBefore(discussion)
     ).Effect(
         new InBranch<Like>(discussion)
-    )
-    .CraftOrElse(
-        new Committed<Like>(discussion),
-        new AlreadyLiked(wish.PostId)
+    ).Craft(
+        new CommittedLike(discussion)
     )
 ```
+
+`CommittedLike` answers `AlreadyLiked` of the post the like is of. `CraftOrElse(craft, answer)` takes a fixed answer,
+and the answer here depends on the value, which a use case no longer holds when it is built.
 
 Apia's tests run races against its backends, and these tests leave them out. The stand-in memory commits one run at
 a time, so `StaleAnsweringMemorizing` plays a stale commit.
