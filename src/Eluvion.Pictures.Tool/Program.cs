@@ -40,7 +40,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 Path.GetFullPath(options["tests"])
             ]
         );
-        test.Environment[Pictured<object>.FOLDER_VARIABLE] = passages;
+        test.Environment[new FolderVariableText().Text()] = passages;
         using var run = new ArrivedScalar<Process>(() => Process.Start(test))
             .Value();
         await run.WaitForExitAsync();

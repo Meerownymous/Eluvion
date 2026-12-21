@@ -10,18 +10,12 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
     () => folder.Length == 0 ? useCase.Yield() : Drawn(title, useCase, folder)
 )
 {
-    /// <summary>The folder named in this environment variable takes the pictures.</summary>
-    // The tool reads the name of the variable, which is the contract between the pictures and their tool (DESIGN_GUIDE, The rules of Strictify).
-#pragma warning disable STRICT1010
-    public const string FOLDER_VARIABLE = "ELUVION_PICTURES";
-#pragma warning restore STRICT1010
-
     /// <summary>A seed yielding what the given use case yields, pictured into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title, ISeed<T> useCase)
         : this(
             title,
             useCase,
-            Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : ""
+            new PicturesFolderScalar().Value()
         )
     { }
 
@@ -73,7 +67,8 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
 ///     post = await new TimelinePosting(wish, branch, now).Yield();
 /// </code>
 /// </example>
-// A using ends the pictured stretch, so it is an IDisposable alone, as Stretch in Watching is (DESIGN_GUIDE, The rules of Strictify).
+// ADR 0003: a test sees a run through the watch of Watching and stays as it was written, and the using around the run
+// ends the stretch that watch covers, so the stretch is an IDisposable alone.
 #pragma warning disable STRICT1003
 public sealed class Pictured : IDisposable
 #pragma warning restore STRICT1003
@@ -87,7 +82,7 @@ public sealed class Pictured : IDisposable
     public Pictured(string title)
         : this(
             title,
-            Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : ""
+            new PicturesFolderScalar().Value()
         )
     { }
 
@@ -116,7 +111,7 @@ public sealed class Pictured : IDisposable
     }
 
     // where no folder takes the picture, nothing is watched
-    // A using ends the pictured stretch, so it is an IDisposable alone, as Stretch in Watching is (DESIGN_GUIDE, The rules of Strictify).
+    // ADR 0003: the stretch of a picture that no folder takes is ended by the same using, so it is an IDisposable alone.
 #pragma warning disable STRICT1003
     private sealed class Unwatched : IDisposable
 #pragma warning restore STRICT1003
