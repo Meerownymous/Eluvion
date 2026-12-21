@@ -22,7 +22,8 @@ public sealed class MemberRegistrationTests
         ).Yield();
         Assert.Equal(
             ["grace"],
-            await memory.All<Member>()
+            await memory.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -161,7 +162,8 @@ public sealed class MemberRegistrationTests
         ).Yield();
         Assert.Equal(
             ["grace"],
-            await memory.All<Member>()
+            await memory.Entities<Member>()
+                .All()
                 .Select(member => member.Username)
                 .ToListAsync()
         );
@@ -221,7 +223,8 @@ public sealed class MemberRegistrationTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Member>()
+            await memory.Entities<Member>()
+                .All()
                 .ToListAsync()
         );
     }

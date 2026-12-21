@@ -13,7 +13,8 @@ public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
         async () =>
             new Missing<Timeline>()
                 .Holds(
-                    await branch.Entity<Timeline>(timelineId)
+                    await branch.Entities<Timeline>()
+                        .Entity(timelineId)
                 ),
         new NoSuchTimeline(timelineId)
     );

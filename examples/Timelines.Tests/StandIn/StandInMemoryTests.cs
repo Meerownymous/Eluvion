@@ -25,7 +25,8 @@ public sealed class StandInMemoryTests
             ["Travel"],
             await memory.Scoped(
                 new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-            ).All<Timeline>()
+            ).Entities<Timeline>()
+                .All()
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
         );

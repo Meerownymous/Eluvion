@@ -37,7 +37,8 @@ public sealed class PostDeletionTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -67,12 +68,17 @@ public sealed class PostDeletionTests
         ).Yield();
         Assert.Equal(
             0,
-            await memory.All<PostPhoto>()
+            await memory.Entities<PostPhoto>()
+                .All()
                 .CountAsync()
-                + (await memory.Entity<IBlob<Photo>>(sunset))
-                    .Match(_ => 1, _ => 0)
-                + (await memory.Entity<IBlob<Photo>>(beach))
-                    .Match(_ => 1, _ => 0)
+                + (
+                    await memory.Entities<IBlob<Photo>>()
+                        .Entity(sunset)
+                ).Match(_ => 1, _ => 0)
+                + (
+                    await memory.Entities<IBlob<Photo>>()
+                        .Entity(beach)
+                ).Match(_ => 1, _ => 0)
         );
     }
 

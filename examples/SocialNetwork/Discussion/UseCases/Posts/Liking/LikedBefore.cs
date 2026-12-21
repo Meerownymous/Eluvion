@@ -13,10 +13,11 @@ public sealed class LikedBefore(IBranch branch, PostLiking.Wish wish)
         async () =>
             !new Missing<Like>()
                 .Holds(
-                    await branch.Entity<Like>(
-                        new WishedLikeIdentity()
-                            .Of(wish)
-                    )
+                    await branch.Entities<Like>()
+                        .Entity(
+                            new WishedLikeIdentity()
+                                .Of(wish)
+                        )
                 ),
         new AlreadyLiked(wish.PostId)
     );

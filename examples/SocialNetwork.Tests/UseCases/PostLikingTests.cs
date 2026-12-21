@@ -28,7 +28,8 @@ public sealed class PostLikingTests
         ).Yield();
         Assert.Equal(
             [(member, postId)],
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .Select(like => (like.MemberId, like.PostId))
                 .ToListAsync()
         );
@@ -83,7 +84,8 @@ public sealed class PostLikingTests
         ).Yield();
         Assert.Equal(
             1,
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .CountAsync()
         );
     }
@@ -149,7 +151,8 @@ public sealed class PostLikingTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Like>()
+            await memory.Entities<Like>()
+                .All()
                 .ToListAsync()
         );
     }

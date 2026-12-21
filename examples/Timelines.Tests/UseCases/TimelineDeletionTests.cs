@@ -41,18 +41,26 @@ public sealed class TimelineDeletionTests
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
-                await memory.All<Timeline>()
+                await memory.Entities<Timeline>()
+                    .All()
                     .CountAsync(),
-                await memory.All<Post>()
+                await memory.Entities<Post>()
+                    .All()
                     .CountAsync(),
-                await memory.All<Tag>()
+                await memory.Entities<Tag>()
+                    .All()
                     .CountAsync(),
-                await memory.All<PostPhoto>()
+                await memory.Entities<PostPhoto>()
+                    .All()
                     .CountAsync(),
-                (await memory.Entity<IBlob<Photo>>(sunset))
-                    .Match(_ => 1, _ => 0)
-                    + (await memory.Entity<IBlob<Photo>>(beach))
-                        .Match(_ => 1, _ => 0)
+                (
+                    await memory.Entities<IBlob<Photo>>()
+                        .Entity(sunset)
+                ).Match(_ => 1, _ => 0)
+                    + (
+                        await memory.Entities<IBlob<Photo>>()
+                            .Entity(beach)
+                    ).Match(_ => 1, _ => 0)
             )
         );
     }
@@ -80,7 +88,8 @@ public sealed class TimelineDeletionTests
         ).Yield();
         Assert.Equal(
             ["Two eggs"],
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .Select(post => post.Content)
                 .ToListAsync()
         );

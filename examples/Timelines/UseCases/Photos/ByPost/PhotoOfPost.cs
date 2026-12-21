@@ -13,8 +13,13 @@ public sealed class PhotoOfPost(IRecall recall, Guid postId, int position)
     : CraftEnvelope<OneOf<Post, NotFound>, OneOf<IBlob<Photo>, NoSuchPhoto>>(async _ =>
     {
         OneOf<IBlob<Photo>, NoSuchPhoto> found = new NoSuchPhoto(postId, position);
-        await foreach (var photo in recall.Matching<PostPhoto>(photo => photo.PostId == postId && photo.Position == position))
-            found = (await recall.Entity<IBlob<Photo>>(photo.PhotoId))
-                .MapT1(_ => new NoSuchPhoto(postId, position));
+        await foreach (var photo in
+            recall.Entities<PostPhoto>()
+                .Matching(photo => photo.PostId == postId && photo.Position == position)
+        )
+            found = (
+                await recall.Entities<IBlob<Photo>>()
+                    .Entity(photo.PhotoId)
+            ).MapT1(_ => new NoSuchPhoto(postId, position));
         return found;
     });

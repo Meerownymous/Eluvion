@@ -10,28 +10,35 @@ namespace Apia.StandIn;
 public sealed class StandInEntities<T>(
     Func<IReadOnlyDictionary<(Type, Guid), object>> entries,
     IReadOnlyList<IScopes> scopes
-) : IEntities<T>
-{
-    public Task<OneOf<T, NotFound>> Entity(Guid id) =>
+) : EntitiesEnvelope<T>(
+    id =>
         Task.FromResult(
             Readable(
                 entries()
                     .Where(entry => entry.Key == (typeof(T), id))
-                    .Select(entry => entry.Value)
+                    .Select(entry => entry.Value),
+                scopes
             ).Select(OneOf<T, NotFound>.FromT0)
                 .DefaultIfEmpty(
                     new NotFound(id)
                 ).First()
-        );
-
-    public IAsyncEnumerable<T> All() => Matching();
-
-    public IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions) =>
+        ),
+    () => Matching(entries, scopes, []),
+    conditions => Matching(entries, scopes, conditions)
+)
+{
+    /// <summary>The readable entities that meet all the conditions, ascending by id.</summary>
+    private static IAsyncEnumerable<T> Matching(
+        Func<IReadOnlyDictionary<(Type, Guid), object>> entries,
+        IReadOnlyList<IScopes> scopes,
+        Expression<Func<T, bool>>[] conditions
+    ) =>
         Readable(
             entries()
                 .Where(entry => entry.Key.Item1 == typeof(T))
                 .OrderBy(entry => entry.Key.Item2.ToString("N"))
-                .Select(entry => entry.Value)
+                .Select(entry => entry.Value),
+            scopes
         ).Where(entity =>
             conditions.All(condition =>
                 condition.Compile()
@@ -40,8 +47,8 @@ public sealed class StandInEntities<T>(
         ).ToList()
             .ToAsyncEnumerable();
 
-    /// <summary>The entities among the given values that every scope lets be read.</summary>
-    private IEnumerable<T> Readable(IEnumerable<object> values) =>
+    /// <summary>The entities among the values that every scope lets be read.</summary>
+    private static IEnumerable<T> Readable(IEnumerable<object> values, IReadOnlyList<IScopes> scopes) =>
         values.OfType<T>()
             .Where(entity =>
                 scopes.All(given =>

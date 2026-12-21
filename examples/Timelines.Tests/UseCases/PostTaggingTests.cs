@@ -36,7 +36,8 @@ public sealed class PostTaggingTests
                 .NewBranch()
         ).Yield();
         Assert.Single(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
