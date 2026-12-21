@@ -31,7 +31,7 @@ We ask of each verb what comes out of it:
 | save | the same order, the orders changed | effect | `InOrders` |
 | answer | the outcome `Placed` | craft | `AsPlaced` |
 
-A step that changes the world and hands the value on is an effect. A write that makes a new value, such as an id from the database, is a craft. The shop fires nothing without regard to the value, so it has no trigger.
+Both writes give back the order they took, so they are effects. The shop fires nothing without regard to the value, so it has no trigger.
 
 The values then line up as a chain of types:
 
@@ -43,13 +43,13 @@ Wish     the wish of the customer
 → OneOf<Placed, Unacceptable, OutOfStock>  AsPlaced, or a refusal
 ```
 
-[A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape.
+[A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape, and the write that is a craft.
 
 ## A step is named for what it yields
 
 As a developer, I want to read a chain as what it makes.
 
-A step is named for its result. A name of an activity tells what the step does, and the reader still asks what it gives.
+Each step below has the name of what it yields, for [a step is named for its result](design-rules.md#a-step-is-named-for-its-result):
 
 | Step | What it yields | The name it avoids |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ public sealed class AsPlaced()
     );
 ```
 
-A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id. [A step is named for its result](design-rules.md#a-step-is-named-for-its-result) holds the rest of the rule.
+A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id.
 
 ## A read answers with a value or its absence
 

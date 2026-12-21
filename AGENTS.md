@@ -102,3 +102,5 @@ Two texts stay out of the check:
 | --- | --- |
 | `GLOSSARY.md` | it keeps the format of the domain-modeling skill, whose `**Term**:` lines read to the check as one run of 25 sentences |
 | `docs/agents/*` | they are copies of templates that the agent skills share across repos |
+
+The template `templates/eluvion-agents/AGENTS.md` keeps its own copy of the `.editorconfig` lines of Eluvion.Rules, for a project reads it without this repository.

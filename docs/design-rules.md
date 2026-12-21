@@ -399,31 +399,25 @@ The same steps serve a request and a queue, for the transport is an `ISeed` or a
 
 [Eluvion.Rules](../src/Eluvion.Rules/README.md) holds ELV1, ELV4 and ELV14 as an analyzer, and its README says what each flags. Installing Eluvion carries none of them, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains.
 
-A project that installs Eluvion.Rules raises the three ids in its `.editorconfig`:
-
-```ini
-[*.cs]
-dotnet_diagnostic.ELV1.severity = error
-dotnet_diagnostic.ELV4.severity = error
-dotnet_diagnostic.ELV14.severity = error
-```
+A project that installs Eluvion.Rules raises the three ids to `error` in its `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
 
 A project that builds with Strictify lists the six interfaces whose classes need no noun, on one line under `[*.cs]`: `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact`.
 
 ## Signals
 
-| Signal | The shape that answers it |
+A review looks for these signals, and each links the section that answers it.
+
+| Signal | Section |
 | --- | --- |
-| an `if` inside a step that picks the result | [a switch, a union with `Cases`, or a count](#a-branch-is-a-step) |
-| an `if` around the chain that picks the next step | [a branch step that takes both paths](#a-branch-is-a-step) |
-| an `if` that asks whether anything was found | [`AtLeast`, with the bound and both reactions](#a-count-makes-the-decision) |
-| a `bool` as the value of a chain | [one value or none](#a-count-makes-the-decision) |
-| an effect that throws for an outcome the domain knows | [a case of the outcome](#a-refusal-is-a-case) |
-| a `null` as a result | [`IOptional<T>` or an exception](#null-stops-at-the-boundary) |
-| a name in -er, -or, `Service`, `Manager` or `Helper` | [the name of the resulting state](#a-step-is-named-for-its-result) |
-| a craft that writes and hands back its input | [an effect, or a craft to a new type](#a-step-is-one-of-five-kinds) |
-| an effect that changes the value | [a craft](#a-step-is-one-of-five-kinds) |
-| one class of two kinds of step | [two classes and a bridge](#a-step-is-one-of-five-kinds) |
-| a field that a step changes | [the state outside the step](#an-object-is-built-once) |
-| more than four constructor arguments | [more steps](#an-object-is-built-once) |
-| a smart that yields, acts or awaits | [a smart that wraps](#a-smart-only-wraps) |
+| an `if` around the chain that picks the next step | [A branch is a step](#a-branch-is-a-step) |
+| an `if` that asks whether anything was found | [A count makes the decision](#a-count-makes-the-decision) |
+| a `bool` as the value of a chain | [A count makes the decision](#a-count-makes-the-decision) |
+| an effect that throws for an outcome the domain knows | [A refusal is a case](#a-refusal-is-a-case) |
+| a `null` as a result | [Null stops at the boundary](#null-stops-at-the-boundary) |
+| a name in -er or -or, or the name of an activity | [A step is named for its result](#a-step-is-named-for-its-result) |
+| a craft that writes and gives back its input | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| an effect that changes the value | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| one class of two kinds of step | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| a field that a step changes | [An object is built once](#an-object-is-built-once) |
+| more than four constructor arguments | [An object is built once](#an-object-is-built-once) |
+| a smart that yields, acts or awaits | [A smart only wraps](#a-smart-only-wraps) |

@@ -102,7 +102,7 @@ public sealed class InOrders(IOrders orders)
     );
 ```
 
-Every step is named for its result: `InOrders` is the order once it is in the orders. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
+`InOrders` is the order once it is in the orders, for [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result). [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
 
 ## A refusal is an outcome
 
@@ -251,19 +251,11 @@ The tool writes three pages for each use case into `pictures`: its shapes, its d
 | **Effect** | `T → T` | Acts on the world and passes the value on |
 | **Trigger** | `() → ()` | Fires without regard to the value |
 
-[The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) split a craft by what comes out, so a step after the seed is one of five kinds. An object is named after its result: `FoundOrder` is the order once found, and `InOrders` is the order once saved. A class named for an activity, such as `StoreOrder`, has no place in a chain.
+[The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) split a craft by what comes out, so a step after the seed is one of five kinds. `FoundOrder` is the order once found and `InOrders` the order once saved, as [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result).
 
 ## A count makes a decision
 
-A chain carries objects alone, so a value in it is never a `bool` and never `null`. A decision is a difference in how many values there are, and the type says how many.
-
-| Type | Values |
-|---|---|
-| `ISeed<T>` | exactly one |
-| `IFlow<T>` | 0..n, and the chain runs once per value |
-| `IOptional<T>` | 0..1 |
-
-A named step crosses between them: `Spread`, `Drained`, `FirstOf` and `LastOf`. [A count makes the decision](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision) in the design rules shows them, with `Matching` and the gate `AtLeast`. Inside the method of one step, an `if` or a `bool` is ordinary C#.
+A chain carries no `bool` and no `null`, so a decision is a difference in how many values there are. [A count makes the decision](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision) in the design rules gives the type for each count and the steps that cross between them.
 
 ## A short use case needs no chain
 

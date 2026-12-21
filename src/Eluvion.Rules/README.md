@@ -27,7 +27,8 @@ The three rules are about Eluvion alone. The general C# rules, such as a cast or
 
 `ELV1` and `ELV4` are about how a chain is assembled. They ask the compiler for the library's own interfaces and leave
 the spelling of a name alone. They find `bool` as a type argument of one of them, and a branch holding a call that
-yields one. Inside a step's own methods, an `if`, a `bool` and a loop are ordinary, and neither rule reaches in.
+yields one. Neither rule reaches into a step's own methods, as the
+[design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) say.
 
 ### ELV4 leaves gaps on purpose
 
