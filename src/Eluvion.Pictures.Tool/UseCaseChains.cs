@@ -3,11 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// Every use case in the given sources, by the name of its class: a class whose primary constructor
-/// hands a chain to SeedEnvelope. Each use case is its rings, from the seed outwards, each ring
-/// described by the given docs, and by what it takes from outside the use case, as the given outside reads it.
-/// </summary>
+/// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
 public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs, IUseCaseOutside outside) : IChains
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>

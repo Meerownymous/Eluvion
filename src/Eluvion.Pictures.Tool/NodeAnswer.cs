@@ -3,10 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A visitor that answers for every node it is handed: a node of a kind it knows answers its own way, and any other
-/// node with the answer the visitor gives otherwise.
-/// </summary>
+/// <summary>A visitor that answers for every node, a node of a kind it knows in its own way and any other in its general way.</summary>
 public abstract class NodeAnswer<T> : CSharpSyntaxVisitor<T>, IAnswer<T> where T : notnull
 {
     // Roslyn's visit may answer with nothing, which it does only where it is handed no node.

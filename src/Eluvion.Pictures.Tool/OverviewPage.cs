@@ -5,10 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The overview of the given applications under the given title: each one with its cards, the folder its pages stand
-/// in, and the use cases no test pictures.
-/// </summary>
+/// <summary>The overview of the given applications, each with its cards, the folder of its pages and the use cases no test pictures.</summary>
 public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
 {
     public string Html() =>

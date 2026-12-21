@@ -2,10 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A use case as its class makes it: its rings from the seed outwards, every class its chain makes, where a section
-/// that takes itself back begins and ends, and every value it can yield.
-/// </summary>
+/// <summary>A use case as its class makes it: its rings from the seed outwards, the classes it makes, its reversible section and its outcomes.</summary>
 public sealed record Chain(
     IReadOnlyList<Ring> Rings,
     IReadOnlyList<string> Uses,
@@ -13,9 +10,7 @@ public sealed record Chain(
     IReadOnlyList<string> Yields
 );
 
-/// <summary>
-/// A ring of a use case as the pages read it: its name, kind, code and step, and what else it has; what it lacks is left out.
-/// </summary>
+/// <summary>A ring of a use case as the pages read it: its name, kind, code and step, and what else it has.</summary>
 public sealed record Ring(
     [property: JsonPropertyName("n")] string Name,
     [property: JsonPropertyName("k")] string Kind,
@@ -79,7 +74,7 @@ public sealed record Touch(
     [property: JsonPropertyName("mem")] bool Memory
 );
 
-/// <summary>A parameter a seed is built from, its type, and the fields of that type where it is a record of the sources.</summary>
+/// <summary>A parameter a seed is built from, as it is declared, with the fields of its record where the sources hold one.</summary>
 public sealed record Part(
     [property: JsonPropertyName("p")] string Parameter,
     [property: JsonPropertyName("t")] string Type,

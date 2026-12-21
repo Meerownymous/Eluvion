@@ -3,10 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// One pictured run of a use case, as the pages draw it: the rings of the given chain, and the runs
-/// the passages of the given picture make on them, told in words from the given docs.
-/// </summary>
+/// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
 public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : ICase
 {
     // what every case says before its first run, as the page does where it runs a chain of its own

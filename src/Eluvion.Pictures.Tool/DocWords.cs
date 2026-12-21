@@ -4,10 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The words of a part of a doc comment: a text as it stands, an element as the words of what it holds on one line, and
-/// a reference as the last part of the name it refers to. Anything else has no words.
-/// </summary>
+/// <summary>The words of a part of a doc comment: a text as it stands, an element on one line, a reference by its last name.</summary>
 public sealed class DocWords : NodeAnswer<string>
 {
     public override string VisitXmlText(XmlTextSyntax node) =>

@@ -2,10 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A picture of a run as a test writes it: its title, what the steps of the run did, the use case that ran, and what
-/// came out or what escaped. A picture of a stretch of code names no use case and neither of the two.
-/// </summary>
+/// <summary>A picture of a run as a test writes it: its title, the passages of its steps, its use case, and its outcome.</summary>
 public sealed record Picture(
     string Title,
     IReadOnlyList<PicturedPassage> Passages,

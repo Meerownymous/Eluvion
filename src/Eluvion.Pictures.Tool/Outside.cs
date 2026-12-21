@@ -3,11 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// What a ring takes from outside its use case: each parameter of the use case that reaches it, and what it does
-/// with it, read from the classes in the given sources. A ring reads, stages or commits the memory, or takes a value,
-/// such as the wish of the one who calls.
-/// </summary>
+/// <summary>What reaches the rings of a use case from outside it, read from the classes in the given sources.</summary>
 public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
 {
     // several folders may hold a class of the same name, each with its own constructor

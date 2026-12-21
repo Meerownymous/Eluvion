@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given template with the given title, footer, cases, the classes of the use case, and its name and doc filled in.</summary>
+/// <summary>A page of one use case, its template filled with the given title, footer, cases, classes, name and doc.</summary>
 public sealed class Page(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "") : IHtmlPage
 {
     // what a case says before its first run, as every drawn case does

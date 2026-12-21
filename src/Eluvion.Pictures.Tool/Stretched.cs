@@ -2,12 +2,7 @@ using System.Collections;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A picture as the picture of one run of a use case. A picture of a stretch of code knows only what the steps in it
-/// did: its run is the run of the first of the given use cases that ends in it, or of the use case around it where
-/// one makes it in its chain, and what that yielded or threw comes out. A picture that names its use case is taken as
-/// it is.
-/// </summary>
+/// <summary>The given picture as the picture of one run of a use case, a stretch of code taken as the use case ending there.</summary>
 public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases) : IEnumerable<Picture>
 {
     /// <summary>A picture of the runs of the given use cases, none of which makes another.</summary>

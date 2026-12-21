@@ -3,10 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A type as a picture writes it: a list as what it holds, Comment[], another generic type with what it is of, a
-/// qualified name by its last part, and any other type as it stands.
-/// </summary>
+/// <summary>A declaration as a picture writes it: a list as what it holds, a generic with its arguments, a qualified name by its last part.</summary>
 public sealed class WrittenType : NodeAnswer<string>
 {
     public override string VisitGenericName(GenericNameSyntax node) =>

@@ -5,10 +5,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The tests among the given sources that picture a use case, each as its source and the lines of it that are
-/// pictured: the stretch of a <c>using var picture = new Pictured(…)</c> runs to the end of its block.
-/// </summary>
+/// <summary>The tests among the given sources that picture a use case, each with its source and the lines the picture is taken over.</summary>
 public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSources
 {
     private readonly Lazy<List<(string UseCase, string Title, string Source, int From, int To)>> tests = new(() => Read(trees));

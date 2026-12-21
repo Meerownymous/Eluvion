@@ -6,15 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The classes of the given names that wear an envelope of Eluvion in the given sources, each as the
-/// shapes page draws a class: its name, its interface, what acts, what its constructor takes, its doc, and then its
-/// name with its type parameters and its interface with the types it is of. Where the given code of a use case makes
-/// the class of types of its own, the class is the one of as many type parameters, written of those types. A chain
-/// verified against refusals runs them in a CraftSwitch: it is written of the value before it and of the outcome the
-/// refusals answer with. Where classes share a name, the one in the namespace of the given use case is taken, or else the
-/// one nearest to it. A name that is no such class, a record or a value, is left out.
-/// </summary>
+/// <summary>The classes of a use case that wear an envelope of Eluvion in the given sources, each as the shapes page draws it.</summary>
 public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) : IShapes
 {
     public JsonArray Of(IEnumerable<string> names) => Of(names, []);
