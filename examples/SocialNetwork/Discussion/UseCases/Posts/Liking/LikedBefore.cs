@@ -16,5 +16,5 @@ public sealed class LikedBefore(IBranch branch)
                     await branch.Entities<Like>()
                         .Entity(like.LikeId)
                 ),
-        like => new AlreadyLiked(like.PostId)
+        _ => new AlreadyLiked()
     );

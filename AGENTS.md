@@ -20,6 +20,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `Boxed` in the watched decorators | one `is { }` on a yielded value each | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
+| `strictify.empty_types`, in `.editorconfig` | `STRICT1008` on `AlreadyLiked`, `UsernameTaken` and `AlreadyFollowed` of the SocialNetwork example | `CraftOrElse` answers a stale commit with a fixed outcome, which holds nothing of the wish |
 | `ArrivedScalar` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` around one comparison | Roslyn answers null where a lambda has no type or `nameof` no method; the rule then stays silent, for an analyzer must not throw |
 | `PicturesFolderScalar`, `NodeAnswer` and `AsDrawing` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |

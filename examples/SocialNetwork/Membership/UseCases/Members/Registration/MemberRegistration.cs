@@ -17,8 +17,11 @@ public sealed class MemberRegistration(IBranch membership)
                 new HeldUsername(membership)
             ).Effect(
                 new InBranch<Member>(membership)
-            ).Craft(
-                new CommittedMember(membership)
+            )
+            // The branch read the username as free, so a stale commit met another registration of it.
+            .CraftOrElse(
+                new Committed<Member>(membership),
+                new UsernameTaken()
             )
     )
 {

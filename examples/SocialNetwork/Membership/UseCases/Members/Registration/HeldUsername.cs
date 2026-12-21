@@ -16,5 +16,5 @@ public sealed class HeldUsername(IBranch branch)
                     await branch.Entities<Member>()
                         .Entity(member.MemberId)
                 ),
-        member => new UsernameTaken(member.Username)
+        _ => new UsernameTaken()
     );

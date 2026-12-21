@@ -95,13 +95,12 @@ seed
         new LikedBefore(discussion)
     ).Effect(
         new InBranch<Like>(discussion)
-    ).Craft(
-        new CommittedLike(discussion)
+    )
+    .CraftOrElse(
+        new Committed<Like>(discussion),
+        new AlreadyLiked()
     )
 ```
-
-`CommittedLike` answers `AlreadyLiked` of the post the like is of. `CraftOrElse(craft, answer)` takes a fixed answer,
-and the answer here depends on the value, which a use case no longer holds when it is built.
 
 Apia's tests run races against its backends, and these tests leave them out. The stand-in memory commits one run at
 a time, so `StaleAnsweringMemorizing` plays a stale commit.
