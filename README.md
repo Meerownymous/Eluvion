@@ -6,25 +6,25 @@ Use cases as objects, for .NET.
 
 A use case in Eluvion is a chain of small objects, the steps, each named for what it yields. The chain reads from top to bottom, in the order its steps run.
 
-[Eluvion 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) is on NuGet:
+[Eluvion 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) is on NuGet, for net9.0:
 
 ```bash
 dotnet add package Eluvion
 ```
 
-It has the four kinds of step: seeds, crafts, effects and triggers. Refusals, reversal and the pictures on this page come with the next release.
+That release lacks the refusals, the reversal and the pictures of this page. This page shows the code of this repository, which targets net10.0.
 
-This page follows one order through a small shop, [examples/Orders](https://github.com/Meerownymous/Eluvion/tree/main/examples/Orders). The order is read, placed, refused, taken back and tested.
+This page follows one order through a small shop, [examples/Orders](https://github.com/Meerownymous/Eluvion/tree/main/examples/Orders). The order is found, placed, refused, taken back and tested.
 
-## A seed and a craft read an order
+## A seed and a craft find an order
 
 As a customer, I want to see my order again.
 
-As a developer, I want to name and test each step of the read alone.
+As a developer, I want to name each step that finds the order.
 
-![The id as the seed, SavedOrder as the ring around it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
+![The id as the seed, FoundOrder as the ring around it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
 
-The seed in the middle is where the chain starts, here the id of the order. The craft `SavedOrder` lies around it as a ring and turns the id into the order.
+The seed in the middle is where the chain starts, here the id of the order. The craft `FoundOrder` lies around it as a ring and turns the id into the order.
 
 The shop keeps its orders behind an interface of its own:
 
@@ -57,7 +57,7 @@ public sealed class OrderById(Guid orderId, IOrders orders)
     : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
         orderId.AsSeed()
             .Craft(
-                new SavedOrder(orders)
+                new FoundOrder(orders)
             )
     );
 ```
@@ -65,58 +65,44 @@ public sealed class OrderById(Guid orderId, IOrders orders)
 `AsSeed()` makes the id a seed, and the craft asks the orders for it:
 
 ```csharp
-/// <summary>The order saved under the id, or NoSuchOrder.</summary>
-public sealed class SavedOrder(IOrders orders)
+/// <summary>The order found under the id, or NoSuchOrder.</summary>
+public sealed class FoundOrder(IOrders orders)
     : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
         orderId => orders.Order(orderId)
     );
 ```
 
-Nothing runs while we build the chain. The work starts at `Yield()`, which gives the outcome.
+We can build a use case anywhere and hand it on, for it reads nothing before `Yield()` asks for the outcome. [Step Semantics](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#step-semantics) in the design guide gives the shape of each kind of step.
 
 ## An effect writes the order
 
 As a customer, I want to place an order.
 
-As a developer, I want each write as a step of its own, so the next use case reuses it.
+As a developer, I want each write as a step of its own, named for what it leaves behind.
 
-![WishedOrder as the seed, ReservedGoods and InOrders as rings around it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
+![The order passes ReservedPieces and InOrders in BookedOrder and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
 
-An effect acts on the world and passes the order on unchanged. `ReservedGoods` holds the goods on the shelf, and `InOrders` saves the order.
+The order passes `ReservedPieces`, then `InOrders`, and comes out of `BookedOrder` unchanged. `OrderPlacement` runs `BookedOrder` once the refusals of the next section let the order pass, and `AsPlaced` then makes it `Placed`.
 
-The seed here is the order that the wish of the customer asks for:
-
-```csharp
-/// <summary>
-/// The order the wish asks for, under a new id for every yield.
-/// </summary>
-public sealed class WishedOrder(OrderPlacement.Wish wish)
-    : SeedEnvelope<Order>(() =>
-        Task.FromResult(
-            new Order(Guid.NewGuid(), wish.Product, wish.Count)
-        )
-    );
-```
-
-Each effect wraps one call on the interface it writes to:
+An effect acts on the world, here through one call on an interface, and hands the value on as it came:
 
 ```csharp
-/// <summary>The goods of the order reserved.</summary>
-public sealed class ReservedGoods(IStock stock)
+/// <summary>The pieces of the order reserved in the stock.</summary>
+public sealed class ReservedPieces(IStock stock)
     : EffectEnvelope<Order>(
         order => stock.Reserve(order)
     );
 ```
 
 ```csharp
-/// <summary>The order saved.</summary>
+/// <summary>The order saved in the orders.</summary>
 public sealed class InOrders(IOrders orders)
     : EffectEnvelope<Order>(
         order => orders.Save(order)
     );
 ```
 
-Every step is named for its result. `InOrders` is the order once it stands in the orders, and the next use case that saves an order reuses it.
+Every step is named for its result: `InOrders` is the order once it is in the orders. [Effect](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#effect) in the design guide says what an effect may change.
 
 ## A refusal is an outcome
 
@@ -151,11 +137,26 @@ public sealed class OrderPlacement(
 }
 ```
 
+The seed `WishedOrder` is the order that the wish of the customer asks for:
+
+```csharp
+/// <summary>
+/// The order the wish asks for, under a new id for every yield.
+/// </summary>
+public sealed class WishedOrder(OrderPlacement.Wish wish)
+    : SeedEnvelope<Order>(() =>
+        Task.FromResult(
+            new Order(Guid.NewGuid(), wish.Product, wish.Count)
+        )
+    );
+```
+
 `.VerifiedAgainst(…)` opens a section: the steps after it run only where no refusal answers. The outcome is the placed order or one of the two refusals. A refusal is a case, an outcome where its condition holds and nothing where it does not. `ShortStock` asks the stock:
 
 ```csharp
 /// <summary>
-/// OutOfStock, where the shelf holds fewer pieces than the order asks.
+/// A stock short of the pieces the order asks for, refused as
+/// OutOfStock.
 /// </summary>
 public sealed class ShortStock(IStock stock)
     : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
@@ -169,13 +170,13 @@ We want a reader to see every way a use case ends in its type. [Control Flow](ht
 
 ## A reversal takes the writes back
 
-As a customer, I want no goods held for an order the shop failed to save.
+As a customer, I want no pieces reserved for an order the shop failed to save.
 
 As a developer, I want each write paired with the step that takes it back.
 
-![The run goes out to InOrders, breaks there and comes back through WithdrawnOrder and ReleasedGoods](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-take-back.svg)
+![The run goes out to InOrders, breaks there and comes back through RemovedOrder and ReleasedPieces](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-take-back.svg)
 
-The run reaches `InOrders`, and the save throws. It then comes back through `WithdrawnOrder` and `ReleasedGoods`, the reversals, from the break inwards.
+The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break inwards.
 
 ```csharp
 public sealed class BookedOrder(
@@ -185,11 +186,11 @@ public sealed class BookedOrder(
 ) : CraftEnvelope<Order, Order>(
     new AsReversible<Order>(failures)
         .Effect(
-            new ReservedGoods(stock),
-            new ReleasedGoods(stock)
+            new ReservedPieces(stock),
+            new ReleasedPieces(stock)
         ).Effect(
             new InOrders(orders),
-            new WithdrawnOrder(orders)
+            new RemovedOrder(orders)
         ).Settled()
 );
 ```
@@ -200,33 +201,33 @@ public sealed class BookedOrder(
 
 ## A test pictures every outcome
 
-As a maintainer, I want to see at a glance that each outcome has a test.
+As a customer, I want every answer of the shop to work.
 
 As a developer, I want the pictures drawn from the tests I write anyway.
 
-![The outcomes of OrderById and OrderPlacement, each with the test that reaches it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
+![The outcomes of OrderById and OrderPlacement, each with the tests that reach it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
 
-Each outcome of the two use cases has a test, and the run that throws stands beside them. The picture shows at a glance which outcome lacks a test.
+Each outcome of the two use cases has a test, and the run that throws is beside them. The picture shows at a glance which outcome lacks a test.
 
 ```csharp
 [Fact]
-public async Task RefusesMoreThanTheShelfHolds()
+public async Task RefusesMorePiecesThanTheStockHas()
 {
     using var picture =
-        new Pictured("Refuses more than the shelf holds");
+        new Pictured("Refuses more pieces than the stock has");
     Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
         new OutOfStock("Tea"),
         await new OrderPlacement(
             new("Tea", 6),
             new RamOrders(),
-            new RamStock("Tea", 5),
-            new AsEffect<ReversalFailure<Order>>(_ => { })
+            new TeaStock(),
+            new IgnoredFailures()
         ).Yield()
     );
 }
 ```
 
-`Pictured` gives a name to the run of the use case that follows it in the test. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` ignores the failures of a reversal. `Pictured` gives a name to the run of the use case that follows it in the test. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
 
 ```bash
 dotnet run --project src/Eluvion.Pictures.Tool -- \
@@ -235,11 +236,9 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
     --out pictures
 ```
 
-The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches.
+The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the picture above is a drawing of one, made by hand.
 
-## Eluvion with Apia
-
-[Apia](https://github.com/Meerownymous/Apia) is a storage library for .NET by the same author. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
+[ADR 0003](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says how a watched run reaches its steps without a parameter on each.
 
 ---
 
@@ -252,7 +251,7 @@ The tool writes three pages for each use case into `pictures`: its shapes, its d
 | **Effect** | `T → T` | Acts on the world and passes the value on |
 | **Trigger** | `() → ()` | Fires without regard to the value |
 
-An object is named after its result: `SavedOrder` is the order once read, and `InOrders` is the state after the save. A class named for an activity, such as `StoreOrder`, has no place in a chain.
+An object is named after its result: `FoundOrder` is the order once found, and `InOrders` is the order once saved. A class named for an activity, such as `StoreOrder`, has no place in a chain.
 
 ## A count makes a decision
 
@@ -274,8 +273,8 @@ We do not want four objects for a use case that stores one row in three lines, w
 |---|---|
 | Everything is `Task`-based | A synchronous domain pays for state machines it does not use |
 | A reversible section compensates | The writes are real while it runs, and a reversal can fail |
-| A reversible section holds no fan-out | `Spread` and `Drained` stand outside it |
-| The code targets `net10.0` and is 0.x | Names may change before 1.0 |
+| A reversible section holds no fan-out | A chain uses `Spread` and `Drained` outside it |
+| Eluvion is 0.x | Names may change before 1.0 |
 
 ## The guides go deeper
 
@@ -283,6 +282,14 @@ We do not want four objects for a use case that stores one row in three lines, w
 - [USECASE_DESIGN.md](https://github.com/Meerownymous/Eluvion/blob/main/USECASE_DESIGN.md): the long form, how to split a use case, with each rule traced to its source
 - [GLOSSARY.md](https://github.com/Meerownymous/Eluvion/blob/main/GLOSSARY.md): the words this project uses, and the ones it avoids
 - [docs/adr](https://github.com/Meerownymous/Eluvion/tree/main/docs/adr): the decisions, each with its reason
+
+## A run over Apia commits its writes once
+
+[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
+
+## A run over Apia commits its writes once
+
+[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
 
 ## License
 
