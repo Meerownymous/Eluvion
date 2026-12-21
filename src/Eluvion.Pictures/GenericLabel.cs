@@ -1,9 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// A generic value that writes nothing of its own, written by its name and its types: what it writes is the full name
-/// of its class, Timelines.Photos.AsBlob`1[Timelines.Photos.Photo], and it is written AsBlob&lt;Photo&gt;.
-/// </summary>
+/// <summary>A generic value that writes nothing of its own, written by the name of its class and what it is of: <c>AsBlob&lt;Photo&gt;</c>.</summary>
 public sealed class GenericLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>

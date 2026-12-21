@@ -6,11 +6,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// A seed yielding what the given use case yields, that writes the given title, the use case, what
-/// its steps did and what came out as one JSON file into the given folder. With an empty folder it
-/// writes nothing.
-/// </summary>
+/// <summary>A seed that yields what the given use case yields and writes a picture of the run into a folder, where one is named.</summary>
 public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) : SeedEnvelope<T>(
     () => folder.Length == 0 ? useCase.Yield() : Drawn(title, useCase, folder)
 )
@@ -70,18 +66,17 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
     }
 }
 
-/// <summary>
-/// A picture of the run made while it stands, from its making until it is disposed, written under the given title as
-/// one JSON file into the given folder as it is disposed: the title and what the steps of the run did. With an empty
-/// folder it watches nothing and writes nothing.
-/// </summary>
+/// <summary>A picture of the steps that run from its making until it is disposed, written into a folder, where one is named.</summary>
 /// <example>
 /// <code>
 /// using (new Pictured("Keeps the moment of posting"))
 ///     post = await new TimelinePosting(wish, branch, now).Yield();
 /// </code>
 /// </example>
+// A using ends the pictured stretch, so it is an IDisposable alone, as Stretch in Watching is (DESIGN_GUIDE, The rules of Strictify).
+#pragma warning disable STRICT1003
 public sealed class Pictured : IDisposable
+#pragma warning restore STRICT1003
 {
     private readonly string title;
     private readonly string folder;
@@ -126,7 +121,10 @@ public sealed class Pictured : IDisposable
     }
 
     // where no folder takes the picture, nothing is watched
+    // A using ends the pictured stretch, so it is an IDisposable alone, as Stretch in Watching is (DESIGN_GUIDE, The rules of Strictify).
+#pragma warning disable STRICT1003
     private sealed class Unwatched : IDisposable
+#pragma warning restore STRICT1003
     {
         public void Dispose()
         { }

@@ -2,47 +2,40 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// The given text of a type, as a type writes itself: its full name, the number of its type parameters behind a
-/// backtick, its type arguments in brackets, and a pair of brackets for an array, as in
-/// Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[Blog.Post,Blog.NoSuchPost]] or Blog.Post[].
-/// </summary>
+/// <summary>The given name of a class as .NET writes it, with what it is of in brackets: <c>Tonga.Optional.OptEmpty`1[Blog.Post]</c> or <c>Blog.Post[]</c>.</summary>
 public sealed class TypeText(string text)
 {
-    private static readonly Regex PARTS = new(@"^(?<name>[^\[]+?)(?:`\d+)?(?:\[(?<of>.+?)\])?(?<array>(?:\[\])*)$");
+    private const string PARTS = @"^(?<name>[^\[]+?)(?:`\d+)?(?:\[(?<of>.+?)\])?(?<array>(?:\[\])*)$";
 
-    /// <summary>The type as a picture writes it, by its name and its types: OptEmpty&lt;OneOf&lt;Post, NoSuchPost&gt;&gt;.</summary>
+    /// <summary>The class as a picture writes it, by its name and what it is of: <c>OptEmpty&lt;OneOf&lt;Post, NoSuchPost&gt;&gt;</c>.</summary>
     public string Named() =>
         Of().Count == 0
             ? $"{Bare()}{Array()}"
-            : $"{Bare()}<{string.Join(", ", Of().Select(type => new TypeText(type).Named()))}>{Array()}";
+            : $"{Bare()}<{string.Join(", ", Of().Select(argument => new TypeText(argument).Named()))}>{Array()}";
 
-    /// <summary>The name of the type alone, its namespace, the types it is nested in and its type arguments left off: OptEmpty.</summary>
+    /// <summary>The name of the class alone, without its namespace, the classes it is nested in and what it is of: <c>OptEmpty</c>.</summary>
     public string Bare() =>
         Regex.Replace(
-            PARTS.Match(text)
+            Regex.Match(text, PARTS)
                 .Groups["name"].Value
                 .Split('.', '+')[^1],
             @"`\d+$",
             ""
         );
 
-    /// <summary>
-    /// What a collection of this type holds, by its name: the type of an array's items, or the last type argument,
-    /// which is what a list holds and what a projection yields; a value where the text tells nothing of the kind.
-    /// </summary>
+    /// <summary>What a collection of this class holds: the item of an array, its last argument otherwise, and a value where the text tells nothing.</summary>
     public string Held() =>
         Array().Length > 0
             ? Bare()
             : Of()
-                .Select(type => $"{new TypeText(type).Bare()}{new TypeText(type).Array()}")
+                .Select(argument => $"{new TypeText(argument).Bare()}{new TypeText(argument).Array()}")
                 .DefaultIfEmpty("value")
                 .Last();
 
     // the type arguments, each as the text of its type, the commas inside one left alone
     private List<string> Of()
     {
-        var of = PARTS.Match(text)
+        var of = Regex.Match(text, PARTS)
             .Groups["of"].Value;
         var arguments = new List<string>();
         var depth = 0;
@@ -60,6 +53,6 @@ public sealed class TypeText(string text)
     }
 
     private string Array() =>
-        PARTS.Match(text)
+        Regex.Match(text, PARTS)
             .Groups["array"].Value;
 }
