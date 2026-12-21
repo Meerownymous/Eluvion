@@ -40,6 +40,8 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
                 steps.Craft(outcome)
             )
         );
+
+    public TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening) => opening.Plain(this);
 }
 
 public static partial class SeedSmarts
@@ -50,10 +52,8 @@ public static partial class SeedSmarts
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
     ) =>
-        new VerifiedSection<TSeed, TSeed, TOutcome>(
-            origin,
-            refusals,
-            new AsCraft<TSeed, TSeed>(value => value)
+        origin.Opened(
+            new VerifiedOpening<TSeed, TOutcome>(refusals)
         );
 
     /// <summary>

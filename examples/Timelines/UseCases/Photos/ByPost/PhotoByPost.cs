@@ -3,19 +3,17 @@ using Apia.Memory.Blobs;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using Apia.Steps;
-using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Photos.ByPost;
 
 /// <summary>A photo of a post of the person, with a stream of its picture.</summary>
-public sealed class PhotoByPost(PhotoByPost.Wish wish, IRecall recall)
-    : UseCaseEnvelope<OneOf<IBlob<Photo>, NoSuchPhoto>>(
-        new RecalledEntity<Post>(recall, wish.PostId)
+public sealed class PhotoByPost(IRecall recall)
+    : UseCaseEnvelope<PhotoByPost.Wish, OneOf<IBlob<Photo>, NoSuchPhoto>>(seed =>
+        seed
             .VerifiedAgainst(
-                new UnknownPost(wish.PostId, wish.Position)
+                new UnknownPost(recall)
             ).Craft(
-                new PhotoOfPost(recall, wish.PostId, wish.Position)
+                new PhotoOfPost(recall)
             )
     )
 {

@@ -1,6 +1,6 @@
 # Working with Eluvion
 
-This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), as chains of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) designs the use cases of a small shop.
+This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), each holding one chain of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) designs the use cases of a small shop.
 
 This page describes Eluvion 0.3.0. Eluvion 0.2.0 lacks flows, facts, refusals and the reversible section, so a project on it moves to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
 
@@ -25,8 +25,8 @@ We ask what a step gives, and the answer picks its kind. [A step is one of five 
 
 | What comes out | Step | In examples/Orders |
 | --- | --- | --- |
-| The outcome of a use case, from one chain | `UseCaseEnvelope<TOutcome>` | `OrderPlacement`, `OrderById` |
-| The value the chain starts with | `AsSeed()` on a value, or `SeedEnvelope<T>` | `wish.AsSeed()` |
+| The outcome of a use case, from the one chain it holds | `UseCaseEnvelope<TWish, TOutcome>` | `OrderPlacement`, `OrderById` |
+| The value the chain starts with | the seed of the wish, handed to the chain; `AsSeed()` on a value or `SeedEnvelope<T>` elsewhere | `seed => seed.Craft(…)` |
 | Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `WishAsOrder`, `FoundOrder`, `OrderAsPlaced` |
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
 | Nothing, whatever the value | `TriggerEnvelope` | |
@@ -59,7 +59,7 @@ A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its 
 A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, and the first refusal ends the run before any write. Each call of the chain stands on a line of its own at one level, those of the reversible section included:
 
 ```csharp
-wish.AsSeed()
+seed
     .Craft(new WishAsOrder())
     .VerifiedAgainst(
         new EmptyOrder(),
@@ -94,9 +94,9 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 
 | Namespace | Holds |
 | --- | --- |
-| `Eluvion` | `IUseCase`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
-| `Eluvion.UseCase` | `UseCaseEnvelope` |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value or a use case; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
+| `Eluvion` | `IUseCase`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
+| `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
@@ -104,8 +104,8 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
-| `Eluvion.Watch` | `Watched`, `Passage` |
-| `Eluvion.Pictures`, from the package Eluvion.Pictures | `Pictured` around a run, `Pictured<T>`, and `Pictured(…)` on a seed |
+| `Eluvion.Watch` | `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`, the watched decorators, and `Watched(recording)` on a use case |
+| `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, and `Pictured(…)` on a use case |
 
 An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
 
@@ -113,11 +113,15 @@ An extension method on a craft, an effect, a flow or a trigger lives in the name
 
 Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
 
-A picture shows which outcome still lacks a test. Each test names its run with `Pictured`, from the package Eluvion.Pictures:
+A picture shows which outcome still lacks a test. Each test watches its run with `.Pictured(…)`, from the package Eluvion.Pictures, and hands `Yield(…)` the wish:
 
 ```csharp
-using var picture =
-    new Pictured("Refuses more pieces than the stock has");
+await new OrderPlacement(
+    new RamOrders(),
+    new TeaStock(),
+    new IgnoredFailures()
+).Pictured("Refuses more pieces than the stock has")
+    .Yield(new("Tea", 6))
 ```
 
 The tool `eluvion-pictures` runs the tests and draws each use case they reached:

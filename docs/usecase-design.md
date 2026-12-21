@@ -103,13 +103,13 @@ public sealed class FoundOrder(IOrders orders)
     );
 ```
 
-The use case starts at the id and ends with one of the two:
+The use case starts at the id it is wished for and ends with one of the two:
 
 ```csharp
 /// <summary>The order saved under the given id.</summary>
-public sealed class OrderById(Guid orderId, IOrders orders)
-    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
-        orderId.AsSeed()
+public sealed class OrderById(IOrders orders)
+    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+        seed
             .Craft(
                 new FoundOrder(orders)
             )
@@ -201,20 +201,22 @@ Where a write throws, the reversals run from that write back to the start, and t
 
 The writes are real while the section runs. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 
-## The use case is a chain
+## A use case holds one chain
 
 As a developer, I want the whole use case in one class, readable from top to bottom.
 
-The use case is the chain, in a class that hands it to `UseCaseEnvelope`:
+The use case holds one chain, in a class that hands it to `UseCaseEnvelope`. The envelope hands the chain the seed of the wish, and the constructor takes only what the use case needs:
 
 ```csharp
 public sealed class OrderPlacement(
-    OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
     IEffect<ReversalFailure<Order>> failureBucket
-) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    wish.AsSeed()
+) : UseCaseEnvelope<
+    OrderPlacement.Wish,
+    OneOf<Placed, Unacceptable, OutOfStock>
+>(seed =>
+    seed
         .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),
@@ -239,18 +241,18 @@ The chain reads as the sentence we started from, one call under the other. `.Ver
 
 The outcome type lists each refusal beside `Placed`. We want a reader to see every way the placement ends from its signature alone.
 
-Whatever calls the use case builds it and asks for its outcome, and nothing runs before `Yield()`:
+Whatever calls the use case builds it and hands `Yield(…)` the wish, as `new("Tea", 2)`, and a test adds `.Pictured(…)` to draw the run:
 
 ```csharp
 await new OrderPlacement(
-    new("Tea", 2),
     new RamOrders(),
     stock,
     new IgnoredFailures()
-).Yield();
+).Pictured("Reserves the pieces of the order")
+    .Yield(new("Tea", 2));
 ```
 
-A controller or a consumer does the same, with the orders and the stock of the app.
+A controller or a consumer does the same without the picture, with the orders and the stock of the app.
 
 ## A test for each outcome
 
@@ -267,19 +269,18 @@ Each case of an outcome type gets a test, and so does a run that throws:
 | `OutOfStock` | `RefusesMorePiecesThanTheStockHas`, `WritesNothingWhenOutOfStock` |
 | an `IOException` | `ReleasesThePiecesWhereSavingFails`, `HandsAFailedRemovalToTheFailures` |
 
-`Pictured` names the run of the use case that follows it in the test:
+`.Pictured(…)` watches the run of the use case and names its picture:
 
 ```csharp
 [Fact]
 public async Task AnswersNoSuchOrderForAnUnknownId()
 {
     var orderId = Guid.NewGuid();
-    using var picture =
-        new Pictured("Answers NoSuchOrder for an unknown id");
     Assert.Equal<OneOf<Order, NoSuchOrder>>(
         new NoSuchOrder(orderId),
-        await new OrderById(orderId, new RamOrders())
-            .Yield()
+        await new OrderById(new RamOrders())
+            .Pictured("Answers NoSuchOrder for an unknown id")
+            .Yield(orderId)
     );
 }
 ```
@@ -288,21 +289,17 @@ A refusal also promises that nothing was written. `UnreachableOrders` and `ReadO
 
 ```csharp
 [Fact]
-public async Task WritesNothingWhenOutOfStock()
-{
-    using var picture =
-        new Pictured("Writes nothing when out of stock");
+public async Task WritesNothingWhenOutOfStock() =>
     Assert.Null(
         await Record.ExceptionAsync(() =>
             new OrderPlacement(
-                new("Tea", 6),
                 new UnreachableOrders(),
                 new ReadOnlyStock(new TeaStock()),
                 new IgnoredFailures()
-            ).Yield()
+            ).Pictured("Writes nothing when out of stock")
+                .Yield(new("Tea", 6))
         )
     );
-}
 ```
 
 `eluvion-pictures` runs the tests and draws what they reached:

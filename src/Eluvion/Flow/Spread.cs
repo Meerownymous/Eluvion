@@ -20,5 +20,8 @@ public sealed class Spread<T>(ISeed<IEnumerable<T>> origin) : FlowEnvelope<T>(ct
 public static partial class FlowSmarts
 {
     /// <summary>A flow spawning every item this seed yielded.</summary>
-    public static IFlow<T> Spread<T>(this ISeed<IEnumerable<T>> origin) => new Spread<T>(origin);
+    public static IFlow<T> Spread<T>(this ISeed<IEnumerable<T>> origin) =>
+        origin.Opened(
+            new SpreadOpening<T>()
+        );
 }

@@ -11,9 +11,9 @@ public sealed class OrderPlacementChain() : SeedEnvelope<Chain>(
             [
                 CSharpSyntaxTree.ParseText(
                     """
-                    public sealed class OrderPlacement(Wish wish, IOrders orders, IStock stock, IEffect<ReversalFailure<Order>> failureBucket)
-                        : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-                            wish.AsSeed()
+                    public sealed class OrderPlacement(IOrders orders, IStock stock, IEffect<ReversalFailure<Order>> failureBucket)
+                        : UseCaseEnvelope<OrderPlacement.Wish, OneOf<Placed, Unacceptable, OutOfStock>>(seed =>
+                            seed
                                 .Craft(new WishAsOrder())
                                 .VerifiedAgainst(
                                     new EmptyOrder(),

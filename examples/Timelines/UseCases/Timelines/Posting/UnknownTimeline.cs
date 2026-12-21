@@ -1,21 +1,21 @@
 using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Eluvion.Seed;
-using OneOf;
 using Apia.Steps;
+using Eluvion.Craft;
+using OneOf;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>NoSuchTimeline, where the branch holds no timeline under the id; read by id, so the commit protects it.</summary>
-public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
-    : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        async () =>
+/// <summary>NoSuchTimeline, where the branch holds no timeline the post goes into; read by id, so the commit protects it.</summary>
+public sealed class UnknownTimeline(IBranch branch)
+    : CaseEnvelope<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        async post =>
             new Missing<Timeline>()
                 .Holds(
                     await branch.Entities<Timeline>()
-                        .Entity(timelineId)
+                        .Entity(post.TimelineId)
                 ),
-        new NoSuchTimeline(timelineId)
+        post => new NoSuchTimeline(post.TimelineId)
     );

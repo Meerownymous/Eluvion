@@ -1,4 +1,3 @@
-using Eluvion.Watch;
 using Eluvion.Tests.Examples;
 using Eluvion.Seed;
 using Eluvion.Craft;
@@ -53,58 +52,4 @@ public sealed class CraftEnvelopeTests
                 new AsCraft<int, string>(x => x.ToString())
             ).Yield(21)
         );
-
-    [Fact]
-    public async Task StaysAStepOfTheRunWhereACraftIsChainedOnIt()
-    {
-        var passages = new List<Passage>();
-        var doubled = new Doubled();
-        await new Watched<int>(
-            new AsSeed<int>(21)
-                .Craft(
-                    doubled
-                        .Craft(
-                            new Doubled()
-                        )
-                ),
-            new InList<Passage>(passages)
-        ).Yield();
-        Assert.Contains(passages, passage => passage.Step == doubled);
-    }
-
-    [Fact]
-    public async Task StaysAStepOfTheRunWhereAnEffectIsChainedOnIt()
-    {
-        var passages = new List<Passage>();
-        var doubled = new Doubled();
-        await new Watched<int>(
-            new AsSeed<int>(21)
-                .Craft(
-                    doubled
-                        .Effect(
-                            new InList<int>(new List<int>())
-                        )
-                ),
-            new InList<Passage>(passages)
-        ).Yield();
-        Assert.Contains(passages, passage => passage.Step == doubled);
-    }
-
-    [Fact]
-    public async Task StaysAStepOfTheRunWhereATriggerIsChainedOnIt()
-    {
-        var passages = new List<Passage>();
-        var doubled = new Doubled();
-        await new Watched<int>(
-            new AsSeed<int>(21)
-                .Craft(
-                    doubled
-                        .Trigger(
-                            new WrittenLine(new List<string>(), "written")
-                        )
-                ),
-            new InList<Passage>(passages)
-        ).Yield();
-        Assert.Contains(passages, passage => passage.Step == doubled);
-    }
 }

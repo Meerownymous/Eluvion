@@ -1,10 +1,12 @@
 using Apia.Memory;
 using Apia.Query;
-using Eluvion.Seed;
+using Eluvion.Craft;
 
 namespace Apia.Steps;
 
-/// <summary>What the projection query answers of the recall.</summary>
-public sealed class Projected<T>(IRecall recall, IProjectionQuery<T> query) : SeedEnvelope<T>(() =>
-    recall.Projection(query)
+/// <summary>What the recall answers to the projection query the value asks.</summary>
+public sealed class Projected<TIn, T>(IRecall recall, Func<TIn, IProjectionQuery<T>> valueAsQuery) : CraftEnvelope<TIn, T>(value =>
+    recall.Projection(
+        valueAsQuery(value)
+    )
 );

@@ -55,11 +55,12 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             "Eluvion.IReversibleSeed`2",
             "Eluvion.ISection`2",
             "Eluvion.IReversibleSection`3",
-            "Eluvion.IUseCase`1"
+            "Eluvion.IUseCase`2"
         ],
         // the methods that run what they are called on, each with the interfaces it runs
         [
-            ("Yield", ["Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2", "Eluvion.IUseCase`1"]),
+            ("Yield", ["Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2", "Eluvion.IUseCase`2"]),
+            ("Outcome", ["Eluvion.IUseCase`2"]),
             ("Act", ["Eluvion.IEffect`1"]),
             ("Fire", ["Eluvion.ITrigger"]),
             ("Holds", ["Eluvion.IFact`1"]),

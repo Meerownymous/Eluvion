@@ -1,5 +1,3 @@
-using Eluvion.Watch;
-
 namespace Eluvion.Flow;
 
 /// <summary>A flow spawning what a function hands out.</summary>
@@ -9,11 +7,7 @@ public abstract class FlowEnvelope<T>(Func<CancellationToken, IAsyncEnumerable<T
     public FlowEnvelope(IFlow<T> inner) : this(inner.Yield)
     { }
 
-    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) =>
-        Watching.Spawned(
-            this,
-            tokenAsValues(ct)
-        );
+    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => tokenAsValues(ct);
 
     public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
 

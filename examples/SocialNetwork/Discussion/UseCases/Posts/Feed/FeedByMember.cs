@@ -1,14 +1,15 @@
 using Apia.Memory;
-using Eluvion.Seed;
 using Eluvion.UseCase;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
 /// <summary>The feed of a member: the posts of everyone they follow, newest first.</summary>
-public sealed class FeedByMember(FeedByMember.Wish wish, IRecall recall)
-    : UseCaseEnvelope<IReadOnlyList<Post>>(
-        new FollowedIds(recall, wish.MemberId)
+public sealed class FeedByMember(IRecall recall)
+    : UseCaseEnvelope<FeedByMember.Wish, IReadOnlyList<Post>>(seed =>
+        seed
             .Craft(
+                new FollowedIds(recall)
+            ).Craft(
                 new PostsOfAuthors(recall)
             )
     )

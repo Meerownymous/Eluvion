@@ -1,5 +1,3 @@
-using Eluvion.Watch;
-
 namespace Eluvion.Seed;
 
 /// <summary>A seed delegating to another one, which the given function gives.</summary>
@@ -19,12 +17,9 @@ public abstract class SeedEnvelope<TSeed>(Func<ISeed<TSeed>> inner) : ISeed<TSee
     public SeedEnvelope(ISection<TSeed, TSeed> section) : this(section.Settled())
     { }
 
-    public Task<TSeed> Yield() => Watching.Yielded(
-        this,
-        () =>
-            inner()
-                .Yield()
-    );
+    public Task<TSeed> Yield() =>
+        inner()
+            .Yield();
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
         new SeedLink<TSeed>(this, trigger);
@@ -34,4 +29,6 @@ public abstract class SeedEnvelope<TSeed>(Func<ISeed<TSeed>> inner) : ISeed<TSee
 
     public ISeed<TOut> Craft<TOut>(ICraft<TSeed, TOut> craft) =>
         new CraftedSeed<TSeed, TOut>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Plain(this);
 }

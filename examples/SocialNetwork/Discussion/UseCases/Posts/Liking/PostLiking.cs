@@ -8,20 +8,17 @@ using SocialNetwork.Discussion.UseCases.Likes;
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
 /// <summary>The liking of a post by a member; one member likes a post once.</summary>
-public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
-    : UseCaseEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
-        wish.AsSeed()
+public sealed class PostLiking(IBranch discussion)
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(seed =>
+        seed
             .Craft(new WishAsLike())
             .VerifiedAgainst(
-                new UnknownPost(discussion, wish.PostId),
-                new LikedBefore(discussion, wish)
+                new UnknownPost(discussion),
+                new LikedBefore(discussion)
             ).Effect(
                 new InBranch<Like>(discussion)
-            )
-            // A post stays as it was posted, so a stale commit met the same like from elsewhere.
-            .CraftOrElse(
-                new Committed<Like>(discussion),
-                new AlreadyLiked(wish.PostId)
+            ).Craft(
+                new CommittedLike(discussion)
             )
     )
 {

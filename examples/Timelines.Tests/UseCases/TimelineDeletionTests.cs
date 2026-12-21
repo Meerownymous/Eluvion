@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.StandIn.Seeding;
@@ -32,12 +33,11 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(beach, 1, "beach")
             )
         ).Plant(memory);
-        using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
         await new TimelineDeletion(
-            new(travel.OwnerId, travel.TimelineId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Forgets the posts tags and photos with the timeline")
+            .Yield(new(travel.OwnerId, travel.TimelineId));
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
@@ -80,12 +80,11 @@ public sealed class TimelineDeletionTests
                 new BelongingPost("Two eggs")
             )
         ).Plant(memory);
-        using var picture = new Pictured("Keeps the posts of other timelines");
         await new TimelineDeletion(
-            new(travel.OwnerId, travel.TimelineId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps the posts of other timelines")
+            .Yield(new(travel.OwnerId, travel.TimelineId));
         Assert.Equal(
             ["Two eggs"],
             await memory.Entities<Post>()
@@ -98,14 +97,13 @@ public sealed class TimelineDeletionTests
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
     {
-        using var picture = new Pictured("Is no such timeline for an unknown timeline");
         Assert.True(
             (await new TimelineDeletion(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is no such timeline for an unknown timeline")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(
                 _ => false,
                 noSuchTimeline => true,
@@ -123,13 +121,12 @@ public sealed class TimelineDeletionTests
             travel,
             new BelongingPost("Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelineDeletion(
-                new(travel.OwnerId, travel.TimelineId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, travel.TimelineId))
             ).Match(
                 _ => false,
                 _ => false,

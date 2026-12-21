@@ -8,12 +8,12 @@ using OneOf;
 namespace Timelines.UseCases.Posts.Deletion;
 
 /// <summary>The deletion of a post of the person, with its tags and its photos.</summary>
-public sealed class PostDeletion(PostDeletion.Wish wish, IBranch branch)
-    : UseCaseEnvelope<OneOf<Deleted, NoSuchPost, Stale>>(
-        wish.AsSeed()
+public sealed class PostDeletion(IBranch branch)
+    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(seed =>
+        seed
             .Craft(new WishAsDeleted())
             .VerifiedAgainst(
-                new UnknownPost(branch, wish.PostId)
+                new UnknownPost(branch)
             ).Effect(
                 new PostGone(branch)
             ).Effect(

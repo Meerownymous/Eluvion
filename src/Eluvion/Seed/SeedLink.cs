@@ -30,4 +30,6 @@ public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueA
 
     public ISeed<TNewSeed> Craft<TNewSeed>(ICraft<TSeed, TNewSeed> craft) =>
         new CraftedSeed<TSeed, TNewSeed>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Plain(this);
 }

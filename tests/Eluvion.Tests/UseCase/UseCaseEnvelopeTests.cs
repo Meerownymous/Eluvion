@@ -1,5 +1,6 @@
+using Eluvion.Seed;
 using Eluvion.Tests.Examples;
-using Eluvion.Watch;
+using Eluvion.UseCase;
 using Xunit;
 
 namespace Eluvion.Tests.UseCase;
@@ -7,30 +8,18 @@ namespace Eluvion.Tests.UseCase;
 public sealed class UseCaseEnvelopeTests
 {
     [Fact]
-    public async Task Yield_GivesWhatItsChainEndsIn() =>
+    public async Task Outcome_GivesWhatItsChainEndsIn() =>
         Assert.Equal(
             6,
-            await new NumberDoubling(3)
-                .Yield()
+            await new NumberDoubling()
+                .Outcome(3.AsSeed())
         );
 
     [Fact]
-    public async Task Yield_GivesTheRefusalThatAnswersInItsSection() =>
+    public async Task Outcome_GivesTheRefusalThatAnswersInItsSection() =>
         Assert.Equal(
             "negative",
-            await new NumberSigning(-3)
-                .Yield()
+            await new NumberSigning()
+                .Yield(-3)
         );
-
-    [Fact]
-    public async Task Yield_IsNotedAsADeedOfTheUseCaseItself()
-    {
-        var passages = new List<Passage>();
-        var doubling = new NumberDoubling(3);
-        using (Watching.Over(
-            new InList<Passage>(passages)
-        ))
-            await doubling.Yield();
-        Assert.Same(doubling, passages.Last().Step);
-    }
 }

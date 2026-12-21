@@ -9,13 +9,13 @@ using Timelines.UseCases.Tags;
 namespace Timelines.UseCases.Posts.Tagging;
 
 /// <summary>The tagging of a post of the person with a label; the same label on the same post is one tag.</summary>
-public sealed class PostTagging(PostTagging.Wish wish, IBranch branch)
-    : UseCaseEnvelope<OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
-        wish.AsSeed()
+public sealed class PostTagging(IBranch branch)
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(seed =>
+        seed
             .Craft(new WishAsTag())
             .VerifiedAgainst(
-                new UnknownPost(branch, wish.PostId),
-                new UnlabelledTag(wish)
+                new UnknownPost(branch),
+                new UnlabelledTag()
             ).Effect(
                 new InBranch<Tag>(branch)
             ).Craft(

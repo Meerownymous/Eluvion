@@ -12,13 +12,17 @@ dotnet add package Eluvion.Pictures
 
 As a developer, I want to see which outcome of a use case still lacks a test.
 
-`Pictured`, of the namespace `Eluvion.Pictures`, gives a name to the run that follows it in the test. The rest of the test stays as it was:
+`.Pictured(…)` on a use case, of the namespace `Eluvion.Pictures`, watches its run and names the picture. The rest of the test stays as it was:
 
 ```csharp
-using var picture =
-    new Pictured("Refuses more pieces than the stock has");
+await new OrderPlacement(
+    new RamOrders(),
+    new TeaStock(),
+    new IgnoredFailures()
+).Pictured("Refuses more pieces than the stock has")
+    .Yield(new("Tea", 6))
 ```
 
-`Pictured` writes its picture into the folder that the variable `ELUVION_PICTURES` names. Where the variable is not set, the test runs as before and writes nothing.
+The picture goes into the folder that the variable `ELUVION_PICTURES` names; where it is not set, the test writes nothing. `.Pictured(…)` is short for `.Watched(new PictureRecording(…))`, and a test that wants the passages themselves hands `Watched` a `ListRecording`.
 
-[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop. [ADR 0003](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says how a run reaches its steps without a parameter on each.
+[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop. [ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md) says how a watched run reaches its steps: the watch decorates the seed of the chain.

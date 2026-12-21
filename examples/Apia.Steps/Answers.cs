@@ -1,10 +1,13 @@
 using Apia.Memory;
 using Apia.Query;
-using Eluvion.Flow;
+using Eluvion.Craft;
 
 namespace Apia.Steps;
 
-/// <summary>The results of the query as the recall answers it, asked at every yield.</summary>
-public sealed class Answers<T>(IRecall recall, IAggregateQuery<T> query) : FlowEnvelope<T>(_ =>
-    recall.Aggregate(query)
-);
+/// <summary>The results the recall answers to the query the value asks, in the order of the query.</summary>
+public sealed class Answers<TIn, T>(IRecall recall, Func<TIn, IAggregateQuery<T>> valueAsQuery)
+    : CraftEnvelope<TIn, IReadOnlyList<T>>(async value =>
+        await recall.Aggregate(
+            valueAsQuery(value)
+        ).ToListAsync()
+    );

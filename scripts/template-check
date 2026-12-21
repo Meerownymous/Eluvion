@@ -60,16 +60,18 @@ grep -qx "ours" Existing/AGENTS.md || failed "eluvion-agents changed an AGENTS.m
 dotnet add Shop package Eluvion --version "$version"
 dotnet build Shop -warnaserror
 
-# The project pictures its runs with Pictured, in the namespace the AGENTS.md names.
+# The project pictures its runs with Pictured(…) on a use case, in the namespace the AGENTS.md names.
 dotnet add Shop package Eluvion.Pictures --version "$version"
 cat > Shop/Picture.cs <<'SOURCE'
+using Eluvion;
 using Eluvion.Pictures;
 
 namespace Shop;
 
 public static class Picture
 {
-    public static IDisposable Of(string title) => new Pictured(title);
+    public static IUseCase<TWish, TOutcome> Of<TWish, TOutcome>(IUseCase<TWish, TOutcome> useCase, string title) =>
+        useCase.Pictured(title);
 }
 SOURCE
 dotnet build Shop -warnaserror

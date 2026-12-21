@@ -143,6 +143,63 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public void ReadsTheWishAsTheFirstRingOfAChainOnTheSeed() =>
+        Assert.Equal(
+            ["wish", "WishAsPost", "InRepo"],
+            new UseCaseChains(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }")
+                ],
+                new SourceClassDocs([])
+            )["Posting"]
+                .Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public void BuildsTheFirstRingOfAChainOnTheSeedFromTheFieldsOfTheWish() =>
+        Assert.Equal(
+            ["wish Wish string Text"],
+            new UseCaseChains(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }")
+                ],
+                new SourceClassDocs([])
+            )["Posting"]
+                .Rings[0]
+                .Parts
+                .Select(part => $"{part.Parameter} {part.ClassName} {string.Join(", ", part.Fields)}")
+        );
+
+    [Fact]
+    public void ReadsTheWishAsWhatTheFirstRingOfAChainOnTheSeedTakes() =>
+        Assert.Equal(
+            ["wish takes"],
+            new UseCaseChains(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }")
+                ],
+                new SourceClassDocs([])
+            )["Posting"]
+                .Rings[0]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public void ReadsEveryValueAUseCaseOfAWishCanYield() =>
+        Assert.Equal(
+            ["Post", "NoSuchTimeline", "Stale"],
+            new UseCaseChains(
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, OneOf<Post, NoSuchTimeline, Apia.Stale>>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));")
+                ],
+                new SourceClassDocs([])
+            )["Posting"]
+                .Yields
+        );
+
+    [Fact]
     public void NamesEveryUseCaseOfTheSources() =>
         Assert.Equal(
             ["Deletion", "Posting"],

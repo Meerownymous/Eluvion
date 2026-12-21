@@ -4,7 +4,7 @@
 
 Use cases as objects, for .NET.
 
-A use case in Eluvion is a chain of small objects, the steps, each named for what it yields. The chain reads from top to bottom, in the order its steps run.
+A use case in Eluvion holds one chain of small objects, the steps, each named for what it yields. The chain reads from top to bottom, in the order its steps run.
 
 [Eluvion 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) is on NuGet, for net9.0:
 
@@ -49,20 +49,20 @@ public interface IOrders
 
 `OneOf<Order, NoSuchOrder>` comes from the OneOf package and holds one of the two. So a missing order is a value that travels the chain like any other.
 
-The use case is the chain, in a class that hands it to `UseCaseEnvelope`:
+The use case holds the chain, in a class that hands it to `UseCaseEnvelope`. The envelope hands the chain the seed of the wish, here the id:
 
 ```csharp
 /// <summary>The order saved under the given id.</summary>
-public sealed class OrderById(Guid orderId, IOrders orders)
-    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
-        orderId.AsSeed()
+public sealed class OrderById(IOrders orders)
+    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+        seed
             .Craft(
                 new FoundOrder(orders)
             )
     );
 ```
 
-`AsSeed()` makes the id a seed, and the craft asks the orders for it:
+The constructor takes what the use case needs, here the orders, and the craft asks them for the id:
 
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
@@ -72,7 +72,7 @@ public sealed class FoundOrder(IOrders orders)
     );
 ```
 
-We can build a use case anywhere and hand it on, for it reads nothing before `Yield()` asks for the outcome. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
+We can build a use case anywhere and hand it on, for it reads nothing before `Yield(orderId)` hands it the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
 
 ## An effect writes the order
 
@@ -116,12 +116,14 @@ The order passes two refusals before anything is written. Where one of them hold
 
 ```csharp
 public sealed class OrderPlacement(
-    OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
     IEffect<ReversalFailure<Order>> failureBucket
-) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    wish.AsSeed()
+) : UseCaseEnvelope<
+    OrderPlacement.Wish,
+    OneOf<Placed, Unacceptable, OutOfStock>
+>(seed =>
+    seed
         .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),
@@ -142,7 +144,7 @@ public sealed class OrderPlacement(
 }
 ```
 
-Each call of the chain stands on its own line, one under the other. `AsSeed()` makes the wish the seed, and the craft `WishAsOrder` turns it into the order that the customer asks for:
+Each call of the chain stands on its own line, one under the other. The seed holds the wish, and the craft `WishAsOrder` turns it into the order that the customer asks for:
 
 ```csharp
 /// <summary>
@@ -222,23 +224,19 @@ The flow page shows the steps of a use case top down, each with what it reads an
 
 ```csharp
 [Fact]
-public async Task RefusesMorePiecesThanTheStockHas()
-{
-    using var picture =
-        new Pictured("Refuses more pieces than the stock has");
+public async Task RefusesMorePiecesThanTheStockHas() =>
     Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
         new OutOfStock("Tea"),
         await new OrderPlacement(
-            new("Tea", 6),
             new RamOrders(),
             new TeaStock(),
             new IgnoredFailures()
-        ).Yield()
+        ).Pictured("Refuses more pieces than the stock has")
+            .Yield(new("Tea", 6))
     );
-}
 ```
 
-`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Pictured` gives a name to the run of the use case that follows it in the test. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Yield(new("Tea", 6))` hands the use case the wish. `.Pictured(…)` watches the run of the use case and names its picture. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
 
 ```bash
 dotnet run --project src/Eluvion.Pictures.Tool -- \
@@ -249,7 +247,7 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
 
 The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings of the index and a flow page.
 
-[ADR 0003](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says how a watched run reaches its steps without a parameter on each.
+[ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md) says how a watched run reaches its steps: the watch decorates the seed the use case hands its chain.
 
 ---
 

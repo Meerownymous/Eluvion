@@ -75,7 +75,7 @@ public sealed class FlaggedChainBoolTests
             ["ELV1"],
             await new Diagnosed(
                 new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.IUseCase<bool> given) { } }"
+                "class Used { void Takes(Eluvion.IUseCase<int, bool> given) { } }"
             ).Yield()
         );
 

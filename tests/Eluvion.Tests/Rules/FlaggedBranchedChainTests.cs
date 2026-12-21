@@ -118,8 +118,8 @@ public sealed class FlaggedBranchedChainTests
             ["ELV4"],
             await new Diagnosed(
                 new FlaggedBranchedChain(),
-                "class Used { Eluvion.IUseCase<string> Built("
-                    + "bool flag, System.Func<Eluvion.IUseCase<string>> first, System.Func<Eluvion.IUseCase<string>> second"
+                "class Used { Eluvion.IUseCase<int, string> Built("
+                    + "bool flag, System.Func<Eluvion.IUseCase<int, string>> first, System.Func<Eluvion.IUseCase<int, string>> second"
                     + ") => flag ? first() : second(); }"
             ).Yield()
         );

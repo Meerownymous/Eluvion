@@ -10,12 +10,14 @@ namespace Orders.UseCases;
 
 /// <summary>The order a wish asks for, placed or refused.</summary>
 public sealed class OrderPlacement(
-    OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
     IEffect<ReversalFailure<Order>> failureBucket
-) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    wish.AsSeed()
+) : UseCaseEnvelope<
+    OrderPlacement.Wish,
+    OneOf<Placed, Unacceptable, OutOfStock>
+>(seed =>
+    seed
         .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),

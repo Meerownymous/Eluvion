@@ -1,5 +1,3 @@
-using System.Text.Json.Nodes;
-using Eluvion.Watch;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -330,48 +328,4 @@ public sealed class ClassArgumentsTests
             ["System.String", "App.Post[]"],
             new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
         );
-}
-
-public sealed class InPictureTests
-{
-    [Fact]
-    public async Task WritesTheStepByTheNameOfItsClass()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(new Doubled(), Deed.Yielded, 42)
-            );
-        Assert.Equal("Doubled", (string?)passages[0]?["step"]);
-    }
-
-    [Fact]
-    public async Task WritesTheStepByTheFullNameOfItsClass()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(
-                    new GivenScalar<int>(7),
-                    Deed.Yielded,
-                    7
-                )
-            );
-        Assert.Equal("Eluvion.Pictures.Tests.GivenScalar", (string?)passages[0]?["type"]);
-    }
-
-    [Fact]
-    public async Task WritesWhatAStepThrew()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(
-                    new Doubled(),
-                    Deed.Threw,
-                    new InvalidOperationException("broken")
-                )
-            );
-        Assert.Equal("InvalidOperationException: broken", (string?)passages[0]?["value"]);
-    }
 }

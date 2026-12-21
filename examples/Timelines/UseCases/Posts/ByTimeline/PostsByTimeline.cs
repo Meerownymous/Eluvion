@@ -2,20 +2,19 @@ using Apia.Memory;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using Apia.Steps;
-using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
+using Timelines.UseCases.Posts.SharedQueries;
 
 namespace Timelines.UseCases.Posts.ByTimeline;
 
 /// <summary>The posts of a timeline of the person, with their labels, newest first.</summary>
-public sealed class PostsByTimeline(PostsByTimeline.Wish wish, IRecall recall)
-    : UseCaseEnvelope<OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
-        new RecalledEntity<Timeline>(recall, wish.TimelineId)
+public sealed class PostsByTimeline(IRecall recall)
+    : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(seed =>
+        seed
             .VerifiedAgainst(
-                new UnknownTimeline(wish.TimelineId)
+                new UnknownTimeline(recall)
             ).Craft(
-                new LabelledPostsOfTimeline(recall, wish.TimelineId)
+                new LabelledPostsOfTimeline(recall)
             )
     )
 {

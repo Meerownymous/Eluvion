@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
@@ -20,12 +21,11 @@ public sealed class PostLikingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        using var picture = new Pictured("Adds the like of the member to the post");
         await new PostLiking(
-            new(member, postId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Adds the like of the member to the post")
+            .Yield(new(member, postId));
         Assert.Equal(
             [(member, postId)],
             await memory.Entities<Like>()
@@ -42,19 +42,17 @@ public sealed class PostLikingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
+        var memberId = Guid.NewGuid();
         await new PostLiking(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Answers already liked when the member likes the post again");
+        ).Yield(new(memberId, postId));
         Assert.True(
             (await new PostLiking(
-                wish,
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Answers already liked when the member likes the post again")
+                .Yield(new(memberId, postId))
             ).Match(
                 _ => false,
                 _ => false,
@@ -70,18 +68,16 @@ public sealed class PostLikingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
+        var memberId = Guid.NewGuid();
         await new PostLiking(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Keeps one like when the member likes the post again");
+        ).Yield(new(memberId, postId));
         await new PostLiking(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps one like when the member likes the post again")
+            .Yield(new(memberId, postId));
         Assert.Equal(
             1,
             await memory.Entities<Like>()
@@ -102,17 +98,15 @@ public sealed class PostLikingTests
             new GreetingPost(second)
         ).Plant(memory);
         await new PostLiking(
-            new(member, first),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Answers the like when the member likes another post");
+        ).Yield(new(member, first));
         Assert.True(
             (await new PostLiking(
-                new(member, second),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Answers the like when the member likes another post")
+                .Yield(new(member, second))
             ).Match(
                 like => true,
                 _ => false,
@@ -124,14 +118,13 @@ public sealed class PostLikingTests
     [Fact]
     public async Task AnswersNoSuchPostWhenThereIsNone()
     {
-        using var picture = new Pictured("Answers no such post when there is none");
         Assert.True(
             (await new PostLiking(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Answers no such post when there is none")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(
                 _ => false,
                 noSuchPost => true,
@@ -144,12 +137,11 @@ public sealed class PostLikingTests
     public async Task LeavesNoLikeWhenThereIsNoPost()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        using var picture = new Pictured("Leaves no like when there is no post");
         await new PostLiking(
-            new(Guid.NewGuid(), Guid.NewGuid()),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Leaves no like when there is no post")
+            .Yield(new(Guid.NewGuid(), Guid.NewGuid()));
         Assert.Empty(
             await memory.Entities<Like>()
                 .All()
@@ -164,13 +156,12 @@ public sealed class PostLikingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        using var picture = new Pictured("Answers already liked where another run committed the like first");
         Assert.True(
             (await new PostLiking(
-                new(Guid.NewGuid(), postId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Answers already liked where another run committed the like first")
+                .Yield(new(Guid.NewGuid(), postId))
             ).Match(
                 _ => false,
                 _ => false,

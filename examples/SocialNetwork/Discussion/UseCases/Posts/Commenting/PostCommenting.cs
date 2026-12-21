@@ -10,14 +10,14 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>The commenting on a post in the name of a member.</summary>
-public sealed class PostCommenting(PostCommenting.Wish wish, IBranch discussion, Func<DateTime> now)
-    : UseCaseEnvelope<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
-        wish.AsSeed()
+public sealed class PostCommenting(IBranch discussion, Func<DateTime> now)
+    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(seed =>
+        seed
             .Craft(
                 new WishAsComment(now)
             ).VerifiedAgainst(
-                new UnknownPost(discussion, wish.PostId),
-                new BlankComment(wish)
+                new UnknownPost(discussion),
+                new BlankComment()
             ).Effect(
                 new InBranch<Comment>(discussion)
             ).Craft(

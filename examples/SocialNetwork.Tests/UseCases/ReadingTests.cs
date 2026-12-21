@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
@@ -43,11 +44,11 @@ public sealed class CommentsByPostTests
                 )
             )
         ).Plant(memory);
-        using var picture = new Pictured("Lists the comments on the post oldest first");
         Assert.Equal(
             ["sooner", "later"],
-            (await new CommentsByPost(new(postId), memory.Recall())
-                .Yield()
+            (await new CommentsByPost(memory.Recall())
+                .Pictured("Lists the comments on the post oldest first")
+                .Yield(new(postId))
             ).Match(
                 comments => comments.Select(comment => comment.Text),
                 _ => []
@@ -58,13 +59,12 @@ public sealed class CommentsByPostTests
     [Fact]
     public async Task AnswersNoSuchPostWhenThereIsNone()
     {
-        using var picture = new Pictured("Answers no such post when there is none");
         Assert.True(
             (await new CommentsByPost(
-                new(Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Yield()
+            ).Pictured("Answers no such post when there is none")
+                .Yield(new(Guid.NewGuid()))
             ).Match(
                 _ => false,
                 noSuchPost => true
@@ -90,11 +90,11 @@ public sealed class LikeCountByPostTests
                 new BelongingLikes(1)
             )
         ).Plant(memory);
-        using var picture = new Pictured("Counts the likes of the post");
         Assert.Equal(
             2,
-            await new LikeCountByPost(new(postId), memory.Recall())
-                .Yield()
+            await new LikeCountByPost(memory.Recall())
+                .Pictured("Counts the likes of the post")
+                .Yield(new(postId))
         );
     }
 }
@@ -117,11 +117,11 @@ public sealed class FollowerCountByMemberTests
                 new Follow(Guid.NewGuid(), ada, Guid.NewGuid())
             )
         ).Plant(memory);
-        using var picture = new Pictured("Counts every follower of the member");
         Assert.Equal(
             2,
-            await new FollowerCountByMember(new(ada), memory.Recall())
-                .Yield()
+            await new FollowerCountByMember(memory.Recall())
+                .Pictured("Counts every follower of the member")
+                .Yield(new(ada))
         );
     }
 }
@@ -159,11 +159,11 @@ public sealed class FeedByMemberTests
                 )
             )
         ).Plant(memory);
-        using var picture = new Pictured("Lists the posts of everyone the member follows newest first");
         Assert.Equal(
             ["grace's", "ada's"],
-            (await new FeedByMember(new(reader), memory.Recall())
-                .Yield()
+            (await new FeedByMember(memory.Recall())
+                .Pictured("Lists the posts of everyone the member follows newest first")
+                .Yield(new(reader))
             ).Select(post => post.Text)
         );
     }
@@ -181,10 +181,10 @@ var memory = new StandInMemory(new BlueprintIdentity());
                 2.AtNoon()
             )
         ).Plant(memory);
-        using var picture = new Pictured("Leaves out the posts of everyone else");
         Assert.Empty(
-            await new FeedByMember(new(reader), memory.Recall())
-                .Yield()
+            await new FeedByMember(memory.Recall())
+                .Pictured("Leaves out the posts of everyone else")
+                .Yield(new(reader))
         );
     }
 
@@ -207,10 +207,10 @@ var memory = new StandInMemory(new BlueprintIdentity());
                 )
             )
         ).Plant(memory);
-        using var picture = new Pictured("Leaves out whom the member follows");
         Assert.Empty(
-            await new FeedByMember(new(reader), memory.Recall())
-                .Yield()
+            await new FeedByMember(memory.Recall())
+                .Pictured("Leaves out whom the member follows")
+                .Yield(new(reader))
         );
     }
 }

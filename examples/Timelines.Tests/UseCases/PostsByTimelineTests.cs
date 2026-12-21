@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.StandIn.Seeding;
@@ -30,11 +31,11 @@ public sealed class PostsByTimelineTests
                 "Left"
             )
         ).Plant(memory);
-        using var picture = new Pictured("Lists the posts newest first with their labels");
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
-                .Yield()
+            (await new PostsByTimeline(memory.Recall())
+                .Pictured("Lists the posts newest first with their labels")
+                .Yield(new(travel.OwnerId, travel.TimelineId))
             ).Match(
                 posts => posts.Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}"),
                 _ => []
@@ -45,13 +46,12 @@ public sealed class PostsByTimelineTests
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
     {
-        using var picture = new Pictured("Is no such timeline for an unknown timeline");
         Assert.True(
             (await new PostsByTimeline(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Yield()
+            ).Pictured("Is no such timeline for an unknown timeline")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(
                 _ => false,
                 noSuchTimeline => true

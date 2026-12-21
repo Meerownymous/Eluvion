@@ -54,16 +54,6 @@ public sealed class SmartsTests
         );
 
     [Fact]
-    public async Task AsSeed_OnAUseCase_StartsAChainWithItsOutcome() =>
-        Assert.Equal(
-            12,
-            await new NumberDoubling(3)
-                .AsSeed<int>()
-                .Craft(new Doubled())
-                .Yield()
-        );
-
-    [Fact]
     public async Task AsCraft_OnAFunction() =>
         Assert.Equal(
             "42",

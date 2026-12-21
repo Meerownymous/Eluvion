@@ -12,7 +12,7 @@ public sealed class PicturedTitles() : EnumerableEnvelope<string>(() =>
             Regex.Matches(
                 new EmbeddedText(name)
                     .Str(),
-                """new Pictured\("([^"]+)"\)"""
+                """\.Pictured\("([^"]+)"\)"""
             )
         ).Select(title => title.Groups[1].Value)
 );

@@ -62,8 +62,8 @@ public static partial class SeedSmarts
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
     ) =>
-        origin.Effect(
-            new EffectBranch<TSeed>(condition, onTrue, onFalse)
+        origin.Opened(
+            new EffectBranchOpening<TSeed>(condition, onTrue, onFalse)
         );
 
     /// <summary>This seed with its value crafted by one of two crafts, the one the condition picks at every yield.</summary>
@@ -73,16 +73,16 @@ public static partial class SeedSmarts
         ICraft<TSeed, TCrafted> onTrue,
         ICraft<TSeed, TCrafted> onFalse
     ) =>
-        origin.Craft(
-            new CraftBranch<TSeed, TCrafted>(condition, onTrue, onFalse)
+        origin.Opened(
+            new CraftBranchOpening<TSeed, TCrafted>(condition, onTrue, onFalse)
         );
 
     /// <summary>This seed with one of two triggers fired after yielding, the one the condition picks at every yield.</summary>
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        origin.Trigger(
-            new TriggerBranch(condition, onTrue, onFalse)
+        origin.Opened(
+            new TriggerBranchOpening<TSeed>(condition, onTrue, onFalse)
         );
 
     /// <summary>
@@ -94,8 +94,8 @@ public static partial class SeedSmarts
         IEffect<IEnumerable<T>> onMet,
         IEffect<IEnumerable<T>> onShort
     ) =>
-        origin.Effect(
-            new AtLeast<T>(bound, onMet, onShort)
+        origin.Opened(
+            new AtLeastOpening<T>(bound, onMet, onShort)
         );
 
     /// <summary>
@@ -106,7 +106,7 @@ public static partial class SeedSmarts
         IEnumerable<ICraft<TSeed, IOptional<TCrafted>>> cases,
         ICraft<TSeed, TCrafted> otherwise
     ) =>
-        origin.Craft(
-            new CraftSwitch<TSeed, TCrafted>(cases, otherwise)
+        origin.Opened(
+            new SwitchOpening<TSeed, TCrafted>(cases, otherwise)
         );
 }

@@ -1,15 +1,21 @@
-using Apia.Memory.Store;
+using Apia;
+using Apia.Memory;
+using Apia.Steps;
 using Eluvion.Craft;
 using OneOf;
-using Apia.Steps;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
 
 namespace Timelines.UseCases.Posts.ByTimeline;
 
-/// <summary>NoSuchTimeline, where the recall found no timeline under the id.</summary>
-public sealed class UnknownTimeline(Guid timelineId)
-    : CaseEnvelope<OneOf<Timeline, NotFound>, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
-        new Missing<Timeline>(),
-        new NoSuchTimeline(timelineId)
+/// <summary>NoSuchTimeline, where the recall holds no timeline under the id wished for.</summary>
+public sealed class UnknownTimeline(IRecall recall)
+    : CaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
+        async wish =>
+            new Missing<Timeline>()
+                .Holds(
+                    await recall.Entities<Timeline>()
+                        .Entity(wish.TimelineId)
+                ),
+        wish => new NoSuchTimeline(wish.TimelineId)
     );

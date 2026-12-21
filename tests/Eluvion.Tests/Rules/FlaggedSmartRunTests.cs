@@ -98,7 +98,7 @@ public sealed class FlaggedSmartRunTests
             ["ELV14"],
             await new Diagnosed(
                 new FlaggedSmartRun(),
-                "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this IUseCase<int> useCase) => useCase.Yield(); }"
+                "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this IUseCase<string, int> useCase, ISeed<string> wish) => useCase.Outcome(wish); }"
             ).Yield()
         );
 

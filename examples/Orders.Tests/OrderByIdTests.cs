@@ -1,4 +1,5 @@
 using Eluvion.Pictures;
+using Eluvion.UseCase;
 using OneOf;
 using Orders.Tests.Storage;
 using Orders.UseCases;
@@ -14,11 +15,11 @@ public sealed class OrderByIdTests
         var order = new Order(Guid.NewGuid(), "Tea", 2);
         var orders = new RamOrders();
         await orders.Save(order);
-        using var picture = new Pictured("Finds the saved order");
         Assert.Equal<OneOf<Order, NoSuchOrder>>(
             order,
-            await new OrderById(order.OrderId, orders)
-                .Yield()
+            await new OrderById(orders)
+                .Pictured("Finds the saved order")
+                .Yield(order.OrderId)
         );
     }
 
@@ -26,12 +27,11 @@ public sealed class OrderByIdTests
     public async Task AnswersNoSuchOrderForAnUnknownId()
     {
         var orderId = Guid.NewGuid();
-        using var picture =
-            new Pictured("Answers NoSuchOrder for an unknown id");
         Assert.Equal<OneOf<Order, NoSuchOrder>>(
             new NoSuchOrder(orderId),
-            await new OrderById(orderId, new RamOrders())
-                .Yield()
+            await new OrderById(new RamOrders())
+                .Pictured("Answers NoSuchOrder for an unknown id")
+                .Yield(orderId)
         );
     }
 }

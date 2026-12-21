@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -41,11 +42,11 @@ public sealed class PostsByTagTests
                 )
             )
         ).Plant(memory);
-        using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByOwnerTag(new(owner, "austria"), memory.Recall())
-                .Yield()
+            (await new PostsByOwnerTag(memory.Recall())
+                .Pictured("Finds the tagged posts across timelines")
+                .Yield(new(owner, "austria"))
             ).Select(listed => listed.Post.Content)
         );
     }

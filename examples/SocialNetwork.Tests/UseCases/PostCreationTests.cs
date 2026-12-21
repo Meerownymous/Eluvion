@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
@@ -15,13 +16,12 @@ public sealed class PostCreationTests
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         var author = Guid.NewGuid();
-        using var picture = new Pictured("Posts the text of the member at this moment");
         await new PostCreation(
-            new(author, "Hello"),
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
+        ).Pictured("Posts the text of the member at this moment")
+            .Yield(new(author, "Hello"));
         Assert.Equal(
             [
                 (author, "Hello", 2.AtNoon())
@@ -37,20 +37,18 @@ public sealed class PostCreationTests
     public async Task PostsOneTextTwiceWhenTheMemberWishesItTwice()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        var wish = new PostCreation.Wish(Guid.NewGuid(), "Hello");
+        var authorId = Guid.NewGuid();
         await new PostCreation(
-            wish,
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
-        using var picture = new Pictured("Posts one text twice when the member wishes it twice");
+        ).Yield(new(authorId, "Hello"));
         await new PostCreation(
-            wish,
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
+        ).Pictured("Posts one text twice when the member wishes it twice")
+            .Yield(new(authorId, "Hello"));
         Assert.Equal(
             2,
             await memory.Entities<Post>()
@@ -62,15 +60,14 @@ public sealed class PostCreationTests
     [Fact]
     public async Task IsUnacceptableWhenTheTextIsBlank()
     {
-        using var picture = new Pictured("Is unacceptable when the text is blank");
         Assert.True(
             (await new PostCreation(
-                new(Guid.NewGuid(), " "),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Is unacceptable when the text is blank")
+                .Yield(new(Guid.NewGuid(), " "))
             ).Match(
                 _ => false,
                 unacceptable => true,
@@ -83,13 +80,12 @@ public sealed class PostCreationTests
     public async Task LeavesNoPostWhenTheTextIsBlank()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        using var picture = new Pictured("Leaves no post when the text is blank");
         await new PostCreation(
-            new(Guid.NewGuid(), " "),
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
+        ).Pictured("Leaves no post when the text is blank")
+            .Yield(new(Guid.NewGuid(), " "));
         Assert.Empty(
             await memory.Entities<Post>()
                 .All()
@@ -100,16 +96,15 @@ public sealed class PostCreationTests
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
     {
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostCreation(
-                new(Guid.NewGuid(), "Hello"),
                 new StaleAnsweringMemorizing(
                     new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(Guid.NewGuid(), "Hello"))
             ).Match(
                 _ => false,
                 _ => false,

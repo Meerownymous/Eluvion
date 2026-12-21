@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
@@ -20,13 +21,12 @@ public sealed class PostCommentingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        using var picture = new Pictured("Puts the comment of the member under the post");
         await new PostCommenting(
-            new(author, postId, "Hi"),
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
+        ).Pictured("Puts the comment of the member under the post")
+            .Yield(new(author, postId, "Hi"));
         Assert.Equal(
             [(postId, author, "Hi")],
             await memory.Entities<Comment>()
@@ -39,15 +39,14 @@ public sealed class PostCommentingTests
     [Fact]
     public async Task AnswersNoSuchPostWhenThereIsNone()
     {
-        using var picture = new Pictured("Answers no such post when there is none");
         Assert.True(
             (await new PostCommenting(
-                new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Answers no such post when there is none")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"))
             ).Match(
                 _ => false,
                 noSuchPost => true,
@@ -61,13 +60,12 @@ public sealed class PostCommentingTests
     public async Task LeavesNoCommentWhenThereIsNoPost()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        using var picture = new Pictured("Leaves no comment when there is no post");
         await new PostCommenting(
-            new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
             memory.Memorizing()
                 .NewBranch(),
             () => 2.AtNoon()
-        ).Yield();
+        ).Pictured("Leaves no comment when there is no post")
+            .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"));
         Assert.Empty(
             await memory.Entities<Comment>()
                 .All()
@@ -82,14 +80,13 @@ public sealed class PostCommentingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        using var picture = new Pictured("Is unacceptable when the text is blank");
         Assert.True(
             (await new PostCommenting(
-                new(Guid.NewGuid(), postId, " "),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Is unacceptable when the text is blank")
+                .Yield(new(Guid.NewGuid(), postId, " "))
             ).Match(
                 _ => false,
                 _ => false,
@@ -102,15 +99,14 @@ public sealed class PostCommentingTests
     [Fact]
     public async Task NamesTheMissingPostBeforeTheBlankText()
     {
-        using var picture = new Pictured("Names the missing post before the blank text");
         Assert.True(
             (await new PostCommenting(
-                new(Guid.NewGuid(), Guid.NewGuid(), " "),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Names the missing post before the blank text")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), " "))
             ).Match(
                 _ => false,
                 noSuchPost => true,
@@ -127,14 +123,13 @@ public sealed class PostCommentingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostCommenting(
-                new(Guid.NewGuid(), postId, "Hi"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
                 () => 2.AtNoon()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(Guid.NewGuid(), postId, "Hi"))
             ).Match(
                 _ => false,
                 _ => false,

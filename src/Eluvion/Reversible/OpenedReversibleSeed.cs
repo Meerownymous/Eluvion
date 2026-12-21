@@ -31,8 +31,7 @@ public static partial class ReversibleSmarts
     public static IReversibleSeed<T, T> Reversible<T>(
         this ISeed<T> origin, IEffect<ReversalFailure<T>> failureBucket
     ) =>
-        new OpenedReversibleSeed<T, T>(
-            origin,
-            new AsReversible<T>(failureBucket)
+        origin.Opened(
+            new ReversibleSeedOpening<T>(failureBucket)
         );
 }

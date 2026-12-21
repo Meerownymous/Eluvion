@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia.StandIn.Seeding;
 using Apia.StandIn;
@@ -20,16 +21,15 @@ public sealed class TimelinePostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(
-            new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"),
             memory.Memorizing()
                 .NewBranch(),
             () => 1.AtNoon()
-        ).Yield();
-        using var picture = new Pictured("Remembers a place");
+        ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
         Assert.Equal(
             ["Café Central, Vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
-                .Yield()
+            (await new PostsByTimeline(memory.Recall())
+                .Pictured("Remembers a place")
+                .Yield(new(travel.OwnerId, travel.TimelineId))
             ).Match(
                 posts => posts.Select(listed => listed.Post.Content),
                 _ => []
@@ -44,15 +44,14 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Keeps the moment of posting");
         Assert.Equal(
             3.AtNoon(),
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 3.AtNoon()
-            ).Yield()
+            ).Pictured("Keeps the moment of posting")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
             ).Match(
                 post => post.PostedAt,
                 _ => DateTime.MinValue,
@@ -65,15 +64,14 @@ public sealed class TimelinePostingTests
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
     {
-        using var picture = new Pictured("Is no such timeline for an unknown timeline");
         Assert.True(
             (await new TimelinePosting(
-                new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
+            ).Pictured("Is no such timeline for an unknown timeline")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"))
             ).Match(
                 _ => false,
                 noSuchTimeline => true,
@@ -90,15 +88,14 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Is unacceptable for a link that is no web address");
         Assert.Equal(
             "A link needs a web address, and \"not a link\" is none.",
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
+            ).Pictured("Is unacceptable for a link that is no web address")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"))
             ).Match(
                 _ => "",
                 _ => "",
@@ -115,15 +112,14 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Is unacceptable for a photo without its picture");
         Assert.Equal(
             "A photo comes with its picture, so it is posted through photo posting.",
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
+            ).Pictured("Is unacceptable for a photo without its picture")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"))
             ).Match(
                 _ => "",
                 _ => "",
@@ -136,15 +132,14 @@ public sealed class TimelinePostingTests
     [Fact]
     public async Task NamesTheMissingTimelineBeforeTheUnacceptableContent()
     {
-        using var picture = new Pictured("Names the missing timeline before the unacceptable content");
         Assert.True(
             (await new TimelinePosting(
-                new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
+            ).Pictured("Names the missing timeline before the unacceptable content")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"))
             ).Match(
                 _ => false,
                 noSuchTimeline => true,
@@ -161,14 +156,13 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
             ).Match(
                 _ => false,
                 _ => false,

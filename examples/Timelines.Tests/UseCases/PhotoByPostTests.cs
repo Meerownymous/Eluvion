@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -24,10 +25,10 @@ public sealed class PhotoByPostTests
             travel,
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Is no such photo for a post without one");
         Assert.True(
-            (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
-                .Yield()
+            (await new PhotoByPost(memory.Recall())
+                .Pictured("Is no such photo for a post without one")
+                .Yield(new(travel.OwnerId, postId, 0))
             ).Match(
                 _ => false,
                 noSuchPhoto => true
@@ -38,13 +39,12 @@ public sealed class PhotoByPostTests
     [Fact]
     public async Task IsNoSuchPhotoForAnUnknownPost()
     {
-        using var picture = new Pictured("Is no such photo for an unknown post");
         Assert.True(
             (await new PhotoByPost(
-                new(Guid.NewGuid(), Guid.NewGuid(), 0),
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Yield()
+            ).Pictured("Is no such photo for an unknown post")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), 0))
             ).Match(
                 _ => false,
                 noSuchPhoto => true
@@ -66,10 +66,10 @@ public sealed class PhotoByPostTests
                 new BelongingPhoto(Guid.NewGuid(), 0, "sunset")
             )
         ).Plant(memory);
-        using var picture = new Pictured("Is no such photo beyond the last one");
         Assert.True(
-            (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())
-                .Yield()
+            (await new PhotoByPost(memory.Recall())
+                .Pictured("Is no such photo beyond the last one")
+                .Yield(new(travel.OwnerId, postId, 1))
             ).Match(
                 _ => false,
                 noSuchPhoto => true

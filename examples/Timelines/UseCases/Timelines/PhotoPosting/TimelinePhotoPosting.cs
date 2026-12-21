@@ -11,14 +11,14 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 
 /// <summary>The posting of pictures into a timeline of the person, in order, as the photos of one captioned post.</summary>
 public sealed class TimelinePhotoPosting(
-    TimelinePhotoPosting.Wish wish, IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
+    IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
 )
-    : UseCaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        wish.AsSeed()
+    : UseCaseEnvelope<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(seed =>
+        seed
             .Craft(
                 new WishAsPhotoPost(now)
             ).VerifiedAgainst(
-                new UnknownTimeline(branch, wish.TimelineId),
+                new UnknownTimeline(branch),
                 new NoPicture(pictures),
                 new NoImage(pictures)
             ).Effect(

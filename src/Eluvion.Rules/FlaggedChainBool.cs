@@ -53,7 +53,7 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
             "Eluvion.IReversibleSeed`2",
             "Eluvion.ISection`2",
             "Eluvion.IReversibleSection`3",
-            "Eluvion.IUseCase`1"
+            "Eluvion.IUseCase`2"
         ]
     )
     { }

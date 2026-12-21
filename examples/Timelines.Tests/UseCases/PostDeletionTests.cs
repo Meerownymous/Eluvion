@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -30,12 +31,11 @@ public sealed class PostDeletionTests
                 new BelongingTags("travel")
             )
         ).Plant(memory);
-        using var picture = new Pictured("Forgets the tags with the post");
         await new PostDeletion(
-            new(travel.OwnerId, postId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Forgets the tags with the post")
+            .Yield(new(travel.OwnerId, postId));
         Assert.Empty(
             await memory.Entities<Tag>()
                 .All()
@@ -60,12 +60,11 @@ public sealed class PostDeletionTests
                 new BelongingPhoto(beach, 1, "beach")
             )
         ).Plant(memory);
-        using var picture = new Pictured("Forgets every photo with the post");
         await new PostDeletion(
-            new(travel.OwnerId, postId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Forgets every photo with the post")
+            .Yield(new(travel.OwnerId, postId));
         Assert.Equal(
             0,
             await memory.Entities<PostPhoto>()
@@ -92,14 +91,13 @@ public sealed class PostDeletionTests
             travel,
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Names the deleted post");
         Assert.Equal(
             postId,
             (await new PostDeletion(
-                new(travel.OwnerId, postId),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Names the deleted post")
+                .Yield(new(travel.OwnerId, postId))
             ).Match(
                 deleted => deleted.Id,
                 _ => Guid.Empty,
@@ -111,14 +109,13 @@ public sealed class PostDeletionTests
     [Fact]
     public async Task IsNoSuchPostForAnUnknownPost()
     {
-        using var picture = new Pictured("Is no such post for an unknown post");
         Assert.True(
             (await new PostDeletion(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is no such post for an unknown post")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(
                 _ => false,
                 noSuchPost => true,
@@ -137,13 +134,12 @@ public sealed class PostDeletionTests
             travel,
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostDeletion(
-                new(travel.OwnerId, postId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, postId))
             ).Match(
                 _ => false,
                 _ => false,

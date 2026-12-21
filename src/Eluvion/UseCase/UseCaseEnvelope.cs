@@ -1,23 +1,19 @@
 using Eluvion.Seed;
-using Eluvion.Watch;
 
 namespace Eluvion.UseCase;
 
-/// <summary>A use case delegating to the chain the given function gives.</summary>
-public abstract class UseCaseEnvelope<TOutcome>(Func<ISeed<TOutcome>> chain) : IUseCase<TOutcome>
+/// <summary>A use case whose chain the given function writes on the seed of the wish.</summary>
+public abstract class UseCaseEnvelope<TWish, TOutcome>(Func<ISeed<TWish>, ISeed<TOutcome>> seedAsChain)
+    : IUseCase<TWish, TOutcome>
 {
-    /// <summary>A use case delegating to the given chain.</summary>
-    public UseCaseEnvelope(ISeed<TOutcome> chain) : this(() => chain)
+    /// <summary>A use case whose chain ends in the section the given function writes, settled here.</summary>
+    public UseCaseEnvelope(Func<ISeed<TWish>, ISection<TOutcome, TOutcome>> seedAsSection) : this(seed =>
+        seedAsSection(seed)
+            .Settled()
+    )
     { }
 
-    /// <summary>A use case delegating to the given section, finished here, its value being the outcome already.</summary>
-    public UseCaseEnvelope(ISection<TOutcome, TOutcome> section) : this(section.Settled())
-    { }
-
-    public Task<TOutcome> Yield() => Watching.Yielded(
-        this,
-        () =>
-            chain()
-                .Yield()
-    );
+    public Task<TOutcome> Outcome(ISeed<TWish> wish) =>
+        seedAsChain(wish)
+            .Yield();
 }

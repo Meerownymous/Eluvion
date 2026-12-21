@@ -21,10 +21,6 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
     public AsSeed(IScalar<TSeed> scalar) : this(() => Task.FromResult(scalar.Value()))
     { }
 
-    /// <summary>A seed whose value is the outcome of the given use case.</summary>
-    public AsSeed(IUseCase<TSeed> useCase) : this(() => useCase.Yield())
-    { }
-
     public async Task<TSeed> Yield() => await value();
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
@@ -35,6 +31,8 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
 
     public ISeed<TNewSpawn> Craft<TNewSpawn>(ICraft<TSeed, TNewSpawn> craft) =>
         new CraftedSeed<TSeed, TNewSpawn>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Plain(this);
 }
 
 public static partial class SeedSmarts
@@ -53,7 +51,4 @@ public static partial class SeedSmarts
 
     /// <summary>A seed whose value this scalar gives.</summary>
     public static ISeed<TSeed> AsSeed<TSeed>(this IScalar<TSeed> scalar) => new AsSeed<TSeed>(scalar);
-
-    /// <summary>A seed whose value is the outcome of this use case.</summary>
-    public static ISeed<TOutcome> AsSeed<TOutcome>(this IUseCase<TOutcome> useCase) => new AsSeed<TOutcome>(useCase);
 }

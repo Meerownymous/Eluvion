@@ -13,12 +13,10 @@ strictify.echoing_methods = Craft, Effect, Trigger
 # The remarks teach how to design a step.
 strictify.interfaces_with_remarks = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, ISection
 
-# ADR 0003: the watch is the one state that no constructor hands over.
-[src/Eluvion/Watch/Watching.cs]
-dotnet_diagnostic.STRICT1001.severity = none
-dotnet_diagnostic.STRICT1010.severity = none
-dotnet_diagnostic.STRICT1012.severity = none
+# A watched step is kept by its class, which the object alone knows; the passage names it and decides nothing by it.
+[src/Eluvion/Watch/*.cs]
+dotnet_diagnostic.STRICT1022.severity = none
 
-# ADR 0003: an envelope notes a passage, and a link is no step of its own.
-[src/Eluvion/{Craft/CraftLink,Craft/Effected,Craft/Triggered,Craft/Unchanged,Trigger/TriggerLink}.cs]
-dotnet_diagnostic.STRICT1020.severity = none
+# Yield is the edge where a caller runs a use case, as AnsweredOutcome is where it answers an outcome.
+[src/Eluvion/UseCase/UseCaseSmarts.cs]
+dotnet_diagnostic.ELV14.severity = none

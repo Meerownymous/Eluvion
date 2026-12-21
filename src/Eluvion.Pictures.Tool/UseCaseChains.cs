@@ -1,5 +1,6 @@
 using System.Collections;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
@@ -76,7 +77,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             Parameters(useCase.Class),
             new NamespaceText(useCase.Class)
                 .Text(),
-            Yields(useCase.Class)
+            Yields(useCase.Class),
+            Wished(useCase.Class)
         );
 
     // the UseCaseEnvelope the class wears and hands its chain
@@ -99,7 +101,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                     .OfType<GenericNameSyntax>()
             ).SelectMany(envelope =>
                 envelope.TypeArgumentList.Arguments
-                    .Take(1)
+                    .TakeLast(1)
             ).Take(1)
             .SelectMany(yielded =>
                 new[] { yielded }
@@ -111,6 +113,16 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 new WrittenAnswer()
                     .Of(each)
             ).ToList();
+
+    // the wish the use case hands its chain the seed of, as its type is written, where it is a use case of a wish
+    private static IEnumerable<string> Wished(ClassDeclarationSyntax declared) =>
+        Envelopes(declared)
+            .SelectMany(envelope =>
+                envelope.ChildNodes()
+                    .OfType<GenericNameSyntax>()
+            ).Where(envelope => envelope.TypeArgumentList.Arguments.Count > 1)
+            .Select(envelope => $"{envelope.TypeArgumentList.Arguments[0]}")
+            .Take(1);
 
     // the parameters of the use case's constructor, by name, each with its type
     private static Dictionary<string, string> Parameters(ClassDeclarationSyntax declared) =>
@@ -170,9 +182,47 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             .DefaultIfEmpty(chain)
             .First();
 
-    private Chain Rings(ExpressionSyntax chain, IReadOnlyDictionary<string, string> parameters, string home, IReadOnlyList<string> yields)
+    private Chain Rings(
+        ExpressionSyntax chain,
+        IReadOnlyDictionary<string, string> parameters,
+        string home,
+        IReadOnlyList<string> yields,
+        IEnumerable<string> wished
+    )
     {
-        var head = Seed(chain);
+        var wish = wished.ToList();
+        return wish.Count > 0
+            ? Rings(
+                chain,
+                // the seed a use case of a wish hands its chain is the wish made a seed, as Yield makes it
+                SyntaxFactory.ParseExpression("wish.AsSeed()"),
+                $"{Seed(chain)}",
+                new Dictionary<string, string>(parameters) { ["wish"] = wish[0] },
+                home,
+                yields
+            )
+            : Rings(
+                chain,
+                Seed(chain),
+                "await "
+                + new LaidText(
+                    Seed(chain)
+                ).Text(),
+                parameters,
+                home,
+                yields
+            );
+    }
+
+    private Chain Rings(
+        ExpressionSyntax chain,
+        ExpressionSyntax head,
+        string headCode,
+        IReadOnlyDictionary<string, string> parameters,
+        string home,
+        IReadOnlyList<string> yields
+    )
+    {
         var asSeed = Called(head)
             .Any(call => call.Name == "AsSeed");
         var seedName = new[] { head }
@@ -192,9 +242,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 Ring(
                     seedName,
                     "seed",
-                    "await "
-                    + new LaidText(head)
-                        .Text(),
+                    headCode,
                     asSeed ? ".AsSeed()" : seedName
                 ),
                 [head],

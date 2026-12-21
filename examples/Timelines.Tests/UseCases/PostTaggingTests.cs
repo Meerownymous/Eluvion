@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -25,16 +26,14 @@ public sealed class PostTaggingTests
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
         await new PostTagging(
-            new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Keeps the same label on the same post as one tag");
+        ).Yield(new(travel.OwnerId, postId, "travel"));
         await new PostTagging(
-            new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps the same label on the same post as one tag")
+            .Yield(new(travel.OwnerId, postId, "travel"));
         Assert.Single(
             await memory.Entities<Tag>()
                 .All()
@@ -52,13 +51,12 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Is unacceptable without a label");
         Assert.True(
             (await new PostTagging(
-                new(travel.OwnerId, postId, " "),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is unacceptable without a label")
+                .Yield(new(travel.OwnerId, postId, " "))
             ).Match(
                 _ => false,
                 _ => false,
@@ -71,14 +69,13 @@ public sealed class PostTaggingTests
     [Fact]
     public async Task IsNoSuchPostForAnUnknownPost()
     {
-        using var picture = new Pictured("Is no such post for an unknown post");
         Assert.True(
             (await new PostTagging(
-                new(Guid.NewGuid(), Guid.NewGuid(), "travel"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is no such post for an unknown post")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "travel"))
             ).Match(
                 _ => false,
                 noSuchPost => true,
@@ -98,13 +95,12 @@ public sealed class PostTaggingTests
             travel,
             new BelongingPost(postId, "Arrived")
         ).Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostTagging(
-                new(travel.OwnerId, postId, "travel"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, postId, "travel"))
             ).Match(
                 _ => false,
                 _ => false,

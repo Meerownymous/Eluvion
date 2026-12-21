@@ -9,13 +9,13 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>The creation of a post with the text of a member.</summary>
-public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Func<DateTime> now)
-    : UseCaseEnvelope<OneOf<Post, Unacceptable, Stale>>(
-        wish.AsSeed()
+public sealed class PostCreation(IBranch discussion, Func<DateTime> now)
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(seed =>
+        seed
             .Craft(
                 new WishAsPost(now)
             ).VerifiedAgainst(
-                new BlankPost(wish)
+                new BlankPost()
             ).Effect(
                 new InBranch<Post>(discussion)
             ).Craft(

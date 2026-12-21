@@ -20,7 +20,7 @@ public sealed class StaleCommitTestSources() : SeedEnvelope<IReadOnlyDictionary<
         {
             [Fact]
             public async Task IsStaleWhereTheCommitIsStale()
-                => Assert.True((await new PostTagging(wish, branch).Pictured("Is stale where the commit is stale").Yield()).IsT3);
+                => Assert.True((await new PostTagging(branch).Pictured("Is stale where the commit is stale").Yield(new(ownerId, postId, "trip"))).IsT3);
         }
 
         public sealed class PostDeletionTests
@@ -29,7 +29,7 @@ public sealed class StaleCommitTestSources() : SeedEnvelope<IReadOnlyDictionary<
             public async Task IsStaleWhereTheCommitIsStale()
             {
                 var memory = new StandInMemory();
-                Assert.True((await new Pictured<Deleted>("Is stale where the commit is stale", new PostDeletion(wish, branch)).Yield()).IsT2);
+                Assert.True((await new PostDeletion(branch).Pictured("Is stale where the commit is stale").Yield(new(ownerId, postId))).IsT2);
             }
         }
         """;

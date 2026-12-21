@@ -1,5 +1,4 @@
 using Apia.Memory;
-using Apia.Steps;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
@@ -8,13 +7,13 @@ using SocialNetwork.Discussion.UseCases.Posts;
 namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 
 /// <summary>The comments on a post, oldest first.</summary>
-public sealed class CommentsByPost(CommentsByPost.Wish wish, IRecall discussion)
-    : UseCaseEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(
-        new RecalledEntity<Post>(discussion, wish.PostId)
+public sealed class CommentsByPost(IRecall discussion)
+    : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(seed =>
+        seed
             .VerifiedAgainst(
-                new UnknownPost(wish.PostId)
+                new UnknownPost(discussion)
             ).Craft(
-                new CommentsOnPost(discussion, wish.PostId)
+                new CommentsOnPost(discussion)
             )
     )
 {
