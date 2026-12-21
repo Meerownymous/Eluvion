@@ -11,7 +11,10 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
 )
 {
     /// <summary>The folder named in this environment variable takes the pictures.</summary>
+    // The tool reads the name of the variable, which is the contract between the pictures and their tool (DESIGN_GUIDE, The rules of Strictify).
+#pragma warning disable STRICT1010
     public const string FOLDER_VARIABLE = "ELUVION_PICTURES";
+#pragma warning restore STRICT1010
 
     /// <summary>A seed yielding what the given use case yields, pictured into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title, ISeed<T> useCase)
