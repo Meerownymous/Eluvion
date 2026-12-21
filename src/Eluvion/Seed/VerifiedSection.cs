@@ -42,7 +42,7 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
             )
         );
 
-    public TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening) => opening.Opened(this, new NoExtending());
+    public TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening) => opening.Opened(this, new Unextending());
 }
 
 public static partial class SeedSmarts

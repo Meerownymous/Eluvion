@@ -1,7 +1,7 @@
 namespace Eluvion.Extend;
 
 /// <summary>An extending that hands every step to the chain as it is, for a run that nothing extends.</summary>
-public sealed class NoExtending : IExtending
+public sealed class Unextending : IExtending
 {
     public ICraft<TIn, TOut> Extended<TIn, TOut>(ICraft<TIn, TOut> craft) => craft;
 

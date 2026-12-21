@@ -18,5 +18,5 @@ public abstract class FlowEnvelope<T>(Func<CancellationToken, IAsyncEnumerable<T
     public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
         new CraftedFlow<T, TNewSpawn>(this, craft);
 
-    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => opening.Opened(this, new NoExtending());
+    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => opening.Opened(this, new Unextending());
 }

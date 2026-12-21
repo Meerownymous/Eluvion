@@ -87,7 +87,7 @@ _Avoid_: builder, factory
 **Extending**:
 What a use case does to each **Step** of its **Chain** before the **Step** joins it: `Extended(extending)`
 wraps the use case, and the extended **Seed** of its **Chain** hands each **Step** through the extending.
-`NoExtending` leaves each **Step** as it is.
+`Unextending` leaves each **Step** as it is.
 _Avoid_: middleware, interceptor, plugin
 
 **Recorded steps**:

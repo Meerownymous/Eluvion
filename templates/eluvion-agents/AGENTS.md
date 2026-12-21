@@ -104,7 +104,7 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
-| `Eluvion.Extend` | `NoExtending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
+| `Eluvion.Extend` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
 | `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, `PicturedUseCase`, and `Pictured(…)` on a use case |
 
 An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.

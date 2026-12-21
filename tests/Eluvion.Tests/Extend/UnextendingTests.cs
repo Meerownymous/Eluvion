@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Eluvion.Tests.Extend;
 
-public sealed class NoExtendingTests
+public sealed class UnextendingTests
 {
     [Fact]
     public void Extended_AnswersTheCraftItself()
@@ -12,7 +12,7 @@ public sealed class NoExtendingTests
         var craft = new Doubled();
         Assert.Same(
             craft,
-            new NoExtending()
+            new Unextending()
                 .Extended(craft)
         );
     }
@@ -23,7 +23,7 @@ public sealed class NoExtendingTests
         var effect = new InList<int>(new List<int>());
         Assert.Same(
             effect,
-            new NoExtending()
+            new Unextending()
                 .Extended(effect)
         );
     }
@@ -34,7 +34,7 @@ public sealed class NoExtendingTests
         var trigger = new WrittenLine(new List<string>(), "written");
         Assert.Same(
             trigger,
-            new NoExtending()
+            new Unextending()
                 .Extended(trigger)
         );
     }
@@ -45,7 +45,7 @@ public sealed class NoExtendingTests
         var flow = new OneToThree();
         Assert.Same(
             flow,
-            new NoExtending()
+            new Unextending()
                 .Extended(flow)
         );
     }

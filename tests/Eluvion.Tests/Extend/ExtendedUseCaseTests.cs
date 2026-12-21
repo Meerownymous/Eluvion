@@ -18,7 +18,7 @@ public sealed class ExtendedUseCaseTests
         Assert.Equal(
             6,
             await new NumberDoubling()
-                .Extended(new NoExtending())
+                .Extended(new Unextending())
                 .Yield(3)
         );
 

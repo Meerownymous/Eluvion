@@ -14,7 +14,7 @@ ITrigger Extended(ITrigger trigger);
 IFlow<T> Extended<T>(IFlow<T> flow);
 ```
 
-`NoExtending` answers each step unchanged. `RecordedSteps` wraps each step in a decorator that hands an `IRecording` a
+`Unextending` answers each step unchanged. `RecordedSteps` wraps each step in a decorator that hands an `IRecording` a
 passage for each deed. `TimedSteps`, `RetriedSteps` and `LoggedSteps` would be further forms.
 
 A part that a seed, a section or a flow opens comes as an `IOpening`, with one member:
@@ -35,7 +35,7 @@ We want no static state, and no use case written for its test. Recording is one 
 
 - An unrecorded run holds no recording code.
 - A class that implements `ISeed`, `ISection` or `IFlow` adds `Opened`, a break for a seed of 0.2.0. It answers
-  `opening.Opened(this, new NoExtending())`.
+  `opening.Opened(this, new Unextending())`.
 - `Passage.Step` is a type.
 - A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs no bridge.
 - The steps behind `Drained`, `FirstOf`, `LastOf` and either `Spread` stay extended.
