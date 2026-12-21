@@ -26,7 +26,7 @@ We ask what a step gives, and the answer picks its kind. [A step is one of five 
 | What comes out | Step | In examples/Orders |
 | --- | --- | --- |
 | The value the chain starts with | `SeedEnvelope<T>` | `WishedOrder` |
-| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `FoundOrder`, `AsPlaced` |
+| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `FoundOrder`, `OrderAsPlaced` |
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
 | Nothing, whatever the value | `TriggerEnvelope` | |
 | Nought to many values, the chain running once for each | `FlowEnvelope<T>` | |
@@ -39,12 +39,14 @@ A write whose answer is a new value, such as an id the database gives, is a craf
 
 A step is named for what it yields, and a use case for the wish it answers. A name in -er or -or names a doer, and a chain holds none.
 
+A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A leading `As` names a wrapper that makes a function or a value into an interface, as `AsCraft`.
+
 | Name | What it is | Instead of |
 | --- | --- | --- |
 | `FoundOrder` | the order found under the id | `FindOrder`, `OrderFinder` |
 | `InOrders` | the order saved in the orders | `SaveOrder`, `OrderSaver` |
 | `ReservedPieces` | the pieces reserved in the stock | `ReserveStock`, `StockReserver` |
-| `AsPlaced` | the order as the outcome `Placed` | `ToPlaced`, `PlacedMapper` |
+| `OrderAsPlaced` | the order as the outcome `Placed` | `AsPlaced`, `ToPlaced`, `PlacedMapper` |
 | `IsEmpty` | the fact that an order holds no piece | `CheckEmpty`, `OrderValidator` |
 | `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
 | `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
@@ -63,7 +65,7 @@ new WishedOrder(wish)
     ).Craft(
         new BookedOrder(orders, stock, failures)
     ).Craft(
-        new AsPlaced()
+        new OrderAsPlaced()
     )
 ```
 

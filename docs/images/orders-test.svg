@@ -55,7 +55,7 @@
 <path id="b2" d="M 53.5 400 A 96.5 96.5 0 0 1 246.5 400" fill="none"/>
 <text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b2" startOffset="50%" text-anchor="middle">BookedOrder</textPath></text>
 <path id="b3" d="M 28.5 400 A 121.5 121.5 0 0 1 271.5 400" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b3" startOffset="50%" text-anchor="middle">AsPlaced</textPath></text>
+<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b3" startOffset="50%" text-anchor="middle">OrderAsPlaced</textPath></text>
 <circle class="seed" cx="150" cy="400" r="34"/>
 <g class="core"><text class="step" style="font-size:10px" x="150" y="404" text-anchor="middle">WishedOrder</text></g>
 <text class="side" x="150" y="550" text-anchor="middle">OrderPlacement</text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="title desc">
 <title id="title">OrderPlacement as a disc</title>
-<desc id="desc">WishedOrder is the seed. Around it lie the refusals EmptyOrder and ShortStock, then BookedOrder and AsPlaced. One run ends in Unacceptable, one in OutOfStock, one in Placed.</desc>
+<desc id="desc">WishedOrder is the seed. Around it lie the refusals EmptyOrder and ShortStock, then BookedOrder and OrderAsPlaced. One run ends in Unacceptable, one in OutOfStock, one in Placed.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
   text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -49,7 +49,7 @@
 <path id="r2" d="M 160.0 235 A 130.0 130.0 0 0 1 420.0 235" fill="none"/>
 <text class="step" dy="0.36em"><textPath href="#r2" startOffset="50%" text-anchor="middle">BookedOrder</textPath></text>
 <path id="r3" d="M 124.0 235 A 166.0 166.0 0 0 1 456.0 235" fill="none"/>
-<text class="step" dy="0.36em"><textPath href="#r3" startOffset="50%" text-anchor="middle">AsPlaced</textPath></text>
+<text class="step" dy="0.36em"><textPath href="#r3" startOffset="50%" text-anchor="middle">OrderAsPlaced</textPath></text>
 <circle class="seed" cx="290" cy="235" r="40"/>
 <g class="core"><text class="step" style="font-size:11px" x="290" y="239" text-anchor="middle">WishedOrder</text></g>
 <path class="axis" d="M 348 235 C 430 225 464 115 544 115" fill="none" stroke-dasharray="4 4"/>

@@ -82,7 +82,7 @@ As a developer, I want each write as a step of its own, named for what it leaves
 
 ![The order passes ReservedPieces and InOrders in BookedOrder and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
 
-The order passes `ReservedPieces`, then `InOrders`, and comes out of `BookedOrder` unchanged. `OrderPlacement` runs `BookedOrder` once the refusals of the next section let the order pass, and `AsPlaced` then makes it `Placed`.
+The order passes `ReservedPieces`, then `InOrders`, and comes out of `BookedOrder` unchanged. `OrderPlacement` runs `BookedOrder` once the refusals of the next section let the order pass, and `OrderAsPlaced` then makes it `Placed`.
 
 An effect acts on the world, here through one call on an interface, and hands the value on as it came:
 
@@ -128,7 +128,7 @@ public sealed class OrderPlacement(
         ).Craft(
             new BookedOrder(orders, stock, failures)
         ).Craft(
-            new AsPlaced()
+            new OrderAsPlaced()
         )
 )
 {
@@ -209,7 +209,7 @@ As a developer, I want the pictures drawn from the tests I write anyway.
 
 The picture shows at a glance which outcome of the two use cases lacks a test.
 
-![OrderPlacement as a flow: the order passes WishedOrder, VerifiedAgainst, BookedOrder and AsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
+![OrderPlacement as a flow: the order passes WishedOrder, VerifiedAgainst, BookedOrder and OrderAsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
 
 The flow page shows the steps of a use case top down, each with what it reads and the outcomes that leave it.
 

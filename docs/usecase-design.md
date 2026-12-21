@@ -29,7 +29,7 @@ We ask of each verb what comes out of it:
 | refuse a short stock | `OutOfStock`, or nothing | craft, a case | `ShortStock` |
 | reserve | the same order, the stock changed | effect | `ReservedPieces` |
 | save | the same order, the orders changed | effect | `InOrders` |
-| answer | the outcome `Placed` | craft | `AsPlaced` |
+| answer | the outcome `Placed` | craft | `OrderAsPlaced` |
 
 Both writes give back the order they took, so they are effects. The shop fires nothing without regard to the value, so it has no trigger.
 
@@ -40,7 +40,7 @@ Wish     the wish of the customer
 → Order  WishedOrder: the order the wish asks for
 → Order  EmptyOrder, ShortStock: the order no refusal answers
 → Order  BookedOrder: reserved and saved
-→ OneOf<Placed, Unacceptable, OutOfStock>  AsPlaced, or a refusal
+→ OneOf<Placed, Unacceptable, OutOfStock>  OrderAsPlaced, or a refusal
 ```
 
 [A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape, and the write that is a craft.
@@ -56,13 +56,13 @@ Each step below has the name of what it yields, for [a step is named for its res
 | `FoundOrder` | the order found under the id | `LoadOrder`, `OrderLoader` |
 | `InOrders` | the order once it is in the orders | `SaveOrder`, `OrderSaver` |
 | `ReservedPieces` | the pieces of the order, reserved | `ReserveStock`, `StockReserver` |
-| `AsPlaced` | the order as the outcome `Placed` | `MarkPlaced`, `PlacedMapper` |
+| `OrderAsPlaced` | the order as the outcome `Placed` | `AsPlaced`, `MarkPlaced`, `PlacedMapper` |
 
-A craft that only changes the form of the value takes `As` in front:
+A craft that turns one value into another is named `XAsY`. A leading `As` names a wrapper that makes a function or a value into an interface, as `AsCraft`, so `AsPlaced` would mislead:
 
 ```csharp
 /// <summary>The order as the outcome Placed.</summary>
-public sealed class AsPlaced()
+public sealed class OrderAsPlaced()
     : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
         order => new Placed(order.OrderId)
     );
@@ -226,7 +226,7 @@ public sealed class OrderPlacement(
         ).Craft(
             new BookedOrder(orders, stock, failures)
         ).Craft(
-            new AsPlaced()
+            new OrderAsPlaced()
         )
 )
 {

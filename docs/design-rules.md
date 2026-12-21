@@ -52,7 +52,7 @@ public sealed class InOrders(IOrders orders)
     );
 
 // A write that makes a value is a craft, named for the value
-public sealed class AsPersistedOrder(IOrders orders)
+public sealed class OrderAsPersisted(IOrders orders)
     : CraftEnvelope<Order, PersistedOrder>(async order =>
         new PersistedOrder(order, await orders.Insert(order))
     );
@@ -71,7 +71,10 @@ IEffect<Order> found =
 
 // An effect, or a trigger, ahead of a craft, as one craft
 ICraft<Order, Invoice> invoiced =
-    new Effected<Order, Invoice>(new InOrders(orders), new AsInvoice());
+    new Effected<Order, Invoice>(
+        new InOrders(orders),
+        new OrderAsInvoice()
+    );
 ```
 
 ## A count makes the decision
@@ -182,7 +185,7 @@ new WishedOrder(wish)
     ).Craft(
         new BookedOrder(orders, stock, failures)
     ).Craft(
-        new AsPlaced()
+        new OrderAsPlaced()
     )
 ```
 
@@ -270,10 +273,12 @@ A step is named for the result it yields or the state it leaves (ELV6). The name
 | `OrderFromRepo` | `OrderRepositoryHelper` | where the value comes from |
 | `WarehouseNotification` | `NotifyWarehouse` | the thing that fires |
 
+A leading `As` names a wrapper that makes a function or a value into an interface, as `AsCraft`. Every other step follows these patterns:
+
 | Pattern | Means |
 | --- | --- |
 | `WithX` | the value enriched by X |
-| `AsX` | the value turned into X |
+| `XAsY` | X turned into Y |
 | `InX` | the value once an effect put it into X |
 | `XFromY` | X, taken from Y |
 | `Xing` or a plural | the resulting set |
@@ -368,7 +373,7 @@ A call of `Craft`, `Effect` or `Trigger` is wrapping too, for each builds a link
 public static ISeed<Invoice> Invoiced(
     this ISeed<Order> origin
 ) =>
-    origin.Craft(new AsInvoice());
+    origin.Craft(new OrderAsInvoice());
 ```
 
 One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.

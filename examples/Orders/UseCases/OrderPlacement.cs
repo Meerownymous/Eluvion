@@ -21,7 +21,7 @@ public sealed class OrderPlacement(
         ).Craft(
             new BookedOrder(orders, stock, failures)
         ).Craft(
-            new AsPlaced()
+            new OrderAsPlaced()
         )
 )
 {
