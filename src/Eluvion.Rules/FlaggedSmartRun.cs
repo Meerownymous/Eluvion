@@ -1,24 +1,25 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV14, reported for every run a smart starts while the chain is being written: a call that
-/// yields, acts, fires or asks what the smart is handed, and every <c>await</c>.
+/// ELV14, reported for every run a smart starts while the chain is written: a call that yields, acts,
+/// fires or asks, and every <c>await</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedSmartRun() : FlaggedSyntax(
-    Elv14,
     RunsInSmart,
     SyntaxKind.InvocationExpression,
     SyntaxKind.AwaitExpression
 )
 {
-    // A field, not an argument built in place: release tracking reads the descriptors
-    // off the analyzer's fields, and RS2002 asks for every tracked rule to turn up there.
-    private static readonly DiagnosticDescriptor Elv14 =
+    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
+    // and RS2002 asks for every tracked rule to turn up there.
+    private readonly DiagnosticDescriptor elv14 =
         new DiagnosticDescriptor(
             id: "ELV14",
             title: "Smarts only wrap",
@@ -35,114 +36,139 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#smarts"
         );
 
-    /// <summary>
-    /// The library's own interfaces a smart extends or hands back. An extension method on one of
-    /// them, or one that answers with one, is a smart.
-    /// </summary>
-    private static readonly Primitives AllPrimitives = new Primitives(
-        "Eluvion.ISeed`1",
-        "Eluvion.ICraft`2",
-        "Eluvion.IEffect`1",
-        "Eluvion.IFlow`1",
-        "Eluvion.ITrigger",
-        "Eluvion.IFact`1",
-        "Eluvion.IReversible`2",
-        "Eluvion.IReversibleSeed`2",
-        "Eluvion.ISection`2"
-    );
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        ImmutableArray.Create(elv14);
+
+    /// <summary>The library's own interfaces that a smart extends or answers with.</summary>
+    private static IPrimitives AllPrimitives =>
+        new MetadataNamedPrimitives(
+            "Eluvion.ISeed`1",
+            "Eluvion.ICraft`2",
+            "Eluvion.IEffect`1",
+            "Eluvion.IFlow`1",
+            "Eluvion.ITrigger",
+            "Eluvion.IFact`1",
+            "Eluvion.IReversible`2",
+            "Eluvion.IReversibleSeed`2",
+            "Eluvion.ISection`2"
+        );
 
     /// <summary>
     /// The methods that run what they are called on, each with the interfaces it runs: the library's
     /// own, and the scalar of Tonga.
     /// </summary>
-    private static readonly (string Method, Primitives On)[] RunningMethods =
+    private static (string Method, IPrimitives On)[] RunningMethods =>
     [
-        ("Yield", new Primitives("Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2")),
-        ("Act", new Primitives("Eluvion.IEffect`1")),
-        ("Fire", new Primitives("Eluvion.ITrigger")),
-        ("Holds", new Primitives("Eluvion.IFact`1")),
-        ("Value", new Primitives("Tonga.IScalar`1"))
+        ("Yield", new MetadataNamedPrimitives("Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2")),
+        ("Act", new MetadataNamedPrimitives("Eluvion.IEffect`1")),
+        ("Fire", new MetadataNamedPrimitives("Eluvion.ITrigger")),
+        ("Holds", new MetadataNamedPrimitives("Eluvion.IFact`1")),
+        ("Value", new MetadataNamedPrimitives("Tonga.IScalar`1"))
     ];
 
-    /// <summary>
-    /// Whether the node the compiler walked past runs something inside a smart. An <c>await</c>
-    /// is reported where what it awaits is no run of its own, so a run awaited is reported once.
-    /// </summary>
-    private static bool RunsInSmart(SyntaxNodeAnalysisContext context)
-    {
-        if (!InASmart(context))
-            return false;
-        if (context.Node.IsKind(SyntaxKind.AwaitExpression))
-            return !Runs(context, Unwrapped(context.Node.ChildNodes().First()));
-        return Runs(context, context.Node);
-    }
+    /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
+    private static bool RunsInSmart(SyntaxNodeAnalysisContext context) =>
+        // An await is reported where what it awaits is no run of its own, so a run awaited is
+        // reported once.
+        InASmart(context)
+        && (
+            context.Node.IsKind(SyntaxKind.AwaitExpression)
+                ? !Runs(
+                    context,
+                    Unwrapped(
+                        context.Node
+                            .ChildNodes()
+                            .First()
+                    )
+                )
+                : Runs(context, context.Node)
+        );
 
-    /// <summary>
-    /// Whether the node stands in the body of a smart itself. A lambda, an anonymous method and a
-    /// local function inside one run when the chain does, not while it is written, so a node
-    /// inside them is none of the smart's own doing.
-    /// </summary>
-    private static bool InASmart(SyntaxNodeAnalysisContext context)
-    {
-        foreach (SyntaxNode around in context.Node.Ancestors())
-        {
-            if (around.IsKind(SyntaxKind.SimpleLambdaExpression)
-                || around.IsKind(SyntaxKind.ParenthesizedLambdaExpression)
-                || around.IsKind(SyntaxKind.AnonymousMethodExpression)
-                || around.IsKind(SyntaxKind.LocalFunctionStatement))
-                return false;
-            if (around.IsKind(SyntaxKind.MethodDeclaration))
-                return IsSmart(context, around);
-        }
-        return false;
-    }
+    /// <summary>Whether the node stands in the body of a smart itself.</summary>
+    private static bool InASmart(SyntaxNodeAnalysisContext context) =>
+        // A lambda, an anonymous method and a local function inside a smart run when the chain
+        // does, so a node inside them is none of the smart's own doing.
+        context.Node
+            .Ancestors()
+            .TakeWhile(around => !RunsWithChain(around))
+            .OfType<MethodDeclarationSyntax>()
+            .Any(declaration => IsSmart(context, declaration));
+
+    /// <summary>Whether the node is a lambda, an anonymous method or a local function.</summary>
+    private static bool RunsWithChain(SyntaxNode around) =>
+        around.IsKind(SyntaxKind.SimpleLambdaExpression)
+        || around.IsKind(SyntaxKind.ParenthesizedLambdaExpression)
+        || around.IsKind(SyntaxKind.AnonymousMethodExpression)
+        || around.IsKind(SyntaxKind.LocalFunctionStatement);
 
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
-    private static bool IsSmart(SyntaxNodeAnalysisContext context, SyntaxNode declaration)
-    {
-        // A method the model cannot name is no smart - see Null At The Boundary.
-        if (context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IMethodSymbol method)
-            return false;
-        return method.IsExtensionMethod
+    private static bool IsSmart(SyntaxNodeAnalysisContext context, MethodDeclarationSyntax declaration) =>
+        // A method the model cannot name is no smart.
+        Bound(
+            context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
+        ).Any(method =>
+            method.IsExtensionMethod
             && (
                 IsPrimitive(context, method.Parameters[0].Type)
                 || IsPrimitive(context, method.ReturnType)
-            );
-    }
-
-    private static bool IsPrimitive(SyntaxNodeAnalysisContext context, ITypeSymbol type) =>
-        AllPrimitives.Holds(context.Compilation, type)
-        || type.AllInterfaces.Any(implemented => AllPrimitives.Holds(context.Compilation, implemented));
-
-    /// <summary>
-    /// Whether the call runs what it is called on: one of the running methods, on a value of an
-    /// interface it runs or of a type implementing one, as an extension of that name does too.
-    /// </summary>
-    private static bool Runs(SyntaxNodeAnalysisContext context, SyntaxNode call)
-    {
-        if (!call.IsKind(SyntaxKind.InvocationExpression))
-            return false;
-        SyntaxNode invoked = call.ChildNodes()
-            .First();
-        if (!invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
-            return false;
-        ISymbol? called = context.SemanticModel.GetSymbolInfo(call, context.CancellationToken).Symbol;
-        ITypeSymbol? receiver = context.SemanticModel.GetTypeInfo(invoked.ChildNodes().First(), context.CancellationToken).Type;
-        // A call or a receiver the model cannot name runs nothing it can tell - see Null At The Boundary.
-        if (called is null || receiver is null)
-            return false;
-        return RunningMethods.Any(run =>
-            run.Method == called.Name
-            && (
-                run.On.Holds(context.Compilation, receiver)
-                || receiver.AllInterfaces.Any(implemented => run.On.Holds(context.Compilation, implemented))
             )
         );
-    }
+
+    private static bool IsPrimitive(SyntaxNodeAnalysisContext context, ITypeSymbol symbol) =>
+        AllPrimitives.Holds(context.Compilation, symbol)
+        || symbol.AllInterfaces.Any(implemented => AllPrimitives.Holds(context.Compilation, implemented));
+
+    /// <summary>
+    /// Whether the call is one of the running methods, on a value of an interface it runs or of a
+    /// class implementing one.
+    /// </summary>
+    private static bool Runs(SyntaxNodeAnalysisContext context, SyntaxNode call) =>
+        // An extension of that name runs too, and a call or a receiver the model cannot name runs
+        // nothing it can tell.
+        call.IsKind(SyntaxKind.InvocationExpression)
+        && call.ChildNodes()
+            .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
+            .SelectMany(invoked =>
+                Bound(
+                    context.SemanticModel
+                        .GetTypeInfo(
+                            invoked.ChildNodes()
+                                .First(),
+                            context.CancellationToken
+                        ).Type
+                )
+            ).Any(receiver => RunsOn(context, call, receiver));
+
+    /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
+    private static bool RunsOn(SyntaxNodeAnalysisContext context, SyntaxNode call, ITypeSymbol receiver) =>
+        Bound(
+            context.SemanticModel
+                .GetSymbolInfo(call, context.CancellationToken)
+                .Symbol
+        ).Any(called =>
+            RunningMethods.Any(run =>
+                run.Method == called.Name
+                && (
+                    run.On.Holds(context.Compilation, receiver)
+                    || receiver.AllInterfaces.Any(implemented => run.On.Holds(context.Compilation, implemented))
+                )
+            )
+        );
 
     /// <summary>The expression inside any parentheses around it.</summary>
     private static SyntaxNode Unwrapped(SyntaxNode expression) =>
         expression.IsKind(SyntaxKind.ParenthesizedExpression)
-            ? Unwrapped(expression.ChildNodes().First())
+            ? Unwrapped(
+                expression.ChildNodes()
+                    .First()
+            )
             : expression;
+
+    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
+    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
+        // Roslyn's SemanticModel answers null for a declaration, a call or a receiver it cannot
+        // name, and then nothing runs that the rule can tell - see Null At The Boundary.
+#pragma warning disable STRICT1016
+        symbol is null ? [] : [symbol];
+#pragma warning restore STRICT1016
 }
