@@ -67,10 +67,6 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 new ParsedSources()
             )
     );
-    var shapes = new ClassShapes(
-        trees.Concat(steps),
-        docs
-    );
     // every use case of the app, each read once, for each is drawn
     var useCases = new UseCaseChains(
         trees,
@@ -128,8 +124,9 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         var cases = new JsonObject();
         foreach (var picture in runs)
         {
-            var drawnCase = new DrawnCase(chain, picture, docs)
-                .Case();
+            var drawnCase = new RunDrawing(chain, picture, docs)
+                .Json()
+                .AsObject();
             if (
                 tests.TryGetValue(
                     new TitledRun(name, picture.Title),
@@ -141,10 +138,19 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 drawnCase["lit"] = new JsonArray(test.Lines.From, test.Lines.To);
             }
             // every value the use case can yield, for the pages to show which the tests reach
-            drawnCase["yields"] = new PageJson<IReadOnlyList<string>>(chain.Yields)
-                .Node();
+            drawnCase["yields"] = new AsDrawing<IReadOnlyList<string>>(chain.Yields)
+                .Json();
             cases[$"c{cases.Count}"] = drawnCase;
         }
+        // the classes of the use case, as the shapes page draws them
+        var uses = new ShapesDrawing(
+            trees.Concat(steps),
+            docs,
+            chain.Uses,
+            chain.Rings.Select(ring => ring.Code),
+            name
+        ).Json()
+            .AsArray();
         places[name] = Place(
             pictures.First(picture => Named(picture) == name),
             appName
@@ -156,11 +162,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 $"{name} in Shapes",
                 $"The shapes are read from the sources of Eluvion, the rings from the sources of {appName}, the runs from its tests. Pure helper objects such as envelopes, morphs and adapters are left out.",
                 cases,
-                shapes.Of(
-                    chain.Uses,
-                    chain.Rings.Select(ring => ring.Code),
-                    name
-                ),
+                uses,
                 name,
                 docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
@@ -172,11 +174,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 $"{name} in Depth",
                 $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
                 cases,
-                shapes.Of(
-                    chain.Uses,
-                    chain.Rings.Select(ring => ring.Code),
-                    name
-                ),
+                uses,
                 name,
                 docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
@@ -188,28 +186,20 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 $"{name} as a Flow",
                 $"The rings are read from the sources of {appName}, the runs from its tests. Pure helper objects are left out.",
                 cases,
-                shapes.Of(
-                    chain.Uses,
-                    chain.Rings.Select(ring => ring.Code),
-                    name
-                ),
+                uses,
                 name,
                 docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
         );
         drawn.Add(name);
         cards.Add(
-            new UseCaseCard(
+            new CardDrawing(
                 name,
                 places[name],
                 docs.GetValueOrDefault(name, new Doc()).Txt,
                 chain,
-                runs.Select(picture =>
-                    new DrawnCase(chain, picture, docs)
-                        .End()
-                        .FirstOrDefault("")
-                ).ToList()
-            ).Card()
+                runs
+            ).Json()
         );
     }
     var unpictured = useCases.Keys.Except(drawn)

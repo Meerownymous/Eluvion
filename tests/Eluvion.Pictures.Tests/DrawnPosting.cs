@@ -11,7 +11,7 @@ public sealed class DrawnPosting(string passages) : SeedEnvelope<JsonObject>(
     {
         var passed = new DeserializedScalar<List<PicturedPassage>>(passages)
             .Value();
-        return new DrawnCase(
+        return new RunDrawing(
             new Chain(
                 [
                     new Ring("WishedPost", "seed", "await new WishedPost(wish)", new Doc(), new Doc(), [], [], [], []),
@@ -24,6 +24,7 @@ public sealed class DrawnPosting(string passages) : SeedEnvelope<JsonObject>(
             ),
             new Picture("posts", passed, "Posting", passed[^1].Value),
             new SourceClassDocs([])
-        ).Case();
+        ).Json()
+            .AsObject();
     })
 );

@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class UseCaseCardTests
+public sealed class CardDrawingTests
 {
     [Fact]
     public async Task TakesTheFirstFolderUnderTheUseCasesAsItsEntity() =>

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class DrawnCaseTests
+public sealed class RunDrawingTests
 {
     [Fact]
     public async Task TellsWhatAStepDidFromItsDocComment() =>
@@ -39,12 +39,12 @@ public sealed class DrawnCaseTests
     [Fact]
     public void EndsInWhatEscaped() =>
         Assert.Equal(
-            ["IOException"],
-            new DrawnCase(
+            "IOException",
+            (string?)new RunDrawing(
                 new Chain([], [], [], []),
                 new Picture("breaks", [], "Creation", Escaped: "IOException"),
                 new SourceClassDocs([])
-            ).End()
+            ).Json()["end"]
         );
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class DrawnCaseTests
     public void NamesTheFactOfAMatchingWhoseArgumentHasALineOfItsOwn() =>
         Assert.StartsWith(
             "PostedIn holds",
-            (string?)new DrawnCase(
+            (string?)new RunDrawing(
                 new Chain(
                     [
                         new Ring("posts", "seed", "await posts.AsSeed()", new Doc(), new Doc(), [], [], [], []),
@@ -129,6 +129,6 @@ public sealed class DrawnCaseTests
                     "Post"
                 ),
                 new SourceClassDocs([])
-            ).Case()["runs"]?[0]?["out"]?["1"]
+            ).Json()["runs"]?[0]?["out"]?["1"]
         );
 }

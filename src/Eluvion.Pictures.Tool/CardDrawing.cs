@@ -3,15 +3,19 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A use case as the overview shows it: its place, its doc, the steps of its chain, and the outcomes its runs reach.</summary>
-public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends) : ICard
+/// <summary>A use case as the overview draws it: its place, its doc, the steps of its chain, and the outcomes its runs reach.</summary>
+public sealed class CardDrawing(string name, string place, string doc, Chain chain, IReadOnlyList<Picture> runs) : IDrawing
 {
-    public JsonObject Card()
+    public JsonNode Json()
     {
         var folders = place.Length == 0 ? [] : place.Split('.');
         var at = Array.IndexOf(folders, "UseCases");
-        var reached = ends.Select(Brief)
-            .ToList();
+        var reached = runs.Select(run =>
+            Brief(
+                new EndText(run)
+                    .Text()
+            )
+        ).ToList();
         var plain = chain.Yields
             .Where(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
             .ToList();
@@ -41,7 +45,7 @@ public sealed class UseCaseCard(string name, string place, string doc, Chain cha
                         }
                     ).ToArray<JsonNode>()
             ),
-            ["runs"] = ends.Count
+            ["runs"] = runs.Count
         };
     }
 

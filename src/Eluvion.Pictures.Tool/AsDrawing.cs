@@ -7,8 +7,8 @@ using Eluvion.Misc;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given value as JSON for a page, a property that holds nothing left out.</summary>
-public sealed class PageJson<T>(T value) : IJson
+/// <summary>The given value as a page draws it, a property that holds nothing left out.</summary>
+public sealed class AsDrawing<T>(T value) : IDrawing
 {
     private readonly JsonSerializerOptions options = new()
     {
@@ -18,7 +18,7 @@ public sealed class PageJson<T>(T value) : IJson
         }
     };
 
-    public JsonNode Node() =>
+    public JsonNode Json() =>
         new ArrivedScalar<JsonNode>(() =>
             JsonSerializer.SerializeToNode(value, options)
         ).Value();

@@ -7,16 +7,17 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The shapes of the named classes among an effect on a post, a case of a blank post and its refusal.</summary>
-public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonArray>(
-    new AsSeed<JsonArray>(() =>
+public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonNode>(
+    new AsSeed<JsonNode>(() =>
     {
         SyntaxTree[] trees = [
             CSharpSyntaxTree.ParseText(SOURCES)
         ];
-        return new ClassShapes(
+        return new ShapesDrawing(
             trees,
-            new SourceClassDocs(trees)
-        ).Of(names);
+            new SourceClassDocs(trees),
+            names
+        ).Json();
     })
 )
 {

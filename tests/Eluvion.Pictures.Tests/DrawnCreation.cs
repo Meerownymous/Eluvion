@@ -8,7 +8,7 @@ namespace Eluvion.Pictures.Tests;
 /// <summary>The case drawn of a creation that stores a post, of a run through the passages given as JSON.</summary>
 public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
     new AsSeed<JsonObject>(() =>
-        new DrawnCase(
+        new RunDrawing(
             new Chain(
                 [
                     new Ring("post", "seed", "await post.AsSeed()", new Doc(), new Doc(), [], [], [], []),
@@ -36,6 +36,7 @@ public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
                 "Post"
             ),
             new SourceClassDocs([])
-        ).Case()
+        ).Json()
+            .AsObject()
     )
 );

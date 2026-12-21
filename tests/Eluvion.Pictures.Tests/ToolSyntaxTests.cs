@@ -103,15 +103,15 @@ public sealed class DocWordsAnswerTests
         );
 }
 
-public sealed class PageJsonTests
+public sealed class AsDrawingTests
 {
     [Fact]
     public void LeavesOutWhatARingDoesNotHave() =>
         Assert.Equal(
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
-            new PageJson<Ring>(
+            new AsDrawing<Ring>(
                 new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], [])
-            ).Node()
+            ).Json()
                 ?.ToJsonString()
         );
 
@@ -119,9 +119,9 @@ public sealed class PageJsonTests
     public void LeavesOutAnEmptyPropertyThatIsIgnoredOnlyAtItsDefault() =>
         Assert.Equal(
             """{"Title":"Draft"}""",
-            new PageJson<TaggedPost>(
+            new AsDrawing<TaggedPost>(
                 new TaggedPost("Draft", [])
-            ).Node()
+            ).Json()
                 ?.ToJsonString()
         );
 }

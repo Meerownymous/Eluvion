@@ -6,13 +6,21 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The classes of a use case that wear an envelope of Eluvion in the given sources, each as the shapes page draws it.</summary>
-public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : IShapes
+/// <summary>The named classes that wear an envelope of Eluvion in the given sources, as the shapes page draws them for a use case.</summary>
+public sealed class ShapesDrawing(
+    IEnumerable<SyntaxTree> trees,
+    IReadOnlyDictionary<string, Doc> docs,
+    IEnumerable<string> names,
+    IEnumerable<string> code,
+    string useCase = ""
+) : IDrawing
 {
-    public JsonArray Of(IEnumerable<string> names) => Of(names, []);
+    /// <summary>The named classes that wear an envelope of Eluvion in the given sources, as the shapes page draws them.</summary>
+    public ShapesDrawing(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IEnumerable<string> names) : this(trees, docs, names, [])
+    { }
 
-    public JsonArray Of(IEnumerable<string> names, IEnumerable<string> code, string useCase = "") =>
-        new(
+    public JsonNode Json() =>
+        new JsonArray(
             Shapes(names, code.ToList(), useCase)
                 .Select(shape =>
                     new JsonArray(

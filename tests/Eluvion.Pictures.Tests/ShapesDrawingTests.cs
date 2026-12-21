@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class ClassShapesTests
+public sealed class ShapesDrawingTests
 {
     [Fact]
     public async Task ShapesAClassByTheEnvelopeItWears() =>
@@ -40,19 +40,20 @@ public sealed class ClassShapesTests
     public void WritesTheClassWithItsParameters() =>
         Assert.Equal(
             "Committed<T, TRefusal>",
-            (string?)new ClassShapes(
+            (string?)new ShapesDrawing(
                 [
                     CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
                 ],
-                new SourceClassDocs([])
-            ).Of(["Committed"])[0]?[7]
+                new SourceClassDocs([]),
+                ["Committed"]
+            ).Json()[0]?[7]
         );
 
     [Fact]
     public void WritesTheClassOfWhatTheUseCaseMakesItOf() =>
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
-            new ClassShapes(
+            new ShapesDrawing(
                 [
                     CSharpSyntaxTree.ParseText(
                         """
@@ -61,8 +62,11 @@ public sealed class ClassShapesTests
                         """
                     )
                 ],
-                new SourceClassDocs([])
-            ).Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])
+                new SourceClassDocs([]),
+                ["Committed"],
+                ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"]
+            ).Json()
+                .AsArray()
                 .Take(1)
                 .SelectMany(shape =>
                     Enumerable.Range(7, 2)
@@ -97,7 +101,7 @@ public sealed class ClassShapesTests
     public void TakesOfClassesOfOneNameTheOneBesideTheUseCase() =>
         Assert.Equal(
             "ISeed<OneOf<Like, NoSuchPost>>",
-            (string?)new ClassShapes(
+            (string?)new ShapesDrawing(
                 [
                     CSharpSyntaxTree.ParseText(
                         """
@@ -113,8 +117,11 @@ public sealed class ClassShapesTests
                         """
                     )
                 ],
-                new SourceClassDocs([])
-            ).Of(["UnknownPost"], [], "PostLiking")[0]?[8]
+                new SourceClassDocs([]),
+                ["UnknownPost"],
+                [],
+                "PostLiking"
+            ).Json()[0]?[8]
         );
 
     [Fact]
@@ -135,6 +142,7 @@ public sealed class ClassShapesTests
             (
                 await new PostStepShapes("Refusal", "BlankPost", "Unknown")
                     .Yield()
-            ).Select(shape => (string?)shape?[0])
+            ).AsArray()
+                .Select(shape => (string?)shape?[0])
         );
 }

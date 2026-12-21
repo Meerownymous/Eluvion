@@ -4,16 +4,11 @@ using System.Text.RegularExpressions;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
-public sealed class DrawnCase(Chain chain, Picture picture, IReadOnlyDictionary<string, Doc> docs) : ICase
+public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary<string, Doc> docs) : IDrawing
 {
     private sealed record PlacedPassage(int Ring, string Kind, string Value = "", string Note = "");
 
-    public IEnumerable<string> End() =>
-        new[] { picture.Result, picture.Escaped }
-            .Where(end => end.Length > 0)
-            .Take(1);
-
-    public JsonObject Case()
+    public JsonNode Json()
     {
         var rings = chain.Rings;
         var n = rings.Count;
@@ -211,15 +206,14 @@ public sealed class DrawnCase(Chain chain, Picture picture, IReadOnlyDictionary<
                     )
                 ).ToArray()
             ),
-            ["end"] = string.Concat(
-                End()
-            ),
+            ["end"] = new EndText(picture)
+                .Text(),
             ["runs"] = outs
         };
         if (result.Length == 0) drawn["bad"] = 1;
         if (chain.Section.Count > 0)
-            drawn["sec"] = new PageJson<IReadOnlyList<int>>(chain.Section)
-                .Node();
+            drawn["sec"] = new AsDrawing<IReadOnlyList<int>>(chain.Section)
+                .Json();
         // a later run that a Drained pulls: the values it gathers heap up there
         foreach (var gathered in
             froms.Skip(1)
@@ -233,8 +227,8 @@ public sealed class DrawnCase(Chain chain, Picture picture, IReadOnlyDictionary<
     // the ring as the page reads it, with the branch the run picked where it picked one
     private static JsonNode Picked(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)
     {
-        var drawn = new PageJson<Ring>(ring)
-            .Node()
+        var drawn = new AsDrawing<Ring>(ring)
+            .Json()
             .AsObject();
         foreach (var pick in picks) drawn["pick"] = pick.Value;
         return drawn;
