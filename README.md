@@ -236,7 +236,7 @@ public async Task RefusesMorePiecesThanTheStockHas() =>
     );
 ```
 
-`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Yield(new("Tea", 6))` hands the use case the wish. `.Pictured(…)` watches the run of the use case and names its picture. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Yield(new("Tea", 6))` hands the use case the wish. `.Pictured(…)` records the run of the use case and names its picture. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
 
 ```bash
 dotnet run --project src/Eluvion.Pictures.Tool -- \
@@ -247,7 +247,7 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
 
 The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings of the index and a flow page.
 
-[ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md) says how a watched run reaches its steps: the watch decorates the seed the use case hands its chain.
+[ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md) says how a recorded run reaches its steps: an extending decorates the seed the use case hands its chain.
 
 ---
 

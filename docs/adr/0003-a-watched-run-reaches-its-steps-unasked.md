@@ -1,6 +1,6 @@
 # A watched run reaches its steps unasked
 
-Superseded by [ADR 0006](0006-a-watched-run-decorates-the-seed-of-its-chain.md): a watched run decorates the seed of its chain.
+Superseded by [ADR 0006](0006-an-extending-decorates-the-seed-of-a-chain.md): an extending decorates the seed of a chain.
 
 ## Decision
 

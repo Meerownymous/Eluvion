@@ -269,7 +269,7 @@ Each case of an outcome type gets a test, and so does a run that throws:
 | `OutOfStock` | `RefusesMorePiecesThanTheStockHas`, `WritesNothingWhenOutOfStock` |
 | an `IOException` | `ReleasesThePiecesWhereSavingFails`, `HandsAFailedRemovalToTheFailures` |
 
-`.Pictured(…)` watches the run of the use case and names its picture:
+`.Pictured(…)` records the run of the use case and names its picture:
 
 ```csharp
 [Fact]
@@ -283,6 +283,20 @@ public async Task AnswersNoSuchOrderForAnUnknownId()
             .Yield(orderId)
     );
 }
+```
+
+`.Pictured(…)` builds on `Extended(…)`, which hands each step of the chain through an `IExtending`. A test that reads the passages itself hands the use case a `Recording` into a list:
+
+```csharp
+await new OrderPlacement(
+    new RamOrders(),
+    new TeaStock(),
+    new IgnoredFailures()
+).Extended(
+    new Recording(
+        new ListRecording(passages)
+    )
+).Yield(new("Tea", 2));
 ```
 
 A refusal also promises that nothing was written. `UnreachableOrders` and `ReadOnlyStock` fail at every write, so a run without an exception proves it:

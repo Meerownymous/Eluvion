@@ -12,12 +12,12 @@ The code follows the rules it teaches. It leaves them where the table says, with
 
 | Where | What passes | Why |
 | --- | --- | --- |
-| `STRICT4001`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow` or `IFact` without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result) |
+| `STRICT4001`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase` or `IExtending` without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), and a form of `IExtending` for what it does to each step |
 | `STRICT4006`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
 | `STRICT4008`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | a member that implements an interface has its comment there |
-| `src/Eluvion/Watch`, in `.editorconfig` | `STRICT1022` on `GetType()` of the step a watched decorator wraps | [ADR 0006](docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md): the passage keeps the class of the step, which the object alone knows; it names the step and decides nothing by it |
-| `Boxed` in the watched decorators | one `is { }` on a yielded value each | the compiler holds a value of an open `T` possibly null |
+| `Recorded*` of `src/Eluvion/Extend` and `PicturedUseCase` of the pictures, in `.editorconfig` | `STRICT1022` on `GetType()` of the step or the use case they wrap, read once as they are built | [ADR 0006](docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md): the passage keeps the class of the step, which the object alone knows; it names the step and decides nothing by it |
+| `BoxedScalar` | one `is { }` on a recorded value | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
 | `strictify.empty_types`, in `.editorconfig` | `STRICT1008` on `AlreadyLiked`, `UsernameTaken` and `AlreadyFollowed` of the SocialNetwork example | `CraftOrElse` answers a stale commit with a fixed outcome, which holds nothing of the wish |

@@ -80,21 +80,23 @@ The **Effect** that a **Reversible** section hands each **Reversal** that failed
 _Avoid_: failure handler, error sink, failures
 
 **Opening**:
-A part of a **Chain** that a **Seed** or a section opens, such as a verified or a reversible
-section. It is built watched where the **Seed** it opens on is watched, and plain otherwise.
+A part of a **Chain** that a **Seed**, a section or a **Flow** opens, such as a verified or a reversible
+section. It hands each of its **Steps** through the **Extending** of the **Chain** it opens on.
 _Avoid_: builder, factory
 
-**Watch**:
-The decoration of a use case that records its run: `Watched(recording)` wraps the use case, and
-the watched **Seed** of its **Chain** wraps each **Step** it is handed.
-_Avoid_: listener, observer, tracer, logger
+**Extending**:
+What a use case does to each **Step** of its **Chain** before the **Step** joins it: `Extended(extending)`
+wraps the use case, and the extended **Seed** of its **Chain** hands each **Step** through the extending.
+`NoExtending` leaves each **Step** as it is.
+_Avoid_: middleware, interceptor, plugin
 
 **Recording**:
-What a watched run hands a **Passage** for every deed of its **Steps**. It is no **Effect**.
-_Avoid_: sink, log, journal
+The **Extending** that wraps each **Step** so that an `IRecording` keeps a **Passage** for every deed of it.
+The `IRecording` is no **Effect**.
+_Avoid_: watch, listener, observer, tracer, sink, log
 
 **Passage**:
-One deed of one **Step** in a watched run, with the value it was done with.
+One deed of one **Step** in a recorded run, with the value it was done with.
 _Avoid_: event, trace, record
 
 **Picture**:

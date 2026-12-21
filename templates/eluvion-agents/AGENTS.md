@@ -52,7 +52,7 @@ A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A 
 | `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
 | `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
 
-A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
+A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps, use cases and forms of `IExtending` from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
 
 ## A refusal is a case
 
@@ -94,7 +94,7 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 
 | Namespace | Holds |
 | --- | --- |
-| `Eluvion` | `IUseCase`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
+| `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
 | `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
@@ -104,8 +104,8 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
-| `Eluvion.Watch` | `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`, the watched decorators, and `Watched(recording)` on a use case |
-| `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, and `Pictured(…)` on a use case |
+| `Eluvion.Extend` | `NoExtending` and `Recording`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
+| `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, `PicturedUseCase`, and `Pictured(…)` on a use case |
 
 An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
 
@@ -113,7 +113,7 @@ An extension method on a craft, an effect, a flow or a trigger lives in the name
 
 Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
 
-A picture shows which outcome still lacks a test. Each test watches its run with `.Pictured(…)`, from the package Eluvion.Pictures, and hands `Yield(…)` the wish:
+A picture shows which outcome still lacks a test. Each test records its run with `.Pictured(…)`, from the package Eluvion.Pictures, and hands `Yield(…)` the wish:
 
 ```csharp
 await new OrderPlacement(
