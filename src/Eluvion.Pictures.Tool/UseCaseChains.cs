@@ -24,15 +24,15 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        ).SelectMany(type =>
-            Envelopes(type)
+        ).SelectMany(declared =>
+            Envelopes(declared)
                 .SelectMany(envelope =>
                     envelope.ArgumentList.Arguments
                         .Take(1)
                 ).Select(argument => Unwrapped(argument.Expression))
                 .OfType<InvocationExpressionSyntax>()
                 .Take(1)
-                .Select(chain => (Name: type.Identifier.Text, Type: type, Chain: chain))
+                .Select(chain => (Name: declared.Identifier.Text, Class: declared, Chain: chain))
         ).GroupBy(useCase => useCase.Name)
             .ToDictionary(
                 group => group.Key,
@@ -42,34 +42,34 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                             .Chain,
                         Parameters(
                             group.First()
-                                .Type
+                                .Class
                         ),
                         Outside.Namespace(
                             group.First()
-                                .Type
+                                .Class
                         ),
                         Yields(
                             group.First()
-                                .Type
+                                .Class
                         )
                     )
             );
 
     // the SeedEnvelope the class wears and hands its chain
-    private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<BaseListSyntax>()
             .SelectMany(list => list.Types)
             .OfType<PrimaryConstructorBaseTypeSyntax>()
-            .Where(baseType =>
-                baseType.ChildNodes()
+            .Where(listed =>
+                listed.ChildNodes()
                     .OfType<GenericNameSyntax>()
                     .Any(envelope => envelope.Identifier.Text == "SeedEnvelope")
             );
 
     // every value the use case can yield: the cases of the union it hands out, or its one type
-    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax type) =>
-        Envelopes(type)
+    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax declared) =>
+        Envelopes(declared)
             .SelectMany(envelope =>
                 envelope.ChildNodes()
                     .OfType<GenericNameSyntax>()
@@ -89,8 +89,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             ).ToList();
 
     // the parameters of the use case's constructor, by name, each with its type
-    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<ParameterListSyntax>()
             .SelectMany(list => list.Parameters)
             .SelectMany(parameter =>

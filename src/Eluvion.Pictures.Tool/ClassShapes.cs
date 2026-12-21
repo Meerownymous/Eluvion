@@ -60,24 +60,24 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
         ).ToList();
-        var home = declared.Where(type => type.Identifier.Text == useCase)
+        var home = declared.Where(candidate => candidate.Identifier.Text == useCase)
             .Select(Namespace)
             .FirstOrDefault("");
         // of classes of one name the one in the namespace of the use case first, then the one that shares most of it
         var classes = declared
-            .GroupBy(type => type.Identifier.Text)
+            .GroupBy(candidate => candidate.Identifier.Text)
             .ToDictionary(
                 group => group.Key,
                 group =>
-                    group.OrderByDescending(type =>
+                    group.OrderByDescending(candidate =>
                         Shared(
-                            Namespace(type),
+                            Namespace(candidate),
                             home
                         )
                     ).ToList()
             );
         // new CommittedBranch<Post, NoSuchTimeline>(branch): the types the use case makes a class of
-        var typesOf = code
+        var argumentsOf = code
             .SelectMany(line =>
                 CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};")
                     .GetRoot()
@@ -97,17 +97,17 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
         foreach (var name in names.Distinct())
         {
             if (!classes.TryGetValue(name, out var named)) continue;
-            var types = typesOf.Where(made => made.Key == name)
+            var arguments = argumentsOf.Where(made => made.Key == name)
                 .Select(made => made.Value)
                 .ToList();
-            var type = named.Where(each => types.Any(made => Arity(each) == made.Count))
+            var chosen = named.Where(each => arguments.Any(made => Arity(each) == made.Count))
                 .Append(named[0])
                 .First();
-            foreach (var iface in Interface(type))
+            foreach (var iface in Interface(chosen))
             {
                 // each type parameter of the class as the type the use case makes it of
-                var of = types.SelectMany(made =>
-                    type.ChildNodes()
+                var of = arguments.SelectMany(made =>
+                    chosen.ChildNodes()
                         .OfType<TypeParameterListSyntax>()
                         .Where(parameters => parameters.Parameters.Count == made.Count)
                         .SelectMany(parameters => parameters.Parameters.Select((parameter, i) => (parameter.Identifier.Text, made[i])))
@@ -119,15 +119,15 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                         name,
                         iface,
                         "1",
-                        type.ChildNodes()
+                        chosen.ChildNodes()
                             .OfType<ParameterListSyntax>()
                             .SelectMany(parameters => parameters.Parameters)
                             .Select(parameter => $"{parameter.Type} {parameter.Identifier}")
                             .ToList(),
                         docs.Text(name),
-                        Closed($"{name}{type.TypeParameterList}"),
+                        Closed($"{name}{chosen.TypeParameterList}"),
                         Closed(
-                            Typed(type, iface)
+                            Typed(chosen, iface)
                         )
                     )
                 );
@@ -139,13 +139,13 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
         return shapes;
     }
 
-    private static int Arity(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static int Arity(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<TypeParameterListSyntax>()
             .Sum(parameters => parameters.Parameters.Count);
 
-    private static string Namespace(SyntaxNode type) =>
-        type.AncestorsAndSelf()
+    private static string Namespace(SyntaxNode declared) =>
+        declared.AncestorsAndSelf()
             .OfType<BaseNamespaceDeclarationSyntax>()
             .Select(space => space.Name.ToString())
             .FirstOrDefault("");
@@ -171,7 +171,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             .SelectMany(made =>
                 classes.GetValueOrDefault(made, [])
                     .Take(1)
-            ).SelectMany(BaseTypes)
+            ).SelectMany(Bases)
             .OfType<GenericNameSyntax>()
             .Where(generic => generic.Identifier.Text == "CaseEnvelope")
             .Select(envelope =>
@@ -255,15 +255,15 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
     }
 
     // the types the class is built on
-    private static IEnumerable<TypeSyntax> BaseTypes(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static IEnumerable<TypeSyntax> Bases(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<BaseListSyntax>()
             .SelectMany(list => list.Types)
-            .Select(baseType => baseType.Type);
+            .Select(listed => listed.Type);
 
     // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
-    private static string Typed(ClassDeclarationSyntax type, string iface) =>
-        BaseTypes(type)
+    private static string Typed(ClassDeclarationSyntax declared, string iface) =>
+        Bases(declared)
             .OfType<GenericNameSyntax>()
             .Where(generic =>
                 Enveloped(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
@@ -273,8 +273,8 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
 
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
     // where it wears no envelope
-    private static IEnumerable<string> Interface(ClassDeclarationSyntax type) =>
-        BaseTypes(type)
+    private static IEnumerable<string> Interface(ClassDeclarationSyntax declared) =>
+        Bases(declared)
             .OfType<SimpleNameSyntax>()
             .SelectMany(envelope => Enveloped(envelope.Identifier.Text, envelope.Arity))
             .Take(1);

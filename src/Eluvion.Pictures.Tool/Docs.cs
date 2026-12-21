@@ -30,11 +30,11 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
                 .DescendantNodes()
         ).ToList();
         return nodes.OfType<TypeDeclarationSyntax>()
-            .SelectMany(type =>
+            .SelectMany(declared =>
                 Doc(
-                    type,
-                    Head(type)
-                ).Select(doc => (Name: type.Identifier.Text, Doc: doc))
+                    declared,
+                    Head(declared)
+                ).Select(doc => (Name: declared.Identifier.Text, Doc: doc))
             )
             // the smart that makes a seed of a value stands for the seed it makes
             .Concat(
@@ -55,8 +55,8 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
             );
     }
 
-    private static string Head(TypeDeclarationSyntax type) =>
-        $"{type.Identifier}{type.TypeParameterList}{string.Concat(type.ChildNodes().OfType<ParameterListSyntax>().Select(Laid))}";
+    private static string Head(TypeDeclarationSyntax declared) =>
+        $"{declared.Identifier}{declared.TypeParameterList}{string.Concat(declared.ChildNodes().OfType<ParameterListSyntax>().Select(Laid))}";
 
     private static IEnumerable<Doc> Doc(SyntaxNode node, string head) =>
         Summary(node)

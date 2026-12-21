@@ -46,7 +46,7 @@ public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IRead
         var last = picture.Passages[end];
         var run = picture with
         {
-            UseCase = last.Type.Length > 0 ? last.Type : last.Step,
+            UseCase = last.FullName.Length > 0 ? last.FullName : last.Step,
             Passages = picture.Passages.Take(end + 1)
                 .ToList()
         };

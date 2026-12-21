@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>
@@ -13,4 +15,9 @@ public sealed record Picture(
 );
 
 /// <summary>A passage of a pictured run: the step by its name and its full name, what it did, and the value it did it with.</summary>
-public sealed record PicturedPassage(string Step, string Deed, string Value = "", string Type = "");
+public sealed record PicturedPassage(
+    string Step,
+    string Deed,
+    string Value = "",
+    [property: JsonPropertyName("type")] string FullName = ""
+);

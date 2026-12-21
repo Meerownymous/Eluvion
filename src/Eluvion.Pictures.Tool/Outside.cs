@@ -11,16 +11,16 @@ namespace Eluvion.Pictures.Tool;
 public sealed class Outside(IEnumerable<SyntaxTree> trees)
 {
     // several folders may hold a class of the same name, each with its own constructor
-    private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Type, ParameterListSyntax Parameters)>> classes = new(() =>
+    private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>> classes = new(() =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        ).SelectMany(type =>
-            type.ChildNodes()
+        ).SelectMany(declared =>
+            declared.ChildNodes()
                 .OfType<ParameterListSyntax>()
-                .Select(parameters => (Type: type, Parameters: parameters))
-        ).ToLookup(type => type.Type.Identifier.Text)
+                .Select(parameters => (Class: declared, Parameters: parameters))
+        ).ToLookup(declared => declared.Class.Identifier.Text)
     );
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     creation.Arguments.Arguments.Count,
                     home
                 )
-            ).SelectMany(type => type.Parameters.Parameters)
+            ).SelectMany(declared => declared.Parameters.Parameters)
             .Select(parameter =>
                 new Part(
                     parameter.Identifier.Text,
@@ -124,9 +124,9 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             ).ToList();
 
     // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
-    private IEnumerable<string> Fields(string type, string home)
+    private IEnumerable<string> Fields(string written, string home)
     {
-        var parts = type.Split('<')[0]
+        var parts = written.Split('<')[0]
             .Split('.');
         return trees.SelectMany(tree =>
             tree.GetRoot()
@@ -163,23 +163,23 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                 (
                     Name: new MadeClass()
                         .Of(made.Type),
-                    Type: Class(
+                    Classes: Class(
                         new MadeClass()
                             .Of(made.Type),
                         made.ChildNodes()
                             .OfType<ArgumentListSyntax>()
                             .Sum(arguments => arguments.Arguments.Count),
                         home
-                    ).Select(type => type.Type)
+                    ).Select(declared => declared.Class)
                         .ToList()
                 )
             ).Select(made =>
                 new Condition(
                     made.Name,
                     // a case answers with the value its envelope is handed last
-                    made.Type
-                        .SelectMany(type =>
-                            type.ChildNodes()
+                    made.Classes
+                        .SelectMany(declared =>
+                            declared.ChildNodes()
                                 .OfType<BaseListSyntax>()
                         ).SelectMany(list => list.Types)
                         .OfType<PrimaryConstructorBaseTypeSyntax>()
@@ -193,7 +193,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                                 .Split('<')[0]
                                 .Split('.')[^1]
                         ).FirstOrDefault(),
-                    made.Type
+                    made.Classes
                         .SelectMany(Docs.Summary)
                         .FirstOrDefault()
                 )
@@ -201,12 +201,12 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
 
     // the class of the given name made with the given number of arguments, the one nearest the given namespace
     // first; none where the sources hold no such class
-    private IEnumerable<(ClassDeclarationSyntax Type, ParameterListSyntax Parameters)> Class(string name, int arguments, string home) =>
+    private IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> Class(string name, int arguments, string home) =>
         classes.Value[name]
-            .Where(type => type.Parameters.Parameters.Count == arguments)
-            .OrderByDescending(type =>
+            .Where(declared => declared.Parameters.Parameters.Count == arguments)
+            .OrderByDescending(declared =>
                 Shared(
-                    Namespace(type.Type),
+                    Namespace(declared.Class),
                     home
                 )
             ).Take(1);
@@ -227,16 +227,16 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .FirstOrDefault("");
 
     // what the given class does with the parameter at the given position, where its source tells
-    private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Type, ParameterListSyntax Parameters)> type, int at, int depth) =>
-        type.Where(_ => depth <= 4)
+    private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes, int at, int depth) =>
+        classes.Where(_ => depth <= 4)
             .Where(each => at < each.Parameters.Parameters.Count)
-            .SelectMany(each => Deeds(each.Type, each.Parameters.Parameters[at].Identifier.Text, depth))
+            .SelectMany(each => Deeds(each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
             .OrderByDescending(Strength)
             .Take(1);
 
     // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
-    private IEnumerable<string> Deeds(ClassDeclarationSyntax type, string parameter, int depth) =>
-        type.DescendantNodes()
+    private IEnumerable<string> Deeds(ClassDeclarationSyntax declared, string parameter, int depth) =>
+        declared.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .SelectMany(call =>
                 call.ChildNodes()
@@ -248,7 +248,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     .Any(target => target.Identifier.Text == parameter)
             ).Select(access => Deed(access.Name.Identifier.Text))
             .Concat(
-                type.DescendantNodes()
+                declared.DescendantNodes()
                     .SelectMany(Creations)
                     .SelectMany(creation =>
                         creation.Arguments.Arguments.SelectMany((argument, position) =>
@@ -261,7 +261,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                                             new MadeClass()
                                                 .Of(creation.Made.Type),
                                             creation.Arguments.Arguments.Count,
-                                            Namespace(type)
+                                            Namespace(declared)
                                         ),
                                         position,
                                         depth + 1
@@ -272,11 +272,11 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             );
 
     // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
-    private static string Plain(string type) =>
-        !Memory(type) ? "takes" : Bare(type) == "IRecall" ? "reads" : "uses";
+    private static string Plain(string written) =>
+        !Memory(written) ? "takes" : Bare(written) == "IRecall" ? "reads" : "uses";
 
-    private static bool Memory(string type) =>
-        Bare(type) is "IRecall" or "IBranch" or "IMemory" or "IBranches";
+    private static bool Memory(string written) =>
+        Bare(written) is "IRecall" or "IBranch" or "IMemory" or "IBranches";
 
     // what a call on the memory does, by the name of the method; any other call reads
     private static string Deed(string method) =>
@@ -299,7 +299,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             _ => -1
         };
 
-    private static string Bare(string type) =>
-        type.Split('<')[0]
+    private static string Bare(string written) =>
+        written.Split('<')[0]
             .Split('.')[^1];
 }

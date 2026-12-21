@@ -95,7 +95,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                 // using (new Pictured("Keeps the moment of posting")) …
                                 made.ChildNodes()
                                     .OfType<IdentifierNameSyntax>()
-                                    .Where(type => type.Identifier.Text == "Pictured")
+                                    .Where(named => named.Identifier.Text == "Pictured")
                                     .SelectMany(_ =>
                                         Titled(arguments)
                                             .Select(title => ("", title))
@@ -104,7 +104,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                     .Concat(
                                         made.ChildNodes()
                                             .OfType<GenericNameSyntax>()
-                                            .Where(type => type.Identifier.Text == "Pictured" && arguments.Arguments.Count > 1)
+                                            .Where(named => named.Identifier.Text == "Pictured" && arguments.Arguments.Count > 1)
                                             .SelectMany(_ =>
                                                 Named(arguments.Arguments[1])
                                                     .SelectMany(useCase =>
