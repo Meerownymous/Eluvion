@@ -10,10 +10,13 @@ on:
 
 
 env:
-  # Every project of the solution is built and tested; these are the ones a tag publishes.
+  # Every project of the solution is built and tested; these are the ones a tag publishes, all at the version of the tag.
   PROJECTS_TO_PACK: |
     src/Eluvion/Eluvion.csproj
     src/Eluvion.Rules/Eluvion.Rules.csproj
+    src/Eluvion.Pictures/Eluvion.Pictures.csproj
+    src/Eluvion.Pictures.Tool/Eluvion.Pictures.Tool.csproj
+    templates/Eluvion.Templates.csproj
 
 jobs:
   build-and-test:
@@ -117,7 +120,8 @@ jobs:
   publish:
     name: Publish to NuGet
     runs-on: windows-latest
-    needs: build-and-test
+    # A tag publishes no template whose project the template check could not build.
+    needs: [build-and-test, template]
     if: startsWith(github.ref, 'refs/tags/')
 
     steps:

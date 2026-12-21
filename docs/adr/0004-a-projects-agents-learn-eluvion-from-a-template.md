@@ -24,7 +24,7 @@ stays in that file.
   without the rules at `error`.
 - A project with an `AGENTS.md` of its own writes this one with `--output docs/eluvion`, for `dotnet new` writes over
   no file.
-- A tag publishes `Eluvion.Templates` once `PROJECTS_TO_PACK` names it.
+- A tag publishes `Eluvion.Templates` once the job `template` passes.
 
 ## Rejected
 
