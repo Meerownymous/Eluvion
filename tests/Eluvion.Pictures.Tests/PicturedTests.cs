@@ -1,8 +1,5 @@
-using Eluvion.Craft;
-using Eluvion.Effect;
-using Eluvion.Misc;
-using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
+using Tonga;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -10,15 +7,19 @@ namespace Eluvion.Pictures.Tests;
 public sealed class PicturedTests
 {
     [Fact]
-    public async Task YieldsWhatTheUseCaseYields() =>
+    public async Task YieldsWhatTheUseCaseYields()
+    {
+        var folder = await new TempFolder()
+            .Yield();
         Assert.Equal(
             42,
             await new Pictured<int>(
                 "doubles",
                 new Doubling(21),
-                Folder()
+                folder
             ).Yield()
         );
+    }
 
     [Fact]
     public async Task YieldsWhatTheUseCaseYieldsAsASmart() =>
@@ -30,25 +31,31 @@ public sealed class PicturedTests
         );
 
     [Fact]
-    public async Task WritesTheValueOfAUnionWithoutTheNameOfItsType()
+    public async Task WritesTheValueOfAUnionAlone()
     {
-        var folder = Folder();
-        await new Pictured<Union>(
+        var folder = await new TempFolder()
+            .Yield();
+        await new Pictured<OneOf.OneOf<Like, int>>(
             "unites",
-            new Union()
-                .AsSeed(),
+            OneOf.OneOf<Like, int>.FromT0(
+                new Like(7)
+            ).AsSeed(),
             folder
         ).Yield();
         Assert.Equal(
             "Like { Id = 7 }",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task CountsAListAUnionHolds()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<OneOf.OneOf<IReadOnlyList<string>, int>>(
             "lists",
             OneOf.OneOf<IReadOnlyList<string>, int>.FromT0(["Hi", "Ho"])
@@ -57,58 +64,75 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             "2 Strings",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task CountsAListOfANameThatEndsInSWithoutAnotherS()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<IReadOnlyList<PostAndLabels>>(
             "lists",
-            new List<PostAndLabels> { new(), new() }
+            new List<PostAndLabels> { new("Hi", []), new("Ho", []) }
                 .AsSeed<IReadOnlyList<PostAndLabels>>(),
             folder
         ).Yield();
         Assert.Equal(
             "2 PostAndLabels",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
-    public async Task WritesAGenericValueThatWritesNothingOfItsOwnByItsNameAndTypes()
+    public async Task WritesAGenericValueThatWritesNothingOfItsOwnByItsNameAndWhatItIsOf()
     {
-        var folder = Folder();
-        await new Pictured<Boxed<PostAndLabels>>(
+        var folder = await new TempFolder()
+            .Yield();
+        await new Pictured<IScalar<PostAndLabels>>(
             "boxed",
-            new Boxed<PostAndLabels>()
-                .AsSeed(),
+            new BoxedScalar<PostAndLabels>(
+                new PostAndLabels("Hi", [])
+            ).AsSeed<IScalar<PostAndLabels>>(),
             folder
         ).Yield();
         Assert.Equal(
-            "Boxed<PostAndLabels>",
-            Written(folder).Result
+            "BoxedScalar<PostAndLabels>",
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task CutsAnIdToItsFirstDigits()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<string>("ids", "Post { PostId = 92d65918-d469-49f5-a334-feaaba433dd4 }".AsSeed(), folder)
             .Yield();
         Assert.Equal(
             "Post { PostId = 92d6… }",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task WritesAListInARecordAsWhatItHolds()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<string>(
             "lists",
             "Stale { Changes = <>z__ReadOnlySingleElementList`1[Apia.Memory.Branch.Commit.Changed], Answers = Apia.Memory.Branch.Commit.ChangedAnswer[] }".AsSeed(),
@@ -116,14 +140,18 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             "Stale { Changes = Changed[], Answers = ChangedAnswer[] }",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task WritesTheTitle()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<int>(
             "doubles",
             new Doubling(21),
@@ -131,14 +159,18 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             "doubles",
-            Written(folder).Title
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Title
         );
     }
 
     [Fact]
     public async Task WritesTheUseCase()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<int>(
             "doubles",
             new Doubling(21),
@@ -146,14 +178,18 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             typeof(Doubling).FullName,
-            Written(folder).UseCase
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).UseCase
         );
     }
 
     [Fact]
     public async Task WritesWhatTheStepsDid()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<int>(
             "doubles",
             new Doubling(21),
@@ -161,7 +197,10 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
-            Written(folder).Passages
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Passages
                 .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
         );
     }
@@ -169,7 +208,8 @@ public sealed class PicturedTests
     [Fact]
     public async Task WritesTheResult()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<int>(
             "doubles",
             new Doubling(21),
@@ -177,37 +217,49 @@ public sealed class PicturedTests
         ).Yield();
         Assert.Equal(
             "42",
-            Written(folder).Result
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Result
         );
     }
 
     [Fact]
     public async Task WritesWhatEscaped()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await Record.ExceptionAsync(() =>
             new Pictured<int>("breaks", new Breaking(), folder)
                 .Yield()
         );
         Assert.Equal(
             "InvalidOperationException",
-            Written(folder).Escaped
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Escaped
         );
     }
 
     [Fact]
-    public async Task LetsWhatEscapedCarryOnOutwards() =>
+    public async Task LetsWhatEscapedCarryOnOutwards()
+    {
+        var folder = await new TempFolder()
+            .Yield();
         Assert.IsType<InvalidOperationException>(
             await Record.ExceptionAsync(() =>
-                new Pictured<int>("breaks", new Breaking(), Folder())
+                new Pictured<int>("breaks", new Breaking(), folder)
                     .Yield()
             )
         );
+    }
 
     [Fact]
     public async Task WritesNothingWithoutAFolder()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         await new Pictured<int>(
             "doubles",
             new Doubling(21),
@@ -221,13 +273,17 @@ public sealed class PicturedTests
     [Fact]
     public async Task WritesWhatTheStepsOfTheRunInItsStretchDid()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         using (new Pictured("doubles", folder))
             await new Doubling(21)
                 .Yield();
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
-            Written(folder).Passages
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Passages
                 .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
         );
     }
@@ -235,33 +291,42 @@ public sealed class PicturedTests
     [Fact]
     public async Task WritesTheTitleOfItsStretch()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         using (new Pictured("doubles", folder))
             await new Doubling(21)
                 .Yield();
         Assert.Equal(
             "doubles",
-            Written(folder).Title
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Title
         );
     }
 
     [Fact]
     public async Task WatchesNothingAfterItsStretch()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         using (new Pictured("doubles", folder))
         { }
         await new Doubling(21)
             .Yield();
         Assert.Empty(
-            Written(folder).Passages
+            (
+                await new WrittenPicture(folder)
+                    .Yield()
+            ).Passages
         );
     }
 
     [Fact]
     public async Task WritesNothingOfAStretchWithoutAFolder()
     {
-        var folder = Folder();
+        var folder = await new TempFolder()
+            .Yield();
         using (new Pictured("doubles", ""))
             await new Doubling(21)
                 .Yield();
@@ -269,48 +334,4 @@ public sealed class PicturedTests
             Directory.GetFiles(folder)
         );
     }
-
-    private static string Folder() =>
-        Directory.CreateDirectory(
-            Path.Combine(Path.GetTempPath(), "eluvion-pictures-" + Guid.NewGuid())
-        ).FullName;
-
-    private static Picture Written(string folder) =>
-        new DeserializedScalar<Picture>(
-            File.ReadAllText(
-                Directory.GetFiles(folder)
-                    .Single()
-            )
-        ).Value();
-}
-
-/// <summary>A craft that hands on twice the number it is given.</summary>
-public sealed class Doubled() : CraftEnvelope<int, int>(number => number * 2);
-
-/// <summary>A use case that doubles the given number.</summary>
-public sealed class Doubling(int number) : SeedEnvelope<int>(
-    number.AsSeed()
-        .Craft(new Doubled())
-);
-
-/// <summary>A use case whose only step throws.</summary>
-public sealed class Breaking() : SeedEnvelope<int>(
-    7.AsSeed().Effect(
-        new AsEffect<int>(_ => throw new InvalidOperationException("broken"))
-    )
-);
-
-/// <summary>A value that writes itself as a union does, behind the full name of its type.</summary>
-public sealed class Union
-{
-    public override string ToString() => "Social.Likes.Like: Like { Id = 7 }";
-}
-
-public sealed record PostAndLabels;
-
-public sealed class Boxed<T>;
-
-public sealed class Spoken() : CraftEnvelope<int, int>(number => number)
-{
-    public override string ToString() => "a step that speaks of itself";
 }

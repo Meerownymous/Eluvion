@@ -70,18 +70,22 @@ public sealed class CountLabelTests
 public sealed class GenericLabelTests
 {
     [Fact]
-    public void WritesAGenericValueByItsNameAndTypes() =>
+    public void WritesAGenericValueByItsNameAndWhatItIsOf() =>
         Assert.Equal(
-            ["Boxed<List<PostAndLabels>>"],
+            ["BoxedScalar<List<PostAndLabels>>"],
             new GenericLabel()
-                .Written(new Boxed<List<PostAndLabels>>())
+                .Written(
+                    new BoxedScalar<List<PostAndLabels>>([])
+                )
         );
 
     [Fact]
     public void WritesNothingOfAValueThatWritesItself() =>
         Assert.Empty(
             new GenericLabel()
-                .Written(new PostAndLabels())
+                .Written(
+                    new PostAndLabels("Hi", [])
+                )
         );
 }
 
@@ -92,7 +96,11 @@ public sealed class ReadableLabelTests
         Assert.Equal(
             ["Like { Id = 7 }"],
             new ReadableLabel()
-                .Written(new Union())
+                .Written(
+                    OneOf.OneOf<Like, int>.FromT0(
+                        new Like(7)
+                    )
+                )
         );
 
     [Fact]
@@ -100,7 +108,12 @@ public sealed class ReadableLabelTests
         Assert.Equal(
             [""],
             new ReadableLabel()
-                .Written(null)
+                .Written(
+                    // A use case may yield null, and a picture writes it: DESIGN_GUIDE.md, Null At The Boundary.
+#pragma warning disable STRICT1016
+                    null
+#pragma warning restore STRICT1016
+                )
         );
 }
 
@@ -162,7 +175,7 @@ public sealed class ValueLabelTests
 public sealed class TypeTextTests
 {
     [Fact]
-    public void NamesATypeByItsNameAndTypes() =>
+    public void NamesAClassByItsNameAndWhatItIsOf() =>
         Assert.Equal(
             "OptEmpty<OneOf<AsBlob<Photo>, NoSuchPhoto>>",
             new TypeText("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
@@ -170,7 +183,7 @@ public sealed class TypeTextTests
         );
 
     [Fact]
-    public void NamesATypeNestedInAnother() =>
+    public void NamesAClassNestedInAnother() =>
         Assert.Equal(
             "Wish",
             new TypeText("App.PostTagging+Wish")
@@ -223,17 +236,19 @@ public sealed class ClassNameTests
     [Fact]
     public void WritesTheFullNameOfTheClass() =>
         Assert.Equal(
-            "Eluvion.Pictures.Tests.Boxed",
-            new ClassName(new Boxed<int>())
-                .Full()
+            "Eluvion.Pictures.Tests.BoxedScalar",
+            new ClassName(
+                new BoxedScalar<int>(7)
+            ).Full()
         );
 
     [Fact]
-    public void WritesTheClassWithItsTypes() =>
+    public void WritesTheClassWithWhatItIsOf() =>
         Assert.Equal(
-            "Eluvion.Pictures.Tests.Boxed`1[System.Int32]",
-            new ClassName(new Boxed<int>())
-                .Text()
+            "Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]",
+            new ClassName(
+                new BoxedScalar<int>(7)
+            ).Text()
         );
 
     [Fact]
