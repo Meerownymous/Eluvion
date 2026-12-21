@@ -83,7 +83,7 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | Namespace | Holds |
 | --- | --- |
 | `Eluvion` | `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible` |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, and the extension methods `AsSeed()`, `VerifiedAgainst(…)`, `Settled()`, `Answered(…)`, `CraftOrElse(…)`, `AtLeast(…)` |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)` and `Craft(…)` with a lambda on a seed; `Settled()` and `CraftOrElse(…)` on a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope`, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
