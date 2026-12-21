@@ -25,7 +25,7 @@ public sealed class LaidTaggingChain() : SeedEnvelope<Chain>(
                     """
                 )
             ],
-            new Docs([])
+            new SourceClassDocs([])
         ).All()["Tagging"]
     )
 );

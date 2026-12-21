@@ -30,7 +30,7 @@ public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
                 "Creation",
                 "Post"
             ),
-            new Docs([])
+            new SourceClassDocs([])
         ).Case()
     )
 );

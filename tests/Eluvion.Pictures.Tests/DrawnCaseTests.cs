@@ -52,7 +52,7 @@ public sealed class DrawnCaseTests
                     "Creation",
                     Escaped: "IOException"
                 ),
-                new Docs([])
+                new SourceClassDocs([])
             ).Case()["runs"]?[0]?["out"]?["1"]
         );
 
@@ -63,7 +63,7 @@ public sealed class DrawnCaseTests
             new DrawnCase(
                 new Chain([], [], [], []),
                 new Picture("breaks", [], "Creation", Escaped: "IOException"),
-                new Docs([])
+                new SourceClassDocs([])
             ).End()
         );
 
@@ -148,7 +148,7 @@ public sealed class DrawnCaseTests
                     "Reading",
                     "Post"
                 ),
-                new Docs([])
+                new SourceClassDocs([])
             ).Case()["runs"]?[0]?["out"]?["1"]
         );
 }

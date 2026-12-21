@@ -10,7 +10,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
     public UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs) : this(
         trees,
         docs,
-        new Outside(trees)
+        new SourceUseCaseOutside(trees)
     )
     { }
 

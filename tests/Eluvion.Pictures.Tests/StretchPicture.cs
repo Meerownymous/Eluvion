@@ -4,7 +4,7 @@ using Eluvion.Seed;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>A picture of a stretch of code titled "Keeps the tag", of the given passages, each of a step of App.Tagging.</summary>
-public sealed class Stretch(params (string Step, string Deed, string Value)[] passages) : SeedEnvelope<Picture>(
+public sealed class StretchPicture(params (string Step, string Deed, string Value)[] passages) : SeedEnvelope<Picture>(
     new AsSeed<Picture>(() =>
         new Picture(
             "Keeps the tag",

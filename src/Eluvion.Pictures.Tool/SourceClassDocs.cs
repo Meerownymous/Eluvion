@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The doc of every class and record in the given sources, by name, the first of each name counting.</summary>
-public sealed class Docs(IEnumerable<SyntaxTree> trees) : IClassDocs
+public sealed class SourceClassDocs(IEnumerable<SyntaxTree> trees) : IClassDocs
 {
     private readonly Lazy<Dictionary<string, Doc>> described = new(() => Described(trees));
 

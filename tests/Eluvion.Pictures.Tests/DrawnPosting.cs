@@ -23,7 +23,7 @@ public sealed class DrawnPosting(string passages) : SeedEnvelope<JsonObject>(
                 []
             ),
             new Picture("posts", passed, "Posting", passed[^1].Value),
-            new Docs([])
+            new SourceClassDocs([])
         ).Case();
     })
 );

@@ -77,7 +77,7 @@ public sealed record Touch(
 /// <summary>A parameter a seed is built from, as it is declared, with the fields of its record where the sources hold one.</summary>
 public sealed record Part(
     [property: JsonPropertyName("p")] string Parameter,
-    [property: JsonPropertyName("t")] string Written,
+    [property: JsonPropertyName("t")] string ClassName,
     // A seed built from a record of no fields shows that it has none.
     [property: JsonPropertyName("f"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] IReadOnlyList<string> Fields
 );

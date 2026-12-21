@@ -73,10 +73,10 @@ public sealed class GenericLabelTests
     [Fact]
     public void WritesAGenericValueByItsNameAndWhatItIsOf() =>
         Assert.Equal(
-            ["BoxedScalar<List<PostAndLabels>>"],
+            ["GivenScalar<List<PostAndLabels>>"],
             new GenericLabel()
                 .Written(
-                    new BoxedScalar<List<PostAndLabels>>([])
+                    new GivenScalar<List<PostAndLabels>>([])
                 )
         );
 
@@ -177,19 +177,19 @@ public sealed class ClassLabelTests
     [Fact]
     public void WritesTheClassWithWhatItIsOf() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]"],
+            ["Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]"],
             new ClassLabel()
                 .Written(
-                    new BoxedScalar<int>(7)
+                    new GivenScalar<int>(7)
                 )
         );
 
     [Fact]
     public void WritesTheClassOfAStepThatWritesItselfOtherwise() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.Spoken"],
+            ["Eluvion.Pictures.Tests.SelfWrittenCraft"],
             new ClassLabel()
-                .Written(new Spoken())
+                .Written(new SelfWrittenCraft())
         );
 
     [Fact]
@@ -235,9 +235,9 @@ public sealed class QualifiedLabelTests
     [Fact]
     public void WritesTheNamespaceAndNameOfTheClass() =>
         Assert.Equal(
-            ["Eluvion.Pictures.Tests.BoxedScalar"],
+            ["Eluvion.Pictures.Tests.GivenScalar"],
             new QualifiedLabel(new VerbatimTextLabel())
-                .Written("Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]")
+                .Written("Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]")
         );
 }
 
@@ -352,12 +352,12 @@ public sealed class InPictureTests
         await new InPicture(passages)
             .Act(
                 new Passage(
-                    new BoxedScalar<int>(7),
+                    new GivenScalar<int>(7),
                     Deed.Yielded,
                     7
                 )
             );
-        Assert.Equal("Eluvion.Pictures.Tests.BoxedScalar", (string?)passages[0]?["type"]);
+        Assert.Equal("Eluvion.Pictures.Tests.GivenScalar", (string?)passages[0]?["type"]);
     }
 
     [Fact]

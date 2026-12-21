@@ -14,7 +14,7 @@ public sealed class WrittenSwitch(string sources, string[] code) : SeedEnvelope<
         ];
         return new ClassShapes(
             trees,
-            new Docs(trees)
+            new SourceClassDocs(trees)
         ).Of([], code)
             .Where(shape => (string?)shape?[0] == "CraftSwitch")
             .SelectMany(shape =>

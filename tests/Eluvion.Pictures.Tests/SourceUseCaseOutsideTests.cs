@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class OutsideTests
+public sealed class SourceUseCaseOutsideTests
 {
     [Fact]
     public async Task ReadsWhereAStepRecallsTheBranch() =>
@@ -51,7 +51,7 @@ public sealed class OutsideTests
     public void TakesTheClassNearestTheUseCaseWhereSeveralShareAName() =>
         Assert.Equal(
             ["branch reads"],
-            new Outside(
+            new SourceUseCaseOutside(
                 [
                     CSharpSyntaxTree.ParseText(
                         """
@@ -74,7 +74,7 @@ public sealed class OutsideTests
     public void BuildsTheSeedFromTheFieldsOfItsWish() =>
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
-            new Outside(
+            new SourceUseCaseOutside(
                 [
                     CSharpSyntaxTree.ParseText(
                         """
@@ -91,7 +91,7 @@ public sealed class OutsideTests
             ).Built(
                 SyntaxFactory.ParseExpression("new WishedTag(wish)"),
                 "App"
-            ).Select(part => $"{part.Parameter}: {part.Written} {{ {string.Join(", ", part.Fields)} }}")
+            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );
 
@@ -99,7 +99,7 @@ public sealed class OutsideTests
     public void ReadsWhatEveryConditionAnswersWithAndWhy() =>
         Assert.Equal(
             ["UnknownPost: NoSuchPost, where no post is kept under the id", "BlankLabel: Unacceptable, where the label is blank"],
-            new Outside(
+            new SourceUseCaseOutside(
                 [
                     CSharpSyntaxTree.ParseText(
                         """
@@ -137,7 +137,7 @@ public sealed class OutsideTests
     public void TellsTheMemorizingOfTheMemoryAsTheMemory() =>
         Assert.Equal(
             [true],
-            new Outside(
+            new SourceUseCaseOutside(
                 [
                     CSharpSyntaxTree.ParseText(
                         "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"

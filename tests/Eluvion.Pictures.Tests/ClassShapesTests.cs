@@ -44,7 +44,7 @@ public sealed class ClassShapesTests
                 [
                     CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
                 ],
-                new Docs([])
+                new SourceClassDocs([])
             ).Of(["Committed"])[0]?[7]
         );
 
@@ -61,7 +61,7 @@ public sealed class ClassShapesTests
                         """
                     )
                 ],
-                new Docs([])
+                new SourceClassDocs([])
             ).Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])
                 .Take(1)
                 .SelectMany(shape =>
@@ -113,7 +113,7 @@ public sealed class ClassShapesTests
                         """
                     )
                 ],
-                new Docs([])
+                new SourceClassDocs([])
             ).Of(["UnknownPost"], [], "PostLiking")[0]?[8]
         );
 
