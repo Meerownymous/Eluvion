@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -15,7 +16,7 @@ public sealed class DocWords : NodeAnswer<string>
         );
 
     public override string VisitXmlElement(XmlElementSyntax node) =>
-        Docs.Flat(
+        Flat(
             string.Concat(
                 node.Content.Select(Of)
             )
@@ -32,4 +33,12 @@ public sealed class DocWords : NodeAnswer<string>
     public override string VisitXmlNameAttribute(XmlNameAttributeSyntax node) => node.Identifier.ToString();
 
     public override string DefaultVisit(SyntaxNode node) => "";
+
+    // the text on one line, every run of white space one blank
+    private static string Flat(string text) =>
+        Regex.Replace(
+            Regex.Replace(text, @"\s+", " "),
+            @"\( ",
+            "("
+        ).Trim();
 }

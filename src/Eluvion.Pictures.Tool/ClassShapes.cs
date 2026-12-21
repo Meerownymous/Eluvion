@@ -15,12 +15,10 @@ namespace Eluvion.Pictures.Tool;
 /// refusals answer with. Where classes share a name, the one in the namespace of the given use case is taken, or else the
 /// one nearest to it. A name that is no such class, a record or a value, is left out.
 /// </summary>
-public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
+public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) : IShapes
 {
-    /// <summary>The classes of the given names, in their order, each once.</summary>
     public JsonArray Of(IEnumerable<string> names) => Of(names, []);
 
-    /// <summary>The classes of the given names, in their order, each once, of the types the given code makes them of.</summary>
     public JsonArray Of(IEnumerable<string> names, IEnumerable<string> code, string useCase = "") =>
         new(
             Shapes(names, code.ToList(), useCase)
@@ -61,8 +59,10 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                 .OfType<ClassDeclarationSyntax>()
         ).ToList();
         var home = declared.Where(candidate => candidate.Identifier.Text == useCase)
-            .Select(Namespace)
-            .FirstOrDefault("");
+            .Select(candidate =>
+                new NamespaceText(candidate)
+                    .Text()
+            ).FirstOrDefault("");
         // of classes of one name the one in the namespace of the use case first, then the one that shares most of it
         var classes = declared
             .GroupBy(candidate => candidate.Identifier.Text)
@@ -71,7 +71,8 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                 group =>
                     group.OrderByDescending(candidate =>
                         Shared(
-                            Namespace(candidate),
+                            new NamespaceText(candidate)
+                                .Text(),
                             home
                         )
                     ).ToList()
@@ -143,12 +144,6 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
         declared.ChildNodes()
             .OfType<TypeParameterListSyntax>()
             .Sum(parameters => parameters.Parameters.Count);
-
-    private static string Namespace(SyntaxNode declared) =>
-        declared.AncestorsAndSelf()
-            .OfType<BaseNamespaceDeclarationSyntax>()
-            .Select(space => space.Name.ToString())
-            .FirstOrDefault("");
 
     // how many parts of the namespace the two share from the start
     private static int Shared(string one, string other) =>

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>What a step does, read from the given doc comment: its first sentence, the subject turned into a verb.</summary>
-public sealed class StepText(string doc)
+public sealed class StepText(string doc) : IDeedText
 {
     private readonly (string Pattern, string Replacement)[] subjects =
     [
@@ -13,7 +13,6 @@ public sealed class StepText(string doc)
         (@"^The fact that (.*)$", "$1")
     ];
 
-    /// <summary>The verb phrase, or the given fallback where the doc comment is empty.</summary>
     public string Deed(string fallback)
     {
         var sentence = Regex.Split(doc, @"(?<=\.)\s")[0]

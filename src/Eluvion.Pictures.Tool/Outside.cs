@@ -8,7 +8,7 @@ namespace Eluvion.Pictures.Tool;
 /// with it, read from the classes in the given sources. A ring reads, stages or commits the memory, or takes a value,
 /// such as the wish of the one who calls.
 /// </summary>
-public sealed class Outside(IEnumerable<SyntaxTree> trees)
+public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
 {
     // several folders may hold a class of the same name, each with its own constructor
     private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>> classes = new(() =>
@@ -23,11 +23,6 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
         ).ToLookup(declared => declared.Class.Identifier.Text)
     );
 
-    /// <summary>
-    /// What the given expressions of a ring do with the given parameters of the use case, by name and type: each
-    /// parameter, what is done with it, and whether it is the memory. Where several classes share a name, the one
-    /// nearest the given namespace of the use case counts.
-    /// </summary>
     public IReadOnlyList<Touch> Of(IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home = "") =>
         made.SelectMany(expression => Touched(expression, parameters, home))
             .GroupBy(touch => touch.Parameter)
@@ -100,10 +95,6 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .Where(parameters.ContainsKey)
             .Distinct();
 
-    /// <summary>
-    /// What the seed made by the given expression is built from: each parameter of its class with its type, and,
-    /// where the type is a record of the sources, its fields.
-    /// </summary>
     public IReadOnlyList<Part> Built(ExpressionSyntax seed, string home) =>
         Creations(seed)
             .SelectMany(creation =>
@@ -145,7 +136,8 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     .Any(outer => outer.Identifier.Text == parts[^2])
             ).ThenByDescending(record =>
                 Shared(
-                    Namespace(record.Record),
+                    new NamespaceText(record.Record)
+                        .Text(),
                     home
                 )
             ).Take(1)
@@ -153,10 +145,6 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .Select(field => $"{field.Type} {field.Identifier}");
     }
 
-    /// <summary>
-    /// The conditions a use case is verified against, in their order: each by its name, the value it answers with
-    /// where it holds, and its doc.
-    /// </summary>
     public IReadOnlyList<Condition> Conditions(IEnumerable<ExpressionSyntax> conditions, string home) =>
         conditions.OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
@@ -206,7 +194,8 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .Where(declared => declared.Parameters.Parameters.Count == arguments)
             .OrderByDescending(declared =>
                 Shared(
-                    Namespace(declared.Class),
+                    new NamespaceText(declared.Class)
+                        .Text(),
                     home
                 )
             ).Take(1);
@@ -218,13 +207,6 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                 other.Split('.')
             ).TakeWhile(pair => pair.First == pair.Second)
             .Count();
-
-    /// <summary>The namespace the given node is declared in.</summary>
-    public static string Namespace(SyntaxNode node) =>
-        node.Ancestors()
-            .OfType<BaseNamespaceDeclarationSyntax>()
-            .Select(space => space.Name.ToString())
-            .FirstOrDefault("");
 
     // what the given class does with the parameter at the given position, where its source tells
     private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes, int at, int depth) =>
@@ -261,7 +243,8 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                                             new MadeClass()
                                                 .Of(creation.Made.Type),
                                             creation.Arguments.Arguments.Count,
-                                            Namespace(declared)
+                                            new NamespaceText(declared)
+                                                .Text()
                                         ),
                                         position,
                                         depth + 1

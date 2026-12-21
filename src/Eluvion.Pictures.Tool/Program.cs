@@ -47,14 +47,14 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         if (run.ExitCode != 0) Console.Error.WriteLine($"The tests failed (exit {run.ExitCode}); the pictures show the runs they made.");
     }
 
-    var trees = new Sources(app)
+    var trees = new ParsedSources(app)
         .Trees()
         .ToList();
     // folders whose steps the app's use cases make, such as shared steps: read for their classes, not for use cases
     var steps = options.TryGetValue("with", out var with)
         ? with.Split(',')
             .SelectMany(folder =>
-                new Sources(
+                new ParsedSources(
                     Path.GetFullPath(folder)
                 ).Trees()
             ).ToList()
@@ -62,7 +62,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     var docs = new Docs(
         trees.Concat(steps)
             .Concat(
-                new Sources()
+                new ParsedSources()
                     .Trees()
             )
     );
@@ -80,7 +80,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     // the tests, for every run to show the test it comes from
     var tests = new TestSources(
         options.TryGetValue("tests", out var testProject)
-            ? new Sources(
+            ? new ParsedSources(
                 Directory.Exists(testProject)
                     ? Path.GetFullPath(testProject)
                     : new ArrivedScalar<string>(() =>
@@ -104,7 +104,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                         useCase => useCase.Key,
                         IReadOnlyCollection<string> (useCase) => useCase.Value.Uses
                     )
-                ).Run()
+                )
             ).ToList()
         : [];
     var appName = Path.GetFileName(

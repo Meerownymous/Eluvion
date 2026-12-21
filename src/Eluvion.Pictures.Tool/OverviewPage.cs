@@ -9,9 +9,8 @@ namespace Eluvion.Pictures.Tool;
 /// The overview of the given applications under the given title: each one with its cards, the folder its pages stand
 /// in, and the use cases no test pictures.
 /// </summary>
-public sealed class OverviewPage(string title, JsonArray apps)
+public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
 {
-    /// <summary>The page as HTML.</summary>
     public string Html() =>
         new EmbeddedText("templates/overview.html")
             .Text()

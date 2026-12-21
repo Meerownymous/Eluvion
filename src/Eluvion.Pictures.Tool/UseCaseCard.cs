@@ -8,9 +8,8 @@ namespace Eluvion.Pictures.Tool;
 /// place, and the part of the application above that folder; its doc, whether it writes, the steps of its chain, every
 /// outcome it can yield with those the given ends of its runs reach, and how many runs there are.
 /// </summary>
-public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends)
+public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends) : ICard
 {
-    /// <summary>The card as the overview page reads it.</summary>
     public JsonObject Card()
     {
         var folders = place.Length == 0 ? [] : place.Split('.');

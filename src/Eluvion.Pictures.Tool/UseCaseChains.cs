@@ -8,17 +8,16 @@ namespace Eluvion.Pictures.Tool;
 /// hands a chain to SeedEnvelope. Each use case is its rings, from the seed outwards, each ring
 /// described by the given docs, and by what it takes from outside the use case, as the given outside reads it.
 /// </summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outside outside)
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs, IUseCaseOutside outside) : IChains
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs) : this(
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs) : this(
         trees,
         docs,
         new Outside(trees)
     )
     { }
 
-    /// <summary>Every use case, by the name of its class.</summary>
     public IReadOnlyDictionary<string, Chain> All() =>
         trees.SelectMany(tree =>
             tree.GetRoot()
@@ -44,10 +43,10 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                             group.First()
                                 .Class
                         ),
-                        Outside.Namespace(
+                        new NamespaceText(
                             group.First()
                                 .Class
-                        ),
+                        ).Text(),
                         Yields(
                             group.First()
                                 .Class
@@ -168,7 +167,9 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 Ring(
                     seedName,
                     "seed",
-                    "await " + Docs.Laid(head),
+                    "await "
+                    + new LaidText(head)
+                        .Text(),
                     asSeed ? ".AsSeed()" : seedName
                 ),
                 [head],
@@ -184,7 +185,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             var args = call.ArgumentList.Arguments.Select(argument => argument.Expression)
                 .ToList();
             // the call as the source lays it out, from its "." on
-            var code = Docs.Laid(call, dot);
+            var code = new LaidText(call, dot)
+                .Text();
             var ring = name switch
             {
                 // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is

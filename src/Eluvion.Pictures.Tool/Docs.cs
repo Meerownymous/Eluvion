@@ -1,7 +1,5 @@
-using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -9,15 +7,13 @@ namespace Eluvion.Pictures.Tool;
 /// The doc comment and the head of the declaration of every class and record in the given sources,
 /// by name; where two share a name, the first one counts.
 /// </summary>
-public sealed class Docs(IEnumerable<SyntaxTree> trees)
+public sealed class Docs(IEnumerable<SyntaxTree> trees) : IClassDocs
 {
     private readonly Lazy<Dictionary<string, Doc>> described = new(() => Described(trees));
 
-    /// <summary>The doc of the class with the given name; none where it has none.</summary>
     public IEnumerable<Doc> Of(string name) =>
         described.Value.TryGetValue(name, out var doc) ? [doc] : [];
 
-    /// <summary>The words of the doc of the class with the given name; an empty text where it has none.</summary>
     public string Text(string name) =>
         Of(name)
             .Select(doc => doc.Txt)
@@ -43,7 +39,7 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
                     .SelectMany(method =>
                         Doc(
                             method,
-                            $"{method.Identifier}{method.TypeParameterList}{Laid(method.ParameterList)}"
+                            $"{method.Identifier}{method.TypeParameterList}{new LaidText(method.ParameterList).Text()}"
                         ).Select(doc => (Name: ".AsSeed()", Doc: doc))
                     )
             ).GroupBy(described => described.Name)
@@ -56,7 +52,16 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
     }
 
     private static string Head(TypeDeclarationSyntax declared) =>
-        $"{declared.Identifier}{declared.TypeParameterList}{string.Concat(declared.ChildNodes().OfType<ParameterListSyntax>().Select(Laid))}";
+        $"{declared.Identifier}{declared.TypeParameterList}{string.Concat(Laid(declared))}";
+
+    // the parameter lists of the declaration as its source lays them out
+    private static IEnumerable<string> Laid(TypeDeclarationSyntax declared) =>
+        declared.ChildNodes()
+            .OfType<ParameterListSyntax>()
+            .Select(parameters =>
+                new LaidText(parameters)
+                    .Text()
+            );
 
     private static IEnumerable<Doc> Doc(SyntaxNode node, string head) =>
         Summary(node)
@@ -74,33 +79,4 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
                 new DocWords()
                     .Of(summary)
             );
-
-    /// <summary>The code of the given node as its source lays it out: each line under the first moved left by the indentation of the line the code begins on.</summary>
-    public static string Laid(SyntaxNode node) => Laid(node, node.GetFirstToken());
-
-    /// <summary>The code of the given node from the given token on, laid out as <see cref="Laid(SyntaxNode)"/> lays it out.</summary>
-    public static string Laid(SyntaxNode node, SyntaxToken from)
-    {
-        var text = node.SyntaxTree.GetText();
-        var line = text.Lines
-            .GetLineFromPosition(from.SpanStart)
-            .ToString();
-        var indent = line.Length - line.TrimStart().Length;
-        return string.Join(
-            "\n",
-            text.ToString(
-                TextSpan.FromBounds(from.SpanStart, node.Span.End)
-            ).Replace("\r\n", "\n")
-                .Split('\n')
-                .Select((each, at) => at == 0 ? each : each[Math.Min(indent, each.Length - each.TrimStart().Length)..])
-        );
-    }
-
-    /// <summary>The given text on one line, every run of white space one blank.</summary>
-    public static string Flat(string text) =>
-        Regex.Replace(
-            Regex.Replace(text, @"\s+", " "),
-            @"\( ",
-            "("
-        ).Trim();
 }

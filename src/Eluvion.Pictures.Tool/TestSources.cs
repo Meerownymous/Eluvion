@@ -9,16 +9,14 @@ namespace Eluvion.Pictures.Tool;
 /// The tests among the given sources that picture a use case, each as its source and the lines of it that are
 /// pictured: the stretch of a <c>using var picture = new Pictured(…)</c> runs to the end of its block.
 /// </summary>
-public sealed class TestSources(IEnumerable<SyntaxTree> trees)
+public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSources
 {
     private readonly Lazy<List<(string UseCase, string Title, string Source, int From, int To)>> tests = new(() => Read(trees));
 
-    /// <summary>The source of the test that pictures the use case of the given name under the given title; none where no test does.</summary>
     public IEnumerable<string> Of(string useCase, string title) =>
         Found(useCase, title)
             .Select(test => test.Source);
 
-    /// <summary>The first and the last line, counted from 0, of the test of the use case and title that it pictures; none where no test does.</summary>
     public IEnumerable<(int From, int To)> Stretch(string useCase, string title) =>
         Found(useCase, title)
             .Select(test => (test.From, test.To));

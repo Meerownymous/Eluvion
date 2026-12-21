@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace Eluvion.Pictures.Tool;
 /// one makes it in its chain, and what that yielded or threw comes out. A picture that names its use case is taken as
 /// it is.
 /// </summary>
-public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases)
+public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases) : IEnumerable<Picture>
 {
     /// <summary>A picture of the runs of the given use cases, none of which makes another.</summary>
     public Stretched(Picture picture, IEnumerable<string> useCases)
@@ -22,6 +24,12 @@ public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IRead
             ? [picture]
             : End()
                 .Select(Ran);
+
+    public IEnumerator<Picture> GetEnumerator() =>
+        Run()
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     // the passage the run ends in: the first that ends a use case, or a later one of the use case around it where one
     // makes it in its chain; none where no use case ends in the stretch

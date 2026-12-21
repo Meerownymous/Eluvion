@@ -7,20 +7,18 @@ namespace Eluvion.Pictures.Tool;
 /// One pictured run of a use case, as the pages draw it: the rings of the given chain, and the runs
 /// the passages of the given picture make on them, told in words from the given docs.
 /// </summary>
-public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
+public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : ICase
 {
-    /// <summary>What every case says before its first run.</summary>
-    public const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
+    // what every case says before its first run, as the page does where it runs a chain of its own
+    private const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
 
     private sealed record Ev(int Ring, string Kind, string V = "", string X = "");
 
-    /// <summary>What came out of the run, or what escaped it; none where the picture tells neither.</summary>
     public IEnumerable<string> End() =>
         new[] { picture.Result, picture.Escaped }
             .Where(end => end.Length > 0)
             .Take(1);
 
-    /// <summary>The case: its title, its side, its rings, its runs and what came out.</summary>
     public JsonObject Case()
     {
         var rings = chain.Rings;
