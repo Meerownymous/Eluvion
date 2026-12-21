@@ -56,9 +56,7 @@ The use case holds the chain, in a class that hands it to `UseCaseEnvelope`. The
 public sealed class OrderById(IOrders orders)
     : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
         seed
-            .Craft(
-                new FoundOrder(orders)
-            )
+            .Craft(new FoundOrder(orders))
     );
 ```
 
@@ -67,9 +65,7 @@ The constructor takes what the use case needs, here the orders, and the craft as
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
-    );
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(orderId => orders.Order(orderId));
 ```
 
 We can build a use case anywhere and hand it on, for it reads nothing before `Yield(orderId)` hands it the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
@@ -89,17 +85,13 @@ An effect acts on the world, here through one call on an interface, and hands th
 ```csharp
 /// <summary>The pieces of the order reserved in the stock.</summary>
 public sealed class ReservedPieces(IStock stock)
-    : EffectEnvelope<Order>(
-        order => stock.Reserve(order)
-    );
+    : EffectEnvelope<Order>(order => stock.Reserve(order));
 ```
 
 ```csharp
 /// <summary>The order saved in the orders.</summary>
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(
-        order => orders.Save(order)
-    );
+    : EffectEnvelope<Order>(order => orders.Save(order));
 ```
 
 `InOrders` is the order once it is in the orders, for [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result). [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
@@ -125,17 +117,11 @@ public sealed class OrderPlacement(
 >(seed =>
     seed
         .Craft(new WishAsOrder())
-        .VerifiedAgainst(
-            new EmptyOrder(),
-            new ShortStock(stock)
-        ).Reversible(failureBucket)
-        .Effect(
-            new ReservedPieces(stock),
-            new ReleasedPieces(stock)
-        ).Effect(
-            new InOrders(orders),
-            new RemovedOrder(orders)
-        ).Settled()
+        .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+        .Reversible(failureBucket)
+        .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+        .Effect(new InOrders(orders), new RemovedOrder(orders))
+        .Settled()
         .Craft(new OrderAsPlaced())
 )
 {
@@ -184,14 +170,10 @@ As a developer, I want each write paired with the step that takes it back.
 The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break inwards.
 
 ```csharp
-).Reversible(failureBucket)
-.Effect(
-    new ReservedPieces(stock),
-    new ReleasedPieces(stock)
-).Effect(
-    new InOrders(orders),
-    new RemovedOrder(orders)
-).Settled()
+.Reversible(failureBucket)
+.Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+.Effect(new InOrders(orders), new RemovedOrder(orders))
+.Settled()
 ```
 
 `.Reversible(failureBucket)` opens a reversible section on the verified section, in which `.Effect(effect, reversal)` pairs a write with its reversal. After `.Settled()`, which closes the section, the chain goes on. The exception of a failed write goes on outwards after the reversals, with its type intact. A reversal that throws goes to the failure bucket without stopping the way back.
@@ -201,9 +183,7 @@ A reversal is an effect like any other:
 ```csharp
 /// <summary>The pieces of the order released in the stock.</summary>
 public sealed class ReleasedPieces(IStock stock)
-    : EffectEnvelope<Order>(
-        order => stock.Release(order.OrderId)
-    );
+    : EffectEnvelope<Order>(order => stock.Release(order.OrderId));
 ```
 
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why the section stands flat in the chain.
@@ -227,11 +207,8 @@ The flow page shows the steps of a use case top down, each with what it reads an
 public async Task RefusesMorePiecesThanTheStockHas() =>
     Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
         new OutOfStock("Tea"),
-        await new OrderPlacement(
-            new RamOrders(),
-            new TeaStock(),
-            new IgnoredFailures()
-        ).Pictured("Refuses more pieces than the stock has")
+        await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+            .Pictured("Refuses more pieces than the stock has")
             .Yield(new("Tea", 6))
     );
 ```

@@ -40,11 +40,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Keeps the username as it was spelled less the blanks around")
                 .Yield(new("  Grace "))
-            ).Match(
-                member => member.Username,
-                _ => "",
-                _ => ""
-            )
+            ).Match(member => member.Username, _ => "", _ => "")
         );
     }
 
@@ -62,11 +58,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it")
                 .Yield(new("grace"))
-            ).Match(
-                _ => false,
-                _ => false,
-                usernameTaken => true
-            )
+            ).Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -84,11 +76,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it in other capitals")
                 .Yield(new("GRACE"))
-            ).Match(
-                _ => false,
-                _ => false,
-                usernameTaken => true
-            )
+            ).Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -106,11 +94,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it in other capitals of another alphabet")
                 .Yield(new("ÖDÖN"))
-            ).Match(
-                _ => false,
-                _ => false,
-                usernameTaken => true
-            )
+            ).Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -128,11 +112,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it without the blanks around")
                 .Yield(new(" grace  "))
-            ).Match(
-                _ => false,
-                _ => false,
-                usernameTaken => true
-            )
+            ).Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 
@@ -172,11 +152,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Tells usernames apart by the blanks within")
                 .Yield(new("gracehopper"))
-            ).Match(
-                member => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(member => true, _ => false, _ => false)
         );
     }
 
@@ -190,11 +166,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Is unacceptable when the username is blank")
                 .Yield(new("   "))
-            ).Match(
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -225,11 +197,7 @@ public sealed class MemberRegistrationTests
                 ).NewBranch()
             ).Pictured("Answers username taken where another run committed the username first")
                 .Yield(new("grace"))
-            ).Match(
-                _ => false,
-                _ => false,
-                usernameTaken => true
-            )
+            ).Match(_ => false, _ => false, usernameTaken => true)
         );
     }
 }

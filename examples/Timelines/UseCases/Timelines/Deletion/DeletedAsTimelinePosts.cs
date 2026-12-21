@@ -9,9 +9,8 @@ namespace Timelines.UseCases.Timelines.Deletion;
 public sealed class DeletedAsTimelinePosts(IBranch branch) : CraftEnvelope<Deleted, TimelinePosts>(async gone =>
     new TimelinePosts(
         gone.Id,
-        await branch.Aggregate(
-            new PostsByTimelineQuery(gone.Id)
-        ).Select(post => post.PostId)
+        await branch.Aggregate(new PostsByTimelineQuery(gone.Id))
+            .Select(post => post.PostId)
             .ToListAsync()
     )
 );

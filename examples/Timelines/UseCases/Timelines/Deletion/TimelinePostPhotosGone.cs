@@ -10,9 +10,7 @@ namespace Timelines.UseCases.Timelines.Deletion;
 public sealed class TimelinePostPhotosGone(IBranch branch) : EffectEnvelope<TimelinePosts>(async gone =>
 {
     await foreach (var photo in
-        branch.Aggregate(
-            new PostPhotosQuery(gone.PostIds)
-        )
+        branch.Aggregate(new PostPhotosQuery(gone.PostIds))
     )
         await branch.Delete<PostPhoto>(photo.PhotoId);
 });

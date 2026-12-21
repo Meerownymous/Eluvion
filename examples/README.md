@@ -35,9 +35,7 @@ seed
     ).Effect(
         // staged
         new InBranch<Post>(branch)
-    ).Craft(
-        new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
-    )
+    ).Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
 ```
 
 The use case's `UseCaseEnvelope` hands that chain the seed of the wish and settles the section. The outcome is the
@@ -59,15 +57,10 @@ the post and the photo's position there:
 ```csharp
 // the picture
 await branch.Save<IBlob<Photo>>(
-    new AsBlob<Photo>(
-        new Photo(photoId, picture.Details()),
-        new PictureContent(picture)
-    )
+    new AsBlob<Photo>(new Photo(photoId, picture.Details()), new PictureContent(picture))
 );
 // where it belongs
-await branch.Save(
-    new PostPhoto(photoId, post.PostId, position)
-);
+await branch.Save(new PostPhoto(photoId, post.PostId, position));
 ```
 
 `PhotoByPost` finds the `PostPhoto` by post and position, then reads the blob under its id. A deletion removes the
@@ -90,16 +83,9 @@ username. The use case then answers with that refusal, as Apia's version does:
 ```csharp
 seed
     .Craft(new WishAsLike())
-    .VerifiedAgainst(
-        new UnknownPost(discussion),
-        new LikedBefore(discussion)
-    ).Effect(
-        new InBranch<Like>(discussion)
-    )
-    .CraftOrElse(
-        new Committed<Like>(discussion),
-        new AlreadyLiked()
-    )
+    .VerifiedAgainst(new UnknownPost(discussion), new LikedBefore(discussion))
+    .Effect(new InBranch<Like>(discussion))
+    .CraftOrElse(new Committed<Like>(discussion), new AlreadyLiked())
 ```
 
 Apia's tests run races against its backends, and these tests leave them out. The stand-in memory commits one run at

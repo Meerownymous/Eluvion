@@ -26,12 +26,7 @@ public sealed class TimelineDeletionTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(
-                "Coast",
-                new BelongingTags("sea"),
-                new BelongingPhoto(sunset, 0, "sunset"),
-                new BelongingPhoto(beach, 1, "beach")
-            )
+            new BelongingPost("Coast", new BelongingTags("sea"), new BelongingPhoto(sunset, 0, "sunset"), new BelongingPhoto(beach, 1, "beach"))
         ).Plant(memory);
         await new TimelineDeletion(
             memory.Memorizing()
@@ -71,14 +66,8 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(
-                travel,
-                new BelongingPost("Arrived")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"),
-                new BelongingPost("Two eggs")
-            )
+            new Seed<Timeline>(travel, new BelongingPost("Arrived")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
         ).Plant(memory);
         await new TimelineDeletion(
             memory.Memorizing()
@@ -104,11 +93,7 @@ public sealed class TimelineDeletionTests
                     .NewBranch()
             ).Pictured("Is no such timeline for an unknown timeline")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false
-            )
+            ).Match(_ => false, noSuchTimeline => true, _ => false)
         );
     }
 
@@ -117,21 +102,15 @@ public sealed class TimelineDeletionTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost("Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost("Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new TimelineDeletion(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, travel.TimelineId))
-            ).Match(
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, stale => true)
         );
     }
 }

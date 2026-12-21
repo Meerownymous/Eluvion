@@ -12,11 +12,8 @@ public sealed class AtLeastTests
     public async Task ActsThroughTheMetReactionAtTheBound()
     {
         var acted = new List<string>();
-        await new AtLeast<int>(
-            2,
-            new InOrder<IEnumerable<int>>(acted, "met"),
-            new InOrder<IEnumerable<int>>(acted, "short")
-        ).Act([1, 2]);
+        await new AtLeast<int>(2, new InOrder<IEnumerable<int>>(acted, "met"), new InOrder<IEnumerable<int>>(acted, "short"))
+            .Act([1, 2]);
         Assert.Equal(["met"], acted);
     }
 
@@ -24,11 +21,8 @@ public sealed class AtLeastTests
     public async Task ActsThroughTheShortReactionBelowTheBound()
     {
         var acted = new List<string>();
-        await new AtLeast<int>(
-            2,
-            new InOrder<IEnumerable<int>>(acted, "met"),
-            new InOrder<IEnumerable<int>>(acted, "short")
-        ).Act([1]);
+        await new AtLeast<int>(2, new InOrder<IEnumerable<int>>(acted, "met"), new InOrder<IEnumerable<int>>(acted, "short"))
+            .Act([1]);
         Assert.Equal(["short"], acted);
     }
 
@@ -36,11 +30,8 @@ public sealed class AtLeastTests
     public async Task HandsTheValuesOnToTheReactionThatRan()
     {
         var collected = new List<int>();
-        await new AtLeast<int>(
-            1,
-            new AsEffect<IEnumerable<int>>(collected.AddRange),
-            new AsEffect<IEnumerable<int>>(_ => { })
-        ).Act([1, 2]);
+        await new AtLeast<int>(1, new AsEffect<IEnumerable<int>>(collected.AddRange), new AsEffect<IEnumerable<int>>(_ => { }))
+            .Act([1, 2]);
         Assert.Equal([1, 2], collected);
     }
 
@@ -48,14 +39,11 @@ public sealed class AtLeastTests
     public async Task WalksTheValuesOnlyOnce()
     {
         var walked = 0;
-        await new AtLeast<int>(
-            1,
-            new AsEffect<IEnumerable<int>>(values => values.ToList()),
-            new AsEffect<IEnumerable<int>>(_ => { })
-        ).Act(
-            new List<int> { 1, 2 }
-                .Select(value => { walked++; return value; })
-        );
+        await new AtLeast<int>(1, new AsEffect<IEnumerable<int>>(values => values.ToList()), new AsEffect<IEnumerable<int>>(_ => { }))
+            .Act(
+                new List<int> { 1, 2 }
+                    .Select(value => { walked++; return value; })
+            );
         Assert.Equal(2, walked);
     }
 
@@ -66,11 +54,8 @@ public sealed class AtLeastTests
         await new AsSeed<IEnumerable<int>>(new List<int>())
             .Spread()
             .Drained()
-            .AtLeast(
-                1,
-                new InOrder<IEnumerable<int>>(acted, "met"),
-                new InOrder<IEnumerable<int>>(acted, "short")
-            ).Yield();
+            .AtLeast(1, new InOrder<IEnumerable<int>>(acted, "met"), new InOrder<IEnumerable<int>>(acted, "short"))
+            .Yield();
         Assert.Equal(["short"], acted);
     }
 
@@ -79,11 +64,8 @@ public sealed class AtLeastTests
         Assert.Equal(
             [1, 2],
             await new AsSeed<IEnumerable<int>>(new List<int> { 1, 2 })
-                .AtLeast(
-                    1,
-                    new AsEffect<IEnumerable<int>>(_ => { }),
-                    new AsEffect<IEnumerable<int>>(_ => { })
-                ).Yield()
+                .AtLeast(1, new AsEffect<IEnumerable<int>>(_ => { }), new AsEffect<IEnumerable<int>>(_ => { }))
+                .Yield()
         );
 
     [Fact]
@@ -93,9 +75,7 @@ public sealed class AtLeastTests
                 .AtLeast(
                     1,
                     new AsEffect<IEnumerable<int>>(_ => { }),
-                    new Broken<IEnumerable<int>>(
-                        new InvalidOperationException("nothing found")
-                    )
+                    new Broken<IEnumerable<int>>(new InvalidOperationException("nothing found"))
                 ).Yield()
         );
 
@@ -104,11 +84,8 @@ public sealed class AtLeastTests
     {
         var noted = new List<string>();
         await new AsSeed<IEnumerable<int>>(new List<int>())
-            .AtLeast(
-                1,
-                new AsEffect<IEnumerable<int>>(_ => { }),
-                new InOrder<IEnumerable<int>>(noted, "nothing found")
-            ).Yield();
+            .AtLeast(1, new AsEffect<IEnumerable<int>>(_ => { }), new InOrder<IEnumerable<int>>(noted, "nothing found"))
+            .Yield();
         Assert.Equal(["nothing found"], noted);
     }
 
@@ -119,11 +96,7 @@ public sealed class AtLeastTests
         new AsSeed<IEnumerable<int>>(
             new List<int> { 1 }
                 .Select(value => { walked++; return value; })
-        ).AtLeast(
-            1,
-            new AsEffect<IEnumerable<int>>(_ => { }),
-            new AsEffect<IEnumerable<int>>(_ => { })
-        );
+        ).AtLeast(1, new AsEffect<IEnumerable<int>>(_ => { }), new AsEffect<IEnumerable<int>>(_ => { }));
         Assert.Equal(0, walked);
     }
 }

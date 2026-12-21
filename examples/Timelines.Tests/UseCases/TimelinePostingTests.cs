@@ -30,10 +30,7 @@ public sealed class TimelinePostingTests
             (await new PostsByTimeline(memory.Recall())
                 .Pictured("Remembers a place")
                 .Yield(new(travel.OwnerId, travel.TimelineId))
-            ).Match(
-                posts => posts.Select(listed => listed.Post.Content),
-                _ => []
-            )
+            ).Match(posts => posts.Select(listed => listed.Post.Content), _ => [])
         );
     }
 
@@ -52,12 +49,7 @@ public sealed class TimelinePostingTests
                 () => 3.AtNoon()
             ).Pictured("Keeps the moment of posting")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
-            ).Match(
-                post => post.PostedAt,
-                _ => DateTime.MinValue,
-                _ => DateTime.MinValue,
-                _ => DateTime.MinValue
-            )
+            ).Match(post => post.PostedAt, _ => DateTime.MinValue, _ => DateTime.MinValue, _ => DateTime.MinValue)
         );
     }
 
@@ -72,12 +64,7 @@ public sealed class TimelinePostingTests
                 () => 1.AtNoon()
             ).Pictured("Is no such timeline for an unknown timeline")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"))
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -96,12 +83,7 @@ public sealed class TimelinePostingTests
                 () => 1.AtNoon()
             ).Pictured("Is unacceptable for a link that is no web address")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"))
-            ).Match(
-                _ => "",
-                _ => "",
-                unacceptable => unacceptable.Reason,
-                _ => ""
-            )
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
         );
     }
 
@@ -120,12 +102,7 @@ public sealed class TimelinePostingTests
                 () => 1.AtNoon()
             ).Pictured("Is unacceptable for a photo without its picture")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"))
-            ).Match(
-                _ => "",
-                _ => "",
-                unacceptable => unacceptable.Reason,
-                _ => ""
-            )
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
         );
     }
 
@@ -140,12 +117,7 @@ public sealed class TimelinePostingTests
                 () => 1.AtNoon()
             ).Pictured("Names the missing timeline before the unacceptable content")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"))
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -163,12 +135,7 @@ public sealed class TimelinePostingTests
                 () => 1.AtNoon()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, _ => false, stale => true)
         );
     }
 }

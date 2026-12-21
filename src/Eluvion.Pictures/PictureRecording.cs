@@ -37,9 +37,7 @@ public sealed class PictureRecording(string title, string folder) : IRecording
         var begun = picture.Length > 0;
         picture.Seek(begun ? -end.Length : 0, SeekOrigin.End);
         await picture.WriteAsync(
-            Encoding.UTF8.GetBytes(
-                $"{(begun ? $",{Environment.NewLine}" : Head())}{Entry(passage)}{end}"
-            )
+            Encoding.UTF8.GetBytes($"{(begun ? $",{Environment.NewLine}" : Head())}{Entry(passage)}{end}")
         );
     }
 
@@ -62,10 +60,8 @@ public sealed class PictureRecording(string title, string folder) : IRecording
                 .Written($"{passage.Step}")
                 .First(),
             ["deed"] = passage.Deed.ToString(),
-            ["value"] = new FirstLabel(
-                new ThrownLabel(),
-                new ValueLabel()
-            ).Written(passage.Value)
+            ["value"] = new FirstLabel(new ThrownLabel(), new ValueLabel())
+                .Written(passage.Value)
                 .First()
         };
 }

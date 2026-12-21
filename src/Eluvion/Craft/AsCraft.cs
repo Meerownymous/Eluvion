@@ -14,16 +14,10 @@ public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> valueAsCrafted) : ICr
     public async Task<TOut> Yield(TIn value) => await valueAsCrafted(value);
 
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
-        new CraftLink<TIn, TOut, TOut>(
-            this,
-            new Unchanged<TOut>(trigger)
-        );
+        new CraftLink<TIn, TOut, TOut>(this, new Unchanged<TOut>(trigger));
 
     public ICraft<TIn, TOut> Effect(IEffect<TOut> effect) =>
-        new CraftLink<TIn, TOut, TOut>(
-            this,
-            new Unchanged<TOut>(effect)
-        );
+        new CraftLink<TIn, TOut, TOut>(this, new Unchanged<TOut>(effect));
 
 
     public ICraft<TIn, TOutNext> Craft<TOutNext>(ICraft<TOut, TOutNext> craft) =>

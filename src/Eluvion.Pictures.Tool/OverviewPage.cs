@@ -14,8 +14,5 @@ public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
             .Replace(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            ).Replace(
-                "/*OVERVIEW*/",
-                $"const OVERVIEW={apps.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("</", "<\\/")};"
-            );
+            ).Replace("/*OVERVIEW*/", $"const OVERVIEW={apps.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("</", "<\\/")};");
 }

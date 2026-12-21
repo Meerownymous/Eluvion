@@ -6,11 +6,9 @@ A use case is one chain on `UseCaseEnvelope`. Each call of it stands on a line o
 section included. A reversible section opens on a verified section and closes with `.Settled()`:
 
 ```csharp
-).Reversible(failureBucket)
-.Effect(
-    new ReservedPieces(stock),
-    new ReleasedPieces(stock)
-).Settled()
+.Reversible(failureBucket)
+.Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+.Settled()
 ```
 
 The chain starts with the seed of the wish and a craft such as `WishAsOrder`. Since

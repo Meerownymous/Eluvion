@@ -28,9 +28,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new PieceCounting()
             .Extended(
-                new RecordedSteps(
-                    new ListRecording(passages)
-                )
+                new RecordedSteps(new ListRecording(passages))
             ).Yield(new("Tea", 2));
         Assert.Equal(
             ["Took Wish { Product = Tea, Count = 2 }", "Yielded 2 Tea"],
@@ -44,9 +42,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new NumberSigning()
             .Extended(
-                new RecordedSteps(
-                    new ListRecording(passages)
-                )
+                new RecordedSteps(new ListRecording(passages))
             ).Yield(-3);
         Assert.Contains(
             typeof(Negative),
@@ -61,14 +57,10 @@ public sealed class ExtendedUseCaseTests
         await Record.ExceptionAsync(() =>
             new AsUseCase<int, int>(seed =>
                 seed.Effect(
-                    new Broken<int>(
-                        new SectionBroke("broken")
-                    )
+                    new Broken<int>(new SectionBroke("broken"))
                 )
             ).Extended(
-                new RecordedSteps(
-                    new ListRecording(passages)
-                )
+                new RecordedSteps(new ListRecording(passages))
             ).Yield(3)
         );
         Assert.Equal(
@@ -85,13 +77,9 @@ public sealed class ExtendedUseCaseTests
             cause,
             await Record.ExceptionAsync(() =>
                 new AsUseCase<int, int>(seed =>
-                    seed.Effect(
-                        new Broken<int>(cause)
-                    )
+                    seed.Effect(new Broken<int>(cause))
                 ).Extended(
-                    new RecordedSteps(
-                        new ListRecording(new List<Passage>())
-                    )
+                    new RecordedSteps(new ListRecording(new List<Passage>()))
                 ).Yield(3)
             )
         );
@@ -102,13 +90,9 @@ public sealed class ExtendedUseCaseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, int>(seed =>
-            seed.Trigger(
-                new WrittenLine(new List<string>(), "written")
-            )
+            seed.Trigger(new WrittenLine(new List<string>(), "written"))
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
         Assert.Equal(
             ["WrittenLine Fired"],
@@ -122,23 +106,14 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await Record.ExceptionAsync(() =>
             new AsUseCase<int, int>(seed =>
-                seed.Reversible(
-                    new InList<ReversalFailure<int>>(new List<ReversalFailure<int>>())
-                ).Effect(
-                    new InOrder<int>(new List<string>(), "booked"),
-                    new InOrder<int>(new List<string>(), "unbooked")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("unsaved")
-                    ),
-                    new Broken<int>(
-                        new SectionBroke("unremoved")
-                    )
-                ).Settled()
+                seed.Reversible(new InList<ReversalFailure<int>>(new List<ReversalFailure<int>>()))
+                    .Effect(new InOrder<int>(new List<string>(), "booked"), new InOrder<int>(new List<string>(), "unbooked"))
+                    .Effect(
+                        new Broken<int>(new SectionBroke("unsaved")),
+                        new Broken<int>(new SectionBroke("unremoved"))
+                    ).Settled()
             ).Extended(
-                new RecordedSteps(
-                    new ListRecording(passages)
-                )
+                new RecordedSteps(new ListRecording(passages))
             ).Yield(3)
         );
         Assert.Equal(
@@ -154,19 +129,13 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new AsUseCase<int, string>(seed =>
             seed.VerifiedAgainst(new Negative())
-                .Reversible(
-                    new InList<ReversalFailure<int>>(new List<ReversalFailure<int>>())
-                ).Effect(
-                    new InOrder<int>(new List<string>(), "booked"),
-                    new InOrder<int>(new List<string>(), "unbooked")
-                ).Settled()
-                .Craft(
-                    new NumberAsText()
-                ).Settled()
+                .Reversible(new InList<ReversalFailure<int>>(new List<ReversalFailure<int>>()))
+                .Effect(new InOrder<int>(new List<string>(), "booked"), new InOrder<int>(new List<string>(), "unbooked"))
+                .Settled()
+                .Craft(new NumberAsText())
+                .Settled()
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
         Assert.Equal(
             [
@@ -185,15 +154,9 @@ public sealed class ExtendedUseCaseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, int>(seed =>
-            seed.Branch(
-                () => false,
-                new InOrder<int>(new List<string>(), "picked"),
-                new InList<int>(new List<int>())
-            )
+            seed.Branch(() => false, new InOrder<int>(new List<string>(), "picked"), new InList<int>(new List<int>()))
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
         Assert.Equal(
             ["InList`1 Acted", "EffectBranch`1 Acted"],
@@ -206,15 +169,9 @@ public sealed class ExtendedUseCaseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<IEnumerable<int>, IEnumerable<int>>(seed =>
-            seed.AtLeast(
-                2,
-                new InOrder<IEnumerable<int>>(new List<string>(), "met"),
-                new InList<IEnumerable<int>>(new List<IEnumerable<int>>())
-            )
+            seed.AtLeast(2, new InOrder<IEnumerable<int>>(new List<string>(), "met"), new InList<IEnumerable<int>>(new List<IEnumerable<int>>()))
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield([1]);
         Assert.Equal(
             ["InList`1 Acted", "AtLeast`1 Acted"],
@@ -227,14 +184,9 @@ public sealed class ExtendedUseCaseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, string>(seed =>
-            seed.Switch<int, string>(
-                [new Negative()],
-                new NumberAsText()
-            )
+            seed.Switch<int, string>([new Negative()], new NumberAsText())
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(-3);
         Assert.Equal(
             ["CraftSwitch`2 Took", "Negative Took", "Negative Yielded", "CraftSwitch`2 Yielded"],
@@ -248,13 +200,10 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new AsUseCase<IEnumerable<int>, IEnumerable<int>>(seed =>
             seed.Spread()
-                .Effect(
-                    new InList<int>(new List<int>())
-                ).Drained()
+                .Effect(new InList<int>(new List<int>()))
+                .Drained()
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield([1, 2]);
         Assert.Equal(
             ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
@@ -268,16 +217,11 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new AsUseCase<IAsyncEnumerable<int>, IEnumerable<int>>(seed =>
             seed.Spread()
-                .Effect(
-                    new InList<int>(new List<int>())
-                ).Drained()
+                .Effect(new InList<int>(new List<int>()))
+                .Drained()
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
-        ).Yield(
-            new AsAsync<int>([1, 2])
-        );
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield(new AsAsync<int>([1, 2]));
         Assert.Equal(
             ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")
@@ -291,18 +235,11 @@ public sealed class ExtendedUseCaseTests
         await new AsUseCase<IEnumerable<int>, int>(seed =>
             seed.Spread()
                 .Drained()
-                .Craft(
-                    new CountOf<int>()
-                )
+                .Craft(new CountOf<int>())
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield([1, 2]);
-        Assert.Equal(
-            "CountOf`1 Yielded 2",
-            $"{passages[^1].Step.Name} {passages[^1].Deed} {passages[^1].Value}"
-        );
+        Assert.Equal("CountOf`1 Yielded 2", $"{passages[^1].Step.Name} {passages[^1].Deed} {passages[^1].Value}");
     }
 
     [Fact]
@@ -312,18 +249,11 @@ public sealed class ExtendedUseCaseTests
         await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
             seed.Spread()
                 .FirstOf()
-                .Effect(
-                    new InList<IOptional<int>>(new List<IOptional<int>>())
-                )
+                .Effect(new InList<IOptional<int>>(new List<IOptional<int>>()))
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield([1, 2]);
-        Assert.Equal(
-            "InList`1 Acted",
-            $"{passages[^1].Step.Name} {passages[^1].Deed}"
-        );
+        Assert.Equal("InList`1 Acted", $"{passages[^1].Step.Name} {passages[^1].Deed}");
     }
 
     [Fact]
@@ -333,17 +263,10 @@ public sealed class ExtendedUseCaseTests
         await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
             seed.Spread()
                 .LastOf()
-                .Trigger(
-                    new WrittenLine(new List<string>(), "written")
-                )
+                .Trigger(new WrittenLine(new List<string>(), "written"))
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield([1, 2]);
-        Assert.Equal(
-            "WrittenLine Fired",
-            $"{passages[^1].Step.Name} {passages[^1].Deed}"
-        );
+        Assert.Equal("WrittenLine Fired", $"{passages[^1].Step.Name} {passages[^1].Deed}");
     }
 }

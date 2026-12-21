@@ -9,9 +9,8 @@ namespace Timelines.UseCases.Timelines.ByOwner;
 public sealed class TimelinesByOwner(IRecall recall)
     : UseCaseEnvelope<TimelinesByOwner.Wish, IReadOnlyList<Timeline>>(seed =>
         seed
-            .Craft(
-                new OwnedTimelines(recall)
-            ).Spread()
+            .Craft(new OwnedTimelines(recall))
+            .Spread()
             .Drained()
             .Craft(new TimelinesByTitle())
     )

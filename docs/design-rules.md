@@ -47,9 +47,7 @@ public sealed class StoredOrder(IOrders orders)
 
 // The same write as an effect
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(
-        order => orders.Save(order)
-    );
+    : EffectEnvelope<Order>(order => orders.Save(order));
 ```
 
 A class implements one kind of step, for [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) gives it one interface. Where a step has to take the place of another kind, a bridge of the library does it:
@@ -66,10 +64,7 @@ IEffect<Order> found =
 // An effect, or a trigger, ahead of a craft, as one craft for a part of
 // the library that takes a craft, where a use case chains the two
 ICraft<Order, Invoice> invoiced =
-    new Effected<Order, Invoice>(
-        new InOrders(orders),
-        new OrderAsInvoice()
-    );
+    new Effected<Order, Invoice>(new InOrders(orders), new OrderAsInvoice());
 ```
 
 ## A count makes the decision
@@ -116,11 +111,7 @@ An empty flow is a normal outcome: nothing matched, so nothing runs. Where a use
 
 ```csharp
 .Drained()
-.AtLeast(
-    1,
-    onMet: new Stored(repo),
-    onShort: new NothingFound(log)
-)
+.AtLeast(1, onMet: new Stored(repo), onShort: new NothingFound(log))
 ```
 
 The library leaves it to the caller whether a short flow is an error. A chain never carries a `bool` as its value: no `ISeed<bool>`, no `ICraft<T, bool>` (ELV1).
@@ -137,11 +128,7 @@ else
     seed.Effect(new Refused(log));
 
 // A step decides it
-seed.Branch(
-    () => user.Id == post.AuthorId,
-    onTrue: new Deleted(repo),
-    onFalse: new Refused(log)
-)
+seed.Branch(() => user.Id == post.AuthorId, onTrue: new Deleted(repo), onFalse: new Refused(log))
 ```
 
 `.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch` and two triggers a `TriggerBranch`, which keep the value, and two crafts of one result type a `CraftBranch`.
@@ -160,10 +147,9 @@ A case is a Select onto `0..1`, an `AsCase` or a class wearing `CaseEnvelope`. I
 Where two paths yield types of their own, the result is a union, and `Cases` gives each case its own effect. Each effect then takes its concrete type and is tested alone:
 
 ```csharp
-.Effect(new Cases<Approvable, Declined>(
-    approvable => new InApprovalQueue(queue),
-    declined => new InDeclineLog(log)
-))
+.Effect(
+    new Cases<Approvable, Declined>(approvable => new InApprovalQueue(queue), declined => new InDeclineLog(log))
+)
 ```
 
 ## A refusal is a case
@@ -175,17 +161,11 @@ Refusals ahead of the rest of a chain open a section with `.VerifiedAgainst(…)
 ```csharp
 seed
     .Craft(new WishAsOrder())
-    .VerifiedAgainst(
-        new EmptyOrder(),
-        new ShortStock(stock)
-    ).Reversible(failureBucket)
-    .Effect(
-        new ReservedPieces(stock),
-        new ReleasedPieces(stock)
-    ).Effect(
-        new InOrders(orders),
-        new RemovedOrder(orders)
-    ).Settled()
+    .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+    .Reversible(failureBucket)
+    .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+    .Effect(new InOrders(orders), new RemovedOrder(orders))
+    .Settled()
     .Craft(new OrderAsPlaced())
 ```
 
@@ -202,14 +182,10 @@ A craft case sees the value and may ask the world outside about it, as `ShortSto
 `.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, up to the `.Settled()` that closes it:
 
 ```csharp
-).Reversible(failureBucket)
-.Effect(
-    new ReservedPieces(stock),
-    new ReleasedPieces(stock)
-).Effect(
-    new InOrders(orders),
-    new RemovedOrder(orders)
-).Settled()
+.Reversible(failureBucket)
+.Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+.Effect(new InOrders(orders), new RemovedOrder(orders))
+.Settled()
 ```
 
 Where a step in it fails, the reversals run backwards from the break, before the exception goes on outwards with its type. A reversal that fails goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller hands in.
@@ -223,13 +199,9 @@ A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` 
 `Validated<T>` asks its facts in their order and breaks the run at the first that fails. It is an effect, so the value travels on where every fact holds:
 
 ```csharp
-.Effect(new Validated<CreatePost>(
-    new AsFact<CreatePost>(
-        post => post.Title.Length > 0,
-        "title given"
-    ),
-    new TitleWithinLimit()
-))
+.Effect(
+    new Validated<CreatePost>(new AsFact<CreatePost>(post => post.Title.Length > 0, "title given"), new TitleWithinLimit())
+)
 
 .Effect(new Validated<int>(n => n > 0, n => n < 100))
 ```
@@ -238,10 +210,7 @@ A fact arrives as a function or as an object, and each has a constructor, so the
 
 ```csharp
 public sealed class TitleWithinLimit()
-    : FactEnvelope<CreatePost>(
-        post => post.Title.Length <= 120,
-        nameof(TitleWithinLimit)
-    );
+    : FactEnvelope<CreatePost>(post => post.Title.Length <= 120, nameof(TitleWithinLimit));
 ```
 
 The break is an `UnfulfilledFactException`, and its message names the fact. An exception type ends in `Exception` (ELV19).
@@ -255,9 +224,8 @@ No `null` travels a chain (ELV2). Every project turns on nullable reference type
 A third party makes no such promise. `ArrivedScalar<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
 
 ```csharp
-new ArrivedScalar<Post>(
-    () => JsonSerializer.Deserialize<Post>(body)
-).Value()
+new ArrivedScalar<Post>(() => JsonSerializer.Deserialize<Post>(body))
+    .Value()
 ```
 
 Every value from outside goes through it, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
@@ -391,9 +359,7 @@ A use case holds one chain, from the seed of its wish to its last step, and star
 public sealed class OrderById(IOrders orders)
     : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
         seed
-            .Craft(
-                new FoundOrder(orders)
-            )
+            .Craft(new FoundOrder(orders))
     );
 ```
 

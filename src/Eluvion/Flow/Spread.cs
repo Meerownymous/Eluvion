@@ -43,13 +43,9 @@ public static partial class FlowSmarts
 {
     /// <summary>A flow spawning every item this seed yielded.</summary>
     public static IFlow<T> Spread<T>(this ISeed<IEnumerable<T>> origin) =>
-        origin.Opened(
-            new SpreadOpening<T>()
-        );
+        origin.Opened(new SpreadOpening<T>());
 
     /// <summary>A flow spawning every value of the async sequence this seed yielded.</summary>
     public static IFlow<T> Spread<T>(this ISeed<IAsyncEnumerable<T>> origin) =>
-        origin.Opened(
-            new AsyncSpreadOpening<T>()
-        );
+        origin.Opened(new AsyncSpreadOpening<T>());
 }

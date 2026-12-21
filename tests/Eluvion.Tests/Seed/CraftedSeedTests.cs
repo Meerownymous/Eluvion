@@ -12,22 +12,17 @@ public sealed class CraftedSeedTests
     public async Task Yield_TransformsOriginValue() =>
         Assert.Equal(
             "42",
-            await new CraftedSeed<int, string>(
-                new AsSeed<int>(42),
-                new AsCraft<int, string>(x => x.ToString())
-            ).Yield()
+            await new CraftedSeed<int, string>(new AsSeed<int>(42), new AsCraft<int, string>(x => x.ToString()))
+                .Yield()
         );
 
     [Fact]
     public async Task Effect_ActsOnCraftedValue()
     {
         var seen = "";
-        await new CraftedSeed<int, string>(
-            new AsSeed<int>(42),
-            new AsCraft<int, string>(x => x.ToString())
-        ).Effect(
-            new AsEffect<string>(value => seen = value)
-        ).Yield();
+        await new CraftedSeed<int, string>(new AsSeed<int>(42), new AsCraft<int, string>(x => x.ToString()))
+            .Effect(new AsEffect<string>(value => seen = value))
+            .Yield();
         Assert.Equal("42", seen);
     }
 
@@ -38,12 +33,9 @@ public sealed class CraftedSeedTests
         Assert.Equal(
             (43, true),
             (
-                await new CraftedSeed<int, int>(
-                    new AsSeed<int>(42),
-                    new AsCraft<int, int>(x => x + 1)
-                ).Trigger(
-                    new AsTrigger(() => called = true)
-                ).Yield(),
+                await new CraftedSeed<int, int>(new AsSeed<int>(42), new AsCraft<int, int>(x => x + 1))
+                    .Trigger(new AsTrigger(() => called = true))
+                    .Yield(),
                 called
             )
         );
@@ -53,12 +45,9 @@ public sealed class CraftedSeedTests
     public async Task Craft_ChainsFurther() =>
         Assert.Equal(
             44,
-            await new CraftedSeed<int, int>(
-                new AsSeed<int>(42),
-                new AsCraft<int, int>(x => x + 1)
-            ).Craft(
-                new AsCraft<int, int>(x => x + 1)
-            ).Yield()
+            await new CraftedSeed<int, int>(new AsSeed<int>(42), new AsCraft<int, int>(x => x + 1))
+                .Craft(new AsCraft<int, int>(x => x + 1))
+                .Yield()
         );
 
     [Fact]
@@ -66,8 +55,7 @@ public sealed class CraftedSeedTests
         Assert.Equal(
             42,
             await new AsSeed<int>(42)
-                .Craft(
-                    new AsCraft<int, int>(value => value)
-                ).Yield()
+                .Craft(new AsCraft<int, int>(value => value))
+                .Yield()
         );
 }

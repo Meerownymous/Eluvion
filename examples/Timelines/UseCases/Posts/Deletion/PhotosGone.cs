@@ -11,9 +11,7 @@ namespace Timelines.UseCases.Posts.Deletion;
 public sealed class PhotosGone(IBranch branch) : EffectEnvelope<Deleted>(async gone =>
 {
     await foreach (var photo in
-        branch.Aggregate(
-            new PostPhotosQuery([gone.Id])
-        )
+        branch.Aggregate(new PostPhotosQuery([gone.Id]))
     )
         await branch.Delete<IBlob<Photo>>(photo.PhotoId);
 });

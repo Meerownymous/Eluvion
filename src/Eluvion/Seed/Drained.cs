@@ -14,7 +14,5 @@ public static partial class SeedSmarts
 {
     /// <summary>A seed holding everything this flow spawns.</summary>
     public static ISeed<IEnumerable<T>> Drained<T>(this IFlow<T> flow, CancellationToken ct = default) =>
-        flow.Opened(
-            new DrainedOpening<T>(ct)
-        );
+        flow.Opened(new DrainedOpening<T>(ct));
 }

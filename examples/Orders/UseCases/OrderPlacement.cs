@@ -19,17 +19,11 @@ public sealed class OrderPlacement(
 >(seed =>
     seed
         .Craft(new WishAsOrder())
-        .VerifiedAgainst(
-            new EmptyOrder(),
-            new ShortStock(stock)
-        ).Reversible(failureBucket)
-        .Effect(
-            new ReservedPieces(stock),
-            new ReleasedPieces(stock)
-        ).Effect(
-            new InOrders(orders),
-            new RemovedOrder(orders)
-        ).Settled()
+        .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+        .Reversible(failureBucket)
+        .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+        .Effect(new InOrders(orders), new RemovedOrder(orders))
+        .Settled()
         .Craft(new OrderAsPlaced())
 )
 {

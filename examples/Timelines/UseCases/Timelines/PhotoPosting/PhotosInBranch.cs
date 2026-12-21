@@ -11,9 +11,6 @@ public sealed class PhotosInBranch(IBranch branch, IReadOnlyList<IBlob<string>> 
     {
         foreach (var (picture, photoId) in pictures.Zip(post.PhotoIds))
             await branch.Save<IBlob<Photo>>(
-                new AsBlob<Photo>(
-                    new Photo(photoId, picture.Details()),
-                    new PictureContent(picture)
-                )
+                new AsBlob<Photo>(new Photo(photoId, picture.Details()), new PictureContent(picture))
             );
     });

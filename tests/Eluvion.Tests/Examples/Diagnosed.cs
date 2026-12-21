@@ -19,10 +19,7 @@ public sealed class Diagnosed(DiagnosticAnalyzer rule, string code) : SeedEnvelo
                     .GetAssemblies()
                     .Where(assembly => assembly.IsDynamic is false && assembly.Location.Length > 0)
                     .Select(assembly => MetadataReference.CreateFromFile(assembly.Location)),
-                new CSharpCompilationOptions(
-                    OutputKind.DynamicallyLinkedLibrary,
-                    nullableContextOptions: NullableContextOptions.Enable
-                )
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
             ).WithAnalyzers(
                 ImmutableArray.Create(rule)
             ).GetAnalyzerDiagnosticsAsync()

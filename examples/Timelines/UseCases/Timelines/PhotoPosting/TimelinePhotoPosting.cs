@@ -15,24 +15,14 @@ public sealed class TimelinePhotoPosting(
 )
     : UseCaseEnvelope<TimelinePhotoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(seed =>
         seed
-            .Craft(
-                new WishAsPhotoPost(now)
-            ).VerifiedAgainst(
-                new UnknownTimeline(branch),
-                new NoPicture(pictures),
-                new NoImage(pictures)
-            ).Effect(
-                new InBranch<Post>(branch)
-            ).Craft(
-                new PostAsPicturedPost(pictures)
-            ).Effect(
-                new PhotosInBranch(branch, pictures)
-            ).Effect(
-                new PostPhotosInBranch(branch)
-            ).Craft(new PicturedPostAsPost())
-            .Craft(
-                new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
-            )
+            .Craft(new WishAsPhotoPost(now))
+            .VerifiedAgainst(new UnknownTimeline(branch), new NoPicture(pictures), new NoImage(pictures))
+            .Effect(new InBranch<Post>(branch))
+            .Craft(new PostAsPicturedPost(pictures))
+            .Effect(new PhotosInBranch(branch, pictures))
+            .Effect(new PostPhotosInBranch(branch))
+            .Craft(new PicturedPostAsPost())
+            .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish to remember pictures with their caption in one of their timelines.</summary>

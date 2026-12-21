@@ -7,9 +7,7 @@ public sealed class SpreadOpening<T> : IOpening<ISeed<IEnumerable<T>>, IFlow<T>>
 {
     public IFlow<T> Opened(ISeed<IEnumerable<T>> origin, IExtending extending) =>
         new ExtendedFlow<T>(
-            extending.Extended(
-                new Spread<T>(origin)
-            ),
+            extending.Extended(new Spread<T>(origin)),
             extending
         );
 }

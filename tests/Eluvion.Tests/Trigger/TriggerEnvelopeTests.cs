@@ -15,9 +15,8 @@ public sealed class TriggerEnvelopeTests
     public async Task Fire_DelegatesToTheInnerTrigger()
     {
         var called = false;
-        await new TriggerMorph(
-            new AsTrigger(() => called = true)
-        ).Fire();
+        await new TriggerMorph(new AsTrigger(() => called = true))
+            .Fire();
         Assert.True(called);
     }
 
@@ -25,11 +24,9 @@ public sealed class TriggerEnvelopeTests
     public async Task Trigger_ChainedTriggerExecutes()
     {
         var called = false;
-        await new TriggerMorph(
-            new AsTrigger(() => { })
-        ).Trigger(
-            new AsTrigger(() => called = true)
-        ).Fire();
+        await new TriggerMorph(new AsTrigger(() => { }))
+            .Trigger(new AsTrigger(() => called = true))
+            .Fire();
         Assert.True(called);
     }
 
@@ -37,11 +34,9 @@ public sealed class TriggerEnvelopeTests
     public async Task Effect_TriggerExecutesViaEffect()
     {
         var called = false;
-        await new TriggerMorph(
-            new AsTrigger(() => called = true)
-        ).Effect(
-            new AsEffect<int>(_ => { })
-        ).Act(0);
+        await new TriggerMorph(new AsTrigger(() => called = true))
+            .Effect(new AsEffect<int>(_ => { }))
+            .Act(0);
         Assert.True(called);
     }
 
@@ -49,11 +44,9 @@ public sealed class TriggerEnvelopeTests
     public async Task InputPassesThroughUnchanged() =>
         Assert.Equal(
             42,
-            await new TriggerMorph(
-                new AsTrigger(() => { })
-            ).Craft<int, int>(
-                new AsCraft<int, int>(x => x)
-            ).Yield(42)
+            await new TriggerMorph(new AsTrigger(() => { }))
+                .Craft<int, int>(new AsCraft<int, int>(x => x))
+                .Yield(42)
         );
 
     [Fact]
@@ -63,14 +56,10 @@ public sealed class TriggerEnvelopeTests
         await new AsUseCase<int, int>(seed =>
             seed.Trigger(
                 new WrittenLine(new List<string>(), "first")
-                    .Trigger(
-                        new WrittenLine(new List<string>(), "second")
-                    )
+                    .Trigger(new WrittenLine(new List<string>(), "second"))
             )
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
             [typeof(TriggerLink)],
@@ -86,14 +75,10 @@ public sealed class TriggerEnvelopeTests
         await new AsUseCase<int, int>(seed =>
             seed.Effect(
                 new WrittenLine(new List<string>(), "written")
-                    .Effect(
-                        new InList<int>(new List<int>())
-                    )
+                    .Effect(new InList<int>(new List<int>()))
             )
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
             [typeof(EffectLink<int>)],
@@ -109,14 +94,10 @@ public sealed class TriggerEnvelopeTests
         await new AsUseCase<int, int>(seed =>
             seed.Craft(
                 new WrittenLine(new List<string>(), "written")
-                    .Craft(
-                        new Doubled()
-                    )
+                    .Craft(new Doubled())
             )
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
             [typeof(Triggered<int, int>)],

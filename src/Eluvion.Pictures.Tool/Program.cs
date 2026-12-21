@@ -63,9 +63,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         : [];
     var docs = new SourceClassDocs(
         trees.Concat(steps)
-            .Concat(
-                new ParsedSources()
-            )
+            .Concat(new ParsedSources())
     );
     // every use case of the app, each read once, for each is drawn
     var useCases = new UseCaseChains(
@@ -125,10 +123,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 .Json()
                 .AsObject();
             if (
-                tests.TryGetValue(
-                    new TitledRun(name, picture.Title),
-                    out var test
-                )
+                tests.TryGetValue(new TitledRun(name, picture.Title), out var test)
             )
             {
                 drawnCase["test"] = test.Source;

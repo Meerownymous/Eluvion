@@ -4,12 +4,6 @@ namespace Eluvion.Pictures;
 public sealed class ValueLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new FirstLabel(
-            new UnionLabel(this),
-            new TextLabel(),
-            new CountLabel(),
-            new ArrivalLabel(),
-            new GenericLabel(),
-            new ReadableLabel()
-        ).Written(value);
+        new FirstLabel(new UnionLabel(this), new TextLabel(), new CountLabel(), new ArrivalLabel(), new GenericLabel(), new ReadableLabel())
+            .Written(value);
 }

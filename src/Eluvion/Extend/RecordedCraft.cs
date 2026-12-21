@@ -5,11 +5,7 @@ namespace Eluvion.Extend;
 /// <summary>A craft whose passages the given recording keeps: what it took, and what it yielded or threw.</summary>
 public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecording recording)
     : CraftEnvelope<TIn, TOut>(
-        Recorded(
-            origin,
-            origin.GetType(),
-            recording
-        )
+        Recorded(origin, origin.GetType(), recording)
     )
 {
     // the craft that keeps a passage for each deed of the given one, the class of which it reads once, here
@@ -31,9 +27,7 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
             }
             catch (Exception cause)
             {
-                await recording.Record(
-                    new Passage(step, Deed.Threw, cause)
-                );
+                await recording.Record(new Passage(step, Deed.Threw, cause));
                 throw;
             }
             await recording.Record(

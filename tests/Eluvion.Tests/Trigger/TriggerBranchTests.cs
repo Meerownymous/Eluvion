@@ -10,11 +10,8 @@ public sealed class TriggerBranchTests
     public async Task FiresTheTriggerTheConditionPicks()
     {
         var fired = new List<string>();
-        await new TriggerBranch(
-            () => true,
-            new AsTrigger(() => fired.Add("true")),
-            new AsTrigger(() => fired.Add("false"))
-        ).Fire();
+        await new TriggerBranch(() => true, new AsTrigger(() => fired.Add("true")), new AsTrigger(() => fired.Add("false")))
+            .Fire();
         Assert.Equal(["true"], fired);
     }
 
@@ -22,11 +19,8 @@ public sealed class TriggerBranchTests
     public async Task FiresTheOtherTriggerWhereItDoesNot()
     {
         var fired = new List<string>();
-        await new TriggerBranch(
-            () => false,
-            new AsTrigger(() => fired.Add("true")),
-            new AsTrigger(() => fired.Add("false"))
-        ).Fire();
+        await new TriggerBranch(() => false, new AsTrigger(() => fired.Add("true")), new AsTrigger(() => fired.Add("false")))
+            .Fire();
         Assert.Equal(["false"], fired);
     }
 
@@ -35,11 +29,7 @@ public sealed class TriggerBranchTests
     {
         var fired = new List<string>();
         var holds = true;
-        var trigger = new TriggerBranch(
-            () => holds,
-            new AsTrigger(() => fired.Add("true")),
-            new AsTrigger(() => fired.Add("false"))
-        );
+        var trigger = new TriggerBranch(() => holds, new AsTrigger(() => fired.Add("true")), new AsTrigger(() => fired.Add("false")));
         await trigger.Fire();
         holds = false;
         await trigger.Fire();
@@ -52,11 +42,7 @@ public sealed class TriggerBranchTests
         var fired = new List<string>();
         await new AsSeed<int>(1)
             .Trigger(
-                new TriggerBranch(
-                    () => false,
-                    new AsTrigger(() => fired.Add("true")),
-                    new AsTrigger(() => fired.Add("false"))
-                )
+                new TriggerBranch(() => false, new AsTrigger(() => fired.Add("true")), new AsTrigger(() => fired.Add("false")))
             ).Yield();
         Assert.Equal(["false"], fired);
     }

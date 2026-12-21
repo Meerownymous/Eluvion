@@ -15,16 +15,9 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "counted 6",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(
-                    new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative")
-                ).CraftOrElse(
-                    new AsCraft<int, OneOf<int, TimeSpan>>(number => number * 2),
-                    DateTime.UnixEpoch
-                ).Yield(
-                    number => $"counted {number}",
-                    reason => $"refused: {reason}",
-                    _ => "taken"
-                )
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(number => number * 2), DateTime.UnixEpoch)
+                .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
 
     [Fact]
@@ -32,16 +25,9 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "taken",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(
-                    new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative")
-                ).CraftOrElse(
-                    new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero),
-                    DateTime.UnixEpoch
-                ).Yield(
-                    number => $"counted {number}",
-                    reason => $"refused: {reason}",
-                    _ => "taken"
-                )
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), DateTime.UnixEpoch)
+                .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
 
     [Fact]
@@ -49,16 +35,9 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "taken in 1970",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(
-                    new AsCase<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative")
-                ).CraftOrElse(
-                    new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero),
-                    DateTime.UnixEpoch
-                ).Yield(
-                    number => $"counted {number}",
-                    moment => $"taken in {moment.Year}",
-                    reason => $"refused: {reason}"
-                )
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), DateTime.UnixEpoch)
+                .Yield(number => $"counted {number}", moment => $"taken in {moment.Year}", reason => $"refused: {reason}")
         );
 
     [Fact]
@@ -66,16 +45,9 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "refused: negative",
             await new AsSeed<int>(-3)
-                .VerifiedAgainst(
-                    new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative")
-                ).CraftOrElse(
-                    new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero),
-                    DateTime.UnixEpoch
-                ).Yield(
-                    number => $"counted {number}",
-                    reason => $"refused: {reason}",
-                    _ => "taken"
-                )
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), DateTime.UnixEpoch)
+                .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
 
     [Fact]
@@ -83,16 +55,11 @@ public sealed class CraftedOrElseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, OneOf<int, string, DateTime>>(seed =>
-            seed.VerifiedAgainst(
-                new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative")
-            ).CraftOrElse(
-                new Halved(),
-                DateTime.UnixEpoch
-            ).Settled()
+            seed.VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new Halved(), DateTime.UnixEpoch)
+                .Settled()
         ).Extended(
-            new RecordedSteps(
-                new ListRecording(passages)
-            )
+            new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
         Assert.Contains(passages, passage => passage.Step == typeof(Halved));
     }

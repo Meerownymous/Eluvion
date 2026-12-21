@@ -14,18 +14,13 @@ public sealed class StandInMemoryTests
         var owner = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), owner, "Travel")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")
-            )
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), owner, "Travel")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden"))
         ).Plant(memory);
         Assert.Equal(
             ["Travel"],
-            await memory.Scoped(
-                new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-            ).Entities<Timeline>()
+            await memory.Scoped(new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner))
+                .Entities<Timeline>()
                 .All()
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
@@ -38,13 +33,10 @@ public sealed class StandInMemoryTests
         var owner = Guid.NewGuid();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             new StandInMemory(new BlueprintIdentity())
-                .Scoped(
-                    new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-                ).Memorizing()
+                .Scoped(new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner))
+                .Memorizing()
                 .NewBranch()
-                .Save(
-                    new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")
-                )
+                .Save(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden"))
         );
     }
 

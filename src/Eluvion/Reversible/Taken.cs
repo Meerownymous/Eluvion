@@ -18,9 +18,7 @@ public sealed class Taken<TOrigin, T>(
     catch (Exception cause)
     {
         await new Reported(failureBucket)
-            .Act(
-                new ReversalFailure<TOrigin>(origin, cause)
-            );
+            .Act(new ReversalFailure<TOrigin>(origin, cause));
     }
 })
 {

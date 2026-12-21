@@ -12,17 +12,10 @@ public sealed class MemberRegistration(IBranch membership)
     : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(seed =>
         seed
             .Craft(new WishAsMember())
-            .VerifiedAgainst(
-                new BlankUsername(),
-                new HeldUsername(membership)
-            ).Effect(
-                new InBranch<Member>(membership)
-            )
+            .VerifiedAgainst(new BlankUsername(), new HeldUsername(membership))
+            .Effect(new InBranch<Member>(membership))
             // The branch read the username as free, so a stale commit met another registration of it.
-            .CraftOrElse(
-                new Committed<Member>(membership),
-                new UsernameTaken()
-            )
+            .CraftOrElse(new Committed<Member>(membership), new UsernameTaken())
     )
 {
     /// <summary>A person's wish to join the network under a username.</summary>

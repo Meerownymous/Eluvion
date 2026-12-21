@@ -16,11 +16,9 @@ public sealed class ReversibleTests
     {
         var order = new List<string>();
         await new AsReversible<int>(new Kept<ReversalFailure<int>>())
-            .Effect(
-                new InOrder<int>(order, "reserve")
-            ).Effect(
-                new InOrder<int>(order, "charge")
-            ).Settled()
+            .Effect(new InOrder<int>(order, "reserve"))
+            .Effect(new InOrder<int>(order, "charge"))
+            .Settled()
             .Yield(0);
         Assert.Equal(["reserve", "charge"], order);
     }
@@ -31,16 +29,10 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+                .Effect(new InOrder<int>(order, "charge"), new InOrder<int>(order, "undo charge"))
                 .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Effect(
-                    new InOrder<int>(order, "charge"),
-                    new InOrder<int>(order, "undo charge")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield(0)
@@ -54,15 +46,10 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "charge"), new InOrder<int>(order, "undo charge"))
+                .Trigger(new AsTrigger(() => order.Add("announce")))
                 .Effect(
-                    new InOrder<int>(order, "charge"),
-                    new InOrder<int>(order, "undo charge")
-                ).Trigger(
-                    new AsTrigger(() => order.Add("announce"))
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield(0)
@@ -77,16 +64,11 @@ public sealed class ReversibleTests
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
                 .Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
-                ).Effect(
-                    new InOrder<int>(order, "notify"),
-                    new InOrder<int>(order, "undo notify")
-                ).Craft(
-                    new AsCraft<int, int>(value => value)
-                ).Settled()
+                ).Effect(new InOrder<int>(order, "notify"), new InOrder<int>(order, "undo notify"))
+                .Craft(new AsCraft<int, int>(value => value))
+                .Settled()
                 .Yield(0)
         );
         Assert.Equal(["undo store"], order);
@@ -98,15 +80,10 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+                .Effect(new InOrder<int>(order, "index"))
                 .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Effect(
-                    new InOrder<int>(order, "index")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield(0)
@@ -120,16 +97,10 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+                .Effect(new InOrder<int>(order, "audit"), new Kept<int>())
                 .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Effect(
-                    new InOrder<int>(order, "audit"),
-                    new Kept<int>()
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield(0)
@@ -146,10 +117,8 @@ public sealed class ReversibleTests
             await Record.ExceptionAsync(() =>
                 new AsReversible<int>(new Kept<ReversalFailure<int>>())
                     .Effect(new Kept<int>(), new Kept<int>())
-                    .Effect(
-                        new Broken<int>(cause),
-                        new Kept<int>()
-                    ).Settled()
+                    .Effect(new Broken<int>(cause), new Kept<int>())
+                    .Settled()
                     .Yield(0)
             )
         );
@@ -161,18 +130,12 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
                 .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Effect(
                     new InOrder<int>(order, "charge"),
-                    new Broken<int>(
-                        new SectionBroke("undo charge")
-                    )
+                    new Broken<int>(new SectionBroke("undo charge"))
                 ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield(0)
@@ -187,20 +150,13 @@ public sealed class ReversibleTests
         var chargeBroke = new SectionBroke("undo charge");
         var reserveBroke = new SectionBroke("undo reserve");
         await Record.ExceptionAsync(() =>
-            new AsReversible<int>(
-                new InList<ReversalFailure<int>>(reported)
-            ).Effect(
-                new Kept<int>(),
-                new Broken<int>(reserveBroke)
-            ).Effect(
-                new Kept<int>(),
-                new Broken<int>(chargeBroke)
-            ).Effect(
-                new Broken<int>(
-                    new SectionBroke("store")
-                ),
-                new Kept<int>()
-            ).Settled()
+            new AsReversible<int>(new InList<ReversalFailure<int>>(reported))
+                .Effect(new Kept<int>(), new Broken<int>(reserveBroke))
+                .Effect(new Kept<int>(), new Broken<int>(chargeBroke))
+                .Effect(
+                    new Broken<int>(new SectionBroke("store")),
+                    new Kept<int>()
+                ).Settled()
                 .Yield(0)
         );
         Assert.Equal(
@@ -214,19 +170,14 @@ public sealed class ReversibleTests
     {
         var reported = new List<ReversalFailure<int>>();
         await Record.ExceptionAsync(() =>
-            new AsReversible<int>(
-                new InList<ReversalFailure<int>>(reported)
-            ).Effect(
-                new Kept<int>(),
-                new Broken<int>(
-                    new SectionBroke("undo reserve")
-                )
-            ).Effect(
-                new Broken<int>(
-                    new SectionBroke("store")
-                ),
-                new Kept<int>()
-            ).Settled()
+            new AsReversible<int>(new InList<ReversalFailure<int>>(reported))
+                .Effect(
+                    new Kept<int>(),
+                    new Broken<int>(new SectionBroke("undo reserve"))
+                ).Effect(
+                    new Broken<int>(new SectionBroke("store")),
+                    new Kept<int>()
+                ).Settled()
                 .Yield(42)
         );
         Assert.Equal(
@@ -240,13 +191,10 @@ public sealed class ReversibleTests
     {
         var reported = new List<ReversalFailure<int>>();
         await Record.ExceptionAsync(() =>
-            new AsReversible<int>(
-                new InList<ReversalFailure<int>>(reported)
-            ).Effect(new Kept<int>(), new Kept<int>())
+            new AsReversible<int>(new InList<ReversalFailure<int>>(reported))
+                .Effect(new Kept<int>(), new Kept<int>())
                 .Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new Kept<int>()
                 ).Settled()
                 .Yield(0)
@@ -260,23 +208,15 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(
-                new Broken<ReversalFailure<int>>(
-                    new SectionBroke("report")
-                )
-            ).Effect(
-                new InOrder<int>(order, "reserve"),
-                new InOrder<int>(order, "undo reserve")
-            ).Effect(
-                new InOrder<int>(order, "charge"),
-                new Broken<int>(
-                    new SectionBroke("undo charge")
-                )
-            ).Effect(
-                new Broken<int>(
-                    new SectionBroke("store")
-                ),
-                new InOrder<int>(order, "undo store")
-            ).Settled()
+                new Broken<ReversalFailure<int>>(new SectionBroke("report"))
+            ).Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+                .Effect(
+                    new InOrder<int>(order, "charge"),
+                    new Broken<int>(new SectionBroke("undo charge"))
+                ).Effect(
+                    new Broken<int>(new SectionBroke("store")),
+                    new InOrder<int>(order, "undo store")
+                ).Settled()
                 .Yield(0)
         );
         Assert.Equal(["reserve", "charge", "undo store", "undo reserve"], order);
@@ -287,11 +227,9 @@ public sealed class ReversibleTests
         Assert.Equal(
             "84",
             await new AsReversible<int>(new Kept<ReversalFailure<int>>())
-                .Craft(
-                    new AsCraft<int, int>(value => value * 2)
-                ).Craft(
-                    new AsCraft<int, string>(value => value.ToString())
-                ).Settled()
+                .Craft(new AsCraft<int, int>(value => value * 2))
+                .Craft(new AsCraft<int, string>(value => value.ToString()))
+                .Settled()
                 .Yield(42)
         );
 
@@ -301,26 +239,16 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, value => $"reserve {value}"), new InOrder<int>(order, value => $"undo reserve {value}"))
+                .Craft(new AsCraft<int, string>(value => $"order-{value}"))
+                .Effect(new InOrder<string>(order, value => $"store {value}"), new InOrder<string>(order, value => $"undo store {value}"))
                 .Effect(
-                    new InOrder<int>(order, value => $"reserve {value}"),
-                    new InOrder<int>(order, value => $"undo reserve {value}")
-                ).Craft(
-                    new AsCraft<int, string>(value => $"order-{value}")
-                ).Effect(
-                    new InOrder<string>(order, value => $"store {value}"),
-                    new InOrder<string>(order, value => $"undo store {value}")
-                ).Effect(
-                    new Broken<string>(
-                        new SectionBroke("publish")
-                    ),
+                    new Broken<string>(new SectionBroke("publish")),
                     new Kept<string>()
                 ).Settled()
                 .Yield(7)
         );
-        Assert.Equal(
-            ["reserve 7", "store order-7", "undo store order-7", "undo reserve 7"],
-            order
-        );
+        Assert.Equal(["reserve 7", "store order-7", "undo store order-7", "undo reserve 7"], order);
     }
 
     [Fact]
@@ -329,10 +257,8 @@ public sealed class ReversibleTests
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
-                .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Craft(
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+                .Craft(
                     new AsCraft<int, string>(
                         new Func<int, string>(_ => throw new SectionBroke("craft"))
                     )
@@ -346,9 +272,8 @@ public sealed class ReversibleTests
     public async Task Settled_YieldsTheSameValueOnEveryRun()
     {
         var section = new AsReversible<int>(new Kept<ReversalFailure<int>>())
-            .Craft(
-                new AsCraft<int, int>(value => value + 1)
-            ).Settled();
+            .Craft(new AsCraft<int, int>(value => value + 1))
+            .Settled();
         Assert.Equal(
             (43, 43),
             (await section.Yield(42), await section.Yield(42))
@@ -361,13 +286,9 @@ public sealed class ReversibleTests
         var order = new List<string>();
         var section =
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
                 .Effect(
-                    new InOrder<int>(order, "reserve"),
-                    new InOrder<int>(order, "undo reserve")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled();
         await Record.ExceptionAsync(() => section.Yield(0));
@@ -387,28 +308,18 @@ public sealed class ReversibleTests
         var order = new List<string>();
         var section =
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, value => $"reserve {value}"), new InOrder<int>(order, value => $"undo reserve {value}"))
+                .Effect(new InOrder<int>(order, value => $"store {value}"))
                 .Effect(
-                    new InOrder<int>(order, value => $"reserve {value}"),
-                    new InOrder<int>(order, value => $"undo reserve {value}")
-                ).Effect(
-                    new InOrder<int>(order, value => $"store {value}")
-                ).Effect(
-                    new BrokenOn<int>(
-                        2,
-                        new SectionBroke("store")
-                    ),
+                    new BrokenOn<int>(2, new SectionBroke("store")),
                     new Kept<int>()
                 ).Settled();
         await Record.ExceptionAsync(() =>
             new Drained<int>(
-                new AsFlow<int>(
-                    new AsAsync<int>([1, 2, 3])
-                ).Craft(section)
+                new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+                    .Craft(section)
             ).Yield()
         );
-        Assert.Equal(
-            ["reserve 1", "store 1", "reserve 2", "store 2", "undo reserve 2"],
-            order
-        );
+        Assert.Equal(["reserve 1", "store 1", "reserve 2", "store 2", "undo reserve 2"], order);
     }
 }

@@ -53,11 +53,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers already liked when the member likes the post again")
                 .Yield(new(memberId, postId))
-            ).Match(
-                _ => false,
-                _ => false,
-                alreadyLiked => true
-            )
+            ).Match(_ => false, _ => false, alreadyLiked => true)
         );
     }
 
@@ -93,10 +89,8 @@ public sealed class PostLikingTests
         var second = Guid.NewGuid();
         var member = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Scenario(
-            new GreetingPost(first),
-            new GreetingPost(second)
-        ).Plant(memory);
+        await new Scenario(new GreetingPost(first), new GreetingPost(second))
+            .Plant(memory);
         await new PostLiking(
             memory.Memorizing()
                 .NewBranch()
@@ -107,11 +101,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers the like when the member likes another post")
                 .Yield(new(member, second))
-            ).Match(
-                like => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(like => true, _ => false, _ => false)
         );
     }
 
@@ -125,11 +115,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers no such post when there is none")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false
-            )
+            ).Match(_ => false, noSuchPost => true, _ => false)
         );
     }
 
@@ -162,11 +148,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers already liked where another run committed the like first")
                 .Yield(new(Guid.NewGuid(), postId))
-            ).Match(
-                _ => false,
-                _ => false,
-                alreadyLiked => true
-            )
+            ).Match(_ => false, _ => false, alreadyLiked => true)
         );
     }
 }

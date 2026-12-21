@@ -12,13 +12,9 @@ public sealed class TimelineCreation(IBranch branch)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(seed =>
         seed
             .Craft(new WishAsTimeline())
-            .VerifiedAgainst(
-                new UntitledTimeline()
-            ).Effect(
-                new InBranch<Timeline>(branch)
-            ).Craft(
-                new CommittedBranch<Timeline, Unacceptable>(branch)
-            )
+            .VerifiedAgainst(new UntitledTimeline())
+            .Effect(new InBranch<Timeline>(branch))
+            .Craft(new CommittedBranch<Timeline, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish for a new timeline of the given title.</summary>

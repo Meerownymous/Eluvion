@@ -10,11 +10,8 @@ namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 public sealed class CommentsByPost(IRecall discussion)
     : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(seed =>
         seed
-            .VerifiedAgainst(
-                new UnknownPost(discussion)
-            ).Craft(
-                new CommentsOnPost(discussion)
-            )
+            .VerifiedAgainst(new UnknownPost(discussion))
+            .Craft(new CommentsOnPost(discussion))
     )
 {
     /// <summary>A wish to read the comments on a post.</summary>

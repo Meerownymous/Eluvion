@@ -12,10 +12,7 @@ public sealed class PostCreationChain() : SeedEnvelope<Chain>(
         SyntaxTree[] trees = [
             CSharpSyntaxTree.ParseText(USE_CASE)
         ];
-        return new UseCaseChains(
-            trees,
-            new SourceClassDocs(trees)
-        )["PostCreation"];
+        return new UseCaseChains(trees, new SourceClassDocs(trees))["PostCreation"];
     })
 )
 {

@@ -23,10 +23,7 @@ public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
     public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
 
     public IEffect<TIn> Effect<TIn>(IEffect<TIn> effect) =>
-        new EffectLink<TIn>(
-            new AsEffect<TIn>(_ => Fire()),
-            effect
-        );
+        new EffectLink<TIn>(new AsEffect<TIn>(_ => Fire()), effect);
 
     public ICraft<TIn, TOut> Craft<TIn, TOut>(ICraft<TIn, TOut> craft) =>
         new Triggered<TIn, TOut>(this, craft);

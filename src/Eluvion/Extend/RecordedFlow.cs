@@ -6,11 +6,7 @@ namespace Eluvion.Extend;
 /// <summary>A flow spawning what the given flow spawns, each value kept by a recording as it is handed on.</summary>
 public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)
     : FlowEnvelope<T>(
-        Recorded(
-            origin,
-            origin.GetType(),
-            recording
-        )
+        Recorded(origin, origin.GetType(), recording)
     )
 {
     // the values of the given flow, each kept as a passage of its class, which it reads once, here

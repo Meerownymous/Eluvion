@@ -64,9 +64,7 @@ A craft that turns one value into another is named `XAsY`. A leading `As` names 
 ```csharp
 /// <summary>The order as the outcome Placed.</summary>
 public sealed class OrderAsPlaced()
-    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
-        order => new Placed(order.OrderId)
-    );
+    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(order => new Placed(order.OrderId));
 ```
 
 A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id.
@@ -98,9 +96,7 @@ The craft gives back the answer of the orders as it came:
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
-    );
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(orderId => orders.Order(orderId));
 ```
 
 The use case starts at the id it is wished for and ends with one of the two:
@@ -110,9 +106,7 @@ The use case starts at the id it is wished for and ends with one of the two:
 public sealed class OrderById(IOrders orders)
     : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
         seed
-            .Craft(
-                new FoundOrder(orders)
-            )
+            .Craft(new FoundOrder(orders))
     );
 ```
 
@@ -129,20 +123,14 @@ We first state what holds for an empty order. A fact is asked of a value and nam
 ```csharp
 /// <summary>The fact that an order is empty, of no piece.</summary>
 public sealed class IsEmpty()
-    : FactEnvelope<Order>(
-        order => order.Count < 1,
-        nameof(IsEmpty)
-    );
+    : FactEnvelope<Order>(order => order.Count < 1, nameof(IsEmpty));
 ```
 
 A case pairs the fact with the outcome it gives where the fact holds. Where it does not hold, the case gives nothing, and the order passes on:
 
 ```csharp
 public sealed class EmptyOrder()
-    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
-        new IsEmpty(),
-        new Unacceptable("An order holds one piece at least.")
-    );
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(new IsEmpty(), new Unacceptable("An order holds one piece at least."));
 ```
 
 A case that asks the world takes a function in place of the fact:
@@ -171,30 +159,22 @@ Placing an order writes twice: it reserves the pieces, then saves the order. We 
 ```csharp
 /// <summary>The pieces of the order released in the stock.</summary>
 public sealed class ReleasedPieces(IStock stock)
-    : EffectEnvelope<Order>(
-        order => stock.Release(order.OrderId)
-    );
+    : EffectEnvelope<Order>(order => stock.Release(order.OrderId));
 ```
 
 ```csharp
 /// <summary>The order removed from the orders.</summary>
 public sealed class RemovedOrder(IOrders orders)
-    : EffectEnvelope<Order>(
-        order => orders.Remove(order.OrderId)
-    );
+    : EffectEnvelope<Order>(order => orders.Remove(order.OrderId));
 ```
 
 A reversible section pairs each write with its reversal. It opens on the verified section with `.Reversible(failureBucket)` and closes with `.Settled()`, each call on a line of its own in the chain:
 
 ```csharp
-).Reversible(failureBucket)
-.Effect(
-    new ReservedPieces(stock),
-    new ReleasedPieces(stock)
-).Effect(
-    new InOrders(orders),
-    new RemovedOrder(orders)
-).Settled()
+.Reversible(failureBucket)
+.Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+.Effect(new InOrders(orders), new RemovedOrder(orders))
+.Settled()
 ```
 
 Where a write throws, the reversals run from that write back to the start, before the exception goes on with its type intact. A reversal that throws goes to the failure bucket, an effect the caller hands in, without stopping the way back.
@@ -218,17 +198,11 @@ public sealed class OrderPlacement(
 >(seed =>
     seed
         .Craft(new WishAsOrder())
-        .VerifiedAgainst(
-            new EmptyOrder(),
-            new ShortStock(stock)
-        ).Reversible(failureBucket)
-        .Effect(
-            new ReservedPieces(stock),
-            new ReleasedPieces(stock)
-        ).Effect(
-            new InOrders(orders),
-            new RemovedOrder(orders)
-        ).Settled()
+        .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+        .Reversible(failureBucket)
+        .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+        .Effect(new InOrders(orders), new RemovedOrder(orders))
+        .Settled()
         .Craft(new OrderAsPlaced())
 )
 {
@@ -244,11 +218,8 @@ The outcome type lists each refusal beside `Placed`, so that a reader sees every
 A test builds the use case as any caller does and hands `Yield(…)` the wish, as `new("Tea", 2)`, with `.Pictured(…)` added to draw the run:
 
 ```csharp
-await new OrderPlacement(
-    new RamOrders(),
-    stock,
-    new IgnoredFailures()
-).Pictured("Reserves the pieces of the order")
+await new OrderPlacement(new RamOrders(), stock, new IgnoredFailures())
+    .Pictured("Reserves the pieces of the order")
     .Yield(new("Tea", 2));
 ```
 
@@ -288,15 +259,10 @@ public async Task AnswersNoSuchOrderForAnUnknownId()
 `.Pictured(…)` builds on `Extended(…)`, which hands each step of the chain through an `IExtending`. A test that reads the passages itself hands the use case `RecordedSteps`, which record into a list:
 
 ```csharp
-await new OrderPlacement(
-    new RamOrders(),
-    new TeaStock(),
-    new IgnoredFailures()
-).Extended(
-    new RecordedSteps(
-        new ListRecording(passages)
-    )
-).Yield(new("Tea", 2));
+await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+    .Extended(
+        new RecordedSteps(new ListRecording(passages))
+    ).Yield(new("Tea", 2));
 ```
 
 A refusal also promises that nothing was written. `UnreachableOrders` and `ReadOnlyStock` fail at every write, so a run without an exception proves it:
@@ -306,11 +272,8 @@ A refusal also promises that nothing was written. `UnreachableOrders` and `ReadO
 public async Task WritesNothingWhenOutOfStock() =>
     Assert.Null(
         await Record.ExceptionAsync(() =>
-            new OrderPlacement(
-                new UnreachableOrders(),
-                new ReadOnlyStock(new TeaStock()),
-                new IgnoredFailures()
-            ).Pictured("Writes nothing when out of stock")
+            new OrderPlacement(new UnreachableOrders(), new ReadOnlyStock(new TeaStock()), new IgnoredFailures())
+                .Pictured("Writes nothing when out of stock")
                 .Yield(new("Tea", 6))
         )
     );

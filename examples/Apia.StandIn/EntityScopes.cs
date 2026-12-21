@@ -13,9 +13,8 @@ public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statem
         new[] { scope }
             .OfType<IScope<T>>()
             .Select(OneOf<IScope<T>, None>.FromT0)
-            .DefaultIfEmpty(
-                new None(typeof(T))
-            ).First();
+            .DefaultIfEmpty(new None(typeof(T)))
+            .First();
 
     /// <summary>The scope of one entity, which lets an entity be read, saved and removed where it meets the statement.</summary>
     private sealed class GivenScope(Expression<Func<TEntity, bool>> statement) : IScope<TEntity>

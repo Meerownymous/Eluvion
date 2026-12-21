@@ -30,9 +30,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictio
     public bool TryGetValue(TitledRun key, out PicturingTest value)
     {
         value = Found(key)
-            .FirstOrDefault(
-                new PicturingTest("", (0, 0))
-            );
+            .FirstOrDefault(new PicturingTest("", (0, 0)));
         return ContainsKey(key);
     }
 

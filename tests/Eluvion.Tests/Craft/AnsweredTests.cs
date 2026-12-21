@@ -11,10 +11,8 @@ public sealed class AnsweredTests
     public async Task AnswersAnOutcomeByTheFunctionThatMatchesIt() =>
         Assert.Equal(
             "refused: too small",
-            await new Answered<int, string, string>(
-                number => $"counted {number}",
-                reason => $"refused: {reason}"
-            ).Yield("too small")
+            await new Answered<int, string, string>(number => $"counted {number}", reason => $"refused: {reason}")
+                .Yield("too small")
         );
 
     [Fact]
@@ -22,10 +20,8 @@ public sealed class AnsweredTests
         Assert.Equal(
             "counted 3",
             await new AsSeed<OneOf<int, string>>(3)
-                .Answered(
-                    number => $"counted {number}",
-                    reason => $"refused: {reason}"
-                ).Yield()
+                .Answered(number => $"counted {number}", reason => $"refused: {reason}")
+                .Yield()
         );
 
     [Fact]
@@ -33,30 +29,17 @@ public sealed class AnsweredTests
         Assert.Equal(
             "refused: negative",
             await new AsSeed<int>(-3)
-                .VerifiedAgainst(
-                    new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative")
-                ).Craft(
-                    new AsCraft<int, OneOf<int, string>>(number => number * 2)
-                ).Answered(
-                    number => $"counted {number}",
-                    reason => $"refused: {reason}"
-                ).Yield()
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .Craft(new AsCraft<int, OneOf<int, string>>(number => number * 2))
+                .Answered(number => $"counted {number}", reason => $"refused: {reason}")
+                .Yield()
         );
 
     [Fact]
     public async Task AnswersAnOutcomeOfNineCases() =>
         Assert.Equal(
             "ninth",
-            await new Answered<int, string, DateTime, TimeSpan, Guid, double, decimal, char, byte, string>(
-                _ => "first",
-                _ => "second",
-                _ => "third",
-                _ => "fourth",
-                _ => "fifth",
-                _ => "sixth",
-                _ => "seventh",
-                _ => "eighth",
-                _ => "ninth"
-            ).Yield((byte)9)
+            await new Answered<int, string, DateTime, TimeSpan, Guid, double, decimal, char, byte, string>(_ => "first", _ => "second", _ => "third", _ => "fourth", _ => "fifth", _ => "sixth", _ => "seventh", _ => "eighth", _ => "ninth")
+                .Yield((byte)9)
         );
 }

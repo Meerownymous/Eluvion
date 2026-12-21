@@ -87,9 +87,7 @@ public sealed class RingTouchesTests
             new RingTouches(
                 new SourceDeclarations(
                     [
-                        CSharpSyntaxTree.ParseText(
-                            "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"
-                        )
+                        CSharpSyntaxTree.ParseText("public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());")
                     ]
                 ),
                 [

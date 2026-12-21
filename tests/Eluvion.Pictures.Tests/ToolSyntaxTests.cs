@@ -109,9 +109,8 @@ public sealed class AsDrawingTests
     public void LeavesOutWhatARingDoesNotHave() =>
         Assert.Equal(
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
-            new AsDrawing<Ring>(
-                new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], [])
-            ).Json()
+            new AsDrawing<Ring>(new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], []))
+                .Json()
                 ?.ToJsonString()
         );
 
@@ -119,9 +118,8 @@ public sealed class AsDrawingTests
     public void LeavesOutAnEmptyPropertyThatIsIgnoredOnlyAtItsDefault() =>
         Assert.Equal(
             """{"Title":"Draft"}""",
-            new AsDrawing<TaggedPost>(
-                new TaggedPost("Draft", [])
-            ).Json()
+            new AsDrawing<TaggedPost>(new TaggedPost("Draft", []))
+                .Json()
                 ?.ToJsonString()
         );
 }

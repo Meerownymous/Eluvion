@@ -8,9 +8,6 @@ public sealed class BookedSeed(int number, IList<string> ledger) : ReversibleSee
     new OpenedReversibleSeed<int, int>(
         new AsSeed<int>(number),
         new AsReversible<int>(new Kept<ReversalFailure<int>>())
-            .Effect(
-                new InOrder<int>(ledger, "book"),
-                new InOrder<int>(ledger, "unbook")
-            )
+            .Effect(new InOrder<int>(ledger, "book"), new InOrder<int>(ledger, "unbook"))
     )
 );

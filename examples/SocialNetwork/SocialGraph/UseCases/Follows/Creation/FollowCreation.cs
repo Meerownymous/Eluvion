@@ -12,19 +12,11 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 public sealed class FollowCreation(IBranch socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(seed =>
         seed
-            .VerifiedAgainst(
-                new UnknownMember(socialGraph),
-                new SelfFollow(),
-                new FollowedBefore(socialGraph)
-            ).Craft(new WishAsFollow())
-            .Effect(
-                new InBranch<Follow>(socialGraph)
-            )
+            .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
+            .Craft(new WishAsFollow())
+            .Effect(new InBranch<Follow>(socialGraph))
             // A member stays once registered, so a stale commit met the same follow from elsewhere.
-            .CraftOrElse(
-                new Committed<Follow>(socialGraph),
-                new AlreadyFollowed()
-            )
+            .CraftOrElse(new Committed<Follow>(socialGraph), new AlreadyFollowed())
     )
 {
     /// <summary>A member's wish to follow another one.</summary>

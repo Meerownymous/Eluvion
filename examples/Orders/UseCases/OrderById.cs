@@ -9,7 +9,5 @@ namespace Orders.UseCases;
 public sealed class OrderById(IOrders orders)
     : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
         seed
-            .Craft(
-                new FoundOrder(orders)
-            )
+            .Craft(new FoundOrder(orders))
     );

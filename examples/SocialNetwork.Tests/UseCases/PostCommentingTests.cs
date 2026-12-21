@@ -47,12 +47,7 @@ public sealed class PostCommentingTests
                 () => 2.AtNoon()
             ).Pictured("Answers no such post when there is none")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"))
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -87,12 +82,7 @@ public sealed class PostCommentingTests
                 () => 2.AtNoon()
             ).Pictured("Is unacceptable when the text is blank")
                 .Yield(new(Guid.NewGuid(), postId, " "))
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -107,12 +97,7 @@ public sealed class PostCommentingTests
                 () => 2.AtNoon()
             ).Pictured("Names the missing post before the blank text")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), " "))
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -130,12 +115,7 @@ public sealed class PostCommentingTests
                 () => 2.AtNoon()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(Guid.NewGuid(), postId, "Hi"))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, _ => false, stale => true)
         );
     }
 }

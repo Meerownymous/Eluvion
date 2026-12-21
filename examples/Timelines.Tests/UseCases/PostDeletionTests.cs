@@ -25,11 +25,7 @@ public sealed class PostDeletionTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(
-                postId,
-                "Arrived",
-                new BelongingTags("travel")
-            )
+            new BelongingPost(postId, "Arrived", new BelongingTags("travel"))
         ).Plant(memory);
         await new PostDeletion(
             memory.Memorizing()
@@ -53,12 +49,7 @@ public sealed class PostDeletionTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(
-                postId,
-                "Coast",
-                new BelongingPhoto(sunset, 0, "sunset"),
-                new BelongingPhoto(beach, 1, "beach")
-            )
+            new BelongingPost(postId, "Coast", new BelongingPhoto(sunset, 0, "sunset"), new BelongingPhoto(beach, 1, "beach"))
         ).Plant(memory);
         await new PostDeletion(
             memory.Memorizing()
@@ -87,10 +78,8 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.Equal(
             postId,
             (await new PostDeletion(
@@ -98,11 +87,7 @@ public sealed class PostDeletionTests
                     .NewBranch()
             ).Pictured("Names the deleted post")
                 .Yield(new(travel.OwnerId, postId))
-            ).Match(
-                deleted => deleted.Id,
-                _ => Guid.Empty,
-                _ => Guid.Empty
-            )
+            ).Match(deleted => deleted.Id, _ => Guid.Empty, _ => Guid.Empty)
         );
     }
 
@@ -116,11 +101,7 @@ public sealed class PostDeletionTests
                     .NewBranch()
             ).Pictured("Is no such post for an unknown post")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false
-            )
+            ).Match(_ => false, noSuchPost => true, _ => false)
         );
     }
 
@@ -130,21 +111,15 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new PostDeletion(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, postId))
-            ).Match(
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, stale => true)
         );
     }
 }

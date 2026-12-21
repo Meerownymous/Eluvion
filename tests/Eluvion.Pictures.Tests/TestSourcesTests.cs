@@ -34,9 +34,7 @@ public sealed class TestSourcesTests
             (
                 await new StaleCommitTestSources()
                     .Yield()
-            ).ContainsKey(
-                new TitledRun("PostTagging", "Keeps the tag")
-            )
+            ).ContainsKey(new TitledRun("PostTagging", "Keeps the tag"))
         );
 
     [Fact]

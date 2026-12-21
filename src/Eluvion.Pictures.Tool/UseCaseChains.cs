@@ -233,18 +233,12 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             ).Concat(
                 Called(head)
                     .Select(call => call.On.ToString())
-            ).Append(
-                head.ToString()
-            ).First();
+            ).Append(head.ToString())
+            .First();
         var rings = new List<Ring>
         {
             Touching(
-                Ring(
-                    seedName,
-                    "seed",
-                    headCode,
-                    asSeed ? ".AsSeed()" : seedName
-                ),
+                Ring(seedName, "seed", headCode, asSeed ? ".AsSeed()" : seedName),
                 [head],
                 parameters,
                 home
@@ -374,7 +368,6 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             .Select(made =>
                 new MadeClassAnswer()
                     .Of(made.Type)
-            ).Append(
-                expression.ToString()
-            ).First();
+            ).Append(expression.ToString())
+            .First();
 }

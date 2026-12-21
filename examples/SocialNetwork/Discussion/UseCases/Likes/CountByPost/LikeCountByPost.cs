@@ -9,9 +9,7 @@ public sealed class LikeCountByPost(IRecall discussion)
     : UseCaseEnvelope<LikeCountByPost.Wish, int>(seed =>
         seed
             .Craft(new WishAsLikesQuery())
-            .Craft(
-                new Projected<int>(discussion)
-            )
+            .Craft(new Projected<int>(discussion))
     )
 {
     /// <summary>A wish to see how many like a post.</summary>

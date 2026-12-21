@@ -12,12 +12,8 @@ public sealed class WrittenSwitch(string sources, string[] code) : SeedEnvelope<
         SyntaxTree[] trees = [
             CSharpSyntaxTree.ParseText(sources)
         ];
-        return new ShapesDrawing(
-            trees,
-            new SourceClassDocs(trees),
-            [],
-            code
-        ).Json()
+        return new ShapesDrawing(trees, new SourceClassDocs(trees), [], code)
+            .Json()
             .AsArray()
             .Where(shape => (string?)shape?[0] == "CraftSwitch")
             .SelectMany(shape =>

@@ -7,9 +7,7 @@ public sealed class AsyncSpreadOpening<T> : IOpening<ISeed<IAsyncEnumerable<T>>,
 {
     public IFlow<T> Opened(ISeed<IAsyncEnumerable<T>> origin, IExtending extending) =>
         new ExtendedFlow<T>(
-            extending.Extended(
-                new Spread<T>(origin)
-            ),
+            extending.Extended(new Spread<T>(origin)),
             extending
         );
 }

@@ -12,9 +12,8 @@ public sealed class ReversibleSectionEnvelopeTests
             "3",
             await new BookedSection(3, new List<string>())
                 .Settled()
-                .Settled(
-                    new AsCraft<int, string>(number => number.ToString())
-                ).Yield()
+                .Settled(new AsCraft<int, string>(number => number.ToString()))
+                .Yield()
         );
 
     [Fact]
@@ -24,9 +23,8 @@ public sealed class ReversibleSectionEnvelopeTests
             await new BookedSection(3, new List<string>())
                 .Craft(new Doubled())
                 .Settled()
-                .Settled(
-                    new AsCraft<int, string>(number => number.ToString())
-                ).Yield()
+                .Settled(new AsCraft<int, string>(number => number.ToString()))
+                .Yield()
         );
 
     [Fact]
@@ -34,12 +32,10 @@ public sealed class ReversibleSectionEnvelopeTests
     {
         var ledger = new List<string>();
         await new BookedSection(3, ledger)
-            .Effect(
-                new InOrder<int>(ledger, "report")
-            ).Settled()
-            .Settled(
-                new AsCraft<int, string>(number => number.ToString())
-            ).Yield();
+            .Effect(new InOrder<int>(ledger, "report"))
+            .Settled()
+            .Settled(new AsCraft<int, string>(number => number.ToString()))
+            .Yield();
         Assert.Equal(["book", "report"], ledger);
     }
 
@@ -49,17 +45,12 @@ public sealed class ReversibleSectionEnvelopeTests
         var ledger = new List<string>();
         await Record.ExceptionAsync(() =>
             new BookedSection(3, ledger)
+                .Effect(new InOrder<int>(ledger, "pay"), new InOrder<int>(ledger, "refund"))
                 .Effect(
-                    new InOrder<int>(ledger, "pay"),
-                    new InOrder<int>(ledger, "refund")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("report")
-                    )
+                    new Broken<int>(new SectionBroke("report"))
                 ).Settled()
-                .Settled(
-                    new AsCraft<int, string>(number => number.ToString())
-                ).Yield()
+                .Settled(new AsCraft<int, string>(number => number.ToString()))
+                .Yield()
         );
         Assert.Equal(["book", "pay", "refund", "unbook"], ledger);
     }

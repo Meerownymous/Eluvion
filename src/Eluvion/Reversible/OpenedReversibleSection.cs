@@ -33,7 +33,5 @@ public static partial class ReversibleSmarts
     public static IReversibleSection<T, T, TOutcome> Reversible<T, TOutcome>(
         this ISection<T, TOutcome> origin, IEffect<ReversalFailure<T>> failureBucket
     ) =>
-        origin.Opened(
-            new ReversibleSectionOpening<T, TOutcome>(failureBucket)
-        );
+        origin.Opened(new ReversibleSectionOpening<T, TOutcome>(failureBucket));
 }

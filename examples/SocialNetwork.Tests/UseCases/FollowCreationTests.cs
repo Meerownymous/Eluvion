@@ -42,10 +42,8 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Scenario(
-            new Seed<Member>(ada),
-            new Seed<Member>(grace)
-        ).Plant(memory);
+        await new Scenario(new Seed<Member>(ada), new Seed<Member>(grace))
+            .Plant(memory);
         await new FollowCreation(
             memory.Memorizing()
                 .NewBranch()
@@ -56,12 +54,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers the follow when the followed member follows back")
                 .Yield(new(ada.MemberId, grace.MemberId))
-            ).Match(
-                follow => true,
-                _ => false,
-                _ => false,
-                _ => false
-            )
+            ).Match(follow => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -75,12 +68,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers no such member when nobody has the id")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
-            ).Match(
-                _ => false,
-                noSuchMember => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchMember => true, _ => false, _ => false)
         );
     }
 
@@ -113,12 +101,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Is unacceptable when members follow themselves")
                 .Yield(new(ada.MemberId, ada.MemberId))
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -159,12 +142,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers already followed when the member follows again")
                 .Yield(new(followerId, ada.MemberId))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                alreadyFollowed => true
-            )
+            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => true)
         );
     }
 
@@ -206,12 +184,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers already followed where another run committed the follow first")
                 .Yield(new(Guid.NewGuid(), ada.MemberId))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                alreadyFollowed => true
-            )
+            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => true)
         );
     }
 }

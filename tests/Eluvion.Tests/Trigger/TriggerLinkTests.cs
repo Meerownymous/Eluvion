@@ -11,10 +11,8 @@ public sealed class TriggerLinkTests
     public async Task Fire_FiresTheFirstTrigger()
     {
         var called = false;
-        await new TriggerLink(
-            new AsTrigger(() => called = true),
-            new AsTrigger(() => { })
-        ).Fire();
+        await new TriggerLink(new AsTrigger(() => called = true), new AsTrigger(() => { }))
+            .Fire();
         Assert.True(called);
     }
 
@@ -22,10 +20,8 @@ public sealed class TriggerLinkTests
     public async Task Fire_FiresTheSecondTrigger()
     {
         var called = false;
-        await new TriggerLink(
-            new AsTrigger(() => { }),
-            new AsTrigger(() => called = true)
-        ).Fire();
+        await new TriggerLink(new AsTrigger(() => { }), new AsTrigger(() => called = true))
+            .Fire();
         Assert.True(called);
     }
 
@@ -33,10 +29,8 @@ public sealed class TriggerLinkTests
     public async Task Fire_FiresTheFirstBeforeTheSecond()
     {
         var order = new List<int>();
-        await new TriggerLink(
-            new AsTrigger(() => order.Add(1)),
-            new AsTrigger(() => order.Add(2))
-        ).Fire();
+        await new TriggerLink(new AsTrigger(() => order.Add(1)), new AsTrigger(() => order.Add(2)))
+            .Fire();
         Assert.Equal(1, order[0]);
     }
 
@@ -44,12 +38,9 @@ public sealed class TriggerLinkTests
     public async Task Trigger_AllThreeTriggersExecute()
     {
         var count = 0;
-        await new TriggerLink(
-            new AsTrigger(() => count++),
-            new AsTrigger(() => count++)
-        ).Trigger(
-            new AsTrigger(() => count++)
-        ).Fire();
+        await new TriggerLink(new AsTrigger(() => count++), new AsTrigger(() => count++))
+            .Trigger(new AsTrigger(() => count++))
+            .Fire();
         Assert.Equal(3, count);
     }
 
@@ -57,12 +48,9 @@ public sealed class TriggerLinkTests
     public async Task Effect_TriggersExecuteViaEffect()
     {
         var count = 0;
-        await new TriggerLink(
-            new AsTrigger(() => count++),
-            new AsTrigger(() => count++)
-        ).Effect(
-            new AsEffect<int>(_ => { })
-        ).Act(0);
+        await new TriggerLink(new AsTrigger(() => count++), new AsTrigger(() => count++))
+            .Effect(new AsEffect<int>(_ => { }))
+            .Act(0);
         Assert.Equal(2, count);
     }
 
@@ -70,11 +58,8 @@ public sealed class TriggerLinkTests
     public async Task InputPassesThroughUnchanged() =>
         Assert.Equal(
             42,
-            await new TriggerLink(
-                new AsTrigger(() => { }),
-                new AsTrigger(() => { })
-            ).Craft<int, int>(
-                new AsCraft<int, int>(x => x)
-            ).Yield(42)
+            await new TriggerLink(new AsTrigger(() => { }), new AsTrigger(() => { }))
+                .Craft<int, int>(new AsCraft<int, int>(x => x))
+                .Yield(42)
         );
 }

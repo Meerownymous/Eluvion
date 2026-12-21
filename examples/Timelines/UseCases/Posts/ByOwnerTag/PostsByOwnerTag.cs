@@ -12,9 +12,8 @@ public sealed class PostsByOwnerTag(IRecall recall)
     : UseCaseEnvelope<PostsByOwnerTag.Wish, IReadOnlyList<PostAndLabels>>(seed =>
         seed
             .Craft(new WishAsPostsQuery())
-            .Craft(
-                new Answers<PostAndLabels>(recall)
-            ).Spread()
+            .Craft(new Answers<PostAndLabels>(recall))
+            .Spread()
             .Drained()
             .Craft(new Listed<PostAndLabels>())
     )

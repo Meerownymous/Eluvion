@@ -8,7 +8,5 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 public sealed class PostPhotosInBranch(IBranch branch) : EffectEnvelope<PicturedPost>(async post =>
 {
     foreach (var (photoId, position) in post.PhotoIds.Select((photoId, position) => (photoId, position)))
-        await branch.Save(
-            new PostPhoto(photoId, post.Post.PostId, position)
-        );
+        await branch.Save(new PostPhoto(photoId, post.Post.PostId, position));
 });

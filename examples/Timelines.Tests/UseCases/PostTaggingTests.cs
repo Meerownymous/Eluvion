@@ -21,10 +21,8 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         await new PostTagging(
             memory.Memorizing()
                 .NewBranch()
@@ -47,22 +45,15 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new PostTagging(
                 memory.Memorizing()
                     .NewBranch()
             ).Pictured("Is unacceptable without a label")
                 .Yield(new(travel.OwnerId, postId, " "))
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -76,12 +67,7 @@ public sealed class PostTaggingTests
                     .NewBranch()
             ).Pictured("Is no such post for an unknown post")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "travel"))
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -91,22 +77,15 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new PostTagging(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, postId, "travel"))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, _ => false, stale => true)
         );
     }
 }

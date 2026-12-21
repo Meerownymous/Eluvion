@@ -7,8 +7,5 @@ namespace Eluvion.Seed;
 public sealed class LastOfOpening<T>(CancellationToken ct = default) : IOpening<IFlow<T>, ISeed<IOptional<T>>>
 {
     public ISeed<IOptional<T>> Opened(IFlow<T> origin, IExtending extending) =>
-        new ExtendedSeed<IOptional<T>>(
-            new LastOf<T>(origin, ct),
-            extending
-        );
+        new ExtendedSeed<IOptional<T>>(new LastOf<T>(origin, ct), extending);
 }

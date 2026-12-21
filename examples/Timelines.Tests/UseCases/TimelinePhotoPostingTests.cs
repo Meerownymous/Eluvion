@@ -30,22 +30,14 @@ public sealed class TimelinePhotoPostingTests
                 new JpegBlob("sunset")
             ]
         ).Yield(new(travel.OwnerId, travel.TimelineId, "Sunset"))
-        ).Match(
-            post => post.PostId,
-            _ => Guid.Empty,
-            _ => Guid.Empty,
-            _ => Guid.Empty
-        );
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             "sunset",
             await new StreamReader(
                 await (await new PhotoByPost(memory.Recall())
                     .Pictured("Keeps the picture under the post")
                     .Yield(new(travel.OwnerId, postId, 0))
-                ).Match(
-                    photo => photo.Stream(),
-                    _ => Task.FromResult(Stream.Null)
-                )
+                ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
             ).ReadToEndAsync()
         );
     }
@@ -66,22 +58,14 @@ public sealed class TimelinePhotoPostingTests
                 new JpegBlob("beach")
             ]
         ).Yield(new(travel.OwnerId, travel.TimelineId, "Coast"))
-        ).Match(
-            post => post.PostId,
-            _ => Guid.Empty,
-            _ => Guid.Empty,
-            _ => Guid.Empty
-        );
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             "beach",
             await new StreamReader(
                 await (await new PhotoByPost(memory.Recall())
                     .Pictured("Keeps every picture at its position")
                     .Yield(new(travel.OwnerId, postId, 1))
-                ).Match(
-                    photo => photo.Stream(),
-                    _ => Task.FromResult(Stream.Null)
-                )
+                ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
             ).ReadToEndAsync()
         );
     }
@@ -104,12 +88,7 @@ public sealed class TimelinePhotoPostingTests
             ]
         ).Pictured("Places every picture in the post")
             .Yield(new(travel.OwnerId, travel.TimelineId, "Coast"))
-        ).Match(
-            post => post.PostId,
-            _ => Guid.Empty,
-            _ => Guid.Empty,
-            _ => Guid.Empty
-        );
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             [(postId, 0), (postId, 1), (postId, 2)],
             await memory.Entities<PostPhoto>()
@@ -135,12 +114,7 @@ public sealed class TimelinePhotoPostingTests
                 []
             ).Pictured("Is unacceptable without a picture")
                 .Yield(new(travel.OwnerId, travel.TimelineId, "Sunset"))
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -158,19 +132,11 @@ public sealed class TimelinePhotoPostingTests
                 () => 1.AtNoon(),
                 [
                     new JpegBlob("sunset"),
-                    new AsBlob<string>(
-                        "text/plain",
-                        new TextContent("notes")
-                    )
+                    new AsBlob<string>("text/plain", new TextContent("notes"))
                 ]
             ).Pictured("Is unacceptable where one picture is no image")
                 .Yield(new(travel.OwnerId, travel.TimelineId, "Notes"))
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -187,10 +153,7 @@ public sealed class TimelinePhotoPostingTests
             () => 1.AtNoon(),
             [
                 new JpegBlob("sunset"),
-                new AsBlob<string>(
-                    "text/plain",
-                    new TextContent("notes")
-                )
+                new AsBlob<string>("text/plain", new TextContent("notes"))
             ]
         ).Pictured("Keeps no photo where one picture is no image")
             .Yield(new(travel.OwnerId, travel.TimelineId, "Notes"));
@@ -215,12 +178,7 @@ public sealed class TimelinePhotoPostingTests
                 ]
             ).Pictured("Is no such timeline for an unknown timeline")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"))
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false,
-                _ => false
-            )
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -241,12 +199,7 @@ public sealed class TimelinePhotoPostingTests
                 ]
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, travel.TimelineId, "Sunset"))
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, _ => false, stale => true)
         );
     }
 }

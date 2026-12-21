@@ -29,10 +29,7 @@ public abstract class FlaggedSyntax(
                 {
                     if (decided(context))
                         context.ReportDiagnostic(
-                            Diagnostic.Create(
-                                SupportedDiagnostics.First(),
-                                context.Node.GetLocation()
-                            )
+                            Diagnostic.Create(SupportedDiagnostics.First(), context.Node.GetLocation())
                         );
                 },
                 kinds

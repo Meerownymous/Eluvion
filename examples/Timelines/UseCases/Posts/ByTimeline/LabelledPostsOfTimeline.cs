@@ -11,9 +11,7 @@ public sealed class LabelledPostsOfTimeline(IRecall recall)
     : CraftEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
         OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>.FromT0(
             await recall.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(wish.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(wish.TimelineId))
             ).ToListAsync()
         )
     );

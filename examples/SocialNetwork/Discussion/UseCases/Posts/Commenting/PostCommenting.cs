@@ -13,16 +13,10 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 public sealed class PostCommenting(IBranch discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCommenting.Wish, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(seed =>
         seed
-            .Craft(
-                new WishAsComment(now)
-            ).VerifiedAgainst(
-                new UnknownPost(discussion),
-                new BlankComment()
-            ).Effect(
-                new InBranch<Comment>(discussion)
-            ).Craft(
-                new CommittedBranch<Comment, NoSuchPost, Unacceptable>(discussion)
-            )
+            .Craft(new WishAsComment(now))
+            .VerifiedAgainst(new UnknownPost(discussion), new BlankComment())
+            .Effect(new InBranch<Comment>(discussion))
+            .Craft(new CommittedBranch<Comment, NoSuchPost, Unacceptable>(discussion))
     )
 {
     /// <summary>A member's wish to comment on a post.</summary>

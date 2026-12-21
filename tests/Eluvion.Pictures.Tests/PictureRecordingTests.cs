@@ -11,9 +11,7 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         await new PictureRecording("doubles", folder)
-            .Record(
-                new Passage(typeof(Doubled), Deed.Yielded, 42)
-            );
+            .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Equal(
             "doubles",
             (
@@ -29,9 +27,7 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         await new PictureRecording("doubles", folder)
-            .Record(
-                new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7)
-            );
+            .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
         Assert.Equal(
             "GivenScalar",
             (
@@ -47,9 +43,7 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         await new PictureRecording("doubles", folder)
-            .Record(
-                new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7)
-            );
+            .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
         Assert.Equal(
             "Eluvion.Pictures.Tests.GivenScalar",
             (
@@ -66,11 +60,7 @@ public sealed class PictureRecordingTests
             .Yield();
         await new PictureRecording("breaks", folder)
             .Record(
-                new Passage(
-                    typeof(Doubled),
-                    Deed.Threw,
-                    new InvalidOperationException("broken")
-                )
+                new Passage(typeof(Doubled), Deed.Threw, new InvalidOperationException("broken"))
             );
         Assert.Equal(
             "InvalidOperationException: broken",
@@ -87,12 +77,8 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         var recording = new PictureRecording("doubles", folder);
-        await recording.Record(
-            new Passage(typeof(Doubled), Deed.Took, 21)
-        );
-        await recording.Record(
-            new Passage(typeof(Doubled), Deed.Yielded, 42)
-        );
+        await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
+        await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Equal(
             ["Took 21", "Yielded 42"],
             (
@@ -109,18 +95,10 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         var recording = new PictureRecording("doubles", folder);
+        await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
+        await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, "Grüße <42>"));
         await recording.Record(
-            new Passage(typeof(Doubled), Deed.Took, 21)
-        );
-        await recording.Record(
-            new Passage(typeof(Doubled), Deed.Yielded, "Grüße <42>")
-        );
-        await recording.Record(
-            new Passage(
-                typeof(Doubled),
-                Deed.Threw,
-                new InvalidOperationException("broken")
-            )
+            new Passage(typeof(Doubled), Deed.Threw, new InvalidOperationException("broken"))
         );
         Assert.Equal(
             """
@@ -161,9 +139,7 @@ public sealed class PictureRecordingTests
         var folder = await new TempFolder()
             .Yield();
         await new PictureRecording("doubles", "")
-            .Record(
-                new Passage(typeof(Doubled), Deed.Yielded, 42)
-            );
+            .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Empty(
             Directory.GetFiles(folder)
         );
@@ -174,9 +150,7 @@ public sealed class PictureRecordingTests
         Assert.Equal(
             "Like { Id = 7 }",
             await new RecordedValue(
-                OneOf.OneOf<Like, int>.FromT0(
-                    new Like(7)
-                )
+                OneOf.OneOf<Like, int>.FromT0(new Like(7))
             ).Yield()
         );
 
@@ -193,9 +167,8 @@ public sealed class PictureRecordingTests
     public async Task CountsAListOfANameThatEndsInSWithoutAnotherS() =>
         Assert.Equal(
             "2 PostAndLabels",
-            await new RecordedValue(
-                new List<PostAndLabels> { new("Hi", []), new("Ho", []) }
-            ).Yield()
+            await new RecordedValue(new List<PostAndLabels> { new("Hi", []), new("Ho", []) })
+                .Yield()
         );
 
     [Fact]
@@ -203,9 +176,7 @@ public sealed class PictureRecordingTests
         Assert.Equal(
             "GivenScalar<PostAndLabels>",
             await new RecordedValue(
-                new GivenScalar<PostAndLabels>(
-                    new PostAndLabels("Hi", [])
-                )
+                new GivenScalar<PostAndLabels>(new PostAndLabels("Hi", []))
             ).Yield()
         );
 
@@ -221,8 +192,7 @@ public sealed class PictureRecordingTests
     public async Task WritesAListInARecordAsWhatItHolds() =>
         Assert.Equal(
             "Stale { Changes = Changed[], Answers = ChangedAnswer[] }",
-            await new RecordedValue(
-                "Stale { Changes = <>z__ReadOnlySingleElementList`1[Apia.Memory.Branch.Commit.Changed], Answers = Apia.Memory.Branch.Commit.ChangedAnswer[] }"
-            ).Yield()
+            await new RecordedValue("Stale { Changes = <>z__ReadOnlySingleElementList`1[Apia.Memory.Branch.Commit.Changed], Answers = Apia.Memory.Branch.Commit.ChangedAnswer[] }")
+                .Yield()
         );
 }

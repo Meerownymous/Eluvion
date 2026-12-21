@@ -16,10 +16,7 @@ public sealed class GatheredReversible<TOrigin, T>(
             async origin =>
             {
                 var reached = await originAsReachedValue(origin);
-                var taken = new TriggerLink(
-                    new Taken<TOrigin, T>(failureBucket, origin, reversal, reached.Value()),
-                    reached.Reversal()
-                );
+                var taken = new TriggerLink(new Taken<TOrigin, T>(failureBucket, origin, reversal, reached.Value()), reached.Reversal());
                 try
                 {
                     await effect.Act(reached.Value());

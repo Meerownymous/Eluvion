@@ -9,9 +9,7 @@ public sealed class FollowerCountByMember(IRecall socialGraph)
     : UseCaseEnvelope<FollowerCountByMember.Wish, int>(seed =>
         seed
             .Craft(new WishAsFollowersQuery())
-            .Craft(
-                new Projected<int>(socialGraph)
-            )
+            .Craft(new Projected<int>(socialGraph))
     )
 {
     /// <summary>A wish to see how many follow a member.</summary>

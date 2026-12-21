@@ -25,34 +25,15 @@ public sealed class CommentsByPostTests
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new GreetingPost(
-                postId,
-                new BelongingComment(
-                    "later",
-                    3.AtNoon()
-                ),
-                new BelongingComment(
-                    "sooner",
-                    2.AtNoon()
-                )
-            ),
-            new GreetingPost(
-                Guid.NewGuid(),
-                new BelongingComment(
-                    "elsewhere",
-                    2.AtNoon()
-                )
-            )
+            new GreetingPost(postId, new BelongingComment("later", 3.AtNoon()), new BelongingComment("sooner", 2.AtNoon())),
+            new GreetingPost(Guid.NewGuid(), new BelongingComment("elsewhere", 2.AtNoon()))
         ).Plant(memory);
         Assert.Equal(
             ["sooner", "later"],
             (await new CommentsByPost(memory.Recall())
                 .Pictured("Lists the comments on the post oldest first")
                 .Yield(new(postId))
-            ).Match(
-                comments => comments.Select(comment => comment.Text),
-                _ => []
-            )
+            ).Match(comments => comments.Select(comment => comment.Text), _ => [])
         );
     }
 
@@ -65,10 +46,7 @@ public sealed class CommentsByPostTests
                     .Recall()
             ).Pictured("Answers no such post when there is none")
                 .Yield(new(Guid.NewGuid()))
-            ).Match(
-                _ => false,
-                noSuchPost => true
-            )
+            ).Match(_ => false, noSuchPost => true)
         );
     }
 }
@@ -81,14 +59,8 @@ public sealed class LikeCountByPostTests
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new GreetingPost(
-                postId,
-                new BelongingLikes(2)
-            ),
-            new GreetingPost(
-                Guid.NewGuid(),
-                new BelongingLikes(1)
-            )
+            new GreetingPost(postId, new BelongingLikes(2)),
+            new GreetingPost(Guid.NewGuid(), new BelongingLikes(1))
         ).Plant(memory);
         Assert.Equal(
             2,
@@ -107,15 +79,9 @@ public sealed class FollowerCountByMemberTests
         var ada = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)
-            ),
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)
-            ),
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), ada, Guid.NewGuid())
-            )
+            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, Guid.NewGuid()))
         ).Plant(memory);
         Assert.Equal(
             2,
@@ -136,28 +102,10 @@ public sealed class FeedByMemberTests
         var grace = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), reader, ada)
-            ),
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), reader, grace)
-            ),
-            new Seed<Post>(
-                new Post(
-                    Guid.NewGuid(),
-                    ada,
-                    "ada's",
-                    2.AtNoon()
-                )
-            ),
-            new Seed<Post>(
-                new Post(
-                    Guid.NewGuid(),
-                    grace,
-                    "grace's",
-                    3.AtNoon()
-                )
-            )
+            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, ada)),
+            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, grace)),
+            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", 2.AtNoon())),
+            new Seed<Post>(new Post(Guid.NewGuid(), grace, "grace's", 3.AtNoon()))
         ).Plant(memory);
         Assert.Equal(
             ["grace's", "ada's"],
@@ -173,14 +121,8 @@ public sealed class FeedByMemberTests
     {
         var reader = Guid.NewGuid();
 var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Post>(
-            new Post(
-                Guid.NewGuid(),
-                Guid.NewGuid(),
-                "other's",
-                2.AtNoon()
-            )
-        ).Plant(memory);
+        await new Seed<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "other's", 2.AtNoon()))
+            .Plant(memory);
         Assert.Empty(
             await new FeedByMember(memory.Recall())
                 .Pictured("Leaves out the posts of everyone else")
@@ -195,17 +137,8 @@ var memory = new StandInMemory(new BlueprintIdentity());
         var ada = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(
-                new Follow(Guid.NewGuid(), ada, reader)
-            ),
-            new Seed<Post>(
-                new Post(
-                    Guid.NewGuid(),
-                    ada,
-                    "ada's",
-                    2.AtNoon()
-                )
-            )
+            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
+            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", 2.AtNoon()))
         ).Plant(memory);
         Assert.Empty(
             await new FeedByMember(memory.Recall())

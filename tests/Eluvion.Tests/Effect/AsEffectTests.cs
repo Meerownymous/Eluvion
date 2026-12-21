@@ -38,9 +38,8 @@ public sealed class AsEffectTests
     public async Task Act_WithTrigger_FiresTheTrigger()
     {
         var called = false;
-        await new AsEffect<int>(
-            new AsTrigger(() => called = true)
-        ).Act(0);
+        await new AsEffect<int>(new AsTrigger(() => called = true))
+            .Act(0);
         Assert.True(called);
     }
 
@@ -49,9 +48,8 @@ public sealed class AsEffectTests
     {
         var sum = 0;
         await new AsEffect<int>(value => sum += value)
-            .Effect(
-                new AsEffect<int>(value => sum += value)
-            ).Act(21);
+            .Effect(new AsEffect<int>(value => sum += value))
+            .Act(21);
         Assert.Equal(42, sum);
     }
 
@@ -60,9 +58,8 @@ public sealed class AsEffectTests
     {
         var called = false;
         await new AsEffect<int>(_ => { })
-            .Trigger(
-                new AsTrigger(() => called = true)
-            ).Act(0);
+            .Trigger(new AsTrigger(() => called = true))
+            .Act(0);
         Assert.True(called);
     }
 
@@ -71,9 +68,8 @@ public sealed class AsEffectTests
         Assert.Equal(
             42,
             await new AsEffect<int>(_ => { })
-                .Craft(
-                    new AsCraft<int, int>(x => x)
-                ).Yield(42)
+                .Craft(new AsCraft<int, int>(x => x))
+                .Yield(42)
         );
 
     [Fact]
@@ -84,9 +80,8 @@ public sealed class AsEffectTests
             (43, 42),
             (
                 await new AsEffect<int>(value => seen = value)
-                    .Craft(
-                        new AsCraft<int, int>(x => x + 1)
-                    ).Yield(42),
+                    .Craft(new AsCraft<int, int>(x => x + 1))
+                    .Yield(42),
                 seen
             )
         );

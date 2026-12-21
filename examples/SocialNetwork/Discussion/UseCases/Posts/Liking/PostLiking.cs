@@ -12,17 +12,10 @@ public sealed class PostLiking(IBranch discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(seed =>
         seed
             .Craft(new WishAsLike())
-            .VerifiedAgainst(
-                new UnknownPost(discussion),
-                new LikedBefore(discussion)
-            ).Effect(
-                new InBranch<Like>(discussion)
-            )
+            .VerifiedAgainst(new UnknownPost(discussion), new LikedBefore(discussion))
+            .Effect(new InBranch<Like>(discussion))
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.
-            .CraftOrElse(
-                new Committed<Like>(discussion),
-                new AlreadyLiked()
-            )
+            .CraftOrElse(new Committed<Like>(discussion), new AlreadyLiked())
     )
 {
     /// <summary>A member's wish to like a post.</summary>

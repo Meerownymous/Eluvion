@@ -18,10 +18,7 @@ public sealed class PictureLabelsTests
     [Theory]
     [ClassData(typeof(PictureTestTitles))]
     public void NamesAPicturedRun(string title) =>
-        Assert.Contains(
-            title,
-            new PicturedTitles()
-        );
+        Assert.Contains(title, new PicturedTitles());
 
     [Theory]
     [ClassData(typeof(PictureOutcomes))]

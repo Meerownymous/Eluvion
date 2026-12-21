@@ -11,11 +11,8 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 public sealed class PostsByTimeline(IRecall recall)
     : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(seed =>
         seed
-            .VerifiedAgainst(
-                new UnknownTimeline(recall)
-            ).Craft(
-                new LabelledPostsOfTimeline(recall)
-            )
+            .VerifiedAgainst(new UnknownTimeline(recall))
+            .Craft(new LabelledPostsOfTimeline(recall))
     )
 {
     /// <summary>A person's wish to read the posts of one of their timelines.</summary>

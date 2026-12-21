@@ -13,11 +13,8 @@ public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonNod
         SyntaxTree[] trees = [
             CSharpSyntaxTree.ParseText(SOURCES)
         ];
-        return new ShapesDrawing(
-            trees,
-            new SourceClassDocs(trees),
-            names
-        ).Json();
+        return new ShapesDrawing(trees, new SourceClassDocs(trees), names)
+            .Json();
     })
 )
 {

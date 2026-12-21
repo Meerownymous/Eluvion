@@ -20,9 +20,8 @@ public sealed class PicturedTests
         var folder = await new TempFolder()
             .Yield();
         await new Doubling()
-            .Pictured(
-                new PictureRecording("doubles", folder)
-            ).Yield(21);
+            .Pictured(new PictureRecording("doubles", folder))
+            .Yield(21);
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
             (
@@ -40,9 +39,8 @@ public sealed class PicturedTests
             .Yield();
         await Record.ExceptionAsync(() =>
             new Breaking()
-                .Pictured(
-                    new PictureRecording("breaks", folder)
-                ).Yield(7)
+                .Pictured(new PictureRecording("breaks", folder))
+                .Yield(7)
         );
         Assert.Equal(
             "Breaking Threw InvalidOperationException: broken",
@@ -63,9 +61,8 @@ public sealed class PicturedTests
         Assert.IsType<InvalidOperationException>(
             await Record.ExceptionAsync(() =>
                 new Breaking()
-                    .Pictured(
-                        new PictureRecording("breaks", folder)
-                    ).Yield(7)
+                    .Pictured(new PictureRecording("breaks", folder))
+                    .Yield(7)
             )
         );
     }

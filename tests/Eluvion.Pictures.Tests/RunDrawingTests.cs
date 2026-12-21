@@ -40,11 +40,8 @@ public sealed class RunDrawingTests
     public void EndsInWhatEscaped() =>
         Assert.Equal(
             "IOException",
-            (string?)new RunDrawing(
-                new Chain([], [], [], []),
-                new Picture("breaks", [], "Creation", Escaped: "IOException"),
-                new SourceClassDocs([])
-            ).Json()["end"]
+            (string?)new RunDrawing(new Chain([], [], [], []), new Picture("breaks", [], "Creation", Escaped: "IOException"), new SourceClassDocs([]))
+                .Json()["end"]
         );
 
     [Fact]

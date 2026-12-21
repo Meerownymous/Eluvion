@@ -73,18 +73,14 @@ public sealed class GenericLabelTests
         Assert.Equal(
             ["GivenScalar<List<PostAndLabels>>"],
             new GenericLabel()
-                .Written(
-                    new GivenScalar<List<PostAndLabels>>([])
-                )
+                .Written(new GivenScalar<List<PostAndLabels>>([]))
         );
 
     [Fact]
     public void WritesNothingOfAValueThatWritesItself() =>
         Assert.Empty(
             new GenericLabel()
-                .Written(
-                    new PostAndLabels("Hi", [])
-                )
+                .Written(new PostAndLabels("Hi", []))
         );
 }
 
@@ -96,9 +92,7 @@ public sealed class ReadableLabelTests
             ["Like { Id = 7 }"],
             new ReadableLabel()
                 .Written(
-                    OneOf.OneOf<Like, int>.FromT0(
-                        new Like(7)
-                    )
+                    OneOf.OneOf<Like, int>.FromT0(new Like(7))
                 )
         );
 
@@ -122,9 +116,7 @@ public sealed class ThrownLabelTests
         Assert.Equal(
             ["InvalidOperationException: broken"],
             new ThrownLabel()
-                .Written(
-                    new InvalidOperationException("broken")
-                )
+                .Written(new InvalidOperationException("broken"))
         );
 
     [Fact]
@@ -141,11 +133,8 @@ public sealed class FirstLabelTests
     public void WritesByTheFirstLabelThatWritesTheValue() =>
         Assert.Equal(
             ["3 Guids"],
-            new FirstLabel(
-                new TextLabel(),
-                new CountLabel(),
-                new ReadableLabel()
-            ).Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
+            new FirstLabel(new TextLabel(), new CountLabel(), new ReadableLabel())
+                .Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
         );
 }
 
@@ -205,9 +194,7 @@ public sealed class ClassLabelTests
         Assert.Equal(
             ["Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]"],
             new ClassLabel()
-                .Written(
-                    new GivenScalar<int>(7)
-                )
+                .Written(new GivenScalar<int>(7))
         );
 
     [Fact]
@@ -223,9 +210,7 @@ public sealed class ClassLabelTests
         Assert.Equal(
             ["System.InvalidOperationException"],
             new ClassLabel()
-                .Written(
-                    new InvalidOperationException("broken")
-                )
+                .Written(new InvalidOperationException("broken"))
         );
 }
 
@@ -352,8 +337,5 @@ public sealed class ClassArgumentsTests
 {
     [Fact]
     public void ReadsEachArgumentWithTheBracketsOfItsOwn() =>
-        Assert.Equal(
-            ["System.String", "App.Post[]"],
-            new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
-        );
+        Assert.Equal(["System.String", "App.Post[]"], new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]"));
 }

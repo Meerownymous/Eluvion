@@ -17,10 +17,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1>>(made =>
-                    made.Match(
-                        OneOf<T, T1>.FromT0,
-                        _ => OneOf<T, T1>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1>.FromT0, _ => OneOf<T, T1>.FromT1(answer))
                 )
             );
 
@@ -36,10 +33,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2>.FromT0,
-                        _ => OneOf<T, T1, T2>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2>.FromT0, _ => OneOf<T, T1, T2>.FromT1(answer))
                 )
             );
 
@@ -55,10 +49,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2>.FromT0,
-                        _ => OneOf<T, T1, T2>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2>.FromT0, _ => OneOf<T, T1, T2>.FromT2(answer))
                 )
             );
 
@@ -74,10 +65,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3>.FromT0,
-                        _ => OneOf<T, T1, T2, T3>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3>.FromT0, _ => OneOf<T, T1, T2, T3>.FromT1(answer))
                 )
             );
 
@@ -93,10 +81,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3>.FromT0,
-                        _ => OneOf<T, T1, T2, T3>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3>.FromT0, _ => OneOf<T, T1, T2, T3>.FromT2(answer))
                 )
             );
 
@@ -112,10 +97,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3>.FromT0,
-                        _ => OneOf<T, T1, T2, T3>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3>.FromT0, _ => OneOf<T, T1, T2, T3>.FromT3(answer))
                 )
             );
 
@@ -131,10 +113,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4>.FromT0, _ => OneOf<T, T1, T2, T3, T4>.FromT1(answer))
                 )
             );
 
@@ -150,10 +129,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4>.FromT0, _ => OneOf<T, T1, T2, T3, T4>.FromT2(answer))
                 )
             );
 
@@ -169,10 +145,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4>.FromT0, _ => OneOf<T, T1, T2, T3, T4>.FromT3(answer))
                 )
             );
 
@@ -188,10 +161,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4>.FromT4(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4>.FromT0, _ => OneOf<T, T1, T2, T3, T4>.FromT4(answer))
                 )
             );
 
@@ -207,10 +177,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5>.FromT1(answer))
                 )
             );
 
@@ -226,10 +193,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5>.FromT2(answer))
                 )
             );
 
@@ -245,10 +209,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5>.FromT3(answer))
                 )
             );
 
@@ -264,10 +225,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5>.FromT4(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5>.FromT4(answer))
                 )
             );
 
@@ -283,10 +241,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5>.FromT5(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5>.FromT5(answer))
                 )
             );
 
@@ -302,10 +257,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT1(answer))
                 )
             );
 
@@ -321,10 +273,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT2(answer))
                 )
             );
 
@@ -340,10 +289,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT3(answer))
                 )
             );
 
@@ -359,10 +305,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT4(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT4(answer))
                 )
             );
 
@@ -378,10 +321,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT5(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT5(answer))
                 )
             );
 
@@ -397,10 +337,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT6(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6>.FromT6(answer))
                 )
             );
 
@@ -416,10 +353,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT1(answer))
                 )
             );
 
@@ -435,10 +369,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT2(answer))
                 )
             );
 
@@ -454,10 +385,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT3(answer))
                 )
             );
 
@@ -473,10 +401,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT4(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT4(answer))
                 )
             );
 
@@ -492,10 +417,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT5(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT5(answer))
                 )
             );
 
@@ -511,10 +433,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT6(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT6(answer))
                 )
             );
 
@@ -530,10 +449,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT7(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT7(answer))
                 )
             );
 
@@ -549,10 +465,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1(answer))
                 )
             );
 
@@ -568,10 +481,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2(answer))
                 )
             );
 
@@ -587,10 +497,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3(answer))
                 )
             );
 
@@ -606,10 +513,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4(answer))
                 )
             );
 
@@ -625,10 +529,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5(answer))
                 )
             );
 
@@ -644,10 +545,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6(answer))
                 )
             );
 
@@ -663,10 +561,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7(answer))
                 )
             );
 
@@ -682,10 +577,7 @@ public static partial class SeedSmarts
         section.Craft(craft)
             .Craft(
                 new AsCraft<OneOf<T, TFailed>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(made =>
-                    made.Match(
-                        OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                        _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8(answer)
-                    )
+                    made.Match(OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0, _ => OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8(answer))
                 )
             );
 }

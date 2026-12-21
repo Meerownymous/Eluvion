@@ -22,24 +22,12 @@ public sealed class PostsByTagTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel"),
-                new BelongingPost(
-                    1.AtNoon(),
-                    "Vienna",
-                    new BelongingTags("austria")
-                )
+                new BelongingPost(1.AtNoon(), "Vienna", new BelongingTags("austria"))
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes"),
-                new BelongingPost(
-                    2.AtNoon(),
-                    "Schnitzel",
-                    new BelongingTags("austria")
-                ),
-                new BelongingPost(
-                    3.AtNoon(),
-                    "Garden",
-                    new BelongingTags("home")
-                )
+                new BelongingPost(2.AtNoon(), "Schnitzel", new BelongingTags("austria")),
+                new BelongingPost(3.AtNoon(), "Garden", new BelongingTags("home"))
             )
         ).Plant(memory);
         Assert.Equal(

@@ -61,17 +61,11 @@ A case is a craft that answers a refusal, or nothing where the value passes. `Ve
 ```csharp
 seed
     .Craft(new WishAsOrder())
-    .VerifiedAgainst(
-        new EmptyOrder(),
-        new ShortStock(stock)
-    ).Reversible(failureBucket)
-    .Effect(
-        new ReservedPieces(stock),
-        new ReleasedPieces(stock)
-    ).Effect(
-        new InOrders(orders),
-        new RemovedOrder(orders)
-    ).Settled()
+    .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+    .Reversible(failureBucket)
+    .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+    .Effect(new InOrders(orders), new RemovedOrder(orders))
+    .Settled()
     .Craft(new OrderAsPlaced())
 ```
 
@@ -116,11 +110,8 @@ Each outcome of a use case has a test, each refusal included. [OrderPlacementTes
 A picture shows which outcome still lacks a test. Each test records its run with `.Pictured(…)`, from the package Eluvion.Pictures, and hands `Yield(…)` the wish:
 
 ```csharp
-await new OrderPlacement(
-    new RamOrders(),
-    new TeaStock(),
-    new IgnoredFailures()
-).Pictured("Refuses more pieces than the stock has")
+await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+    .Pictured("Refuses more pieces than the stock has")
     .Yield(new("Tea", 6))
 ```
 

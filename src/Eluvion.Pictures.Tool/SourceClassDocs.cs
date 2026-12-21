@@ -63,11 +63,7 @@ public sealed class SourceClassDocs(IEnumerable<SyntaxTree> trees) : IReadOnlyDi
                 nodes.OfType<MethodDeclarationSyntax>()
                     .Where(method => method.Identifier.Text == "AsSeed" && method.ParameterList.Parameters.Count == 1)
                     .Select(method =>
-                        new Declaration(
-                            ".AsSeed()",
-                            method,
-                            () => $"{method.Identifier}{method.TypeParameterList}{new LaidText(method.ParameterList).Text()}"
-                        )
+                        new Declaration(".AsSeed()", method, () => $"{method.Identifier}{method.TypeParameterList}{new LaidText(method.ParameterList).Text()}")
                     )
             ).ToLookup(each => each.Name);
     }

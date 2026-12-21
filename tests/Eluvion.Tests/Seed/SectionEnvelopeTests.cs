@@ -11,9 +11,8 @@ public sealed class SectionEnvelopeTests
         Assert.Equal(
             "3",
             await new VerifiedNumberSection(3)
-                .Settled(
-                    new AsCraft<int, string>(number => number.ToString())
-                ).Yield()
+                .Settled(new AsCraft<int, string>(number => number.ToString()))
+                .Yield()
         );
 
     [Fact]
@@ -22,9 +21,8 @@ public sealed class SectionEnvelopeTests
             "6",
             await new VerifiedNumberSection(3)
                 .Craft(new Doubled())
-                .Settled(
-                    new AsCraft<int, string>(number => number.ToString())
-                ).Yield()
+                .Settled(new AsCraft<int, string>(number => number.ToString()))
+                .Yield()
         );
 
     [Fact]
@@ -32,11 +30,9 @@ public sealed class SectionEnvelopeTests
     {
         var seen = new List<int>();
         await new VerifiedNumberSection(3)
-            .Effect(
-                new InList<int>(seen)
-            ).Settled(
-                new AsCraft<int, string>(_ => "positive")
-            ).Yield();
+            .Effect(new InList<int>(seen))
+            .Settled(new AsCraft<int, string>(_ => "positive"))
+            .Yield();
         Assert.Equal([3], seen);
     }
 
@@ -45,11 +41,9 @@ public sealed class SectionEnvelopeTests
     {
         var lines = new List<string>();
         await new VerifiedNumberSection(3)
-            .Trigger(
-                new WrittenLine(lines, "written")
-            ).Settled(
-                new AsCraft<int, string>(_ => "positive")
-            ).Yield();
+            .Trigger(new WrittenLine(lines, "written"))
+            .Settled(new AsCraft<int, string>(_ => "positive"))
+            .Yield();
         Assert.Equal(["written"], lines);
     }
 }

@@ -10,14 +10,9 @@ namespace Timelines.Tests.Scenarios;
 public sealed class BelongingPhoto(Guid photoId, int position, string raw)
     : BelongingEnvelope<Post>(post =>
         new Scenario(
-            new Seed<PostPhoto>(
-                new PostPhoto(photoId, post.PostId, position)
-            ),
+            new Seed<PostPhoto>(new PostPhoto(photoId, post.PostId, position)),
             new Seed<IBlob<Photo>>(
-                new AsBlob<Photo>(
-                    new Photo(photoId, "image/jpeg"),
-                    new TextContent(raw)
-                )
+                new AsBlob<Photo>(new Photo(photoId, "image/jpeg"), new TextContent(raw))
             )
         )
     );

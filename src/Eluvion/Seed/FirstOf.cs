@@ -20,7 +20,5 @@ public static partial class SeedSmarts
 {
     /// <summary>A seed holding the first value this flow spawns, if it spawns one.</summary>
     public static ISeed<IOptional<T>> FirstOf<T>(this IFlow<T> flow, CancellationToken ct = default) =>
-        flow.Opened(
-            new FirstOfOpening<T>(ct)
-        );
+        flow.Opened(new FirstOfOpening<T>(ct));
 }

@@ -10,10 +10,8 @@ public sealed class FlaggedChainBoolTests
     public async Task ReportsElv1ForASeedOfBool() =>
         Assert.Equal<string>(
             ["ELV1"],
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.ISeed<bool> given) { } }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { void Takes(Eluvion.ISeed<bool> given) { } }")
+                .Yield()
         );
 
     [Fact]
@@ -31,19 +29,15 @@ public sealed class FlaggedChainBoolTests
     public async Task ReportsElv1ForAStepBuiltInPlaceOnABool() =>
         Assert.Equal<string>(
             ["ELV1"],
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { object Built() => new Eluvion.Effect.AsEffect<bool>(given => { }); }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { object Built() => new Eluvion.Effect.AsEffect<bool>(given => { }); }")
+                .Yield()
         );
 
     [Fact]
     public async Task ReportsNothingForAChainOfObjects() =>
         Assert.Empty(
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.ICraft<string, int> given) { } }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { void Takes(Eluvion.ICraft<string, int> given) { } }")
+                .Yield()
         );
 
     [Fact]
@@ -73,29 +67,23 @@ public sealed class FlaggedChainBoolTests
     public async Task ReportsElv1ForAUseCaseOfBool() =>
         Assert.Equal<string>(
             ["ELV1"],
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.IUseCase<int, bool> given) { } }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { void Takes(Eluvion.IUseCase<int, bool> given) { } }")
+                .Yield()
         );
 
     [Fact]
     public async Task ReportsElv1ForASectionOfBool() =>
         Assert.Equal<string>(
             ["ELV1"],
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.ISection<int, bool> given) { } }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { void Takes(Eluvion.ISection<int, bool> given) { } }")
+                .Yield()
         );
 
     [Fact]
     public async Task ReportsElv1ForAReversibleSectionOfBool() =>
         Assert.Equal<string>(
             ["ELV1"],
-            await new Diagnosed(
-                new FlaggedChainBool(),
-                "class Used { void Takes(Eluvion.IReversibleSection<int, bool, string> given) { } }"
-            ).Yield()
+            await new Diagnosed(new FlaggedChainBool(), "class Used { void Takes(Eluvion.IReversibleSection<int, bool, string> given) { } }")
+                .Yield()
         );
 }

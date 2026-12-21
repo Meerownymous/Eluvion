@@ -99,10 +99,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
             {
                 var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
-                var does = new StepText(
-                    ring.Doc.Txt,
-                    ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields"
-                ).Text();
+                var does = new StepText(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
+                    .Text();
                 if (e.Kind == "end")
                 {
                     v[$"{i}"] = 0;
@@ -255,9 +253,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
             var value = deed == "Fired" ? "" : passage.Value;
             if (backs.TryGetValue(step, out var undone))
             {
-                if (deed == "Acted") placed.Add(
-                    new PlacedPassage(undone, "rev", value)
-                );
+                if (deed == "Acted") placed.Add(new PlacedPassage(undone, "rev", value));
                 continue;
             }
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
@@ -273,25 +269,19 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
                 .First();
             // a later ring runs, so no refusal answered: the value passed the holding ring
             foreach (var through in entered.Where(through => r > through.Ring))
-                placed.Add(
-                    new PlacedPassage(through.Ring, "out", through.Value, "pass")
-                );
+                placed.Add(new PlacedPassage(through.Ring, "out", through.Value, "pass"));
             entered = entered.Where(through => r <= through.Ring)
                 .ToList();
             if (rings[r].Step.Length > 0 && deed == "Took") entered = [(r, value)];
             if (rings[r].Step.Length > 0 && deed == "Yielded") entered = [];
             last = r;
             // a seed that wears no envelope hands its value to the first step
-            if (!seed && r > 0 && deed is "Took" or "Acted") placed.Add(
-                new PlacedPassage(0, "out", value)
-            );
+            if (!seed && r > 0 && deed is "Took" or "Acted") placed.Add(new PlacedPassage(0, "out", value));
             if (r == 0 || deed is "Took" or "Acted") seed = true;
             if (deed == "Took") continue;
             if (deed == "Threw")
             {
-                if (!threw) placed.Add(
-                    new PlacedPassage(r, "throw", Note: passage.Value)
-                );
+                if (!threw) placed.Add(new PlacedPassage(r, "throw", Note: passage.Value));
                 threw = true;
                 continue;
             }

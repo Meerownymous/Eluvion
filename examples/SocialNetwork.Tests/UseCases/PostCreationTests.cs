@@ -68,11 +68,7 @@ public sealed class PostCreationTests
                 () => 2.AtNoon()
             ).Pictured("Is unacceptable when the text is blank")
                 .Yield(new(Guid.NewGuid(), " "))
-            ).Match(
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -105,11 +101,7 @@ public sealed class PostCreationTests
                 () => 2.AtNoon()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(Guid.NewGuid(), "Hello"))
-            ).Match(
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, stale => true)
         );
     }
 }

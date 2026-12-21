@@ -7,9 +7,7 @@ namespace Eluvion.Extend;
 public sealed class ExtendedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> origin, IExtending extending)
     : UseCaseEnvelope<TWish, TOutcome>(seed =>
         new AsSeed<TOutcome>(() =>
-            origin.Outcome(
-                new ExtendedSeed<TWish>(seed, extending)
-            )
+            origin.Outcome(new ExtendedSeed<TWish>(seed, extending))
         )
     )
 { }

@@ -40,11 +40,7 @@ public sealed class TimelineCreationTests
                     .NewBranch()
             ).Pictured("Is unacceptable without a title")
                 .Yield(new(Guid.NewGuid(), "  "))
-            ).Match(
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Match(_ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -59,11 +55,7 @@ public sealed class TimelineCreationTests
                 ).NewBranch()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(Guid.NewGuid(), "Travel"))
-            ).Match(
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Match(_ => false, _ => false, stale => true)
         );
     }
 

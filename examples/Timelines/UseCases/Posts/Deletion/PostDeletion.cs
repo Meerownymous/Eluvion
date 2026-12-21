@@ -12,21 +12,13 @@ public sealed class PostDeletion(IBranch branch)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(seed =>
         seed
             .Craft(new WishAsDeleted())
-            .VerifiedAgainst(
-                new UnknownPost(branch)
-            ).Effect(
-                new PostGone(branch)
-            ).Effect(
-                new TagsGone(branch)
-            )
+            .VerifiedAgainst(new UnknownPost(branch))
+            .Effect(new PostGone(branch))
+            .Effect(new TagsGone(branch))
             // The pictures are found through the post's photos, so they go first.
-            .Effect(
-                new PhotosGone(branch)
-            ).Effect(
-                new PostPhotosGone(branch)
-            ).Craft(
-                new CommittedBranch<Deleted, NoSuchPost>(branch)
-            )
+            .Effect(new PhotosGone(branch))
+            .Effect(new PostPhotosGone(branch))
+            .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {
     /// <summary>A person's wish to forget one of their posts.</summary>

@@ -6,8 +6,5 @@ namespace Eluvion.Tests.Examples;
 public sealed class BookedSection(int number, IList<string> ledger) : ReversibleSectionEnvelope<int, int, string>(
     new VerifiedNumberSection(number)
         .Reversible(new Kept<ReversalFailure<int>>())
-        .Effect(
-            new InOrder<int>(ledger, "book"),
-            new InOrder<int>(ledger, "unbook")
-        )
+        .Effect(new InOrder<int>(ledger, "book"), new InOrder<int>(ledger, "unbook"))
 );

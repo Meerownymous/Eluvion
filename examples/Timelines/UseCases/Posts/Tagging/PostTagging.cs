@@ -13,14 +13,9 @@ public sealed class PostTagging(IBranch branch)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(seed =>
         seed
             .Craft(new WishAsTag())
-            .VerifiedAgainst(
-                new UnknownPost(branch),
-                new UnlabelledTag()
-            ).Effect(
-                new InBranch<Tag>(branch)
-            ).Craft(
-                new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
-            )
+            .VerifiedAgainst(new UnknownPost(branch), new UnlabelledTag())
+            .Effect(new InBranch<Tag>(branch))
+            .Craft(new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch))
     )
 {
     /// <summary>A person's wish to label one of their posts.</summary>
