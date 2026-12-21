@@ -79,7 +79,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
                     .SelectMany(union => union.TypeArgumentList.Arguments)
                     .DefaultIfEmpty(yielded)
             ).Select(each =>
-                new WrittenType()
+                new WrittenAnswer()
                     .Of(each)
             ).ToList();
 
@@ -149,7 +149,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
         var seedName = new[] { head }
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
-                new MadeClass()
+                new MadeClassAnswer()
                     .Of(made.Type)
             ).Concat(
                 Called(head)
@@ -253,7 +253,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
             chain.DescendantNodesAndSelf()
                 .OfType<ObjectCreationExpressionSyntax>()
                 .Select(made =>
-                    new MadeClass()
+                    new MadeClassAnswer()
                         .Of(made.Type)
                 ).Distinct()
                 .ToList(),
@@ -282,7 +282,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
         new[] { expression }
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
-                new MadeClass()
+                new MadeClassAnswer()
                     .Of(made.Type)
             ).Append(
                 expression.ToString()

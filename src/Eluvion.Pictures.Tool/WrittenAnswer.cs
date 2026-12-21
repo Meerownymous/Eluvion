@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>A declaration as a picture writes it: a list as what it holds, a generic with its arguments, a qualified name by its last part.</summary>
-public sealed class WrittenType : NodeAnswer<string>
+public sealed class WrittenAnswer : NodeAnswer<string>
 {
     public override string VisitGenericName(GenericNameSyntax node) =>
         node.Identifier.Text is "IReadOnlyList" or "IReadOnlyCollection" or "IEnumerable" or "IList" or "List" or "ICollection"

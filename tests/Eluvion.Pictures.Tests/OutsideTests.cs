@@ -91,7 +91,7 @@ public sealed class OutsideTests
             ).Built(
                 SyntaxFactory.ParseExpression("new WishedTag(wish)"),
                 "App"
-            ).Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
+            ).Select(part => $"{part.Parameter}: {part.Written} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );
 
@@ -130,6 +130,24 @@ public sealed class OutsideTests
             (
                 await new StepTouches("new UnknownPost(branch, wish.PostId)")
                     .Yield()
+            ).Select(touch => touch.Memory)
+        );
+
+    [Fact]
+    public void TellsTheMemorizingOfTheMemoryAsTheMemory() =>
+        Assert.Equal(
+            [true],
+            new Outside(
+                [
+                    CSharpSyntaxTree.ParseText(
+                        "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"
+                    )
+                ]
+            ).Of(
+                [
+                    SyntaxFactory.ParseExpression("new OpenedBranch(memorizing)")
+                ],
+                new Dictionary<string, string> { ["memorizing"] = "IMemorizing" }
             ).Select(touch => touch.Memory)
         );
 }

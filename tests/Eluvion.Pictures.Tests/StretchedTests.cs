@@ -13,8 +13,7 @@ public sealed class StretchedTests
                 await new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"))
                     .Yield(),
                 ["PostTagging"]
-            ).Run()
-                .Select(run => run.UseCase)
+            ).Select(run => run.UseCase)
         );
 
     [Fact]
@@ -25,8 +24,7 @@ public sealed class StretchedTests
                 await new Stretch(("PostTagging", "Yielded", "Tag { Label = travel }"))
                     .Yield(),
                 ["PostTagging"]
-            ).Run()
-                .Select(run => run.Result)
+            ).Select(run => run.Result)
         );
 
     [Fact]
@@ -37,8 +35,7 @@ public sealed class StretchedTests
                 await new Stretch(("PostTagging", "Threw", "InvalidOperationException: broken"))
                     .Yield(),
                 ["PostTagging"]
-            ).Run()
-                .Select(run => run.Escaped)
+            ).Select(run => run.Escaped)
         );
 
     [Fact]
@@ -49,8 +46,7 @@ public sealed class StretchedTests
                 await new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag"))
                     .Yield(),
                 ["PostTagging", "TagsByPost"]
-            ).Run()
-                .Select(run => run.Passages.Count)
+            ).Select(run => run.Passages.Count)
         );
 
     [Fact]
@@ -61,8 +57,7 @@ public sealed class StretchedTests
                 await new Stretch(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts"))
                     .Yield(),
                 new Dictionary<string, IReadOnlyCollection<string>> { ["FollowedIds"] = [], ["FeedByMember"] = ["FollowedIds", "Listed"] }
-            ).Run()
-                .Select(run => run.UseCase)
+            ).Select(run => run.UseCase)
         );
 
     [Fact]
@@ -72,8 +67,7 @@ public sealed class StretchedTests
             new Stretched(
                 new Picture("Keeps the tag", [], "App.Tagging.PostTagging", "Tag"),
                 ["TagsByPost"]
-            ).Run()
-                .Select(run => run.UseCase)
+            ).Select(run => run.UseCase)
         );
 
     [Fact]
@@ -83,6 +77,6 @@ public sealed class StretchedTests
                 await new Stretch(("WishedTag", "Yielded", "Tag"))
                     .Yield(),
                 ["PostTagging"]
-            ).Run()
+            )
         );
 }

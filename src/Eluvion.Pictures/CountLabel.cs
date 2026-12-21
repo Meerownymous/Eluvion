@@ -8,15 +8,17 @@ public sealed class CountLabel : ILabel
     public IEnumerable<string> Written(object? value) =>
         new[] { value }
             .OfType<IEnumerable>()
-            .Select(items =>
-                Counted(
-                    items.Cast<object>()
-                        .Count(),
-                    new TypeText(
-                        new ClassName(items)
-                            .Text()
-                    ).Held()
-                )
+            .SelectMany(items =>
+                new ClassLabel()
+                    .Written(items)
+                    .SelectMany(new HeldLabel().Written)
+                    .Select(item =>
+                        Counted(
+                            items.Cast<object>()
+                                .Count(),
+                            item
+                        )
+                    )
             );
 
     private static string Counted(int count, string item) =>

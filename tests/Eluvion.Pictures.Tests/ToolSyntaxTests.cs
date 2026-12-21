@@ -5,13 +5,13 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class MadeClassTests
+public sealed class MadeClassAnswerTests
 {
     [Fact]
     public void NamesAGenericClassWithoutWhatItIsOf() =>
         Assert.Equal(
             "CommittedBranch",
-            new MadeClass()
+            new MadeClassAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("Apia.CommittedBranch<Post>")
                 )
@@ -21,20 +21,20 @@ public sealed class MadeClassTests
     public void WritesAnythingElseAsItStands() =>
         Assert.Equal(
             "int[]",
-            new MadeClass()
+            new MadeClassAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("int[]")
                 )
         );
 }
 
-public sealed class WrittenTypeTests
+public sealed class WrittenAnswerTests
 {
     [Fact]
     public void WritesAListAsWhatItHolds() =>
         Assert.Equal(
             "Comment[]",
-            new WrittenType()
+            new WrittenAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("IReadOnlyList<Discussion.Comment>")
                 )
@@ -44,20 +44,20 @@ public sealed class WrittenTypeTests
     public void WritesAGenericNameWithWhatItIsOf() =>
         Assert.Equal(
             "OneOf<Post, Stale>",
-            new WrittenType()
+            new WrittenAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("OneOf<Post, Apia.Stale>")
                 )
         );
 }
 
-public sealed class DocWordsTests
+public sealed class DocWordsAnswerTests
 {
     [Fact]
     public void WritesAReferenceByTheLastPartOfItsName() =>
         Assert.Equal(
             "A seed of a Post.",
-            Docs.Summary(
+            new SummaryWords(
                 CSharpSyntaxTree.ParseText(
                     """
                     /// <summary>A seed of a <see cref="Blog.Post"/>.</summary>
@@ -74,7 +74,7 @@ public sealed class DocWordsTests
     public void HasNoWordsForAnythingElse() =>
         Assert.Equal(
             "",
-            new DocWords()
+            new DocWordsAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("Post")
                 )

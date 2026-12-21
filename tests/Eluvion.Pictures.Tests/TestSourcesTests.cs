@@ -94,7 +94,7 @@ public sealed class TestSourcesTests
                             [Fact]
                             public async Task IsStale()
                             {
-                                var branch = new StaleBranches(memory);
+                                var branch = new StaleAnsweringMemorizing(memory);
                                 using var picture = new Pictured("Is stale");
                                 Assert.True(
                                     (await new PostTagging(wish, branch).Yield()).IsT3

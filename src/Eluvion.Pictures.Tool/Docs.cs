@@ -63,7 +63,4 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees) : IClassDocs
     private static IEnumerable<Doc> Doc(SyntaxNode node, string head) =>
         new SummaryWords(node)
             .Select(text => new Doc(head, text));
-
-    /// <summary>The words of the summary the given node is documented with; none where it has no summary.</summary>
-    public static IEnumerable<string> Summary(SyntaxNode node) => new SummaryWords(node);
 }

@@ -4,14 +4,8 @@ namespace Eluvion.Pictures;
 public sealed class GenericLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<object>()
-            .Select(given =>
-                new ClassName(given)
-                    .Text()
-            ).Where(text => text == $"{value}" && text.Contains('`'))
-            .Select(text =>
-                new TypeText(text)
-                    .Named()
-            );
+        new ClassLabel()
+            .Written(value)
+            .Where(text => text == $"{value}" && text.Contains('`'))
+            .SelectMany(new NamedLabel().Written);
 }

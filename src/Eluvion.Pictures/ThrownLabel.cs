@@ -6,5 +6,10 @@ public sealed class ThrownLabel : ILabel
     public IEnumerable<string> Written(object? value) =>
         new[] { value }
             .OfType<Exception>()
-            .Select(thrown => $"{new ClassName(thrown).Short()}: {thrown.Message}");
+            .SelectMany(thrown =>
+                new ClassLabel()
+                    .Written(thrown)
+                    .SelectMany(new BareLabel().Written)
+                    .Select(name => $"{name}: {thrown.Message}")
+            );
 }

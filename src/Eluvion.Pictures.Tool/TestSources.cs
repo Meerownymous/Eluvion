@@ -155,7 +155,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSource
         holding.ChildNodes()
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
-                new MadeClass()
+                new MadeClassAnswer()
                     .Of(made.Type)
             );
 
