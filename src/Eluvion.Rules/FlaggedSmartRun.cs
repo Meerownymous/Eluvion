@@ -11,8 +11,8 @@ namespace Eluvion.Rules;
 /// fires or asks, and every <c>await</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedSmartRun() : FlaggedSyntax(
-    RunsInSmart,
+public sealed class FlaggedSmartRun(IPrimitives primitives, (string Method, IPrimitives On)[] runningMethods) : FlaggedSyntax(
+    context => RunsInSmart(context, primitives, runningMethods),
     SyntaxKind.InvocationExpression,
     SyntaxKind.AwaitExpression
 )
@@ -36,11 +36,9 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#smarts"
         );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(elv14);
-
-    /// <summary>The library's own interfaces that a smart extends or answers with.</summary>
-    private static IPrimitives AllPrimitives =>
+    /// <summary>ELV14 over the library's own interfaces and the methods that run them and the scalar of Tonga.</summary>
+    public FlaggedSmartRun() : this(
+        // the interfaces a smart extends or answers with
         new MetadataNamedPrimitives(
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
@@ -51,78 +49,79 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
             "Eluvion.IReversible`2",
             "Eluvion.IReversibleSeed`2",
             "Eluvion.ISection`2"
-        );
+        ),
+        // the methods that run what they are called on, each with the interfaces it runs
+        [
+            ("Yield", new MetadataNamedPrimitives("Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2")),
+            ("Act", new MetadataNamedPrimitives("Eluvion.IEffect`1")),
+            ("Fire", new MetadataNamedPrimitives("Eluvion.ITrigger")),
+            ("Holds", new MetadataNamedPrimitives("Eluvion.IFact`1")),
+            ("Value", new MetadataNamedPrimitives("Tonga.IScalar`1"))
+        ]
+    )
+    { }
 
-    /// <summary>
-    /// The methods that run what they are called on, each with the interfaces it runs: the library's
-    /// own, and the scalar of Tonga.
-    /// </summary>
-    private static (string Method, IPrimitives On)[] RunningMethods =>
-    [
-        ("Yield", new MetadataNamedPrimitives("Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2")),
-        ("Act", new MetadataNamedPrimitives("Eluvion.IEffect`1")),
-        ("Fire", new MetadataNamedPrimitives("Eluvion.ITrigger")),
-        ("Holds", new MetadataNamedPrimitives("Eluvion.IFact`1")),
-        ("Value", new MetadataNamedPrimitives("Tonga.IScalar`1"))
-    ];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        ImmutableArray.Create(elv14);
 
     /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
-    private static bool RunsInSmart(SyntaxNodeAnalysisContext context) =>
+    private static bool RunsInSmart(SyntaxNodeAnalysisContext context, IPrimitives primitives, (string Method, IPrimitives On)[] runningMethods) =>
         // An await is reported where what it awaits is no run of its own, so a run awaited is
         // reported once.
-        InASmart(context)
+        InASmart(context, primitives)
         && (
             context.Node.IsKind(SyntaxKind.AwaitExpression)
                 ? !Runs(
                     context,
+                    runningMethods,
                     Unwrapped(
                         context.Node
                             .ChildNodes()
                             .First()
                     )
                 )
-                : Runs(context, context.Node)
+                : Runs(context, runningMethods, context.Node)
         );
 
     /// <summary>Whether the node stands in the body of a smart itself.</summary>
-    private static bool InASmart(SyntaxNodeAnalysisContext context) =>
+    private static bool InASmart(SyntaxNodeAnalysisContext context, IPrimitives primitives) =>
         // A lambda, an anonymous method and a local function inside a smart run when the chain
         // does, so a node inside them is none of the smart's own doing.
         context.Node
             .Ancestors()
-            .TakeWhile(around => !RunsWithChain(around))
+            .TakeWhile(around => !IsInnerFunction(around))
             .OfType<MethodDeclarationSyntax>()
-            .Any(declaration => IsSmart(context, declaration));
+            .Any(declaration => IsSmart(context, primitives, declaration));
 
-    /// <summary>Whether the node is a lambda, an anonymous method or a local function.</summary>
-    private static bool RunsWithChain(SyntaxNode around) =>
+    /// <summary>Whether the node is a function inside the smart: a lambda, an anonymous method or a local function.</summary>
+    private static bool IsInnerFunction(SyntaxNode around) =>
         around.IsKind(SyntaxKind.SimpleLambdaExpression)
         || around.IsKind(SyntaxKind.ParenthesizedLambdaExpression)
         || around.IsKind(SyntaxKind.AnonymousMethodExpression)
         || around.IsKind(SyntaxKind.LocalFunctionStatement);
 
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
-    private static bool IsSmart(SyntaxNodeAnalysisContext context, MethodDeclarationSyntax declaration) =>
+    private static bool IsSmart(SyntaxNodeAnalysisContext context, IPrimitives primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
         Bound(
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
         ).Any(method =>
             method.IsExtensionMethod
             && (
-                IsPrimitive(context, method.Parameters[0].Type)
-                || IsPrimitive(context, method.ReturnType)
+                IsPrimitive(context, primitives, method.Parameters[0].Type)
+                || IsPrimitive(context, primitives, method.ReturnType)
             )
         );
 
-    private static bool IsPrimitive(SyntaxNodeAnalysisContext context, ITypeSymbol symbol) =>
-        AllPrimitives.Holds(context.Compilation, symbol)
-        || symbol.AllInterfaces.Any(implemented => AllPrimitives.Holds(context.Compilation, implemented));
+    private static bool IsPrimitive(SyntaxNodeAnalysisContext context, IPrimitives primitives, ITypeSymbol symbol) =>
+        primitives.Holds(context.Compilation, symbol)
+        || symbol.AllInterfaces.Any(implemented => primitives.Holds(context.Compilation, implemented));
 
     /// <summary>
     /// Whether the call is one of the running methods, on a value of an interface it runs or of a
     /// class implementing one.
     /// </summary>
-    private static bool Runs(SyntaxNodeAnalysisContext context, SyntaxNode call) =>
+    private static bool Runs(SyntaxNodeAnalysisContext context, (string Method, IPrimitives On)[] runningMethods, SyntaxNode call) =>
         // An extension of that name runs too, and a call or a receiver the model cannot name runs
         // nothing it can tell.
         call.IsKind(SyntaxKind.InvocationExpression)
@@ -137,16 +136,16 @@ public sealed class FlaggedSmartRun() : FlaggedSyntax(
                             context.CancellationToken
                         ).Type
                 )
-            ).Any(receiver => RunsOn(context, call, receiver));
+            ).Any(receiver => RunsOn(context, runningMethods, call, receiver));
 
     /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
-    private static bool RunsOn(SyntaxNodeAnalysisContext context, SyntaxNode call, ITypeSymbol receiver) =>
+    private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, IPrimitives On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
         Bound(
             context.SemanticModel
                 .GetSymbolInfo(call, context.CancellationToken)
                 .Symbol
         ).Any(called =>
-            RunningMethods.Any(run =>
+            runningMethods.Any(run =>
                 run.Method == called.Name
                 && (
                     run.On.Holds(context.Compilation, receiver)
