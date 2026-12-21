@@ -1,0 +1,99 @@
+# Working with Eluvion
+
+This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), as chains of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) designs the use cases of a small shop.
+
+## Eluvion.Rules
+
+Status: not asked yet.
+
+The agent that reads this status asks the user once, before its first use case: shall Eluvion.Rules fail the build on ELV1, ELV4 and ELV14? It writes the answer and the date in place of the status, as in `Status: yes, 2026-12-21`. On yes, it runs `dotnet add package Eluvion.Rules` and adds these lines to the `.editorconfig` of the project:
+
+```ini
+[*.cs]
+dotnet_diagnostic.ELV1.severity = error
+dotnet_diagnostic.ELV4.severity = error
+dotnet_diagnostic.ELV14.severity = error
+```
+
+On no, it changes nothing else. Where the project references Eluvion.Rules already, the agent writes yes and asks nobody. This file keeps the answer, so a later session asks no more. [The build holds three rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-three-rules) says what each rule flags.
+
+## What comes out picks the step
+
+We ask what a step gives, and the answer picks its kind. [A step is one of five kinds](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) gives the reasons.
+
+| What comes out | Step | In examples/Orders |
+| --- | --- | --- |
+| The value the chain starts with | `SeedEnvelope<T>` | `WishedOrder` |
+| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `FoundOrder`, `AsPlaced` |
+| The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
+| Nothing, whatever the value | `TriggerEnvelope` | |
+| Nought to many values, the chain running once for each | `FlowEnvelope<T>` | |
+| A refusal where one is due, a craft | `CaseEnvelope<TIn, TOut>` | `EmptyOrder`, `ShortStock` |
+| Whether a statement holds, asked by a case or a branch | `FactEnvelope<T>` | `IsEmpty` |
+
+A write whose answer is a new value, such as an id the database gives, is a craft. A write that hands its value on unchanged is an effect.
+
+## A step is named for its result
+
+A step is named for what it yields, and a use case for the wish it answers. A name in -er or -or names a doer, and a chain holds none.
+
+| Name | What it is | Instead of |
+| --- | --- | --- |
+| `FoundOrder` | the order found under the id | `FindOrder`, `OrderFinder` |
+| `InOrders` | the order saved in the orders | `SaveOrder`, `OrderSaver` |
+| `ReservedPieces` | the pieces reserved in the stock | `ReserveStock`, `StockReserver` |
+| `AsPlaced` | the order as the outcome `Placed` | `ToPlaced`, `PlacedMapper` |
+| `IsEmpty` | the fact that an order holds no piece | `CheckEmpty`, `OrderValidator` |
+| `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
+| `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
+
+A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
+
+## A refusal is a case
+
+A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, and the first refusal ends the run before any write:
+
+```csharp
+new WishedOrder(wish)
+    .VerifiedAgainst(
+        new EmptyOrder(),
+        new ShortStock(stock)
+    ).Craft(
+        new BookedOrder(orders, stock, failures)
+    ).Craft(
+        new AsPlaced()
+    )
+```
+
+`ShortStock` refuses an order for more pieces than the stock has:
+
+```csharp
+public sealed class ShortStock(IStock stock)
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        async order =>
+            await stock.Available(order.Product) < order.Count,
+        order => new OutOfStock(order.Product)
+    );
+```
+
+The outcome of a use case lists each refusal, so its caller answers every one. A `bool` in a chain breaks ELV1, and an `if` around a chain breaks ELV4. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that decide in their place.
+
+## Namespaces
+
+| Namespace | Holds |
+| --- | --- |
+| `Eluvion` | `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible` |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, and the extension methods `AsSeed()`, `VerifiedAgainst(…)`, `Settled()`, `Answered(…)`, `CraftOrElse(…)`, `AtLeast(…)` |
+| `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope`, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
+| `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
+| `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
+| `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
+| `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
+| `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` |
+| `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
+| `Eluvion.Watch` | `Watched`, `Passage` |
+| `Eluvion.Pictures` | `Pictured` |
+
+## Before you finish
+
+Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) shows how `Pictured` draws them.
