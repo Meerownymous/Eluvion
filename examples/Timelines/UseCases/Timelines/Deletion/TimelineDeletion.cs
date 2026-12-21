@@ -21,13 +21,13 @@ public sealed class TimelineDeletion(TimelineDeletion.Wish wish, IBranch branch)
             ).Effect(
                 new PostsGone(branch)
             ).Effect(
-                new TagsGone(branch)
+                new TimelineTagsGone(branch)
             )
             // The pictures are found through the photos of the posts, so they go first.
             .Effect(
-                new PhotosGone(branch)
+                new TimelinePhotosGone(branch)
             ).Effect(
-                new PostPhotosGone(branch)
+                new TimelinePostPhotosGone(branch)
             ).Craft(new TimelinePostsAsDeleted())
             .Craft(
                 new CommittedBranch<Deleted, NoSuchTimeline>(branch)

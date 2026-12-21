@@ -7,7 +7,7 @@ using Timelines.UseCases.Photos.SharedQueries;
 namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>Every photo of a post of the timeline staged as deleted in the branch, its picture left alone.</summary>
-public sealed class PostPhotosGone(IBranch branch) : EffectEnvelope<TimelinePosts>(async gone =>
+public sealed class TimelinePostPhotosGone(IBranch branch) : EffectEnvelope<TimelinePosts>(async gone =>
 {
     await foreach (var photo in
         branch.Aggregate(
