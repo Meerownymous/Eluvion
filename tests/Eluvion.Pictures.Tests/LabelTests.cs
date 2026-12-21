@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Eluvion.Watch;
 using Xunit;
 
@@ -172,124 +173,185 @@ public sealed class ValueLabelTests
         );
 }
 
-public sealed class TypeTextTests
+public sealed class ClassLabelTests
 {
     [Fact]
-    public void NamesAClassByItsNameAndWhatItIsOf() =>
+    public void WritesTheClassWithWhatItIsOf() =>
         Assert.Equal(
-            "OptEmpty<OneOf<AsBlob<Photo>, NoSuchPhoto>>",
-            new TypeText("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
-                .Named()
+            ["Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]"],
+            new ClassLabel()
+                .Written(
+                    new BoxedScalar<int>(7)
+                )
+        );
+
+    [Fact]
+    public void WritesTheClassOfAStepThatWritesItselfOtherwise() =>
+        Assert.Equal(
+            ["Eluvion.Pictures.Tests.Spoken"],
+            new ClassLabel()
+                .Written(new Spoken())
+        );
+
+    [Fact]
+    public void WritesTheClassOfAnException() =>
+        Assert.Equal(
+            ["System.InvalidOperationException"],
+            new ClassLabel()
+                .Written(
+                    new InvalidOperationException("broken")
+                )
+        );
+}
+
+public sealed class BareLabelTests
+{
+    [Fact]
+    public void NamesAClassWithoutWhatItIsOf() =>
+        Assert.Equal(
+            ["OptEmpty"],
+            new BareLabel()
+                .Written("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
         );
 
     [Fact]
     public void NamesAClassNestedInAnother() =>
         Assert.Equal(
-            "Wish",
-            new TypeText("App.PostTagging+Wish")
-                .Named()
+            ["Wish"],
+            new BareLabel()
+                .Written("App.PostTagging+Wish")
+        );
+
+    [Fact]
+    public void NamesTheItemsOfAnArray() =>
+        Assert.Equal(
+            ["Post"],
+            new BareLabel()
+                .Written("App.Post[]")
+        );
+}
+
+public sealed class QualifiedLabelTests
+{
+    [Fact]
+    public void WritesTheNamespaceAndNameOfTheClass() =>
+        Assert.Equal(
+            ["Eluvion.Pictures.Tests.BoxedScalar"],
+            new QualifiedLabel()
+                .Written("Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]")
+        );
+}
+
+public sealed class NamedLabelTests
+{
+    [Fact]
+    public void NamesAClassByItsNameAndWhatItIsOf() =>
+        Assert.Equal(
+            ["OptEmpty<OneOf<AsBlob<Photo>, NoSuchPhoto>>"],
+            new NamedLabel()
+                .Written("Tonga.Optional.OptEmpty`1[OneOf.OneOf`2[App.AsBlob`1[App.Photo],App.NoSuchPhoto]]")
+        );
+
+    [Fact]
+    public void NamesAClassNestedInAnother() =>
+        Assert.Equal(
+            ["Wish"],
+            new NamedLabel()
+                .Written("App.PostTagging+Wish")
         );
 
     [Fact]
     public void KeepsTheBracketsOfAnArray() =>
         Assert.Equal(
-            "Post[]",
-            new TypeText("App.Post[]")
-                .Named()
+            ["Post[]"],
+            new NamedLabel()
+                .Written("App.Post[]")
         );
 
     [Fact]
+    public void KeepsTheBracketsOfAnArrayItIsOf() =>
+        Assert.Equal(
+            ["Dictionary<String, Post[]>"],
+            new NamedLabel()
+                .Written("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
+        );
+}
+
+public sealed class HeldLabelTests
+{
+    [Fact]
     public void HoldsTheItemsOfAnArray() =>
         Assert.Equal(
-            "Post",
-            new TypeText("App.Post[]")
-                .Held()
+            ["Post"],
+            new HeldLabel()
+                .Written("App.Post[]")
         );
 
     [Fact]
     public void HoldsWhatAProjectionYields() =>
         Assert.Equal(
-            "Guid",
-            new TypeText("System.Linq.Enumerable+SelectListIterator`2[App.Post,System.Guid]")
-                .Held()
+            ["Guid"],
+            new HeldLabel()
+                .Written("System.Linq.Enumerable+SelectListIterator`2[App.Post,System.Guid]")
+        );
+
+    [Fact]
+    public void HoldsTheLastArgumentWhereAnotherHoldsACommaOfItsOwn() =>
+        Assert.Equal(
+            ["List"],
+            new HeldLabel()
+                .Written("System.Collections.Generic.Dictionary`2[OneOf.OneOf`2[App.Post,App.Tag],System.Collections.Generic.List`1[App.Post]]")
         );
 
     [Fact]
     public void HoldsAValueWhereTheTextTellsNothing() =>
         Assert.Equal(
-            "value",
-            new TypeText("App.Posts")
-                .Held()
+            ["value"],
+            new HeldLabel()
+                .Written("App.Posts")
         );
 }
 
-public sealed class ClassNameTests
+public sealed class InPictureTests
 {
     [Fact]
-    public void NamesTheClassOfAStep() =>
-        Assert.Equal(
-            "Doubled",
-            new ClassName(new Doubled())
-                .Short()
-        );
-
-    [Fact]
-    public void WritesTheFullNameOfTheClass() =>
-        Assert.Equal(
-            "Eluvion.Pictures.Tests.BoxedScalar",
-            new ClassName(
-                new BoxedScalar<int>(7)
-            ).Full()
-        );
-
-    [Fact]
-    public void WritesTheClassWithWhatItIsOf() =>
-        Assert.Equal(
-            "Eluvion.Pictures.Tests.BoxedScalar`1[System.Int32]",
-            new ClassName(
-                new BoxedScalar<int>(7)
-            ).Text()
-        );
-
-    [Fact]
-    public void NamesTheClassOfAStepThatWritesItselfOtherwise() =>
-        Assert.Equal(
-            "Spoken",
-            new ClassName(new Spoken())
-                .Short()
-        );
-
-    [Fact]
-    public void NamesTheClassOfAnException() =>
-        Assert.Equal(
-            "InvalidOperationException",
-            new ClassName(
-                new InvalidOperationException("broken")
-            ).Short()
-        );
-}
-
-public sealed class NotedPassageTests
-{
-    [Fact]
-    public void WritesTheStepByTheNameOfItsClass() =>
-        Assert.Equal(
-            "Doubled",
-            (string?)new NotedPassage(
+    public async Task WritesTheStepByTheNameOfItsClass()
+    {
+        var passages = new JsonArray();
+        await new InPicture(passages)
+            .Act(
                 new Passage(new Doubled(), Deed.Yielded, 42)
-            ).Json()["step"]
-        );
+            );
+        Assert.Equal("Doubled", (string?)passages[0]?["step"]);
+    }
 
     [Fact]
-    public void WritesWhatAStepThrew() =>
-        Assert.Equal(
-            "InvalidOperationException: broken",
-            (string?)new NotedPassage(
+    public async Task WritesTheStepByTheFullNameOfItsClass()
+    {
+        var passages = new JsonArray();
+        await new InPicture(passages)
+            .Act(
+                new Passage(
+                    new BoxedScalar<int>(7),
+                    Deed.Yielded,
+                    7
+                )
+            );
+        Assert.Equal("Eluvion.Pictures.Tests.BoxedScalar", (string?)passages[0]?["type"]);
+    }
+
+    [Fact]
+    public async Task WritesWhatAStepThrew()
+    {
+        var passages = new JsonArray();
+        await new InPicture(passages)
+            .Act(
                 new Passage(
                     new Doubled(),
                     Deed.Threw,
                     new InvalidOperationException("broken")
                 )
-            ).Json()["value"]
-        );
+            );
+        Assert.Equal("InvalidOperationException: broken", (string?)passages[0]?["value"]);
+    }
 }

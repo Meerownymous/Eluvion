@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Eluvion.Effect;
 using Eluvion.Seed;
 using Eluvion.Watch;
 
@@ -29,20 +28,16 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         var picture = new JsonObject
         {
             ["title"] = title,
-            ["useCase"] = new ClassName(useCase)
-                .Text(),
+            ["useCase"] = new ClassLabel()
+                .Written(useCase)
+                .First(),
             ["passages"] = passages
         };
         try
         {
             var value = await new Watched<T>(
                 useCase,
-                new AsEffect<Passage>(passage =>
-                    passages.Add(
-                        new NotedPassage(passage)
-                            .Json()
-                    )
-                )
+                new InPicture(passages)
             ).Yield();
             picture["result"] = new ValueLabel()
                 .Written(value)
@@ -51,8 +46,10 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         }
         catch (Exception cause)
         {
-            picture["escaped"] = new ClassName(cause)
-                .Short();
+            picture["escaped"] = new ClassLabel()
+                .Written(cause)
+                .SelectMany(new BareLabel().Written)
+                .First();
             throw;
         }
         finally
@@ -99,12 +96,7 @@ public sealed class Pictured : IDisposable
         watching = folder.Length == 0
             ? new Unwatched()
             : Watching.Over(
-                new AsEffect<Passage>(passage =>
-                    passages.Add(
-                        new NotedPassage(passage)
-                            .Json()
-                    )
-                )
+                new InPicture(passages)
             );
     }
 
