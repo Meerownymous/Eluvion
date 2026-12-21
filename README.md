@@ -240,7 +240,7 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
     --out pictures
 ```
 
-The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the picture above is a drawing of one, made by hand.
+The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings of the index and a flow page.
 
 [ADR 0003](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) says how a watched run reaches its steps without a parameter on each.
 
