@@ -77,8 +77,8 @@ public sealed class ReleasedStock(Log ledger) : EffectEnvelope<Order>(o => ledge
 public sealed class ChargedPayment(Log psp) : EffectEnvelope<Order>(o => psp.Lines.Add("charged"));
 /// <summary>An effect that refunds the order it is given through the given payment provider.</summary>
 public sealed class RefundedPayment(Log psp) : EffectEnvelope<Order>(o => psp.Lines.Add("refunded"));
-/// <summary>The order it is given, approved by the given approver.</summary>
-public sealed class AsApproved(string approver) : CraftEnvelope<Order, Order>(o => o with { Approved = true });
+/// <summary>The order it is given, approved.</summary>
+public sealed class AsApproved() : CraftEnvelope<Order, Order>(o => o with { Approved = true });
 /// <summary>An effect that adds the order it is given to the given orders, and throws while they are broken.</summary>
 public sealed class InOrderRepo(Store<Order> orders) : EffectEnvelope<Order>(o =>
 {
