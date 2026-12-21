@@ -46,9 +46,24 @@ Apia's own version scoped every use case to the person who wished it, through `m
 memory narrows what it reads and changes by such scopes as well. The use cases here take their memory unscoped, so the
 wishes still carry the owner but nothing narrows the memory by it.
 
-A photo post holds any number of photos. Each picture is kept as a blob under an id of its own, and beside it a
-`PostPhoto` names the post it belongs to and its position there. A post's photos are found through those: Apia reads
-a blob by its id alone, never by a condition.
+A photo post holds any number of photos, each a blob under an id of its own. A `PostPhoto` under the same id names
+the post and the photo's position there:
+
+```csharp
+await branch.Save<IBlob<Photo>>(                  // the picture
+    new AsBlob<Photo>(
+        new Photo(photoId, picture.Details()),
+        new PictureContent(picture)
+    )
+);
+await branch.Save(                                // where it belongs
+    new PostPhoto(photoId, post.PostId, position)
+);
+```
+
+`PhotoByPost` finds the `PostPhoto` by post and position, then reads the blob under its id. A deletion removes the
+`PostPhoto` and the blob of each photo. We want a post's photos found by a condition, and Apia's `Matching` throws for
+a blob.
 
 ## SocialNetwork
 
