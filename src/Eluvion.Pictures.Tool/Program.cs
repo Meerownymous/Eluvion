@@ -51,7 +51,6 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     }
 
     var trees = new ParsedSources(app)
-        .Trees()
         .ToList();
     // folders whose steps the app's use cases make, such as shared steps: read for their classes, not for use cases
     var steps = options.TryGetValue("with", out var with)
@@ -59,14 +58,13 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .SelectMany(folder =>
                 new ParsedSources(
                     Path.GetFullPath(folder)
-                ).Trees()
+                )
             ).ToList()
         : [];
     var docs = new SourceClassDocs(
         trees.Concat(steps)
             .Concat(
                 new ParsedSources()
-                    .Trees()
             )
     );
     var shapes = new ClassShapes(
@@ -91,7 +89,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                             Path.GetFullPath(testProject)
                         )
                     ).Value()
-            ).Trees()
+            )
             : []
     );
     // a picture of a stretch of code becomes the picture of the use case that ran in it

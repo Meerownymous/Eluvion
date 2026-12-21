@@ -145,3 +145,18 @@ public sealed class EmbeddedTextTests
             )
         );
 }
+
+public sealed class ParsedSourcesTests
+{
+    [Fact]
+    public void ListsATreeForEverySourceItIsGiven() =>
+        Assert.Equal(
+            ["Ordered", "Paid"],
+            new ParsedSources(() => ["public sealed class Ordered;", "public sealed class Paid;"])
+                .SelectMany(tree =>
+                    tree.GetRoot()
+                        .DescendantNodes()
+                        .OfType<ClassDeclarationSyntax>()
+                ).Select(declared => declared.Identifier.Text)
+        );
+}
