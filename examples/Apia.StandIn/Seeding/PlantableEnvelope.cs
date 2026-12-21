@@ -3,12 +3,12 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.StandIn.Seeding;
 
 /// <summary>A plantable that stages its entities as the given function does, and plants them in one commit.</summary>
 public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
 {
-    /// <summary>A plantable that answers as the given one.</summary>
+    /// <summary>A plantable that stages its entities as the given one does.</summary>
     public PlantableEnvelope(IPlantable inner) : this(inner.Stage) { }
 
     /// <summary>A plantable that the given function composes on first use.</summary>

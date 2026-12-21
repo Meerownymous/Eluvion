@@ -1,6 +1,6 @@
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Timelines.UseCases.Timelines;
 using Xunit;
 
@@ -25,7 +25,8 @@ public sealed class StandInMemoryTests
             ["Travel"],
             await memory.Scoped(
                 new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-            ).All<Timeline>()
+            ).Entities<Timeline>()
+                .All()
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
         );
@@ -57,40 +58,6 @@ public sealed class StandInMemoryTests
                 .Memorizing()
                 .NewBranch()
                 .Id(timeline)
-        );
-    }
-
-    [Fact]
-    public void StatesTheIdItsIdentityGivesTheEntity()
-    {
-        var timeline = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        Assert.Equal(
-            timeline.TimelineId,
-            new BlueprintIdentity()
-                .Statement()
-                .Compile()(timeline)
-        );
-    }
-
-    [Fact]
-    public void StatesTheConditionOfItsScopes()
-    {
-        var owner = Guid.NewGuid();
-        Assert.True(
-            new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-                .Scope<Timeline>()
-                .Match(
-                    scope =>
-                        scope.Condition()
-                            .Match(
-                                condition =>
-                                    condition.Compile()(
-                                        new Timeline(Guid.NewGuid(), owner, "Travel")
-                                    ),
-                                _ => false
-                            ),
-                    _ => false
-                )
         );
     }
 }

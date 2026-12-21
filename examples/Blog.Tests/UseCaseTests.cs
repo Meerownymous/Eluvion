@@ -90,8 +90,7 @@ public sealed class OrderApprovalTests
                 new Log(),
                 new Log(),
                 new Log(),
-                new Log(),
-                "eve"
+                new Log()
             ).Yield()
             ).Approved
         );
@@ -109,8 +108,7 @@ public sealed class OrderApprovalTests
                     new Log(),
                     psp,
                     new Log(),
-                    new Log(),
-                    "eve"
+                    new Log()
                 ).Yield()
             );
         Assert.Equal(["charged", "refunded"], psp.Lines);

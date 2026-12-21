@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
@@ -29,7 +29,8 @@ public sealed class FollowCreationTests
         ).Yield();
         Assert.Equal(
             [(follower, ada.MemberId)],
-            await memory.All<Follow>()
+            await memory.Entities<Follow>()
+                .All()
                 .Select(follow => (follow.FollowerId, follow.FollowedId))
                 .ToListAsync()
         );
@@ -97,7 +98,8 @@ public sealed class FollowCreationTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Follow>()
+            await memory.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -139,7 +141,8 @@ public sealed class FollowCreationTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Follow>()
+            await memory.Entities<Follow>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -194,7 +197,8 @@ public sealed class FollowCreationTests
         ).Yield();
         Assert.Equal(
             1,
-            await memory.All<Follow>()
+            await memory.Entities<Follow>()
+                .All()
                 .CountAsync()
         );
     }

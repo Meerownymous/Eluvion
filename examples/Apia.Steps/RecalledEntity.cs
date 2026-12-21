@@ -8,5 +8,6 @@ namespace Apia.Steps;
 
 /// <summary>The entity under the id as the recall holds it.</summary>
 public sealed class RecalledEntity<T>(IRecall recall, Guid id) : SeedEnvelope<OneOf<T, NotFound>>(() =>
-    recall.Entity<T>(id)
+    recall.Entities<T>()
+        .Entity(id)
 );

@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
@@ -29,7 +29,8 @@ public sealed class PostCommentingTests
         ).Yield();
         Assert.Equal(
             [(postId, author, "Hi")],
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .Select(comment => (comment.PostId, comment.AuthorId, comment.Text))
                 .ToListAsync()
         );
@@ -68,7 +69,8 @@ public sealed class PostCommentingTests
             () => 2.AtNoon()
         ).Yield();
         Assert.Empty(
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }

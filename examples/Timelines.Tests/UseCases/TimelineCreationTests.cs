@@ -23,7 +23,8 @@ public sealed class TimelineCreationTests
         ).Yield();
         Assert.Equal(
             ["Travel"],
-            await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner)
+            await memory.Entities<Timeline>()
+                .Matching(timeline => timeline.OwnerId == owner)
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
         );
@@ -79,7 +80,8 @@ public sealed class TimelineCreationTests
                 .NewBranch()
         ).Yield();
         Assert.Empty(
-            await memory.All<Timeline>()
+            await memory.Entities<Timeline>()
+                .All()
                 .ToListAsync()
         );
     }

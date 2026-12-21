@@ -55,7 +55,7 @@ public sealed class PostsIndexing(UserId userId, Store<Post> posts, Store<Post> 
     );
 
 /// <summary>The order under the given id, its goods reserved, charged and approved, taken back where storing it fails.</summary>
-public sealed class OrderApproval(OrderId orderId, Store<Order> orders, Log ledger, Log psp, Log log, Log bus, string approver)
+public sealed class OrderApproval(OrderId orderId, Store<Order> orders, Log ledger, Log psp, Log log, Log bus)
     : SeedEnvelope<Order>(
         orderId.AsSeed()
             .Craft(
@@ -69,7 +69,7 @@ public sealed class OrderApproval(OrderId orderId, Store<Order> orders, Log ledg
                 new ChargedPayment(psp),
                 new RefundedPayment(psp)
             ).Craft(
-                new AsApproved(approver)
+                new AsApproved()
             ).Effect(
                 new InOrderRepo(orders),
                 new WithdrawnOrder(orders)

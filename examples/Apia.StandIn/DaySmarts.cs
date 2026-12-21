@@ -1,6 +1,6 @@
-namespace SocialNetwork.Tests.StandIn;
+namespace Apia.StandIn;
 
-/// <summary>Reads a day of January 2026 as a moment: <c>3.AtNoon()</c>.</summary>
+/// <summary>The days of January 2026 as moments: <c>3.AtNoon()</c>.</summary>
 public static class DaySmarts
 {
     /// <summary>Noon on this day of January 2026, in UTC.</summary>

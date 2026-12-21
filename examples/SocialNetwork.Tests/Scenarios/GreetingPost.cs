@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Tests.Scenarios;

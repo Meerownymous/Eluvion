@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
@@ -36,7 +36,8 @@ public sealed class PostTaggingTests
                 .NewBranch()
         ).Yield();
         Assert.Single(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }

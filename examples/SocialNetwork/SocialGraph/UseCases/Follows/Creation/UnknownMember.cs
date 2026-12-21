@@ -14,7 +14,8 @@ public sealed class UnknownMember(IBranch branch)
         async wish =>
             new Missing<Member>()
                 .Holds(
-                    await branch.Entity<Member>(wish.FollowedId)
+                    await branch.Entities<Member>()
+                        .Entity(wish.FollowedId)
                 ),
         wish => new NoSuchMember(wish.FollowedId)
     );

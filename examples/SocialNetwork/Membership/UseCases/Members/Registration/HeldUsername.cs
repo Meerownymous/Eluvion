@@ -13,10 +13,11 @@ public sealed class HeldUsername(IBranch branch, MemberRegistration.Wish wish)
         async () =>
             !new Missing<Member>()
                 .Holds(
-                    await branch.Entity<Member>(
-                        new WishedMemberIdentity()
-                            .Of(wish)
-                    )
+                    await branch.Entities<Member>()
+                        .Entity(
+                            new WishedMemberIdentity()
+                                .Of(wish)
+                        )
                 ),
         new UsernameTaken(wish.Username.Trim())
     );

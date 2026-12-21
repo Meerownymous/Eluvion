@@ -11,5 +11,6 @@ public sealed class PostPhotosQuery(IReadOnlyCollection<Guid> postIds) : Aggrega
 {
     /// <summary>The photos of the posts, each asked of the ids at a constant cost.</summary>
     private static IAsyncEnumerable<PostPhoto> PostPhotos(IRecall recall, HashSet<Guid> ids) =>
-        recall.Matching<PostPhoto>(photo => ids.Contains(photo.PostId));
+        recall.Entities<PostPhoto>()
+            .Matching(photo => ids.Contains(photo.PostId));
 }

@@ -7,8 +7,7 @@ using OneOf;
 
 namespace Apia.StandIn;
 
-/// <summary>A branch of a stand-in memory, whose changes stay within every one of the given scopes.</summary>
-/// <remarks>Its commit writes into the given entries and always succeeds.</remarks>
+/// <summary>A branch of a stand-in memory whose commit always succeeds, its changes within every one of the given scopes.</summary>
 public sealed class StandInBranch(
     Dictionary<(Type, Guid), object> kept,
     IIdentity<object> identity,
@@ -108,7 +107,8 @@ public sealed class StandInBranch(
 
     /// <summary>The entity, which a branch of Apia never saves as nothing.</summary>
     private static object Present<T>(T entity) =>
-        entity is { } present
-            ? present
-            : throw new ArgumentNullException(nameof(entity));
+        // Apia's IBranch hands Save and Id an entity of an open T, which the compiler holds possibly null.
+#pragma warning disable STRICT1016
+        entity == null ? throw new ArgumentNullException(nameof(entity)) : entity;
+#pragma warning restore STRICT1016
 }

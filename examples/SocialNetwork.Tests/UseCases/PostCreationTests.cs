@@ -26,7 +26,8 @@ public sealed class PostCreationTests
             [
                 (author, "Hello", 2.AtNoon())
             ],
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
                 .ToListAsync()
         );
@@ -52,7 +53,8 @@ public sealed class PostCreationTests
         ).Yield();
         Assert.Equal(
             2,
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .CountAsync()
         );
     }
@@ -89,7 +91,8 @@ public sealed class PostCreationTests
             () => 2.AtNoon()
         ).Yield();
         Assert.Empty(
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .ToListAsync()
         );
     }

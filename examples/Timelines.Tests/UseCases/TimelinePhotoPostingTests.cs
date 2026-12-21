@@ -1,5 +1,5 @@
 using Eluvion.Pictures;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia;
 using Apia.Memory.Blobs;
 using Apia.StandIn;
@@ -114,7 +114,8 @@ public sealed class TimelinePhotoPostingTests
         );
         Assert.Equal(
             [(postId, 0), (postId, 1), (postId, 2)],
-            await memory.All<PostPhoto>()
+            await memory.Entities<PostPhoto>()
+                .All()
                 .Select(photo => (photo.PostId, photo.Position))
                 .OrderBy(place => place.Position)
                 .ToListAsync()
@@ -199,7 +200,8 @@ public sealed class TimelinePhotoPostingTests
             ]
         ).Yield();
         Assert.Empty(
-            await memory.All<Timelines.UseCases.Posts.Post>()
+            await memory.Entities<Timelines.UseCases.Posts.Post>()
+                .All()
                 .ToListAsync()
         );
     }

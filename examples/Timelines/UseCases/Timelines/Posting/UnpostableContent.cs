@@ -5,11 +5,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>
-/// Unacceptable, where the content is not what the kind remembers: a web address for a link, some words for a place
-/// or a text.
-/// </summary>
-/// <remarks>A photo, which comes with a picture, is never postable here.</remarks>
+/// <summary>Unacceptable, where the kind is a photo or the content is not what it remembers: a web address for a link, words otherwise.</summary>
 public sealed class UnpostableContent(TimelinePosting.Wish wish)
     : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
         () => !Postable(wish),

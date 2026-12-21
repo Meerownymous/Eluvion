@@ -18,7 +18,7 @@ public sealed class PostsByTimelineQueryTests
                     new StandInMemory(new BlueprintIdentity())
                         .Recall(),
                     new EntityScopes<Post>(_ => true)
-                ).Match(_ => false, _ => true)
+                ).Match(_ => false, none => true)
         );
     }
 }
