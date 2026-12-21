@@ -28,9 +28,15 @@
                           PrivateAssets="all" />
     </ItemGroup>
 
-    <!-- The README, its pictures and the sources its code comes from, so a test reads them without a path. -->
+    <!--
+      The guides, the pictures of the README and the sources their code comes from, so a test reads them without a path.
+      The guides of the templates come by a pattern, so a repo without a template still builds.
+    -->
     <ItemGroup>
-        <EmbeddedResource Include="..\..\README.md" LogicalName="README.md" />
+        <EmbeddedResource Include="..\..\README.md" LogicalName="guides/README.md" />
+        <EmbeddedResource Include="..\..\docs\usecase-design.md" LogicalName="guides/usecase-design.md" />
+        <EmbeddedResource Include="..\..\templates\*\AGENTS.md"
+                          LogicalName="guides/templates/%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\..\docs\images\*.svg" LogicalName="images/%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\Orders\**\*.cs"
                           Exclude="..\Orders\bin\**;..\Orders\obj\**"
