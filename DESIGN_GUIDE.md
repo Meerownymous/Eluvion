@@ -494,10 +494,10 @@ a `Microsoft.CodeAnalysis.CSharp` above the compiler in the SDK runs no analysis
 nothing and leaves the build green. `tests/Eluvion.Canary` breaks every enforced rule on
 purpose and is expected not to compile, so a green build there is the alarm:
 
-    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV15 to ELV18 and ELV20, and warn ELV21 to ELV24
+    dotnet build tests/Eluvion.Canary/Eluvion.Canary.csproj    # must fail, with ELV1, ELV4, ELV14 to ELV18 and ELV20, and warn ELV21 to ELV24
 
 It is deliberately outside `Eluvion.sln`. CI builds it on its own and fails where it compiles
-or where an expected id is missing. A rule the analyzer gains gets a method in `Flagged` and
+or where an expected id is missing. A rule the analyzer gains gets a method in the canary and
 its id in that step's list.
 
 `src/Eluvion.Rules` itself is the one place in `src` the rules are not checked by the

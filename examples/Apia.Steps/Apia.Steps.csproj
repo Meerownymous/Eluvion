@@ -2,7 +2,7 @@
 
     <!-- Eluvion steps over Apia's memory, shared by the examples: reading by id, staging, committing. -->
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <WarningsAsErrors>Nullable</WarningsAsErrors>

@@ -3,7 +3,7 @@
     <!-- A memory kept in the process, for the examples' tests: no backend of Apia's. No analyzer here: it plays
          Apia's backend, which is not use case code and keeps its entities as objects of any type. -->
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>

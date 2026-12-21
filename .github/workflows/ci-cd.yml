@@ -10,39 +10,32 @@ on:
 
 
 env:
-  PROJECTS_TO_BUILD: |
+  # Every project of the solution is built and tested; these are the ones a tag publishes.
+  PROJECTS_TO_PACK: |
     src/Eluvion/Eluvion.csproj
     src/Eluvion.Rules/Eluvion.Rules.csproj
-    tests/Eluvion.Tests/Eluvion.Tests.csproj
 
 jobs:
   build-and-test:
     name: Build and Test
-    runs-on: windows-latest
+    # The runner of Apia's CI. Its file system tells upper from lower case, so a path spelled wrong fails here.
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore Dependencies
-        run: |
-          for project in $PROJECTS_TO_BUILD; do
-            echo "Restoring dependencies for $project"
-            dotnet restore "$project"
-          done
+        run: dotnet restore Eluvion.sln
         shell: bash
 
-      - name: Build Projects
-        run: |
-          for project in $PROJECTS_TO_BUILD; do
-            echo "Building $project"
-            dotnet build "$project" --no-restore --configuration Release
-          done
+      - name: Build Solution
+        run: dotnet build Eluvion.sln --no-restore --configuration Release
         shell: bash
 
       - name: Prove The Analyzer Runs
@@ -56,7 +49,7 @@ jobs:
             cat canary.log
             exit 1
           fi
-          for rule in ELV1 ELV4 ELV15 ELV16 ELV17 ELV18 ELV20; do
+          for rule in ELV1 ELV4 ELV14 ELV15 ELV16 ELV17 ELV18 ELV20; do
             # The colon is what the compiler prints after the id, and it keeps a look for
             # ELV1 from being answered by ELV15.
             if ! grep -q "error $rule:" canary.log; then
@@ -81,13 +74,7 @@ jobs:
           CANARY: tests/Eluvion.Canary/Eluvion.Canary.csproj
 
       - name: Run Tests
-        run: |
-          for project in $PROJECTS_TO_BUILD; do
-            if [[ $project == *"Tests"* ]]; then
-              echo "Running tests for $project"
-              dotnet test "$project" --no-build --verbosity normal --configuration Release
-            fi
-          done
+        run: dotnet test Eluvion.sln --no-build --verbosity normal --configuration Release
         shell: bash
 
       - name: Get Current Tag
@@ -99,21 +86,19 @@ jobs:
       - name: Pack NuGet Package
         run: |
           mkdir -p artifacts
-          for project in $PROJECTS_TO_BUILD; do
-            if [[ $project != *"Tests"* ]]; then
-              echo "Packing $(basename "$project" .csproj) from $project with version $CURRENT_TAG"
-              dotnet pack "$project" --configuration Release --output "./artifacts" -p:PackageVersion=$CURRENT_TAG
-            fi
+          for project in $PROJECTS_TO_PACK; do
+            echo "Packing $(basename "$project" .csproj) from $project with version $CURRENT_TAG"
+            dotnet pack "$project" --configuration Release --output "./artifacts" -p:PackageVersion=$CURRENT_TAG
           done
         shell: bash
         env:
           CURRENT_TAG: ${{ env.CURRENT_TAG }}
 
       - name: Log Files Before Upload
-        shell: pwsh
+        shell: bash
         run: |
           echo "Files ready for upload:"
-          Get-ChildItem -Path .\artifacts\ -File
+          ls -l artifacts
 
       - name: Upload NuGet Package
         uses: actions/upload-artifact@v4

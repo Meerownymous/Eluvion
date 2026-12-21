@@ -1,10 +1,7 @@
 namespace Eluvion.Canary;
 
-/// <summary>
-/// One breach per enforced rule, so a build that succeeds here proves the analyzer is silent; the
-/// layout rules that warn are breached too, and the CI step looks for their warnings.
-/// Every rule the analyzer gains gets a method, and the CI step gains a line that looks for its id.
-/// </summary>
+// Every rule the analyzer gains gets a breach in this project, and the CI step gains its id.
+/// <summary>The breaches of every rule that speaks in an ordinary class, one for each rule.</summary>
 public sealed class Flagged
 {
     /// <summary>ELV1.</summary>
