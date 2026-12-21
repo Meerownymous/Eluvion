@@ -4,8 +4,8 @@ using Xunit;
 namespace Orders.Tests.Readme;
 
 /// <summary>
-/// Each C# block of the README, the tutorial and the AGENTS.md of each
-/// template, every line trimmed.
+/// Each C# block of the README, the tutorial, the README of
+/// Eluvion.Pictures and the AGENTS.md of each template, every line trimmed.
 /// </summary>
 public sealed class GuideCodeBlocks() : TheoryData<string>(
     typeof(GuideCodeBlocks).Assembly
