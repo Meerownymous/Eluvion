@@ -4,6 +4,7 @@ using Eluvion.Flow;
 using Eluvion.Reversible;
 using Eluvion.Seed;
 using Eluvion.Tests.Examples;
+using Eluvion.Tests.Flow;
 using Eluvion.UseCase;
 using Tonga;
 using Xunit;
@@ -255,6 +256,28 @@ public sealed class ExtendedUseCaseTests
                 new ListRecording(passages)
             )
         ).Yield([1, 2]);
+        Assert.Equal(
+            ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
+            passages.Select(passage => $"{passage.Deed} {passage.Value}")
+        );
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheValuesAnAsyncSequenceSpawnedAndActedOn()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IAsyncEnumerable<int>, IEnumerable<int>>(seed =>
+            seed.Spread()
+                .Effect(
+                    new InList<int>(new List<int>())
+                ).Drained()
+        ).Extended(
+            new RecordedSteps(
+                new ListRecording(passages)
+            )
+        ).Yield(
+            new AsAsync<int>([1, 2])
+        );
         Assert.Equal(
             ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")

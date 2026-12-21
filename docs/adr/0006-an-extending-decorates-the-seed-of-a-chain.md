@@ -38,7 +38,7 @@ We want no static state, and no use case written for its test. Recording is one 
   `opening.Opened(this, new NoExtending())`.
 - `Passage.Step` is a type.
 - A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs no bridge.
-- The steps behind `Drained`, `FirstOf`, `LastOf` and `Spread` stay extended.
+- The steps behind `Drained`, `FirstOf`, `LastOf` and either `Spread` stay extended.
 - `Pictured(…)` records the outcome of the use case itself.
 
 ## Rejected

@@ -112,6 +112,17 @@ public sealed class SmartsTests
                 .Yield()
         );
 
+    [Fact]
+    public async Task Spread_OnASeedOfAnAsyncSequence() =>
+        Assert.Equal(
+            [1, 2, 3],
+            await new AsSeed<IAsyncEnumerable<int>>(
+                new AsAsync<int>([1, 2, 3])
+            ).Spread()
+                .Drained()
+                .Yield()
+        );
+
     // ---- exits ----
 
     [Fact]

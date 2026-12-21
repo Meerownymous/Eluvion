@@ -106,7 +106,7 @@ A named step crosses between them:
 
 | Step | Crossing |
 | --- | --- |
-| `Spread` | `ISeed<IEnumerable<T>>` → `IFlow<T>` |
+| `Spread` | `ISeed<IEnumerable<T>>` or `ISeed<IAsyncEnumerable<T>>` → `IFlow<T>` |
 | `FirstOf`, `LastOf` | `IFlow<T>` → `ISeed<IOptional<T>>` |
 | `Drained` | `IFlow<T>` → `ISeed<IEnumerable<T>>` |
 
