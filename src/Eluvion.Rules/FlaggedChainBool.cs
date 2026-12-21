@@ -10,8 +10,11 @@ namespace Eluvion.Rules;
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedChainBool(IPrimitives primitives) : FlaggedSyntax(
-    context => CarriesBool(context, primitives),
+public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
+    compilation =>
+        CarriesBool(
+            compilation.Resolved(primitives)
+        ),
     SyntaxKind.GenericName,
     // A step built in place names its value on itself, and the compiler names no type for the
     // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
@@ -41,14 +44,14 @@ public sealed class FlaggedChainBool(IPrimitives primitives) : FlaggedSyntax(
         // Inside a step's own computation a bool is ordinary language, and a chain that does carry
         // a bool is reported at the interface carrying it. IFact<T> is none of them, for a fact is
         // asked about a value and carries none.
-        new MetadataNamedPrimitives(
+        [
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
             "Eluvion.IEffect`1",
             "Eluvion.IFlow`1",
             "Eluvion.IReversible`2",
             "Eluvion.IReversibleSeed`2"
-        )
+        ]
     )
     { }
 
@@ -56,24 +59,25 @@ public sealed class FlaggedChainBool(IPrimitives primitives) : FlaggedSyntax(
         ImmutableArray.Create(elv1);
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
-    private static bool CarriesBool(SyntaxNodeAnalysisContext context, IPrimitives primitives) =>
-        Bound(
-            context.SemanticModel
-                .GetTypeInfo(context.Node, context.CancellationToken)
-                .Type
-        ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
-            .Any(value => value.SpecialType == SpecialType.System_Boolean);
+    private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
+        context =>
+            Bound(
+                context.SemanticModel
+                    .GetTypeInfo(context.Node, context.CancellationToken)
+                    .Type
+            ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
+                .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
     /// The values a chain would carry where the symbol is one of the given interfaces, or implements one.
     /// </summary>
-    private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, IPrimitives primitives, ITypeSymbol symbol) =>
+    private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
         // A step written as an envelope names the value on the envelope, and the interface behind
         // it carries it on.
-        primitives.Holds(context.Compilation, symbol)
+        primitives.Contains(symbol.OriginalDefinition)
             ? WrittenArguments(context)
             : symbol.AllInterfaces
-                .Where(implemented => primitives.Holds(context.Compilation, implemented))
+                .Where(implemented => primitives.Contains(implemented.OriginalDefinition))
                 .SelectMany(implemented => implemented.TypeArguments);
 
     /// <summary>The arguments the generic name was written with, as the compiler reads each of them.</summary>
