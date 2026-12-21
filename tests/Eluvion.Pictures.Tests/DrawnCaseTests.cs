@@ -114,8 +114,8 @@ public sealed class DrawnCaseTests
             (string?)new DrawnCase(
                 new Chain(
                     [
-                        new Ring("posts", "seed", "await posts.AsSeed()"),
-                        new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)")
+                        new Ring("posts", "seed", "await posts.AsSeed()", new Doc(), new Doc(), [], [], [], []),
+                        new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)", new Doc(), new Doc(), [], [], [], [])
                     ],
                     [],
                     [],

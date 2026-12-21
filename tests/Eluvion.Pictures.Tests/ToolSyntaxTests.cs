@@ -110,7 +110,7 @@ public sealed class PageJsonTests
         Assert.Equal(
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
             new PageJson<Ring>(
-                new Ring("InRepo", "effect", ".Effect(new InRepo(repo))")
+                new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], [])
             ).Node()
                 ?.ToJsonString()
         );

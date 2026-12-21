@@ -14,9 +14,9 @@ public sealed class DrawnPosting(string passages) : SeedEnvelope<JsonObject>(
         return new DrawnCase(
             new Chain(
                 [
-                    new Ring("WishedPost", "seed", "await new WishedPost(wish)"),
-                    new Ring("VerifiedAgainst", "craft", ".VerifiedAgainst(new BlankPost(wish))", Step: "CraftSwitch"),
-                    new Ring("InRepo", "effect", ".Effect(new InRepo(repo))")
+                    new Ring("WishedPost", "seed", "await new WishedPost(wish)", new Doc(), new Doc(), [], [], [], []),
+                    new Ring("VerifiedAgainst", "craft", ".VerifiedAgainst(new BlankPost(wish))", new Doc(), new Doc(), [], [], [], [], "CraftSwitch"),
+                    new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], [])
                 ],
                 [],
                 [],
