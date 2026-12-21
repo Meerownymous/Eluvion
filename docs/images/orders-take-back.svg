@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-labelledby="title desc">
 <title id="title">BookedOrder taking its writes back</title>
-<desc id="desc">The order goes out through ReservedGoods to InOrders, whose save throws. It comes back through WithdrawnOrder and ReleasedGoods, and the exception goes on to the caller.</desc>
+<desc id="desc">The order goes out through ReservedPieces to InOrders, whose save throws. It comes back through RemovedOrder and ReleasedPieces, and the exception goes on to the caller.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
   text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -41,12 +41,12 @@
 <path class="ring rev back1" d="M 330 359.0 A 134.0 134.0 0 0 1 330 91.0" stroke-width="60"/>
 <path id="r1" d="M 196.0 225 A 134.0 134.0 0 0 1 464.0 225" fill="none"/>
 <text class="step" dy="0.36em"><textPath href="#r1" startOffset="76%" text-anchor="middle">InOrders</textPath></text>
-<g class="name1"><text class="step" dy="0.36em"><textPath href="#r1" startOffset="24%" text-anchor="middle">WithdrawnOrder</textPath></text></g>
+<g class="name1"><text class="step" dy="0.36em"><textPath href="#r1" startOffset="24%" text-anchor="middle">RemovedOrder</textPath></text></g>
 <path class="ring effect" d="M 330 151.0 A 74.0 74.0 0 0 1 330 299.0" stroke-width="60"/>
 <path class="ring rev back0" d="M 330 299.0 A 74.0 74.0 0 0 1 330 151.0" stroke-width="60"/>
 <path id="r0" d="M 256.0 225 A 74.0 74.0 0 0 1 404.0 225" fill="none"/>
-<text class="step" dy="0.36em"><textPath href="#r0" startOffset="76%" text-anchor="middle">ReservedGoods</textPath></text>
-<g class="name0"><text class="step" dy="0.36em"><textPath href="#r0" startOffset="24%" text-anchor="middle">ReleasedGoods</textPath></text></g>
+<text class="step" dy="0.36em"><textPath href="#r0" startOffset="76%" text-anchor="middle">ReservedPieces</textPath></text>
+<g class="name0"><text class="step" dy="0.36em"><textPath href="#r0" startOffset="24%" text-anchor="middle">ReleasedPieces</textPath></text></g>
 <circle class="edge" cx="330" cy="225" r="44"/><circle class="edge" cx="330" cy="225" r="104"/><circle class="edge" cx="330" cy="225" r="164"/>
 <line class="edge" x1="330" y1="61" x2="330" y2="389"/>
 <circle class="seed" cx="330" cy="225" r="44"/>

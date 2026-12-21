@@ -10,6 +10,6 @@ public sealed class OrderById(Guid orderId, IOrders orders)
     : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
         orderId.AsSeed()
             .Craft(
-                new SavedOrder(orders)
+                new FoundOrder(orders)
             )
     );

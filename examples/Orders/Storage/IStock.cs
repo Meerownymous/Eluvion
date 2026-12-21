@@ -1,11 +1,11 @@
 namespace Orders.Storage;
 
-/// <summary>The goods on the shelf of a shop.</summary>
+/// <summary>The stock of a shop, its pieces of each product.</summary>
 public interface IStock
 {
     /// <summary>
-    /// How many pieces of the given product the shelf holds that no
-    /// order has reserved.
+    /// How many pieces of the given product the stock has that no order
+    /// has reserved.
     /// </summary>
     Task<int> Available(string product);
 

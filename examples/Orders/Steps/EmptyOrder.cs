@@ -3,7 +3,9 @@ using OneOf;
 
 namespace Orders.Steps;
 
-/// <summary>Unacceptable, where the order holds no piece.</summary>
+/// <summary>
+/// An empty order, one of no piece, refused as Unacceptable.
+/// </summary>
 public sealed class EmptyOrder()
     : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
         new IsEmpty(),

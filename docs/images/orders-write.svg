@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="title desc">
-<title id="title">Writing an order as a disc</title>
-<desc id="desc">WishedOrder is the seed in the middle. The effects ReservedGoods and InOrders are rings around it. The order passes both and comes out unchanged.</desc>
+<title id="title">BookedOrder writing an order, as a disc</title>
+<desc id="desc">The order is the value in the middle of BookedOrder. The effects ReservedPieces and InOrders are rings around it. The order passes both and comes out unchanged.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
   text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -35,19 +35,19 @@
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <rect class="in" x="0" y="0" width="300" height="400"/><rect class="out" x="300" y="0" width="420" height="400"/><text class="side" x="286" y="30" text-anchor="end">in</text><text class="side" x="314" y="30">out</text>
-<text class="title" x="24" y="34">Writing an order</text>
+<text class="title" x="24" y="34">BookedOrder</text>
 <line class="axis" x1="24" y1="215" x2="450" y2="215"/>
 <circle class="ring effect w2" cx="300" cy="215" r="124.0" stroke-width="52"/>
 <circle class="ring effect w1" cx="300" cy="215" r="72.0" stroke-width="52"/>
 <circle class="edge" cx="300" cy="215" r="46"/><circle class="edge" cx="300" cy="215" r="98"/><circle class="edge" cx="300" cy="215" r="150"/>
 <path id="r1" d="M 228.0 215 A 72.0 72.0 0 0 1 372.0 215" fill="none"/>
 <path id="r2" d="M 176.0 215 A 124.0 124.0 0 0 1 424.0 215" fill="none"/>
-<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">ReservedGoods</textPath></text>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">ReservedPieces</textPath></text>
 <text class="step" dy="0.36em"><textPath href="#r2" startOffset="50%" text-anchor="middle">InOrders</textPath></text>
 <circle class="seed" cx="300" cy="215" r="46"/>
-<g class="core"><text class="step" x="300" y="220" text-anchor="middle">WishedOrder</text></g>
+<text class="value" x="300" y="220" text-anchor="middle">order</text>
 <line class="axis" x1="450" y1="215" x2="520" y2="215"/>
 <g class="o1"><rect class="box" x="520" y="202" width="59.0" height="26" rx="13"/><text class="outcome" x="549.5" y="219" text-anchor="middle">Order</text></g>
-<text class="note" x="24" y="380">Each effect writes as the order passes, and the order goes on unchanged.</text>
+<text class="note" x="24" y="380">Each effect of BookedOrder writes as the order passes, and the order goes on unchanged.</text>
 <g transform="translate(300 215)"><circle class="dot" r="8"/></g>
 </svg>

@@ -59,7 +59,7 @@
 <g class="o2"><rect class="box" x="544" y="162" width="96.0" height="26" rx="13"/><text class="outcome" x="592.0" y="179" text-anchor="middle">OutOfStock</text></g>
 <g class="o3"><rect class="box" x="544" y="262" width="66.4" height="26" rx="13"/><text class="outcome" x="577.2" y="279" text-anchor="middle">Placed</text></g>
 <text class="note" x="544" y="143">no piece</text>
-<text class="note" x="544" y="203">more than the shelf holds</text>
+<text class="note" x="544" y="203">more pieces than the stock has</text>
 <text class="note" x="24" y="455">A refusal that holds ends the run with its outcome, and the rings beyond it stay still.</text>
 <g transform="translate(290 235)"><circle class="dot" r="8"/></g>
 </svg>

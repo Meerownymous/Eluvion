@@ -4,14 +4,14 @@ using Orders.Storage;
 namespace Orders.Tests.Storage;
 
 /// <summary>
-/// A stock kept in the process, of the goods on the given shelf.
+/// A stock kept in the process, of the given pieces of each product.
 /// </summary>
-public sealed class RamStock(IReadOnlyDictionary<string, int> shelf)
+public sealed class RamStock(IReadOnlyDictionary<string, int> pieces)
     : IStock
 {
-    /// <summary>A stock of a shelf that holds one product.</summary>
-    public RamStock(string product, int pieces) : this(
-        new Dictionary<string, int> { [product] = pieces }
+    /// <summary>A stock of the given count of one product.</summary>
+    public RamStock(string product, int count) : this(
+        new Dictionary<string, int> { [product] = count }
     )
     { }
 
@@ -19,7 +19,7 @@ public sealed class RamStock(IReadOnlyDictionary<string, int> shelf)
 
     public Task<int> Available(string product) =>
         Task.FromResult(
-            shelf.GetValueOrDefault(product) - Reserved(product)
+            pieces.GetValueOrDefault(product) - Reserved(product)
         );
 
     public Task Reserve(Order order)

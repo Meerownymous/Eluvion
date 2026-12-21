@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-labelledby="title desc">
 <title id="title">OrderById as a disc</title>
-<desc id="desc">The id of the order is the seed in the middle. The craft SavedOrder is the ring around it. One run ends in Order, another in NoSuchOrder.</desc>
+<desc id="desc">The id of the order is the seed in the middle. The craft FoundOrder is the ring around it. One run ends in Order, another in NoSuchOrder.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
   text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -40,7 +40,7 @@
 <circle class="ring craft" cx="300" cy="205" r="80.0" stroke-width="60"/>
 <circle class="edge" cx="300" cy="205" r="50"/><circle class="edge" cx="300" cy="205" r="110"/>
 <path id="r1" d="M 220.0 205 A 80.0 80.0 0 0 1 380.0 205" fill="none"/>
-<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">SavedOrder</textPath></text>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">FoundOrder</textPath></text>
 <circle class="seed" cx="300" cy="205" r="50"/>
 <text class="value" x="300" y="210" text-anchor="middle">orderId</text>
 <path class="axis" d="M 410 205 C 460 205 450 150 500 150" fill="none"/>

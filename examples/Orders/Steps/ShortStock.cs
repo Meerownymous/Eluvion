@@ -5,7 +5,8 @@ using Orders.Storage;
 namespace Orders.Steps;
 
 /// <summary>
-/// OutOfStock, where the shelf holds fewer pieces than the order asks.
+/// A stock short of the pieces the order asks for, refused as
+/// OutOfStock.
 /// </summary>
 public sealed class ShortStock(IStock stock)
     : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(

@@ -31,15 +31,15 @@
     .axis{stroke:#f3f0ff}
     .tick{stroke:#36cfc4}
   }
-@keyframes t1{0%{opacity:0}4%{opacity:0}7%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t1{animation:t1 10s infinite}@keyframes t2{0%{opacity:0}12%{opacity:0}15%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t2{animation:t2 10s infinite}@keyframes t3{0%{opacity:0}20%{opacity:0}23%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t3{animation:t3 10s infinite}@keyframes t4{0%{opacity:0}28%{opacity:0}31%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t4{animation:t4 10s infinite}@keyframes t5{0%{opacity:0}36%{opacity:0}39%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t5{animation:t5 10s infinite}@keyframes t6{0%{opacity:0}44%{opacity:0}47%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t6{animation:t6 10s infinite}@keyframes t7{0%{opacity:0}52%{opacity:0}55%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t7{animation:t7 10s infinite}@keyframes t8{0%{opacity:0}60%{opacity:0}63%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t8{animation:t8 10s infinite}@keyframes t9{0%{opacity:0}68%{opacity:0}71%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t9{animation:t9 10s infinite}
+@keyframes t1{0%{opacity:0}4%{opacity:0}7%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t1{animation:t1 10s infinite}@keyframes t2{0%{opacity:0}11%{opacity:0}14%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t2{animation:t2 10s infinite}@keyframes t3{0%{opacity:0}18%{opacity:0}21%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t3{animation:t3 10s infinite}@keyframes t4{0%{opacity:0}25%{opacity:0}28%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t4{animation:t4 10s infinite}@keyframes t5{0%{opacity:0}32%{opacity:0}35%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t5{animation:t5 10s infinite}@keyframes t6{0%{opacity:0}39%{opacity:0}42%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t6{animation:t6 10s infinite}@keyframes t7{0%{opacity:0}46%{opacity:0}49%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t7{animation:t7 10s infinite}@keyframes t8{0%{opacity:0}53%{opacity:0}56%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t8{animation:t8 10s infinite}@keyframes t9{0%{opacity:0}60%{opacity:0}63%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t9{animation:t9 10s infinite}@keyframes t10{0%{opacity:0}67%{opacity:0}70%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t10{animation:t10 10s infinite}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<rect class="in" x="0" y="0" width="300" height="560"/><rect class="out" x="300" y="0" width="460" height="560"/>
+<rect class="in" x="0" y="0" width="300" height="560"/><rect class="out" x="300" y="0" width="460" height="560"/><text class="side" x="286" y="62" text-anchor="end">in</text><text class="side" x="314" y="62">out</text>
 <text class="title" x="24" y="34">Every outcome has a test</text>
 <circle class="ring craft" cx="150" cy="150" r="48.0" stroke-width="36"/>
 <circle class="edge" cx="150" cy="150" r="30"/><circle class="edge" cx="150" cy="150" r="66"/>
 <path id="a0" d="M 102.0 150 A 48.0 48.0 0 0 1 198.0 150" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#a0" startOffset="50%" text-anchor="middle">SavedOrder</textPath></text>
+<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#a0" startOffset="50%" text-anchor="middle">FoundOrder</textPath></text>
 <circle class="seed" cx="150" cy="150" r="30"/>
 <text class="value" style="font-size:11px" x="150" y="154" text-anchor="middle">orderId</text>
 <text class="side" x="150" y="248" text-anchor="middle">OrderById</text>
@@ -60,19 +60,20 @@
 <g class="core"><text class="step" style="font-size:10px" x="150" y="404" text-anchor="middle">WishedOrder</text></g>
 <text class="side" x="150" y="550" text-anchor="middle">OrderPlacement</text>
 <g class=""><rect class="box" x="330" y="67" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="84" text-anchor="middle">Order</text></g>
-<g class="t1"><circle class="mark" cx="478" cy="80" r="8"/><path class="tick" d="M 474 80 l 3 3 l 6 -6"/><text class="test" x="494" y="84">Reads the saved order</text></g>
+<g class="t1"><circle class="mark" cx="478" cy="80" r="8"/><path class="tick" d="M 474 80 l 3 3 l 6 -6"/><text class="test" x="494" y="84">Finds the saved order</text></g>
 <g class=""><rect class="box" x="330" y="137" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="154" text-anchor="middle">NoSuchOrder</text></g>
 <g class="t2"><circle class="mark" cx="478" cy="150" r="8"/><path class="tick" d="M 474 150 l 3 3 l 6 -6"/><text class="test" x="494" y="154">Answers NoSuchOrder for an unknown id</text></g>
-<g class=""><rect class="box" x="330" y="277" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="294" text-anchor="middle">Placed</text></g>
+<g class=""><rect class="box" x="330" y="267" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="284" text-anchor="middle">Placed</text></g>
 <g class="t3"><circle class="mark" cx="478" cy="280" r="8"/><path class="tick" d="M 474 280 l 3 3 l 6 -6"/><text class="test" x="494" y="284">Saves the placed order</text></g>
-<g class="t4"><circle class="mark" cx="478" cy="300" r="8"/><path class="tick" d="M 474 300 l 3 3 l 6 -6"/><text class="test" x="494" y="304">Reserves the goods</text></g>
-<g class=""><rect class="box" x="330" y="347" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="364" text-anchor="middle">Unacceptable</text></g>
+<g class="t4"><circle class="mark" cx="478" cy="300" r="8"/><path class="tick" d="M 474 300 l 3 3 l 6 -6"/><text class="test" x="494" y="304">Reserves the pieces of the order</text></g>
+<g class=""><rect class="box" x="330" y="337" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="354" text-anchor="middle">Unacceptable</text></g>
 <g class="t5"><circle class="mark" cx="478" cy="350" r="8"/><path class="tick" d="M 474 350 l 3 3 l 6 -6"/><text class="test" x="494" y="354">Refuses an order of no piece</text></g>
-<g class="t6"><circle class="mark" cx="478" cy="370" r="8"/><path class="tick" d="M 474 370 l 3 3 l 6 -6"/><text class="test" x="494" y="374">Writes nothing when refused</text></g>
+<g class="t6"><circle class="mark" cx="478" cy="370" r="8"/><path class="tick" d="M 474 370 l 3 3 l 6 -6"/><text class="test" x="494" y="374">Writes nothing when unacceptable</text></g>
 <g class=""><rect class="box" x="330" y="407" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="424" text-anchor="middle">OutOfStock</text></g>
-<g class="t7"><circle class="mark" cx="478" cy="420" r="8"/><path class="tick" d="M 474 420 l 3 3 l 6 -6"/><text class="test" x="494" y="424">Refuses more than the shelf holds</text></g>
-<g class=""><rect class="box" x="330" y="467" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="484" text-anchor="middle">IOException</text></g>
-<g class="t8"><circle class="mark" cx="478" cy="470" r="8"/><path class="tick" d="M 474 470 l 3 3 l 6 -6"/><text class="test" x="494" y="474">Releases the goods where saving fails</text></g>
-<g class="t9"><circle class="mark" cx="478" cy="490" r="8"/><path class="tick" d="M 474 490 l 3 3 l 6 -6"/><text class="test" x="494" y="494">Hands a failed withdrawal to the failures</text></g>
+<g class="t7"><circle class="mark" cx="478" cy="420" r="8"/><path class="tick" d="M 474 420 l 3 3 l 6 -6"/><text class="test" x="494" y="424">Refuses more pieces than the stock has</text></g>
+<g class="t8"><circle class="mark" cx="478" cy="440" r="8"/><path class="tick" d="M 474 440 l 3 3 l 6 -6"/><text class="test" x="494" y="444">Writes nothing when out of stock</text></g>
+<g class=""><rect class="box" x="330" y="477" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="494" text-anchor="middle">IOException</text></g>
+<g class="t9"><circle class="mark" cx="478" cy="490" r="8"/><path class="tick" d="M 474 490 l 3 3 l 6 -6"/><text class="test" x="494" y="494">Releases the pieces where saving fails</text></g>
+<g class="t10"><circle class="mark" cx="478" cy="510" r="8"/><path class="tick" d="M 474 510 l 3 3 l 6 -6"/><text class="test" x="494" y="514">Hands a failed removal to the failures</text></g>
 <line class="axis" x1="300" y1="250" x2="740" y2="250"/>
 </svg>

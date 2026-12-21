@@ -9,12 +9,12 @@ namespace Orders.Tests;
 public sealed class OrderByIdTests
 {
     [Fact]
-    public async Task ReadsTheSavedOrder()
+    public async Task FindsTheSavedOrder()
     {
         var order = new Order(Guid.NewGuid(), "Tea", 2);
         var orders = new RamOrders();
         await orders.Save(order);
-        using var picture = new Pictured("Reads the saved order");
+        using var picture = new Pictured("Finds the saved order");
         Assert.Equal<OneOf<Order, NoSuchOrder>>(
             order,
             await new OrderById(order.OrderId, orders)
