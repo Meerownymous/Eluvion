@@ -1,6 +1,6 @@
 # Design rules
 
-These rules hold for a use case and its steps, in this repository and in every app built on Eluvion. [Strictify](https://github.com/Meerownymous/Strictify/tree/main/docs/rules) holds the general rules of C#, with a page for each. This file names what Eluvion adds, and [usecase-design.md](usecase-design.md) shows the rules at work on one use case.
+These rules hold for every use case built on Eluvion, beside the general C# rules of [Strictify](https://github.com/Meerownymous/Strictify/tree/main/docs/rules), each with a page. [usecase-design.md](usecase-design.md) shows them at work on one use case.
 
 | Id | Rule | Section |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ seed.Branch(
 )
 ```
 
-`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch`, two triggers a `TriggerBranch`, and the value stays where it was. Two crafts of one result type make a `CraftBranch`, and the chain goes on with that type.
+`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch` and two triggers a `TriggerBranch`, which keep the value, and two crafts of one result type a `CraftBranch`.
 
 The branch asks its condition at every yield, so a chain built on a changing condition follows the change.
 
@@ -206,7 +206,9 @@ new AsReversible<Order>(failures)
     ).Settled()
 ```
 
-Where a step in it fails, the reversals run backwards from the break, and the exception goes on outwards with its type. The writes are real while the section runs, and a reversal that fails goes to `failures`. `Spread` and `Drained` are missing inside a section, so a fan-out stays outside it. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
+Where a step in it fails, the reversals run backwards from the break, and the exception goes on outwards with its type. A reversal that fails goes to `failures`.
+
+`Spread` and `Drained` are missing inside a section, so a fan-out stays outside it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
 ## A fact is asked
 
@@ -252,7 +254,7 @@ new ArrivedScalar<Post>(
 ).Value()
 ```
 
-`FromJson` reads through it, for the serializer answers null for the JSON literal `null`. Every other value from outside goes through it as well. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
+Every value from outside goes through it, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
 
 ## A step is named for its result
 

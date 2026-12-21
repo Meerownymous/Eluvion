@@ -93,7 +93,6 @@ dotnet eluvion-pictures --app <app folder> \
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
 | README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code |
-| Entry in `docs/design-rules.md` | a rule, with a table or code where one helps | 2 sentences |
 | Doc comment | one sentence | 25 words |
 
 Two texts stay out of the check:
