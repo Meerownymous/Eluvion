@@ -162,6 +162,34 @@ public sealed class ValueLabelTests
         );
 
     [Fact]
+    public void WritesAnAsyncSequenceByWhatComes() =>
+        Assert.Equal(
+            ["Likes, as they come"],
+            new ValueLabel()
+                .Written(
+                    new AsAsync<Like>([new Like(1), new Like(2)])
+                )
+        );
+
+    [Fact]
+    public void WritesWhatComesWhereTheClassNamesNoItem() =>
+        Assert.Equal(
+            ["Likes, as they come"],
+            new ValueLabel()
+                .Written(new ArrivingLikes())
+        );
+
+    [Fact]
+    public void WritesNoSecondSBehindWhatComes() =>
+        Assert.Equal(
+            ["PostAndLabels, as they come"],
+            new ValueLabel()
+                .Written(
+                    new AsAsync<PostAndLabels>([new PostAndLabels("Hi", [])])
+                )
+        );
+
+    [Fact]
     public void WritesATextAsItself() =>
         Assert.Equal(
             ["Hi"],
