@@ -66,7 +66,8 @@ public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax
 
     /// <summary>Whether the call hands back a chain.</summary>
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, IPrimitives primitives, SyntaxNode call) =>
-        // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
+        // A step picked out of a variable, a field or a constructor is no call and passes.
+        // The README of Eluvion.Rules names this gap of ELV4.
         Bound(
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)

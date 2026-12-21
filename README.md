@@ -242,7 +242,7 @@ The tool writes three pages for each use case into `pictures`: its shapes, its d
 
 ---
 
-## Four kinds of step make every chain
+## Four interfaces make every chain
 
 | | Shape | What it is |
 |---|---|---|
@@ -251,7 +251,7 @@ The tool writes three pages for each use case into `pictures`: its shapes, its d
 | **Effect** | `T → T` | Acts on the world and passes the value on |
 | **Trigger** | `() → ()` | Fires without regard to the value |
 
-An object is named after its result: `FoundOrder` is the order once found, and `InOrders` is the order once saved. A class named for an activity, such as `StoreOrder`, has no place in a chain.
+[The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) split a craft by what comes out, so a step after the seed is one of five kinds. An object is named after its result: `FoundOrder` is the order once found, and `InOrders` is the order once saved. A class named for an activity, such as `StoreOrder`, has no place in a chain.
 
 ## A count makes a decision
 

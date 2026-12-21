@@ -8,7 +8,7 @@ public sealed class ClassLabel : ILabel
             .OfType<object>()
             .Select(named =>
                 // the one place the pictures ask an object for its type: they write the name down and decide nothing by it,
-                // and nothing but the object knows the class behind a step it hands on (see Null At The Boundary in the design guide)
+                // and nothing but the object knows the class behind a step it hands on (see the exceptions of this repo in AGENTS.md)
 #pragma warning disable STRICT1022
                 named.GetType()
 #pragma warning restore STRICT1022
