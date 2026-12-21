@@ -32,7 +32,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 
 The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `ArrivedScalar`, and its absence stops the tool.
 
-`tests/Eluvion.Canary` breaks ELV1, ELV4 and ELV14 on purpose, stays out of `Eluvion.sln`, and fails CI where it compiles; [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why. A new rule adds a method there and its id to the list of that CI step.
+A new rule adds a method that breaks it to `tests/Eluvion.Canary`, and its id to the list of the CI step `Prove The Analyzer Runs`. The canary stays out of `Eluvion.sln`, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists.
 
 ### Doc comments
 
@@ -53,6 +53,9 @@ A project that uses Eluvion sees its interfaces and nothing else, so the seven i
 /// <c>ReservedStock</c>. A write that makes a new value, such as
 /// an id, is an <see cref="ICraft{TIn,TOut}"/>. A check that
 /// fails throws.
+/// The design rules set it beside the other kinds of step:
+/// <see href="…/docs/design-rules.md#a-step-is-one-of-five-kinds">
+/// A step is one of five kinds</see>.
 /// </remarks>
 ```
 
@@ -83,17 +86,17 @@ dotnet eluvion-pictures --app <app folder> \
 
 ## Texts
 
-`scripts/prose-check` and the workflow `prose` hold a text to its form. A sentence has twenty-five words at most.
+`scripts/prose-check` holds a text to its form, in the workflow `prose` or by hand, and a review holds the rest. Each of its modes but `title` holds a sentence to twenty-five words.
 
-| Text | Blocks | Limit |
-| --- | --- | --- |
-| Commit message | an order that begins with its verb | 20 words |
-| Issue title, pull request title | an order that begins with its verb | 15 words |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words |
-| Pull request | `## What`, `## Why`, `## Verified` | 120 words |
-| ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
-| README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code |
-| Doc comment | one sentence | 25 words |
+| Text | Blocks | Limit | Held by |
+| --- | --- | --- | --- |
+| Commit message | an order that begins with its verb | 20 words | a review |
+| Issue title, pull request title | an order that begins with its verb | 15 words | `prose-check title`, which turns down an article or a plural as the first word; a review, the verb |
+| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words | `prose-check issue`; a review, the situation and the goal |
+| Pull request | `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
+| ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words | `prose-check adr`; a review, `## Rejected` |
+| README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code | `prose-check readme` |
+| Doc comment | one sentence | 25 words | [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md), in the build |
 
 Two texts stay out of the check:
 
