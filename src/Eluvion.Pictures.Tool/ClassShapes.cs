@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The classes of a use case that wear an envelope of Eluvion in the given sources, each as the shapes page draws it.</summary>
-public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) : IShapes
+public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : IShapes
 {
     public JsonArray Of(IEnumerable<string> names) => Of(names, []);
 
@@ -117,7 +117,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) 
                             .SelectMany(parameters => parameters.Parameters)
                             .Select(parameter => $"{parameter.Type} {parameter.Identifier}")
                             .ToList(),
-                        docs.Text(name),
+                        docs.GetValueOrDefault(name, new Doc()).Txt,
                         Closed($"{name}{chosen.TypeParameterList}"),
                         Closed(
                             Typed(chosen, iface)
@@ -192,7 +192,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) 
                 Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
                 Closed("ICraft<TIn, TOut> otherwise")
             ],
-            docs.Text("CraftSwitch"),
+            docs.GetValueOrDefault("CraftSwitch", new Doc()).Txt,
             Closed("CraftSwitch<TIn, TOut>"),
             Closed("ICraft<TIn, TOut>")
         );

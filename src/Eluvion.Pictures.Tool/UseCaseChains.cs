@@ -4,10 +4,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs, IUseCaseOutside outside) : IChains
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IUseCaseOutside outside) : IChains
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs) : this(
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : this(
         trees,
         docs,
         new SourceUseCaseOutside(trees)
@@ -233,9 +233,10 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
                     effect with
                     {
                         Back = Named(args[1]),
-                        BackDoc = docs.Of(
-                            Named(args[1])
-                        ).FirstOrDefault(new Doc())
+                        BackDoc = docs.GetValueOrDefault(
+                            Named(args[1]),
+                            new Doc()
+                        )
                     }
                 ).ToList();
             if (name is "Reversible" or "Settled")
@@ -273,8 +274,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs
             name,
             kind,
             code,
-            docs.Of(described)
-                .FirstOrDefault(new Doc()),
+            docs.GetValueOrDefault(described, new Doc()),
             new Doc(),
             [],
             [],

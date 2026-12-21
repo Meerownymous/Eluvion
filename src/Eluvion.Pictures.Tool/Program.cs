@@ -153,7 +153,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                     name
                 ),
                 name,
-                docs.Text(name)
+                docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
         );
         File.WriteAllText(
@@ -169,7 +169,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                     name
                 ),
                 name,
-                docs.Text(name)
+                docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
         );
         File.WriteAllText(
@@ -185,7 +185,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                     name
                 ),
                 name,
-                docs.Text(name)
+                docs.GetValueOrDefault(name, new Doc()).Txt
             ).Html()
         );
         drawn.Add(name);
@@ -193,7 +193,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             new UseCaseCard(
                 name,
                 places[name],
-                docs.Text(name),
+                docs.GetValueOrDefault(name, new Doc()).Txt,
                 chain,
                 runs.Select(picture =>
                     new DrawnCase(chain, picture, docs)
