@@ -19,9 +19,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `Watching` | five `is { }` that ask the `AsyncLocal` for the watch | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch |
 | `Boxed` in `Watching` | one `is { }` on a yielded value | the compiler holds a value of an open `T` possibly null |
-| `Stretch` in `Watching` | `STRICT1003` around the class | a `using` ends a watched stretch, so it is an `IDisposable` alone |
 | `CraftLink`, `Effected`, `Triggered`, `Unchanged` and `TriggerLink` | `STRICT1020` in their files | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a link joins two steps, and an envelope would note it as a step of its own |
-| `Pictured` and its private `Unwatched` | `STRICT1003` around each class | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a test sees its run through the watch of `Watching`, and a `using` ends that stretch |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `ArrivedScalar` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` around one comparison | Roslyn answers null where a lambda has no type or `nameof` no method; the rule then stays silent, for an analyzer must not throw |
