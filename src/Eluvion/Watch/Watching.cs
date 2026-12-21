@@ -127,11 +127,8 @@ public static class Watching
     private static object Boxed<T>(T value) => value is { } some ? some : string.Empty;
 
     // a watched stretch of code, which hands the watch back to what was watched before it as it ends
-    // STRICT1003: a using ends the stretch, so it is an IDisposable alone
-#pragma warning disable STRICT1003
     private sealed class Stretch(Action end) : IDisposable
     {
         public void Dispose() => end();
     }
-#pragma warning restore STRICT1003
 }

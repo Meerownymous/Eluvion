@@ -446,11 +446,9 @@ beside its line:
 | `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `Watching` | Five `is { }` ask the `AsyncLocal` for the watch, a comparison with null, unmarked. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch. |
 | `Boxed` in `Watching` | One `is { }` compares a yielded value with null, unmarked. | The compiler holds a value of an open `T` possibly null. |
-| `Stretch` in `Watching` | `STRICT1003` is off around the class. | A `using` ends a watched stretch, so it is an `IDisposable` alone. |
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
 | `ClassLabel` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
-| `Pictured` and its private `Unwatched` | `STRICT1003` is off around each class. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a test sees its run through the watch of `Watching`, and a `using` ends the stretch that watch covers. |
 | `PicturesFolderScalar`, `NodeAnswer` and `PageJson` of the pictures | `STRICT1016` is off around one comparison each. | Home's rule for null at the border of a third-party API: Null At The Boundary |
 | `StandInBranch` of the examples | `STRICT1016` is off around one comparison. | Home's rule for null at the border of a third-party API: Apia's `IBranch` hands over an entity of an open `T`. |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` is off around one comparison. | Null At The Boundary |
