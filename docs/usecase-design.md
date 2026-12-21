@@ -285,7 +285,7 @@ public async Task AnswersNoSuchOrderForAnUnknownId()
 }
 ```
 
-`.Pictured(…)` builds on `Extended(…)`, which hands each step of the chain through an `IExtending`. A test that reads the passages itself hands the use case a `Recording` into a list:
+`.Pictured(…)` builds on `Extended(…)`, which hands each step of the chain through an `IExtending`. A test that reads the passages itself hands the use case `RecordedSteps`, which record into a list:
 
 ```csharp
 await new OrderPlacement(
@@ -293,7 +293,7 @@ await new OrderPlacement(
     new TeaStock(),
     new IgnoredFailures()
 ).Extended(
-    new Recording(
+    new RecordedSteps(
         new ListRecording(passages)
     )
 ).Yield(new("Tea", 2));

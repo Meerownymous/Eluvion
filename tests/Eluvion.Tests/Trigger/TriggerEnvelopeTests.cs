@@ -68,7 +68,7 @@ public sealed class TriggerEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);
@@ -91,7 +91,7 @@ public sealed class TriggerEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);
@@ -114,7 +114,7 @@ public sealed class TriggerEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);

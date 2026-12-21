@@ -90,7 +90,7 @@ public sealed class CraftedOrElseTests
                 DateTime.UnixEpoch
             ).Settled()
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(3);

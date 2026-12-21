@@ -14,8 +14,8 @@ ITrigger Extended(ITrigger trigger);
 IFlow<T> Extended<T>(IFlow<T> flow);
 ```
 
-`NoExtending` answers each step unchanged. `Recording` wraps each step in a decorator that hands an `IRecording` a
-passage for each deed. `Timing`, `Retrying` and `Logging` would be further forms.
+`NoExtending` answers each step unchanged. `RecordedSteps` wraps each step in a decorator that hands an `IRecording` a
+passage for each deed. `TimedSteps`, `RetriedSteps` and `LoggedSteps` would be further forms.
 
 A part that a seed, a section or a flow opens comes as an `IOpening`, with one member:
 

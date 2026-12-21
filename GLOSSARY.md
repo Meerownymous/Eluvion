@@ -90,8 +90,8 @@ wraps the use case, and the extended **Seed** of its **Chain** hands each **Step
 `NoExtending` leaves each **Step** as it is.
 _Avoid_: middleware, interceptor, plugin
 
-**Recording**:
-The **Extending** that wraps each **Step** so that an `IRecording` keeps a **Passage** for every deed of it.
+**Recorded steps**:
+The **Extending** that gives back each **Step** recorded, so that an `IRecording` keeps a **Passage** for every deed of it.
 The `IRecording` is no **Effect**.
 _Avoid_: watch, listener, observer, tracer, sink, log
 

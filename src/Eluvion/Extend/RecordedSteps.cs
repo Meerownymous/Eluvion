@@ -1,7 +1,7 @@
 namespace Eluvion.Extend;
 
-/// <summary>An extending that wraps every step so that the given recording keeps a passage for each deed of it.</summary>
-public sealed class Recording(IRecording recording) : IExtending
+/// <summary>An extending that gives back every step recorded, so that the given recording keeps a passage for each deed of it.</summary>
+public sealed class RecordedSteps(IRecording recording) : IExtending
 {
     public ICraft<TIn, TOut> Extended<TIn, TOut>(ICraft<TIn, TOut> craft) =>
         new RecordedCraft<TIn, TOut>(craft, recording);

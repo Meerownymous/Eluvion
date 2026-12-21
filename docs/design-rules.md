@@ -287,9 +287,9 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
 
-Seeds, crafts, effects, triggers and flows take these names, as do facts for what holds, as `IsPayable`, and use cases for what happens, as `OrderPlacement`. A form of `IExtending` is named for what it does to each step, as `Recording`. These eight interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
+Seeds, crafts, effects, triggers and flows take these names, as do facts for what holds, as `IsPayable`, and use cases for what happens, as `OrderPlacement`. A form of `IExtending` is named for the steps it gives back, as `RecordedSteps`. These eight interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
 
-A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, and `Drained : ISeed` names the intent alone.
+A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, as is `Recording : IExtending` beside `IRecording`, and `Drained : ISeed` names the intent alone.
 
 A family of steps keeps its word across several interfaces:
 

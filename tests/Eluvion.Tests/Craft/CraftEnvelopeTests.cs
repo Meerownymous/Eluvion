@@ -67,7 +67,7 @@ public sealed class CraftEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);
@@ -90,7 +90,7 @@ public sealed class CraftEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);
@@ -113,7 +113,7 @@ public sealed class CraftEnvelopeTests
                     )
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(21);

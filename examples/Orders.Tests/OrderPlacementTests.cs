@@ -148,7 +148,7 @@ public sealed class OrderPlacementTests
             new TeaStock(),
             new IgnoredFailures()
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(new("Tea", 2));

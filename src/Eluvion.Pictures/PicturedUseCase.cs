@@ -22,7 +22,7 @@ public sealed class PicturedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> o
             new AsSeed<TOutcome>(() =>
                 Outcome(
                     origin.Extended(
-                        new Recording(recording)
+                        new RecordedSteps(recording)
                     ),
                     useCase,
                     recording,

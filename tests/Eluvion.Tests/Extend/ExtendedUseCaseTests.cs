@@ -27,7 +27,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new PieceCounting()
             .Extended(
-                new Recording(
+                new RecordedSteps(
                     new ListRecording(passages)
                 )
             ).Yield(new("Tea", 2));
@@ -43,7 +43,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new NumberSigning()
             .Extended(
-                new Recording(
+                new RecordedSteps(
                     new ListRecording(passages)
                 )
             ).Yield(-3);
@@ -65,7 +65,7 @@ public sealed class ExtendedUseCaseTests
                     )
                 )
             ).Extended(
-                new Recording(
+                new RecordedSteps(
                     new ListRecording(passages)
                 )
             ).Yield(3)
@@ -88,7 +88,7 @@ public sealed class ExtendedUseCaseTests
                         new Broken<int>(cause)
                     )
                 ).Extended(
-                    new Recording(
+                    new RecordedSteps(
                         new ListRecording(new List<Passage>())
                     )
                 ).Yield(3)
@@ -105,7 +105,7 @@ public sealed class ExtendedUseCaseTests
                 new WrittenLine(new List<string>(), "written")
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(3);
@@ -135,7 +135,7 @@ public sealed class ExtendedUseCaseTests
                     )
                 ).Settled()
             ).Extended(
-                new Recording(
+                new RecordedSteps(
                     new ListRecording(passages)
                 )
             ).Yield(3)
@@ -163,7 +163,7 @@ public sealed class ExtendedUseCaseTests
                     new NumberAsText()
                 ).Settled()
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(3);
@@ -190,7 +190,7 @@ public sealed class ExtendedUseCaseTests
                 new InList<int>(new List<int>())
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(3);
@@ -211,7 +211,7 @@ public sealed class ExtendedUseCaseTests
                 new InList<IEnumerable<int>>(new List<IEnumerable<int>>())
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield([1]);
@@ -231,7 +231,7 @@ public sealed class ExtendedUseCaseTests
                 new NumberAsText()
             )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield(-3);
@@ -251,7 +251,7 @@ public sealed class ExtendedUseCaseTests
                     new InList<int>(new List<int>())
                 ).Drained()
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield([1, 2]);
@@ -272,7 +272,7 @@ public sealed class ExtendedUseCaseTests
                     new CountOf<int>()
                 )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield([1, 2]);
@@ -293,7 +293,7 @@ public sealed class ExtendedUseCaseTests
                     new InList<IOptional<int>>(new List<IOptional<int>>())
                 )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield([1, 2]);
@@ -314,7 +314,7 @@ public sealed class ExtendedUseCaseTests
                     new WrittenLine(new List<string>(), "written")
                 )
         ).Extended(
-            new Recording(
+            new RecordedSteps(
                 new ListRecording(passages)
             )
         ).Yield([1, 2]);
