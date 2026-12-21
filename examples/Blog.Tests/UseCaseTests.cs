@@ -10,8 +10,14 @@ public sealed class PostCreationTests
     {
         var posts = new Store<Post>();
         using var picture = new Pictured("Create a post");
-        await Creation("""{"Title":"Hello","Text":"World"}""", posts)
-            .Yield();
+        await new PostCreation(
+            """{"Title":"Hello","Text":"World"}""",
+            "ada",
+            new Store<User> { Items = { new User("ada") } },
+            posts,
+            new Store<Post>(),
+            new Log()
+        ).Yield();
         Assert.Single(posts.Items);
     }
 
@@ -21,21 +27,17 @@ public sealed class PostCreationTests
         using var picture = new Pictured("Post without a title");
         Assert.NotNull(
             await Record.ExceptionAsync(() =>
-                Creation("""{"Title":"","Text":"World"}""", new Store<Post>())
-                    .Yield()
+                new PostCreation(
+                    """{"Title":"","Text":"World"}""",
+                    "ada",
+                    new Store<User> { Items = { new User("ada") } },
+                    new Store<Post>(),
+                    new Store<Post>(),
+                    new Log()
+                ).Yield()
             )
         );
     }
-
-    private static PostCreation Creation(string body, Store<Post> posts) =>
-        new(
-            body,
-            "ada",
-            new Store<User> { Items = { new User("ada") } },
-            posts,
-            new Store<Post>(),
-            new Log()
-        );
 }
 
 public sealed class PostsDeletionTests
@@ -82,9 +84,14 @@ public sealed class OrderApprovalTests
     {
         using var picture = new Pictured("Approve an order");
         Assert.True(
-            (await Approval(
+            (await new OrderApproval(
+                new OrderId(7),
                 new Store<Order> { Items = { new Order(7, false) } },
-                new Log()
+                new Log(),
+                new Log(),
+                new Log(),
+                new Log(),
+                "eve"
             ).Yield()
             ).Approved
         );
@@ -96,22 +103,16 @@ public sealed class OrderApprovalTests
         var psp = new Log();
         using (new Pictured("Approval that fails"))
             await Record.ExceptionAsync(() =>
-                Approval(
+                new OrderApproval(
+                    new OrderId(7),
                     new Store<Order> { Items = { new Order(7, false) }, Broken = true },
-                    psp
+                    new Log(),
+                    psp,
+                    new Log(),
+                    new Log(),
+                    "eve"
                 ).Yield()
             );
         Assert.Equal(["charged", "refunded"], psp.Lines);
     }
-
-    private static OrderApproval Approval(Store<Order> orders, Log psp) =>
-        new(
-            new OrderId(7),
-            orders,
-            new Log(),
-            psp,
-            new Log(),
-            new Log(),
-            "eve"
-        );
 }

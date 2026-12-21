@@ -6,7 +6,7 @@ using Eluvion.Seed;
 
 namespace Blog;
 
-/// <summary>A post written from the given body by the given user, stored, indexed and announced.</summary>
+/// <summary>A post written from the given body by a user, stored, indexed and announced.</summary>
 public sealed class PostCreation(string body, string userId, Store<User> users, Store<Post> posts, Store<Post> index, Log bus)
     : SeedEnvelope<Post>(
         new FromJson<CreatePostCommand>(body)
@@ -24,7 +24,7 @@ public sealed class PostCreation(string body, string userId, Store<User> users, 
             )
     );
 
-/// <summary>The recent posts of the given user that the user wrote, removed from the given posts.</summary>
+/// <summary>The recent posts of the given user that the user wrote, removed from the posts.</summary>
 public sealed class PostsDeletion(UserId userId, User user, Store<Post> posts) : SeedEnvelope<IEnumerable<Post>>(
     userId.AsSeed()
         .Craft(
