@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -34,7 +35,16 @@ public sealed class PageJson<T>(T value) : IJson
     }
 
     private static bool AlwaysWritten(JsonPropertyInfo property) =>
-        property.AttributeProvider is { } attributes
-        && attributes.GetCustomAttributes(typeof(JsonIgnoreAttribute), false)
-            .Length > 0;
+        Ignorings(property.AttributeProvider)
+            .Any(ignoring => ignoring.Condition == JsonIgnoreCondition.Never);
+
+    // the JsonIgnore attributes a property is declared with
+    private static IEnumerable<JsonIgnoreAttribute> Ignorings(ICustomAttributeProvider? attributes) =>
+        // System.Text.Json answers null for a property that no member of the class declares.
+#pragma warning disable STRICT1016
+        attributes == null
+#pragma warning restore STRICT1016
+            ? []
+            : attributes.GetCustomAttributes(typeof(JsonIgnoreAttribute), false)
+                .OfType<JsonIgnoreAttribute>();
 }

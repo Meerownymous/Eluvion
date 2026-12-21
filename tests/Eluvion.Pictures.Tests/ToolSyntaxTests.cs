@@ -92,6 +92,16 @@ public sealed class PageJsonTests
             ).Node()
                 ?.ToJsonString()
         );
+
+    [Fact]
+    public void LeavesOutAnEmptyPropertyThatIsIgnoredOnlyAtItsDefault() =>
+        Assert.Equal(
+            """{"Title":"Draft"}""",
+            new PageJson<TaggedPost>(
+                new TaggedPost("Draft", [])
+            ).Node()
+                ?.ToJsonString()
+        );
 }
 
 public sealed class EmbeddedTextTests
