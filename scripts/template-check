@@ -3,7 +3,8 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-work="$(mktemp -d)"
+# The physical path, for the compiler matches the .editorconfig to a source by it, and macOS links /var to /private/var.
+work="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 version="0.0.0-check"
 hive="$work/hive"
