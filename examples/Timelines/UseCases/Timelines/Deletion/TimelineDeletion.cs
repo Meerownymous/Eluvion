@@ -15,7 +15,7 @@ public sealed class TimelineDeletion(IBranch branch)
             .VerifiedAgainst(
                 new UnknownTimeline(branch)
             ).Craft(
-                new WithPostIds(branch)
+                new DeletedAsTimelinePosts(branch)
             ).Effect(
                 new TimelineGone(branch)
             ).Effect(

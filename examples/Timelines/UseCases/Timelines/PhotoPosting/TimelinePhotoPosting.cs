@@ -24,7 +24,7 @@ public sealed class TimelinePhotoPosting(
             ).Effect(
                 new InBranch<Post>(branch)
             ).Craft(
-                new WithPhotoIds(pictures)
+                new PostAsPicturedPost(pictures)
             ).Effect(
                 new PhotosInBranch(branch, pictures)
             ).Effect(
