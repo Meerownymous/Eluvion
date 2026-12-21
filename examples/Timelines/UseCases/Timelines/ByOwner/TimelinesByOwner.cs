@@ -1,4 +1,6 @@
 using Apia.Memory;
+using Eluvion.Flow;
+using Eluvion.Seed;
 using Eluvion.UseCase;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
@@ -9,7 +11,9 @@ public sealed class TimelinesByOwner(IRecall recall)
         seed
             .Craft(
                 new OwnedTimelines(recall)
-            ).Craft(new TimelinesByTitle())
+            ).Spread()
+            .Drained()
+            .Craft(new TimelinesByTitle())
     )
 {
     /// <summary>A person's wish to see all their timelines.</summary>

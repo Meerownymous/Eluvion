@@ -1,5 +1,7 @@
 using Apia.Memory;
 using Apia.Steps;
+using Eluvion.Flow;
+using Eluvion.Seed;
 using Eluvion.UseCase;
 using Timelines.UseCases.Posts.SharedQueries;
 
@@ -12,7 +14,9 @@ public sealed class PostsByOwnerTag(IRecall recall)
             .Craft(new WishAsPostsQuery())
             .Craft(
                 new Answers<PostAndLabels>(recall)
-            )
+            ).Spread()
+            .Drained()
+            .Craft(new Listed<PostAndLabels>())
     )
 {
     /// <summary>A person's wish to find all their posts carrying a label, wherever they put them.</summary>
