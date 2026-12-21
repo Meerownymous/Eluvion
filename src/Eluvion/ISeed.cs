@@ -7,6 +7,9 @@ namespace Eluvion;
 /// The design rules set it beside the other kinds of step:
 /// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
 /// A step is one of five kinds</see>.
+/// A use case is a seed too, as
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#the-use-case-is-a-seed">
+/// Designing a use case</see> shows.
 /// </remarks>
 public interface ISeed<TSpawned>
 {
