@@ -1,7 +1,7 @@
 # Examples
 
-`Blog/` is the small app `eluvion-pictures` draws its use cases from, with its tests in `Blog.Tests/`. The other
-examples port Apia's own.
+`Orders/` is the shop the README follows: it keeps stock and orders behind two interfaces of its own, and its tests
+in `Orders.Tests/` picture every outcome of its use cases. The other examples port Apia's own.
 
 ## Timelines
 

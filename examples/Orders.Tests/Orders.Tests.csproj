@@ -5,7 +5,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <WarningsAsErrors>Nullable</WarningsAsErrors>
-        <RootNamespace>Blog.Tests</RootNamespace>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
 
@@ -18,8 +17,9 @@
         </PackageReference>
     </ItemGroup>
 
+    <!-- Orders, and the pictures of its use cases. -->
     <ItemGroup>
-        <ProjectReference Include="..\Blog\Blog.csproj" />
+        <ProjectReference Include="..\Orders\Orders.csproj" />
         <ProjectReference Include="..\..\src\Eluvion.Pictures\Eluvion.Pictures.csproj" />
         <!-- The design rules fail the build here as they do in the library. -->
         <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
