@@ -28,6 +28,18 @@
                           PrivateAssets="all" />
     </ItemGroup>
 
+    <!-- The README, its pictures and the sources its code comes from, so a test reads them without a path. -->
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\README.md" LogicalName="README.md" />
+        <EmbeddedResource Include="..\..\docs\images\*.svg" LogicalName="images/%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\Orders\**\*.cs"
+                          Exclude="..\Orders\bin\**;..\Orders\obj\**"
+                          LogicalName="Orders/%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="**\*.cs"
+                          Exclude="bin\**;obj\**"
+                          LogicalName="Orders.Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
     <ItemGroup>
         <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
         <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
