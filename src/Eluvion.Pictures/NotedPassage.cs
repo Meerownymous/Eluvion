@@ -21,8 +21,7 @@ public sealed class NotedPassage(Passage passage)
             ["value"] = new FirstLabel(
                 new ThrownLabel(),
                 new ValueLabel()
-            )
-                .Written(passage.Value)
+            ).Written(passage.Value)
                 .First()
         };
 }

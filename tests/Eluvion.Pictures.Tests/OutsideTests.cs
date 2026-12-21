@@ -59,15 +59,13 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Of(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
-                    ],
-                    new Dictionary<string, string> { ["branch"] = "IBranch" },
-                    "App.Posting"
-                )
-                .Select(touch => $"{touch.Parameter} {touch.How}")
+            ).Of(
+                [
+                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
+                ],
+                new Dictionary<string, string> { ["branch"] = "IBranch" },
+                "App.Posting"
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
@@ -88,12 +86,10 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Built(
-                    SyntaxFactory.ParseExpression("new WishedTag(wish)"),
-                    "App"
-                )
-                .Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
+            ).Built(
+                SyntaxFactory.ParseExpression("new WishedTag(wish)"),
+                "App"
+            ).Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );
 
@@ -116,15 +112,13 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Conditions(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)"),
-                        SyntaxFactory.ParseExpression("new BlankLabel(wish)")
-                    ],
-                    "App.Tagging"
-                )
-                .Select(condition => $"{condition.Name}: {condition.Answer}, {$"{condition.Txt}".Split(", ", 2)[1]}")
+            ).Conditions(
+                [
+                    SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)"),
+                    SyntaxFactory.ParseExpression("new BlankLabel(wish)")
+                ],
+                "App.Tagging"
+            ).Select(condition => $"{condition.Name}: {condition.Answer}, {$"{condition.Txt}".Split(", ", 2)[1]}")
         );
 
     [Fact]
@@ -135,14 +129,12 @@ public sealed class OutsideTests
                 [
                     CSharpSyntaxTree.ParseText(STEPS)
                 ]
-            )
-                .Of(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)")
-                    ],
-                    USE_CASE
-                )
-                .Select(touch => touch.Memory)
+            ).Of(
+                [
+                    SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)")
+                ],
+                USE_CASE
+            ).Select(touch => touch.Memory)
         );
 
     private static IEnumerable<string> Touches(string made) =>
@@ -150,12 +142,10 @@ public sealed class OutsideTests
             [
                 CSharpSyntaxTree.ParseText(STEPS)
             ]
-        )
-            .Of(
-                [
-                    SyntaxFactory.ParseExpression(made)
-                ],
-                USE_CASE
-            )
-            .Select(touch => $"{touch.Parameter} {touch.How}");
+        ).Of(
+            [
+                SyntaxFactory.ParseExpression(made)
+            ],
+            USE_CASE
+        ).Select(touch => $"{touch.Parameter} {touch.How}");
 }

@@ -13,8 +13,7 @@ public sealed class StretchedTests
                 new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"))
                     .Picture(),
                 ["PostTagging"]
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.UseCase)
         );
 
@@ -26,8 +25,7 @@ public sealed class StretchedTests
                 new Stretch(("PostTagging", "Yielded", "Tag { Label = travel }"))
                     .Picture(),
                 ["PostTagging"]
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.Result)
         );
 
@@ -39,8 +37,7 @@ public sealed class StretchedTests
                 new Stretch(("PostTagging", "Threw", "InvalidOperationException: broken"))
                     .Picture(),
                 ["PostTagging"]
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.Escaped)
         );
 
@@ -52,8 +49,7 @@ public sealed class StretchedTests
                 new Stretch(("WishedTag", "Yielded", "Tag"), ("PostTagging", "Yielded", "Tag"), ("TagsByPost", "Yielded", "1 Tag"))
                     .Picture(),
                 ["PostTagging", "TagsByPost"]
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.Passages.Count)
         );
 
@@ -65,8 +61,7 @@ public sealed class StretchedTests
                 new Stretch(("FollowedIds", "Yielded", "2 Guids"), ("FeedByMember", "Yielded", "3 Posts"))
                     .Picture(),
                 new Dictionary<string, IReadOnlyCollection<string>> { ["FollowedIds"] = [], ["FeedByMember"] = ["FollowedIds", "Listed"] }
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.UseCase)
         );
 
@@ -77,8 +72,7 @@ public sealed class StretchedTests
             new Stretched(
                 new Picture("Keeps the tag", [], "App.Tagging.PostTagging", "Tag"),
                 ["TagsByPost"]
-            )
-                .Run()
+            ).Run()
                 .Select(run => run.UseCase)
         );
 
@@ -89,7 +83,6 @@ public sealed class StretchedTests
                 new Stretch(("WishedTag", "Yielded", "Tag"))
                     .Picture(),
                 ["PostTagging"]
-            )
-                .Run()
+            ).Run()
         );
 }

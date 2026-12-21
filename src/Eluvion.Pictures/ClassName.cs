@@ -24,6 +24,5 @@ public sealed class ClassName(object named)
     public string Short() =>
         new TypeText(
             Text()
-        )
-            .Bare();
+        ).Bare();
 }

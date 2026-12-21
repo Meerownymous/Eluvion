@@ -36,8 +36,7 @@ public sealed class DrawnCaseTests
                 new Chain([], [], [], []),
                 new Picture("breaks", [], "Creation", Escaped: "IOException"),
                 new Docs([])
-            )
-                .End()
+            ).End()
         );
 
     [Fact]
@@ -103,8 +102,7 @@ public sealed class DrawnCaseTests
                     "Post"
                 ),
                 new Docs([])
-            )
-                .Case()["runs"]?[0]?["out"]?["1"]
+            ).Case()["runs"]?[0]?["out"]?["1"]
         );
 
     private static IReadOnlyList<PicturedPassage> Passages(string passages) =>
@@ -130,8 +128,7 @@ public sealed class DrawnCaseTests
                 Passages(passages)[^1].Value
             ),
             new Docs([])
-        )
-            .Case();
+        ).Case();
 
     private static JsonObject Drawn(string passages, bool escaped = false) =>
         new DrawnCase(
@@ -163,6 +160,5 @@ public sealed class DrawnCaseTests
                     "Post"
                 ),
             new Docs([])
-        )
-            .Case();
+        ).Case();
 }

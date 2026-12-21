@@ -33,8 +33,7 @@ public sealed class TestSourcesTests
                 [
                     CSharpSyntaxTree.ParseText(TESTS)
                 ]
-            )
-                .Of("PostTagging", "Is stale where the commit is stale")
+            ).Of("PostTagging", "Is stale where the commit is stale")
         );
 
     [Fact]
@@ -46,8 +45,7 @@ public sealed class TestSourcesTests
                 [
                     CSharpSyntaxTree.ParseText(TESTS)
                 ]
-            )
-                .Of("PostDeletion", "Is stale where the commit is stale")
+            ).Of("PostDeletion", "Is stale where the commit is stale")
             )
         );
 
@@ -72,8 +70,7 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Of("PostTagging", "Keeps the tag")
+            ).Of("PostTagging", "Keeps the tag")
             )
         );
 
@@ -105,8 +102,7 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Of("PostDeletion", "Is stale")
+            ).Of("PostDeletion", "Is stale")
             )
         );
 
@@ -133,8 +129,7 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Stretch("PostTagging", "Is stale")
+            ).Stretch("PostTagging", "Is stale")
         );
 
     [Fact]
@@ -159,8 +154,7 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Stretch("Approval", "Fails")
+            ).Stretch("Approval", "Fails")
         );
 
     [Fact]
@@ -170,7 +164,6 @@ public sealed class TestSourcesTests
                 [
                     CSharpSyntaxTree.ParseText(TESTS)
                 ]
-            )
-                .Of("PostTagging", "Keeps the tag")
+            ).Of("PostTagging", "Keeps the tag")
         );
 }

@@ -47,8 +47,7 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
                             .Json()
                     )
                 )
-            )
-                .Yield();
+            ).Yield();
             picture["result"] = new ValueLabel()
                 .Written(value)
                 .First();

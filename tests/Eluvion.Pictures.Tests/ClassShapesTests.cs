@@ -45,8 +45,7 @@ public sealed class ClassShapesTests
                     CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
                 ],
                 new Docs([])
-            )
-                .Of(["Committed"])[0]?[7]
+            ).Of(["Committed"])[0]?[7]
         );
 
     [Fact]
@@ -63,8 +62,7 @@ public sealed class ClassShapesTests
                     )
                 ],
                 new Docs([])
-            )
-                .Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])
+            ).Of(["Committed"], ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"])
                 .Take(1)
                 .SelectMany(shape =>
                     Enumerable.Range(7, 2)
@@ -116,8 +114,7 @@ public sealed class ClassShapesTests
                     )
                 ],
                 new Docs([])
-            )
-                .Of(["UnknownPost"], [], "PostLiking")[0]?[8]
+            ).Of(["UnknownPost"], [], "PostLiking")[0]?[8]
         );
 
     private static IEnumerable<string?> Switched(string sources, string[] code)
@@ -128,8 +125,7 @@ public sealed class ClassShapesTests
         return new ClassShapes(
             trees,
             new Docs(trees)
-        )
-            .Of([], code)
+        ).Of([], code)
             .Where(shape => (string?)shape?[0] == "CraftSwitch")
             .SelectMany(shape =>
                 Enumerable.Range(7, 2)
@@ -161,7 +157,6 @@ public sealed class ClassShapesTests
         return new ClassShapes(
             trees,
             new Docs(trees)
-        )
-            .Of(names);
+        ).Of(names);
     }
 }

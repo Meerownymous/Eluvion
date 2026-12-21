@@ -17,8 +17,7 @@ public sealed class PicturedTests
                 "doubles",
                 new Doubling(21),
                 Folder()
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -39,8 +38,7 @@ public sealed class PicturedTests
             new Union()
                 .AsSeed(),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "Like { Id = 7 }",
             Written(folder).Result
@@ -56,8 +54,7 @@ public sealed class PicturedTests
             OneOf.OneOf<IReadOnlyList<string>, int>.FromT0(["Hi", "Ho"])
                 .AsSeed(),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "2 Strings",
             Written(folder).Result
@@ -73,8 +70,7 @@ public sealed class PicturedTests
             new List<PostAndLabels> { new(), new() }
                 .AsSeed<IReadOnlyList<PostAndLabels>>(),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "2 PostAndLabels",
             Written(folder).Result
@@ -90,8 +86,7 @@ public sealed class PicturedTests
             new Boxed<PostAndLabels>()
                 .AsSeed(),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "Boxed<PostAndLabels>",
             Written(folder).Result
@@ -118,8 +113,7 @@ public sealed class PicturedTests
             "lists",
             "Stale { Changes = <>z__ReadOnlySingleElementList`1[Apia.Memory.Branch.Commit.Changed], Answers = Apia.Memory.Branch.Commit.ChangedAnswer[] }".AsSeed(),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "Stale { Changes = Changed[], Answers = ChangedAnswer[] }",
             Written(folder).Result
@@ -134,8 +128,7 @@ public sealed class PicturedTests
             "doubles",
             new Doubling(21),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "doubles",
             Written(folder).Title
@@ -150,8 +143,7 @@ public sealed class PicturedTests
             "doubles",
             new Doubling(21),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             typeof(Doubling).FullName,
             Written(folder).UseCase
@@ -166,8 +158,7 @@ public sealed class PicturedTests
             "doubles",
             new Doubling(21),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
             Written(folder).Passages
@@ -183,8 +174,7 @@ public sealed class PicturedTests
             "doubles",
             new Doubling(21),
             folder
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             "42",
             Written(folder).Result
@@ -222,8 +212,7 @@ public sealed class PicturedTests
             "doubles",
             new Doubling(21),
             ""
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             Directory.GetFiles(folder)
         );
@@ -292,8 +281,7 @@ public sealed class PicturedTests
                 Directory.GetFiles(folder)
                     .Single()
             )
-        )
-            .Value();
+        ).Value();
 }
 
 /// <summary>A craft that hands on twice the number it is given.</summary>

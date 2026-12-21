@@ -21,8 +21,7 @@ public sealed class UseCaseCardTests
                 ["Tag", "NoSuchPost", "Stale"]
             ),
             ends
-        )
-            .Card();
+        ).Card();
 
     [Fact]
     public void TakesTheFirstFolderUnderTheUseCasesAsItsEntity() =>

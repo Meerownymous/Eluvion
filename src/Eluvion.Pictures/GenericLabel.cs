@@ -12,8 +12,7 @@ public sealed class GenericLabel : ILabel
             .Select(given =>
                 new ClassName(given)
                     .Text()
-            )
-            .Where(text => text == $"{value}" && text.Contains('`'))
+            ).Where(text => text == $"{value}" && text.Contains('`'))
             .Select(text =>
                 new TypeText(text)
                     .Named()

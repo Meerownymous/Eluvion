@@ -134,8 +134,7 @@ public sealed class FirstLabelTests
                 new TextLabel(),
                 new CountLabel(),
                 new ReadableLabel()
-            )
-                .Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
+            ).Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
         );
 }
 
@@ -251,8 +250,7 @@ public sealed class ClassNameTests
             "InvalidOperationException",
             new ClassName(
                 new InvalidOperationException("broken")
-            )
-                .Short()
+            ).Short()
         );
 }
 
@@ -264,8 +262,7 @@ public sealed class NotedPassageTests
             "Doubled",
             (string?)new NotedPassage(
                 new Passage(new Doubled(), Deed.Yielded, 42)
-            )
-                .Json()["step"]
+            ).Json()["step"]
         );
 
     [Fact]
@@ -278,7 +275,6 @@ public sealed class NotedPassageTests
                     Deed.Threw,
                     new InvalidOperationException("broken")
                 )
-            )
-                .Json()["value"]
+            ).Json()["value"]
         );
 }

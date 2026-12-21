@@ -13,6 +13,5 @@ public sealed class ValueLabel : ILabel
             new CountLabel(),
             new GenericLabel(),
             new ReadableLabel()
-        )
-            .Written(value);
+        ).Written(value);
 }

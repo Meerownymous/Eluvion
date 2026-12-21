@@ -63,13 +63,11 @@ public sealed class DocWordsTests
                     /// <summary>A seed of a <see cref="Blog.Post"/>.</summary>
                     public sealed class Posted;
                     """
-                )
-                    .GetRoot()
+                ).GetRoot()
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
                     .Single()
-            )
-                .Single()
+            ).Single()
         );
 
     [Fact]
@@ -91,8 +89,7 @@ public sealed class PageJsonTests
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
             new PageJson<Ring>(
                 new Ring("InRepo", "effect", ".Effect(new InRepo(repo))")
-            )
-                .Node()
+            ).Node()
                 ?.ToJsonString()
         );
 }

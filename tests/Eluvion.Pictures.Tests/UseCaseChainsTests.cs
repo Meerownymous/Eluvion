@@ -73,8 +73,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Rings
                 .Select(ring => ring.Name)
         );
@@ -88,8 +87,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : SeedEnvelope<Follow>(new WishedFollow(wish).VerifiedAgainst(new SelfFollow(wish)).CraftOrElse(new Committed<Follow>(graph), new AlreadyFollowed(wish.FollowedId)));")
                 ],
                 new Docs([])
-            )
-                .All()["Following"]
+            ).All()["Following"]
                 .Rings
                 .Select(ring => ring.Name)
         );
@@ -103,8 +101,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Yields
         );
 
@@ -117,8 +114,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")
                 ],
                 new Docs([])
-            )
-                .All()["Comments"]
+            ).All()["Comments"]
                 .Yields
         );
 
@@ -131,8 +127,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Uses
         );
 
@@ -145,8 +140,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")
                 ],
                 new Docs([])
-            )
-                .All()["Reading"]
+            ).All()["Reading"]
                 .Rings
                 .Select(ring => ring.Name)
         );
@@ -159,8 +153,7 @@ public sealed class UseCaseChainsTests
         return new UseCaseChains(
             trees,
             new Docs(trees)
-        )
-            .All()["PostCreation"];
+        ).All()["PostCreation"];
     }
 
     // a use case laid out by the layout rules, its chain broken at every call
@@ -184,6 +177,5 @@ public sealed class UseCaseChainsTests
                 )
             ],
             new Docs([])
-        )
-            .All()["Tagging"];
+        ).All()["Tagging"];
 }

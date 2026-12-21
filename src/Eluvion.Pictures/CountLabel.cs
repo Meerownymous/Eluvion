@@ -18,8 +18,7 @@ public sealed class CountLabel : ILabel
                     new TypeText(
                         new ClassName(items)
                             .Text()
-                    )
-                        .Held()
+                    ).Held()
                 )
             );
 
