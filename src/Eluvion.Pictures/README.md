@@ -12,11 +12,9 @@ dotnet add package Eluvion.Pictures
 
 As a developer, I want to see which outcome of a use case still lacks a test.
 
-`Pictured` gives a name to the run that follows it in the test. The rest of the test stays as it was:
+`Pictured`, of the namespace `Eluvion.Pictures`, gives a name to the run that follows it in the test. The rest of the test stays as it was:
 
 ```csharp
-using Eluvion.Pictures;
-
 using var picture =
     new Pictured("Refuses more pieces than the stock has");
 ```

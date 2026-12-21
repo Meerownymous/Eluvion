@@ -35,6 +35,7 @@
     <ItemGroup>
         <EmbeddedResource Include="..\..\README.md" LogicalName="guides/README.md" />
         <EmbeddedResource Include="..\..\docs\usecase-design.md" LogicalName="guides/usecase-design.md" />
+        <EmbeddedResource Include="..\..\src\Eluvion.Pictures\README.md" LogicalName="guides/pictures-README.md" />
         <EmbeddedResource Include="..\..\templates\*\AGENTS.md"
                           LogicalName="guides/templates/%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\..\docs\images\*.svg" LogicalName="images/%(Filename)%(Extension)" />
