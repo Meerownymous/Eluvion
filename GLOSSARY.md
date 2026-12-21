@@ -70,6 +70,10 @@ _Avoid_: transaction, saga, unit of work, atomic
 The **Effect** that takes back what another **Effect** did, within a **Reversible** section.
 _Avoid_: undo, rollback, compensation, revert
 
+**Failure bucket**:
+The **Effect** that a **Reversible** section hands each **Reversal** that failed, so that the way back goes on.
+_Avoid_: failure handler, error sink, failures
+
 **Watch**:
 The **Effect** that a watched run hands a **Passage** for every deed of its **Steps**.
 _Avoid_: listener, observer, tracer, logger

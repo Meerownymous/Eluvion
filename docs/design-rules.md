@@ -63,7 +63,8 @@ ICraft<Order, Order> reserved =
 IEffect<Order> found =
     new CraftAsEffect<Order, Customer>(new OrderCustomer(customers));
 
-// An effect, or a trigger, ahead of a craft, as one craft
+// An effect, or a trigger, ahead of a craft, as one craft for a part of
+// the library that takes a craft; a use case chains the two instead
 ICraft<Order, Invoice> invoiced =
     new Effected<Order, Invoice>(
         new InOrders(orders),
@@ -172,38 +173,46 @@ An outcome that we store, forward or answer is a value, and a union holds it. A 
 Refusals ahead of the rest of a chain open a section with `.VerifiedAgainst(…)`. The steps stand flat behind it and run only where no refusal answers:
 
 ```csharp
-new WishedOrder(wish)
+wish.AsSeed()
+    .Craft(new WishAsOrder())
     .VerifiedAgainst(
         new EmptyOrder(),
         new ShortStock(stock)
-    ).Craft(
-        new BookedOrder(orders, stock, failures)
-    ).Craft(
-        new OrderAsPlaced()
-    )
+    ).Reversible(failureBucket)
+    .Effect(
+        new ReservedPieces(stock),
+        new ReleasedPieces(stock)
+    ).Effect(
+        new InOrders(orders),
+        new RemovedOrder(orders)
+    ).Settled()
+    .Craft(new OrderAsPlaced())
 ```
 
 A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks what it was built with, such as the wish.
 
 | Step | What it does |
 | --- | --- |
-| `.Settled()` | finishes the section; a seed envelope does it itself where it takes one |
+| `.Settled()` | finishes the section; `UseCaseEnvelope` does it itself where it takes one |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a step that may turn out otherwise on its own, such as a write that another run beat, and puts the answer for its other case into the outcome |
 
 ## A reversible section takes its writes back
 
-`AsReversible` opens a reversible section, and `.Effect(effect, reversal)` pairs each write with the step that takes it back:
+`.Reversible(failureBucket)` opens a reversible section on a verified section, and `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, and `.Settled()` closes it:
 
 ```csharp
-new AsReversible<Order>(failures)
-    .Effect(
-        new ReservedPieces(stock),
-        new ReleasedPieces(stock)
-    ).Settled()
+).Reversible(failureBucket)
+.Effect(
+    new ReservedPieces(stock),
+    new ReleasedPieces(stock)
+).Effect(
+    new InOrders(orders),
+    new RemovedOrder(orders)
+).Settled()
 ```
 
-Where a step in it fails, the reversals run backwards from the break, and the exception goes on outwards with its type. A reversal that fails goes to `failures`.
+Where a step in it fails, the reversals run backwards from the break, and the exception goes on outwards with its type. A reversal that fails goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller hands in.
 
 `Spread` and `Drained` are missing inside a section, so a fan-out stays outside it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
@@ -278,7 +287,7 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
 
-A seed, a craft, an effect, a trigger and a flow are named this way, and a fact for what holds, as `IsPayable`. These six interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
+A seed, a craft, an effect, a trigger and a flow are named this way, and a fact for what holds, as `IsPayable`; a use case is named for what happens, as `OrderPlacement`. These seven interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
 
 A class never takes the bare name of an interface or a namespace (ELV8). `Reversible : IReversible` is out, and `Drained : ISeed` names the intent alone.
 
@@ -300,7 +309,7 @@ A class of an interface of .NET carries its noun, -er included: the private `Cha
 
 ## An object is built once
 
-[STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection` or `IFact`.
+[STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IReversibleSection` or `IFact`.
 
 A reversal is bound to its value and needs no input, so it is an `ITrigger`.
 
@@ -374,13 +383,13 @@ One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` 
 
 ## A use case is a chain
 
-A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes, bridges and sections.
+A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes and bridges.
 
-A use case is a chain, from its seed to its last step, in a class of its own. The class hands the chain to `SeedEnvelope` and takes the type `ISeed<T>`, so it fits where a seed fits and takes decorators from outside:
+A use case is a chain, from its seed to its last step, in a class of its own. The class hands the chain to `UseCaseEnvelope` and takes the type `IUseCase<T>`, which is no seed; `useCase.AsSeed()` makes one where a chain goes on behind it, and `wish.AsSeed().Craft(new WishAsOrder())` starts a chain at a value:
 
 ```csharp
 public sealed class OrderById(Guid orderId, IOrders orders)
-    : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
+    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
         orderId.AsSeed()
             .Craft(
                 new FoundOrder(orders)
@@ -406,7 +415,7 @@ The same steps serve a request and a queue, for the transport is an `ISeed` or a
 
 A project that installs Eluvion.Rules raises the three ids to `error` in its `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
 
-A project that builds with Strictify lists the six interfaces whose classes need no noun, on one line under `[*.cs]`: `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact`.
+A project that builds with Strictify lists the seven interfaces whose classes need no noun, on one line under `[*.cs]`: `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase`.
 
 ## Signals
 

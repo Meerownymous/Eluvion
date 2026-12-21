@@ -12,7 +12,7 @@ dotnet tool install Eluvion.Pictures.Tool --create-manifest-if-needed
 
 As a developer, I want to see which outcome of a use case still lacks a test.
 
-The tool reads the use cases from the sources of the app and their runs from the tests:
+The tool reads the use cases, each a class on `UseCaseEnvelope`, from the sources of the app and their runs from the tests:
 
 ```bash
 dotnet eluvion-pictures --app <app folder> \

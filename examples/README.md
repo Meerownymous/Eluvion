@@ -24,9 +24,11 @@ of an entity with what belongs to it, or a `Scenario` of several:
 A writing use case reads the same way throughout:
 
 ```csharp
-// the post the wish asks for
-new WishedPost(wish, now)
-    .VerifiedAgainst(
+wish.AsSeed()
+    .Craft(
+        // the post the wish asks for
+        new WishAsPost(now)
+    ).VerifiedAgainst(
         // read by id, so the commit protects it
         new UnknownTimeline(branch, wish.TimelineId),
         new UnpostableContent(wish)
@@ -38,7 +40,7 @@ new WishedPost(wish, now)
     )
 ```
 
-The use case's `SeedEnvelope` is handed that section and settles it. The outcome is the refusal that answers, or what
+The use case's `UseCaseEnvelope` is handed that section and settles it. The outcome is the refusal that answers, or what
 came of the commit. Each refusal is an object of its own beside the use case, named for the situation it answers.
 The refusals are asked in the order of the requirements of Apia's version.
 
@@ -85,7 +87,8 @@ A stale commit means that another run took what this run read as free: the same 
 username. The use case then answers with that refusal, as Apia's version does:
 
 ```csharp
-new WishedLike(wish)
+wish.AsSeed()
+    .Craft(new WishAsLike())
     .VerifiedAgainst(
         new UnknownPost(discussion, wish.PostId),
         new LikedBefore(discussion, wish)

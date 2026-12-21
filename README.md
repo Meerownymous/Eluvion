@@ -49,12 +49,12 @@ public interface IOrders
 
 `OneOf<Order, NoSuchOrder>` comes from the OneOf package and holds one of the two. So a missing order is a value that travels the chain like any other.
 
-The use case is the chain, in a class that hands it to `SeedEnvelope`:
+The use case is the chain, in a class that hands it to `UseCaseEnvelope`:
 
 ```csharp
 /// <summary>The order saved under the given id.</summary>
 public sealed class OrderById(Guid orderId, IOrders orders)
-    : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
+    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
         orderId.AsSeed()
             .Craft(
                 new FoundOrder(orders)
@@ -80,9 +80,9 @@ As a customer, I want to place an order.
 
 As a developer, I want each write as a step of its own, named for what it leaves behind.
 
-![The order passes ReservedPieces and InOrders in BookedOrder and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
+![The order passes ReservedPieces and InOrders and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
 
-The order passes `ReservedPieces`, then `InOrders`, and comes out of `BookedOrder` unchanged. `OrderPlacement` runs `BookedOrder` once the refusals of the next section let the order pass, and `OrderAsPlaced` then makes it `Placed`.
+The order passes `ReservedPieces`, then `InOrders`, and goes on unchanged. In `OrderPlacement` both run once the refusals of the next section let the order pass, and `OrderAsPlaced` then makes it `Placed`.
 
 An effect acts on the world, here through one call on an interface, and hands the value on as it came:
 
@@ -119,17 +119,22 @@ public sealed class OrderPlacement(
     OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
-    IEffect<ReversalFailure<Order>> failures
-) : SeedEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    new WishedOrder(wish)
+    IEffect<ReversalFailure<Order>> failureBucket
+) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
+    wish.AsSeed()
+        .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),
             new ShortStock(stock)
-        ).Craft(
-            new BookedOrder(orders, stock, failures)
-        ).Craft(
-            new OrderAsPlaced()
-        )
+        ).Reversible(failureBucket)
+        .Effect(
+            new ReservedPieces(stock),
+            new ReleasedPieces(stock)
+        ).Effect(
+            new InOrders(orders),
+            new RemovedOrder(orders)
+        ).Settled()
+        .Craft(new OrderAsPlaced())
 )
 {
     /// <summary>A wish for some pieces of one product.</summary>
@@ -137,17 +142,15 @@ public sealed class OrderPlacement(
 }
 ```
 
-The seed `WishedOrder` is the order that the wish of the customer asks for:
+Each call of the chain stands on its own line, one under the other. `AsSeed()` makes the wish the seed, and the craft `WishAsOrder` turns it into the order that the customer asks for:
 
 ```csharp
 /// <summary>
 /// The order the wish asks for, under a new id for every yield.
 /// </summary>
-public sealed class WishedOrder(OrderPlacement.Wish wish)
-    : SeedEnvelope<Order>(() =>
-        Task.FromResult(
-            new Order(Guid.NewGuid(), wish.Product, wish.Count)
-        )
+public sealed class WishAsOrder()
+    : CraftEnvelope<OrderPlacement.Wish, Order>(wish =>
+        new Order(Guid.NewGuid(), wish.Product, wish.Count)
     );
 ```
 
@@ -179,25 +182,29 @@ As a developer, I want each write paired with the step that takes it back.
 The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break inwards.
 
 ```csharp
-public sealed class BookedOrder(
-    IOrders orders,
-    IStock stock,
-    IEffect<ReversalFailure<Order>> failures
-) : CraftEnvelope<Order, Order>(
-    new AsReversible<Order>(failures)
-        .Effect(
-            new ReservedPieces(stock),
-            new ReleasedPieces(stock)
-        ).Effect(
-            new InOrders(orders),
-            new RemovedOrder(orders)
-        ).Settled()
-);
+).Reversible(failureBucket)
+.Effect(
+    new ReservedPieces(stock),
+    new ReleasedPieces(stock)
+).Effect(
+    new InOrders(orders),
+    new RemovedOrder(orders)
+).Settled()
 ```
 
-`AsReversible` opens a reversible section, and `.Effect(effect, reversal)` pairs a write with its reversal. After the reversals, the exception goes on outwards with its type intact. A reversal that throws goes to `failures`, and the way back goes on.
+`.Reversible(failureBucket)` opens a reversible section on the verified section, and `.Effect(effect, reversal)` pairs a write with its reversal. `.Settled()` closes it, and the chain goes on. After the reversals, the exception goes on outwards with its type intact. A reversal that throws goes to the failure bucket, and the way back goes on.
 
-[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction.
+A reversal is an effect like any other:
+
+```csharp
+/// <summary>The pieces of the order released in the stock.</summary>
+public sealed class ReleasedPieces(IStock stock)
+    : EffectEnvelope<Order>(
+        order => stock.Release(order.OrderId)
+    );
+```
+
+[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why the section stands flat in the chain.
 
 ## A test pictures every outcome
 
@@ -209,7 +216,7 @@ As a developer, I want the pictures drawn from the tests I write anyway.
 
 The picture shows at a glance which outcome of the two use cases lacks a test.
 
-![OrderPlacement as a flow: the order passes WishedOrder, VerifiedAgainst, BookedOrder and OrderAsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
+![OrderPlacement as a flow: the wish passes WishAsOrder, VerifiedAgainst, ReservedPieces, InOrders and OrderAsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
 
 The flow page shows the steps of a use case top down, each with what it reads and the outcomes that leave it.
 
@@ -231,7 +238,7 @@ public async Task RefusesMorePiecesThanTheStockHas()
 }
 ```
 
-`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` ignores the failures of a reversal. `Pictured` gives a name to the run of the use case that follows it in the test. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Pictured` gives a name to the run of the use case that follows it in the test. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
 
 ```bash
 dotnet run --project src/Eluvion.Pictures.Tool -- \

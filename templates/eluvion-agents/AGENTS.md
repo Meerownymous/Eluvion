@@ -25,15 +25,16 @@ We ask what a step gives, and the answer picks its kind. [A step is one of five 
 
 | What comes out | Step | In examples/Orders |
 | --- | --- | --- |
-| The value the chain starts with | `SeedEnvelope<T>` | `WishedOrder` |
-| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `FoundOrder`, `OrderAsPlaced` |
+| The outcome of a use case, from one chain | `UseCaseEnvelope<TOutcome>` | `OrderPlacement`, `OrderById` |
+| The value the chain starts with | `AsSeed()` on a value, or `SeedEnvelope<T>` | `wish.AsSeed()` |
+| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `WishAsOrder`, `FoundOrder`, `OrderAsPlaced` |
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
 | Nothing, whatever the value | `TriggerEnvelope` | |
 | Nought to many values, the chain running once for each | `FlowEnvelope<T>` | |
 | A refusal where one is due, a craft | `CaseEnvelope<TIn, TOut>` | `EmptyOrder`, `ShortStock` |
 | Whether a statement holds, asked by a case or a branch | `FactEnvelope<T>` | `IsEmpty` |
 
-A write whose answer is a new value, such as an id the database gives, is a craft. A write that hands its value on unchanged is an effect.
+A write hands its value on unchanged, so it is an effect. A value that a write needs, such as a new id, comes from a craft ahead of the write.
 
 ## A step is named for its result
 
@@ -51,23 +52,30 @@ A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A 
 | `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
 | `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
 
-A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
+A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
 
 ## A refusal is a case
 
-A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, and the first refusal ends the run before any write:
+A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, and the first refusal ends the run before any write. Each call of the chain stands on a line of its own at one level, those of the reversible section included:
 
 ```csharp
-new WishedOrder(wish)
+wish.AsSeed()
+    .Craft(new WishAsOrder())
     .VerifiedAgainst(
         new EmptyOrder(),
         new ShortStock(stock)
-    ).Craft(
-        new BookedOrder(orders, stock, failures)
-    ).Craft(
-        new OrderAsPlaced()
-    )
+    ).Reversible(failureBucket)
+    .Effect(
+        new ReservedPieces(stock),
+        new ReleasedPieces(stock)
+    ).Effect(
+        new InOrders(orders),
+        new RemovedOrder(orders)
+    ).Settled()
+    .Craft(new OrderAsPlaced())
 ```
+
+`.Reversible(failureBucket)` pairs each write with its reversal, and a reversal that throws goes to the failure bucket.
 
 `ShortStock` refuses an order for more pieces than the stock has:
 
@@ -86,14 +94,15 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 
 | Namespace | Holds |
 | --- | --- |
-| `Eluvion` | `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible` |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
+| `Eluvion` | `IUseCase`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
+| `Eluvion.UseCase` | `UseCaseEnvelope` |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value or a use case; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
-| `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` |
+| `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
 | `Eluvion.Watch` | `Watched`, `Passage` |
 | `Eluvion.Pictures`, from the package Eluvion.Pictures | `Pictured` around a run, `Pictured<T>`, and `Pictured(…)` on a seed |

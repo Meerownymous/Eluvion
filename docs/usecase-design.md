@@ -24,7 +24,7 @@ We ask of each verb what comes out of it:
 
 | Verb | What comes out | Step | In Orders |
 | --- | --- | --- | --- |
-| wish | an order under a new id | seed | `WishedOrder` |
+| wish | an order under a new id | craft, on the wish as the seed | `WishAsOrder` |
 | refuse an empty order | `Unacceptable`, or nothing | craft, a case | `EmptyOrder` |
 | refuse a short stock | `OutOfStock`, or nothing | craft, a case | `ShortStock` |
 | reserve | the same order, the stock changed | effect | `ReservedPieces` |
@@ -36,14 +36,15 @@ Both writes give back the order they took, so they are effects. The shop fires n
 The values then line up as a chain of types:
 
 ```text
-Wish     the wish of the customer
-→ Order  WishedOrder: the order the wish asks for
+Wish     the wish of the customer, the seed
+→ Order  WishAsOrder: the order the wish asks for
 → Order  EmptyOrder, ShortStock: the order no refusal answers
-→ Order  BookedOrder: reserved and saved
+→ Order  ReservedPieces: its pieces reserved
+→ Order  InOrders: saved
 → OneOf<Placed, Unacceptable, OutOfStock>  OrderAsPlaced, or a refusal
 ```
 
-[A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape, and the write that is a craft.
+[A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape.
 
 ## A step is named for what it yields
 
@@ -107,7 +108,7 @@ The use case starts at the id and ends with one of the two:
 ```csharp
 /// <summary>The order saved under the given id.</summary>
 public sealed class OrderById(Guid orderId, IOrders orders)
-    : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
+    : UseCaseEnvelope<OneOf<Order, NoSuchOrder>>(
         orderId.AsSeed()
             .Craft(
                 new FoundOrder(orders)
@@ -183,26 +184,20 @@ public sealed class RemovedOrder(IOrders orders)
     );
 ```
 
-A reversible section pairs each write with its reversal, and the two writes become one craft:
+A reversible section pairs each write with its reversal. It opens on the verified section with `.Reversible(failureBucket)` and closes with `.Settled()`, each call on a line of its own in the chain:
 
 ```csharp
-public sealed class BookedOrder(
-    IOrders orders,
-    IStock stock,
-    IEffect<ReversalFailure<Order>> failures
-) : CraftEnvelope<Order, Order>(
-    new AsReversible<Order>(failures)
-        .Effect(
-            new ReservedPieces(stock),
-            new ReleasedPieces(stock)
-        ).Effect(
-            new InOrders(orders),
-            new RemovedOrder(orders)
-        ).Settled()
-);
+).Reversible(failureBucket)
+.Effect(
+    new ReservedPieces(stock),
+    new ReleasedPieces(stock)
+).Effect(
+    new InOrders(orders),
+    new RemovedOrder(orders)
+).Settled()
 ```
 
-Where a write throws, the reversals run from that write back to the start, and the exception goes on with its type intact. A reversal that throws goes to `failures`, and the way back goes on.
+Where a write throws, the reversals run from that write back to the start, and the exception goes on with its type intact. A reversal that throws goes to the failure bucket, an effect the caller hands in, and the way back goes on.
 
 The writes are real while the section runs. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 
@@ -210,24 +205,29 @@ The writes are real while the section runs. [ADR 0001](adr/0001-reversible-secti
 
 As a developer, I want the whole use case in one class, readable from top to bottom.
 
-The use case is the chain, in a class that hands it to `SeedEnvelope`:
+The use case is the chain, in a class that hands it to `UseCaseEnvelope`:
 
 ```csharp
 public sealed class OrderPlacement(
     OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
-    IEffect<ReversalFailure<Order>> failures
-) : SeedEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    new WishedOrder(wish)
+    IEffect<ReversalFailure<Order>> failureBucket
+) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
+    wish.AsSeed()
+        .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),
             new ShortStock(stock)
-        ).Craft(
-            new BookedOrder(orders, stock, failures)
-        ).Craft(
-            new OrderAsPlaced()
-        )
+        ).Reversible(failureBucket)
+        .Effect(
+            new ReservedPieces(stock),
+            new ReleasedPieces(stock)
+        ).Effect(
+            new InOrders(orders),
+            new RemovedOrder(orders)
+        ).Settled()
+        .Craft(new OrderAsPlaced())
 )
 {
     /// <summary>A wish for some pieces of one product.</summary>
@@ -235,7 +235,7 @@ public sealed class OrderPlacement(
 }
 ```
 
-The chain reads as the sentence we started from. `.VerifiedAgainst(…)` asks the refusals in order, and the steps after it run where none answers.
+The chain reads as the sentence we started from, one call under the other. `.VerifiedAgainst(…)` asks the refusals in order, and the steps after it run where none answers; the writes between `.Reversible(…)` and `.Settled()` are taken back where one of them throws.
 
 The outcome type lists each refusal beside `Placed`. We want a reader to see every way the placement ends from its signature alone.
 
