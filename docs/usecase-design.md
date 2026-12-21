@@ -2,7 +2,7 @@
 
 This page designs the use cases of the small shop in [examples/Orders](../examples/Orders), one decision at a time. The [README](../README.md) shows the finished code, and this page gives the reasons behind it.
 
-Every C# block below stands in `examples/Orders` or its tests. A test there fails where a block of this page differs from the code.
+Every C# block below is in `examples/Orders` or its tests. A test there fails where a block of this page differs from the code.
 
 ## A use case starts as one sentence
 
@@ -86,13 +86,13 @@ The shop also finds an order by its id. An id may name no order, and the interfa
 Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
 ```
 
-`NoSuchOrder` is a record of its own and carries the id that found nothing:
+`NoSuchOrder` is a record of its own and holds the id that found nothing:
 
 ```csharp
 public sealed record NoSuchOrder(Guid OrderId);
 ```
 
-The craft hands the answer of the orders on as it came:
+The craft gives back the answer of the orders as it came:
 
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
@@ -210,7 +210,7 @@ The writes are real while the section runs. [ADR 0001](adr/0001-reversible-secti
 
 As a developer, I want the whole use case in one class, readable from top to bottom.
 
-The use case hands its chain to `SeedEnvelope`, so it is a seed itself:
+The use case gives its chain to `SeedEnvelope`, so it is a seed itself:
 
 ```csharp
 public sealed class OrderPlacement(
