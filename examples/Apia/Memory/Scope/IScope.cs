@@ -1,3 +1,6 @@
+using System.Linq.Expressions;
+using OneOf;
+
 namespace Apia.Memory.Scope;
 
 /// <summary>The rule which entities are visible, writable and deletable.</summary>
@@ -11,4 +14,10 @@ public interface IScope<T>
 
     /// <summary>Whether the given entity may be removed.</summary>
     bool CanDelete(T entity);
+
+    /// <summary>
+    /// The rule of <see cref="CanRead"/> in Apia's condition language, or <see cref="None"/> where it lies outside
+    /// the language, as every rule over an <see cref="Blobs.IBlob{T}"/> does.
+    /// </summary>
+    OneOf<Expression<Func<T, bool>>, None> Condition();
 }

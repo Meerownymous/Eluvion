@@ -59,4 +59,38 @@ public sealed class StandInMemoryTests
                 .Id(timeline)
         );
     }
+
+    [Fact]
+    public void StatesTheIdItsIdentityGivesTheEntity()
+    {
+        var timeline = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        Assert.Equal(
+            timeline.TimelineId,
+            new BlueprintIdentity()
+                .Statement()
+                .Compile()(timeline)
+        );
+    }
+
+    [Fact]
+    public void StatesTheConditionOfItsScopes()
+    {
+        var owner = Guid.NewGuid();
+        Assert.True(
+            new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
+                .Scope<Timeline>()
+                .Match(
+                    scope =>
+                        scope.Condition()
+                            .Match(
+                                condition =>
+                                    condition.Compile()(
+                                        new Timeline(Guid.NewGuid(), owner, "Travel")
+                                    ),
+                                _ => false
+                            ),
+                    _ => false
+                )
+        );
+    }
 }
