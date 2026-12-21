@@ -51,10 +51,10 @@ public sealed class WrittenAnswerTests
         );
 }
 
-public sealed class DocWordsAnswerTests
+public sealed class SummaryWordsTests
 {
     [Fact]
-    public void WritesAReferenceByTheLastPartOfItsName() =>
+    public void ReadsTheWordsOfTheSummary() =>
         Assert.Equal(
             "A seed of a Post.",
             new SummaryWords(
@@ -68,6 +68,28 @@ public sealed class DocWordsAnswerTests
                     .OfType<ClassDeclarationSyntax>()
                     .Single()
             ).Single()
+        );
+
+}
+
+public sealed class DocWordsAnswerTests
+{
+    [Fact]
+    public void WritesAReferenceByTheLastPartOfItsName() =>
+        Assert.Equal(
+            "Post",
+            new DocWordsAnswer()
+                .Of(
+                    CSharpSyntaxTree.ParseText(
+                        """
+                        /// <see cref="Blog.Post"/>
+                        public sealed class Posted;
+                        """
+                    ).GetRoot()
+                        .DescendantNodes(descendIntoTrivia: true)
+                        .OfType<XmlEmptyElementSyntax>()
+                        .Single()
+                )
         );
 
     [Fact]
