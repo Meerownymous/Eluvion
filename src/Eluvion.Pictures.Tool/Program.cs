@@ -130,8 +130,16 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         {
             var drawnCase = new DrawnCase(chain, picture, docs)
                 .Case();
-            foreach (var test in tests.Of(name, picture.Title)) drawnCase["test"] = test;
-            foreach (var (from, to) in tests.Stretch(name, picture.Title)) drawnCase["lit"] = new JsonArray(from, to);
+            if (
+                tests.TryGetValue(
+                    new TitledRun(name, picture.Title),
+                    out var test
+                )
+            )
+            {
+                drawnCase["test"] = test.Source;
+                drawnCase["lit"] = new JsonArray(test.Lines.From, test.Lines.To);
+            }
             // every value the use case can yield, for the pages to show which the tests reach
             drawnCase["yields"] = new PageJson<IReadOnlyList<string>>(chain.Yields)
                 .Node();

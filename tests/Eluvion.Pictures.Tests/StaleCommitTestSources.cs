@@ -4,14 +4,14 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The sources of the tests that picture the given use case under a title, among two tests of a stale commit.</summary>
-public sealed class StaleCommitTestSources(string useCase, string title) : SeedEnvelope<IEnumerable<string>>(
-    new AsSeed<IEnumerable<string>>(() =>
+/// <summary>The tests of two use cases that picture a stale commit under one title, by the run each pictures.</summary>
+public sealed class StaleCommitTestSources() : SeedEnvelope<IReadOnlyDictionary<TitledRun, PicturingTest>>(
+    new AsSeed<IReadOnlyDictionary<TitledRun, PicturingTest>>(() =>
         new TestSources(
             [
                 CSharpSyntaxTree.ParseText(TESTS)
             ]
-        ).Of(useCase, title)
+        )
     )
 )
 {

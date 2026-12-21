@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -5,25 +7,65 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The tests among the given sources that picture a use case, each with its source and the lines the picture is taken over.</summary>
-public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSources
+/// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
+public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictionary<TitledRun, PicturingTest>
 {
     private readonly Lazy<List<(string UseCase, string Title, string Source, int From, int To)>> tests = new(() => Read(trees));
 
-    public IEnumerable<string> Of(string useCase, string title) =>
-        Found(useCase, title)
-            .Select(test => test.Source);
+    public PicturingTest this[TitledRun key] =>
+        TryGetValue(key, out var test) ? test : throw new KeyNotFoundException($"{key}");
 
-    public IEnumerable<(int From, int To)> Stretch(string useCase, string title) =>
-        Found(useCase, title)
-            .Select(test => (test.From, test.To));
+    // a stretch names no use case: it stands under every class its test makes, the picture left out
+    public IEnumerable<TitledRun> Keys =>
+        tests.Value.SelectMany(test =>
+            (test.UseCase.Length > 0 ? [test.UseCase] : Made(test.Source))
+                .Select(useCase => new TitledRun(useCase, test.Title))
+        ).Distinct()
+            .Where(ContainsKey);
 
-    private IEnumerable<(string UseCase, string Title, string Source, int From, int To)> Found(string useCase, string title) =>
-        tests.Value.Where(test => test.UseCase == useCase && test.Title == title)
+    public IEnumerable<PicturingTest> Values =>
+        Keys.Select(key => this[key]);
+
+    public int Count =>
+        Keys.Count();
+
+    public bool ContainsKey(TitledRun key) =>
+        Found(key)
+            .Any();
+
+    public bool TryGetValue(TitledRun key, out PicturingTest value)
+    {
+        value = Found(key)
+            .FirstOrDefault(
+                new PicturingTest("", (0, 0))
+            );
+        return ContainsKey(key);
+    }
+
+    public IEnumerator<KeyValuePair<TitledRun, PicturingTest>> GetEnumerator() =>
+        Keys.Select(key => new KeyValuePair<TitledRun, PicturingTest>(key, this[key]))
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private IEnumerable<PicturingTest> Found(TitledRun run) =>
+        tests.Value.Where(test => test.UseCase == run.UseCase && test.Title == run.Title)
             // a stretch names no use case: its test is the one of the title that makes the use case
             .Concat(
-                tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}("))
-            ).Take(1);
+                tests.Value.Where(test =>
+                    test.UseCase == ""
+                    && test.Title == run.Title
+                    && Made(test.Source)
+                        .Contains(run.UseCase)
+                )
+            ).Take(1)
+            .Select(test => new PicturingTest(test.Source, (test.From, test.To)));
+
+    // the classes the given source makes in place, the picture left out
+    private static IEnumerable<string> Made(string source) =>
+        Regex.Matches(source, @"new (\w+)\(")
+            .Select(made => made.Groups[1].Value)
+            .Where(name => name != "Pictured");
 
     private static List<(string, string, string, int, int)> Read(IEnumerable<SyntaxTree> trees) =>
         trees.SelectMany(tree =>
@@ -186,3 +228,9 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSource
         );
     }
 }
+
+/// <summary>A run of a use case that a test pictures, by the name of the use case and the title of the picture.</summary>
+public sealed record TitledRun(string UseCase, string Title);
+
+/// <summary>The test that pictures a run: its source, and the first and the last line of the picture, counted from 0.</summary>
+public sealed record PicturingTest(string Source, (int From, int To) Lines);
