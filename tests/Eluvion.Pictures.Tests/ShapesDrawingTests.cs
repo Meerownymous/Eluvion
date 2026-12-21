@@ -92,8 +92,11 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["CraftSwitch<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>", "ICraft<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>"],
             await new WrittenSwitch(
-                "public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());",
-                ["await new RecalledEntity<Post>(recall, id)", ".VerifiedAgainst(new UnknownPost(id))"]
+                """
+                public sealed class WishAsPost(IRecall recall) : CraftEnvelope<Wish, OneOf<Post, NotFound>>(wish => recall.Post(wish.PostId));
+                public sealed class UnknownPost() : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
+                """,
+                ["seed", ".Craft(new WishAsPost(recall))", ".VerifiedAgainst(new UnknownPost())"]
             ).Yield()
         );
 

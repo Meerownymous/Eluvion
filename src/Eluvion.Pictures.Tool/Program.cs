@@ -89,7 +89,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             )
             : []
     );
-    // a picture of a stretch of code becomes the picture of the use case that ran in it
+    // a picture becomes the run of the use case it recorded, cut where the use case yielded or threw
     var pictures = Directory.Exists(passages)
         ? Directory.GetFiles(passages, "*.json")
             .OrderBy(File.GetLastWriteTimeUtc)
@@ -98,10 +98,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                     new DeserializedScalar<Picture>(
                         File.ReadAllText(path)
                     ).Value(),
-                    useCases.ToDictionary(
-                        useCase => useCase.Key,
-                        IReadOnlyCollection<string> (useCase) => useCase.Value.Uses
-                    )
+                    useCases.Keys
                 )
             ).ToList()
         : [];
