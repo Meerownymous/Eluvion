@@ -106,7 +106,7 @@ button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button
 .grp{display:contents}
 .glab{justify-self:start;align-self:start;margin-top:8px;font:600 12px/1.4 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:2px 10px;white-space:nowrap}
 @media(max-width:600px){.cases{grid-template-columns:minmax(0,1fr)}.glab{margin-top:0}}
-.test{margin:0 max(3vw,16px) 14px;border:1px solid var(--rule);border-radius:12px;background:var(--card,#fff);box-shadow:var(--lift,none);overflow:hidden}
+.test{margin:16px max(3vw,16px) 0;border:1px solid var(--rule);border-radius:12px;background:var(--card,#fff);box-shadow:var(--lift,none);overflow:hidden}
 .test summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;gap:8px;align-items:center}
 .test summary::-webkit-details-marker{display:none}.test summary::before{content:"›";display:inline-block;transition:transform .2s;font-size:18px;line-height:1}
 .test[open] summary::before{transform:rotate(90deg)}.test summary:hover{background:color-mix(in oklab,var(--ink) 5%,transparent)}
@@ -121,7 +121,7 @@ button.sat:hover{background:color-mix(in oklab,var(--ink) 8%,transparent)}button
 <div class="cases" id="cases" role="group" aria-label="Runs from the tests"></div>
 </header>
 <div class="deck"><button type="button" class="go icon" id="back" aria-label="Rewind to the start" title="Rewind to the start">⏮</button><button type="button" class="go" id="go">Play</button><input type="range" id="at" min="0" max="1000" value="0" aria-label="Position in the run"></div>
-<details class="test" id="test" hidden><summary>The test behind this run</summary><pre><code lang="en"></code></pre></details>
+<details class="test" id="test" hidden><summary>Show Code</summary><pre><code lang="en"></code></pre></details>
 <main class="flow" id="flow"></main>
 <footer><p>{{FOOTER}}</p></footer>
 <dialog class="lens" id="lens" aria-labelledby="ln"><div class="lbar"><div class="crumb" id="lcrumb"></div><button type="button" class="tab" id="lx">Close</button></div><div class="lin" id="lin"><div class="lhead"><h2 id="ln"></h2><p id="lt" class="lt"></p><p id="ld"></p><p id="le" lang="en"></p></div><div class="lfig" id="lfig"><svg id="lbig" viewBox="0 0 84 84" aria-hidden="true"></svg><pre id="lcode" lang="en"><code></code></pre></div><div class="lside"><div id="lsats"></div><div id="lmore"></div></div><svg id="lwires" aria-hidden="true"></svg></div></dialog>
