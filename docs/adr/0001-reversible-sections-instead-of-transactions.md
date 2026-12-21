@@ -1,10 +1,10 @@
-# Reversible sections instead of transactions
+# A chain takes its writes back in a reversible section
 
 ## Decision
 
-A chain takes its writes back in a **Reversible** section. An `Effect` inside it may carry a **Reversal**. Where a
-step fails, the reversals from the start of the section through that step run backwards. The writes are real
-meanwhile, and a reversal can fail on its own.
+A chain takes its writes back in a **Reversible** section. An `Effect` inside it may carry a **Reversal**, or
+`Kept<T>` where its write stays. Where a step fails, the reversals from the start of the section through that step
+run backwards. The writes are real meanwhile, and a reversal can fail on its own.
 
 `new AsReversible<T>(…)` builds a section as an object at a `Craft` position. `seed.Reversible(…)` … `.Settled()`
 builds it in the chain.
@@ -13,10 +13,9 @@ builds it in the chain.
 
 We do not want a chain to leave its first write standing where its third write throws.
 
-We want a name that promises no more than that. `Transaction` promises atomicity.
+We want a name that promises no more than that.
 
-We want a nested section to keep its shape. A formatter that aligns chained calls flattens the chain spelling. The
-object spelling nests in its syntax.
+We want a nested section to keep its shape, and the object spelling nests in its syntax.
 
 ## Consequences
 
@@ -29,6 +28,6 @@ object spelling nests in its syntax.
 ## Rejected
 
 - `Transaction` or `Atomic`: both promise atomicity. `Saga` would be jargon beside `Spread` and `Drained`.
-- The chain spelling alone: a formatter flattens it.
+- The chain spelling alone: a formatter that aligns chained calls flattens it.
 - Triggers held to the end: a `Trigger` would mean two things, and its logs would vanish on failure.
 - A section that absorbs a failure: the type of the next step would depend on the run.
