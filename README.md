@@ -207,7 +207,11 @@ As a developer, I want the pictures drawn from the tests I write anyway.
 
 ![The outcomes of OrderById and OrderPlacement, each with the tests that reach it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
 
-Each outcome of the two use cases has a test, and the run that throws is beside them. The picture shows at a glance which outcome lacks a test.
+The picture shows at a glance which outcome of the two use cases lacks a test.
+
+![OrderPlacement as a flow: the order passes WishedOrder, VerifiedAgainst, BookedOrder and AsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
+
+The flow page shows the steps of a use case top down, each with what it reads and the outcomes that leave it.
 
 ```csharp
 [Fact]

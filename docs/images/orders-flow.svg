@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 702" width="760" height="702" role="img" aria-labelledby="title desc">
+<title id="title">OrderPlacement as a flow</title>
+<desc id="desc">WishedOrder is the seed and makes an order of the wish. VerifiedAgainst refuses it as Unacceptable or OutOfStock, BookedOrder may end in an IOException, AsPlaced turns it into Placed. One run passes every step and ends in Placed.</desc>
+<style>
+svg{--bg:#f7f7fa;--ink:#15132b;--card:#fff;--rule:#d9d8e4;--seed:#ffc61a;--craft:#1b3fd0;--good:#108a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#0e1116;--ink:#f3f0ff;--card:#17172a;--rule:#33324d;--seed:#ffd84d;--craft:#7f9dff;--good:#3ccf6a}}
+text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:var(--ink)}
+.bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--rule)}.edge{stroke-width:1}
+.ink{fill:var(--ink)}.seed{fill:var(--seed)}.craft{fill:var(--craft)}.chip{fill-opacity:.18}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.5px}.doc{font-size:15px;opacity:.72}
+.run,.src,.kind,.o,.tp{text-anchor:middle}
+.run{font-size:14px;font-weight:700;fill:var(--bg)}
+.h3{font-size:20px;font-weight:800}.end{font-size:17px}.kind{font-size:12px;font-weight:700}
+.src{font-size:12.5px;opacity:.8}.if{font-size:14px}.b{font-weight:800}
+.parts,.o,.tp,.val{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}.parts{font-size:13px;opacity:.8}
+.o{font-size:13px;opacity:.75}.o.on{fill:var(--card);font-weight:700;opacity:1}
+.tp{font-size:14px;font-weight:700;fill:var(--card)}.val{font-size:13px}
+.dash{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-dasharray:3 3}
+.mk{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-dasharray:3 2}.ok{fill:var(--good)}
+.tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.line,.dots{stroke:var(--ink);stroke-width:2;opacity:.7}.dots{stroke-dasharray:2 4;opacity:.28}
+.glow{fill:none;stroke-width:3;opacity:0}.glow.last{opacity:1}.seeds{stroke:var(--seed)}.crafts{stroke:var(--craft)}.ends{stroke:var(--ink);stroke-opacity:.45}
+.pk{fill:var(--bg)}.pale{fill-opacity:.18}
+.tok{transform:translateY(574px)}.pre{opacity:0}
+@keyframes k1{0%,17.1%{opacity:0}18.9%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k1{animation:k1 14s infinite}
+@keyframes k2{0%,4.3%{opacity:.28}6.1%,94.3%{opacity:1}97.9%,100%{opacity:.28}}.k2{animation:k2 14s infinite}
+@keyframes k3{0%,4.3%{opacity:0}5.7%,17.1%{opacity:1}18.6%,100%{opacity:0}}.k3{animation:k3 14s infinite}
+@keyframes k4{0%,12.9%{opacity:0}14.6%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k4{animation:k4 14s infinite}
+@keyframes k5{0%,40%{opacity:0}41.8%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k5{animation:k5 14s infinite}
+@keyframes k6{0%,20%{opacity:.28}21.8%,94.3%{opacity:1}97.9%,100%{opacity:.28}}.k6{animation:k6 14s infinite}
+@keyframes k7{0%,20%{opacity:0}21.4%,40%{opacity:1}41.4%,100%{opacity:0}}.k7{animation:k7 14s infinite}
+@keyframes k8{0%,24.3%{opacity:0}26.1%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k8{animation:k8 14s infinite}
+@keyframes k9{0%,28.6%{opacity:0}30.4%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k9{animation:k9 14s infinite}
+@keyframes k10{0%,34.3%{opacity:0}36.1%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k10{animation:k10 14s infinite}
+@keyframes k11{0%,57.1%{opacity:0}58.9%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k11{animation:k11 14s infinite}
+@keyframes k12{0%,42.9%{opacity:.28}44.6%,94.3%{opacity:1}97.9%,100%{opacity:.28}}.k12{animation:k12 14s infinite}
+@keyframes k13{0%,42.9%{opacity:0}44.3%,57.1%{opacity:1}58.6%,100%{opacity:0}}.k13{animation:k13 14s infinite}
+@keyframes k14{0%,51.4%{opacity:0}53.2%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k14{animation:k14 14s infinite}
+@keyframes k15{0%,74.3%{opacity:0}76.1%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k15{animation:k15 14s infinite}
+@keyframes k16{0%,60%{opacity:.28}61.8%,94.3%{opacity:1}97.9%,100%{opacity:.28}}.k16{animation:k16 14s infinite}
+@keyframes k17{0%,60%{opacity:0}61.4%,74.3%{opacity:1}75.7%,100%{opacity:0}}.k17{animation:k17 14s infinite}
+@keyframes k18{0%,68.6%{opacity:0}70.4%,94.3%{opacity:1}97.9%,100%{opacity:0}}.k18{animation:k18 14s infinite}
+@keyframes k19{0%,77.1%{opacity:.28}78.9%,94.3%{opacity:1}97.9%,100%{opacity:.28}}.k19{animation:k19 14s infinite}
+@keyframes k20{0%,77.1%{opacity:0}78.6%,94.3%{opacity:1}95.7%,100%{opacity:0}}.k20{animation:k20 14s infinite}
+@keyframes k21{0%,17.1%{transform:translateY(98px)}21.4%,40%{transform:translateY(216px)}44.3%,57.1%{transform:translateY(374px)}61.4%,74.3%{transform:translateY(474px)}78.6%,100%{transform:translateY(574px)}}.k21{animation:k21 14s infinite}
+@keyframes k22{0%,2.1%{opacity:0}3.6%,10.7%{opacity:1}12.1%,100%{opacity:0}}.k22{animation:k22 14s infinite}
+@keyframes k23{0%,10.7%{opacity:0}12.1%,65.7%{opacity:1}67.1%,100%{opacity:0}}.k23{animation:k23 14s infinite}
+@keyframes k24{0%,65.7%{opacity:0}67.1%,94.3%{opacity:1}96.4%,100%{opacity:0}}.k24{animation:k24 14s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><g id="g"><circle cy="-9" r="9"/><circle class="pale" cx="9" r="9"/><circle class="pale" cy="9" r="9"/><circle class="pale" cx="-9" r="9"/><circle class="pk" r="6"/></g></defs>
+<rect class="bg" width="760" height="702"/>
+<text class="h1" x="24" y="44">OrderPlacement</text>
+<text class="doc" x="24" y="70">The order a wish asks for, placed or refused.</text>
+<rect class="ink" x="536" y="22" width="200" height="32" rx="10"/><text class="run" x="636" y="43">Saves the placed order</text>
+<path class="dots" d="M194 192v22"/><path class="line k1" d="M194 192v22"/>
+<rect class="dash" x="76" y="104" width="80" height="21" rx="10.5"/><text class="src" x="116" y="119">from wish</text>
+<g class="k2"><rect class="glow seeds k3" x="165" y="93" width="394" height="102" rx="17"/><rect class="card" x="168" y="96" width="388" height="96" rx="14"/><path class="seed" d="M174 98.5A14 14 0 0 0 168 110V178A14 14 0 0 0 174 189.5Z"/><text class="h3" x="190" y="126">WishedOrder</text><rect class="seed chip" x="339" y="109" width="47" height="20" rx="10"/><text class="kind" x="362.5" y="123">seed</text><use href="#g" class="seed" x="522" y="128"/><text class="parts" x="190" y="150">wish: Wish { Product, Count }</text><rect class="dash" x="190" y="160" width="57" height="22" rx="11"/><text class="o" x="218.5" y="175.5">Order</text><g class="k4"><rect class="ink" x="190" y="160" width="57" height="22" rx="11"/><text class="o on" x="218.5" y="175.5">Order</text></g></g>
+<path class="dots" d="M194 350v22"/><path class="line k5" d="M194 350v22"/>
+<rect class="dash" x="62" y="222" width="94" height="21" rx="10.5"/><text class="src" x="109" y="237">reads stock</text>
+<g class="k6"><rect class="glow crafts k7" x="165" y="211" width="394" height="142" rx="17"/><rect class="card" x="168" y="214" width="388" height="136" rx="14"/><path class="craft" d="M174 216.5A14 14 0 0 0 168 228V336A14 14 0 0 0 174 347.5Z"/><text class="h3" x="190" y="244">VerifiedAgainst</text><rect class="craft chip" x="364" y="227" width="54" height="20" rx="10"/><text class="kind" x="391" y="241">craft</text><use href="#g" class="craft" x="522" y="246"/><circle class="mk" cx="199" cy="267" r="9"/><g class="k8"><circle class="ok" cx="199" cy="267" r="9"/><path class="tick" d="M195 267l3 3l5-6"/></g><text class="if" x="216" y="272"><tspan class="b">EmptyOrder</tspan> an order of no piece</text><circle class="mk" cx="199" cy="291" r="9"/><g class="k9"><circle class="ok" cx="199" cy="291" r="9"/><path class="tick" d="M195 291l3 3l5-6"/></g><text class="if" x="216" y="296"><tspan class="b">ShortStock</tspan> a stock short of pieces</text><rect class="dash" x="190" y="312" width="127" height="22" rx="11"/><text class="o" x="253.5" y="327.5">Unacceptable ↘</text><rect class="dash" x="323" y="312" width="57" height="22" rx="11"/><text class="o" x="351.5" y="327.5">Order</text><g class="k10"><rect class="ink" x="323" y="312" width="57" height="22" rx="11"/><text class="o on" x="351.5" y="327.5">Order</text></g><rect class="dash" x="386" y="312" width="112" height="22" rx="11"/><text class="o" x="442" y="327.5">OutOfStock ↘</text></g>
+<path class="dots" d="M194 450v22"/><path class="line k11" d="M194 450v22"/>
+<rect class="dash" x="28" y="380" width="128" height="21" rx="10.5"/><text class="src" x="92" y="395">stages in orders</text>
+<rect class="dash" x="62" y="406" width="94" height="21" rx="10.5"/><text class="src" x="109" y="421">reads stock</text>
+<rect class="dash" x="49" y="432" width="107" height="21" rx="10.5"/><text class="src" x="102.5" y="447">from failures</text>
+<g class="k12"><rect class="glow crafts k13" x="165" y="369" width="394" height="84" rx="17"/><rect class="card" x="168" y="372" width="388" height="78" rx="14"/><path class="craft" d="M174 374.5A14 14 0 0 0 168 386V436A14 14 0 0 0 174 447.5Z"/><text class="h3" x="190" y="402">BookedOrder</text><rect class="craft chip" x="341" y="385" width="54" height="20" rx="10"/><text class="kind" x="368" y="399">craft</text><use href="#g" class="craft" x="522" y="404"/><rect class="dash" x="190" y="416" width="57" height="22" rx="11"/><text class="o" x="218.5" y="431.5">Order</text><g class="k14"><rect class="ink" x="190" y="416" width="57" height="22" rx="11"/><text class="o on" x="218.5" y="431.5">Order</text></g><rect class="dash" x="253" y="416" width="119" height="22" rx="11"/><text class="o" x="312.5" y="431.5">IOException ↘</text></g>
+<path class="dots" d="M194 550v22"/><path class="line k15" d="M194 550v22"/>
+<g class="k16"><rect class="glow crafts k17" x="165" y="469" width="394" height="84" rx="17"/><rect class="card" x="168" y="472" width="388" height="78" rx="14"/><path class="craft" d="M174 474.5A14 14 0 0 0 168 486V536A14 14 0 0 0 174 547.5Z"/><text class="h3" x="190" y="502">AsPlaced</text><rect class="craft chip" x="295" y="485" width="54" height="20" rx="10"/><text class="kind" x="322" y="499">craft</text><use href="#g" class="craft" x="522" y="504"/><rect class="dash" x="190" y="516" width="65" height="22" rx="11"/><text class="o" x="222.5" y="531.5">Placed</text><g class="k18"><rect class="ink" x="190" y="516" width="65" height="22" rx="11"/><text class="o on" x="222.5" y="531.5">Placed</text></g></g>
+<g class="k19"><rect class="glow ends last k20" x="165" y="569" width="394" height="54" rx="17"/><rect class="card" x="168" y="572" width="388" height="48" rx="14"/><text class="h3 end" x="184" y="602">Out comes Placed</text></g>
+<g class="k21 tok"><g class="k22 pre"><rect class="ink" x="576" y="0" width="58" height="26" rx="13"/><text class="tp" x="605" y="18">Wish</text><rect class="card edge" x="576" y="32" width="168" height="90" rx="10"/><text class="val" y="54" xml:space="preserve"><tspan x="587" dy="0">Wish {</tspan><tspan x="587" dy="18">  Product,</tspan><tspan x="587" dy="18">  Count</tspan><tspan x="587" dy="18">}</tspan></text></g><g class="k23 pre"><rect class="ink" x="576" y="0" width="66" height="26" rx="13"/><text class="tp" x="609" y="18">Order</text><rect class="card edge" x="576" y="32" width="168" height="108" rx="10"/><text class="val" y="54" xml:space="preserve"><tspan x="587" dy="0">Order {</tspan><tspan x="587" dy="18">  OrderId = e3c1…,</tspan><tspan x="587" dy="18">  Product = Tea,</tspan><tspan x="587" dy="18">  Count = 2</tspan><tspan x="587" dy="18">}</tspan></text></g><g class="k24 fin"><rect class="ink" x="576" y="0" width="74" height="26" rx="13"/><text class="tp" x="613" y="18">Placed</text><rect class="card edge" x="576" y="32" width="168" height="72" rx="10"/><text class="val" y="54" xml:space="preserve"><tspan x="587" dy="0">Placed {</tspan><tspan x="587" dy="18">  OrderId = e3c1…</tspan><tspan x="587" dy="18">}</tspan></text></g></g>
+</svg>
