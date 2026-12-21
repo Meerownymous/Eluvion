@@ -5,41 +5,39 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given template with the given title, footer, cases, the classes of the use case, and its name and doc filled in.</summary>
-public sealed class Page(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "")
+/// <summary>A page of one use case, its template filled with the given title, footer, cases, classes, name and doc.</summary>
+public sealed class Page(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "") : IHtmlPage
 {
-    /// <summary>The page as HTML.</summary>
+    // what a case says before its first run, as every drawn case does
+    private const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
+
     public string Html() =>
         Template(template)
             .Replace(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            )
-            .Replace(
+            ).Replace(
                 "{{FOOTER}}",
                 WebUtility.HtmlEncode(footer)
-            )
-            .Replace(
+            ).Replace(
                 "{{NAME}}",
                 WebUtility.HtmlEncode(name)
-            )
-            .Replace(
+            ).Replace(
                 "{{DOC}}",
                 WebUtility.HtmlEncode(doc)
-            )
-            .Replace(
+            ).Replace(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={JsonSerializer.Serialize(DrawnCase.NOTHING, OPTIONS)};\n"
+                + $"const NOTHING={JsonSerializer.Serialize(NOTHING, options)};\n"
                 + $"const CASES={Json(cases)};\n"
                 + $"const USES={Json(uses)};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"
             );
 
-    private static readonly JsonSerializerOptions OPTIONS = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private readonly JsonSerializerOptions options = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    private static string Json(JsonNode node) =>
-        node.ToJsonString(OPTIONS)
+    private string Json(JsonNode node) =>
+        node.ToJsonString(options)
             .Replace("</", "<\\/");
 
     private static string Template(string name) =>

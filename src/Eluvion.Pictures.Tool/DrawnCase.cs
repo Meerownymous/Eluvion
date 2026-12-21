@@ -3,24 +3,19 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// One pictured run of a use case, as the pages draw it: the rings of the given chain, and the runs
-/// the passages of the given picture make on them, told in words from the given docs.
-/// </summary>
-public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
+/// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
+public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : ICase
 {
-    /// <summary>What every case says before its first run.</summary>
-    public const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
+    // what every case says before its first run, as the page does where it runs a chain of its own
+    private const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
 
-    private sealed record Ev(int Ring, string Kind, string? V = null, string X = "");
+    private sealed record Ev(int Ring, string Kind, string V = "", string X = "");
 
-    /// <summary>What came out of the run, or what escaped it; none where the picture tells neither.</summary>
     public IEnumerable<string> End() =>
         new[] { picture.Result, picture.Escaped }
-            .OfType<string>()
+            .Where(end => end.Length > 0)
             .Take(1);
 
-    /// <summary>The case: its title, its side, its rings, its runs and what came out.</summary>
     public JsonObject Case()
     {
         var rings = chain.Rings;
@@ -30,8 +25,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
             Enumerable.Range(
                 i + 1,
                 Math.Max(0, n - i - 1)
-            )
-                .Where(j => Name(j) == "Drained")
+            ).Where(j => Name(j) == "Drained")
                 .DefaultIfEmpty(i)
                 .First();
         // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
@@ -39,8 +33,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         string FactDeed(string fact) =>
             new StepText(
                 docs.Text(fact)
-            )
-                .Deed(fact);
+            ).Deed(fact);
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
@@ -75,12 +68,10 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                         Enumerable.Range(
                             a.Ring + 1,
                             Math.Max(0, (at + 1 < evs.Count ? evs[at + 1].Ring : a.Ring) - a.Ring - 1)
-                        )
-                            .Where(j => Name(j) == "Spread")
+                        ).Where(j => Name(j) == "Spread")
                             .Select(j => new Ev(j, "end", X: "0"))
                     )
-            )
-                .ToList();
+            ).ToList();
         }
 
         var outs = new JsonArray();
@@ -115,9 +106,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
             {
                 var (i, value, x) = (e.Ring, e.V, e.X);
                 var ring = rings[i];
-                var does = new StepText(
-                    Words(ring.Doc)
-                )
+                var does = new StepText(ring.Doc.Txt)
                     .Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
                 if (e.Kind == "end")
                 {
@@ -126,29 +115,29 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                     said[$"{i}"] = "spawns nothing";
                     continue;
                 }
-                if (e.Kind is "out" or "stays" && value != carried.LastOrDefault())
+                if (e.Kind is "out" or "stays" && value != carried.LastOrDefault(""))
                 {
                     v[$"{i}"] = value;
                     held.Remove(i);
-                    if (value is not null) held[i] = value;
+                    if (value.Length > 0) held[i] = value;
                 }
-                if (e.Kind == "throw") { said[$"{i}"] = $"throws {x}"; value = carried.LastOrDefault(); }
+                if (e.Kind == "throw") { said[$"{i}"] = $"throws {x}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
                 else if (e.Kind == "stays") said[$"{i}"] = $"{x} does not hold ({FactDeed(x)}), {value} stays here";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDeed(Fact(i))}), {value} travels on";
                 else if (x == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
-                else if (ring.Branches is { } branches)
+                else if (ring.Branches.Count > 0)
                 {
                     picks[i] = int.Parse(x);
-                    said[$"{i}"] = $"{does}, and {branches[int.Parse(x)]} runs";
+                    said[$"{i}"] = $"{does}, and {ring.Branches[int.Parse(x)]} runs";
                 }
                 else if (ring.Kind is "effect" or "trigger") said[$"{i}"] = does;
                 else said[$"{i}"] = $"{does}: {value}";
-                if (value is not null) carried.Add(value);
+                if (value.Length > 0) carried.Add(value);
             }
             if (last.Kind is "throw" or "stays") up = last.Ring;
-            else if (final && result is not null) up = n;
+            else if (final && result.Length > 0) up = n;
             else
             {
                 up = Collector(last.Ring);
@@ -164,8 +153,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                 .Concat(
                     held.Where(entry => entry.Key == first.Ring)
                         .Select(entry => entry.Value)
-                )
-                .Take(1)
+                ).Take(1)
                 .ToList();
             if (ui == 0)
             {
@@ -197,7 +185,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(Words(rings[e.Ring].BackDoc)).Deed("takes it back")}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt).Deed("takes it back")}";
             outs.Add(
                 new JsonObject
                 {
@@ -210,16 +198,21 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         }
         var drawn = new JsonObject
         {
-            ["side"] = result is null ? "w" : "r", ["t"] = picture.Title,
-            ["s"] = new PageJson<IEnumerable<Ring>>(
-                rings.Select((ring, i) => picks.TryGetValue(i, out var pick) ? ring with { Pick = pick } : ring)
-            )
-                .Node(),
-            ["end"] = End()
-                .FirstOrDefault(),
+            ["side"] = result.Length == 0 ? "w" : "r", ["t"] = picture.Title,
+            ["s"] = new JsonArray(
+                rings.Select((ring, i) =>
+                    Picked(
+                        ring,
+                        picks.Where(pick => pick.Key == i)
+                    )
+                ).ToArray()
+            ),
+            ["end"] = string.Concat(
+                End()
+            ),
             ["runs"] = outs
         };
-        if (result is null) drawn["bad"] = 1;
+        if (result.Length == 0) drawn["bad"] = 1;
         if (chain.Section.Count > 0)
             drawn["sec"] = new PageJson<IReadOnlyList<int>>(chain.Section)
                 .Node();
@@ -233,12 +226,15 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         return drawn;
     }
 
-    // the words of the given doc, where there is one
-    private static string Words(Doc? doc) =>
-        new[] { doc }
-            .OfType<Doc>()
-            .Select(given => given.Txt)
-            .FirstOrDefault("");
+    // the ring as the page reads it, with the branch the run picked where it picked one
+    private static JsonNode Picked(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)
+    {
+        var drawn = new PageJson<Ring>(ring)
+            .Node()
+            .AsObject();
+        foreach (var pick in picks) drawn["pick"] = pick.Value;
+        return drawn;
+    }
 
     // the passages of the picture, each placed on its ring; steps that are no ring of the chain are left out
     private List<Ev> Passed(IReadOnlyList<Ring> rings)
@@ -247,19 +243,18 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         var branches = new Dictionary<string, (int Ring, int At)>();
         for (var i = 0; i < rings.Count; i++)
         {
-            if (rings[i].Back is { } back) backs[back] = i;
-            if (rings[i].Branches is { } branched)
-                for (var j = 0; j < branched.Count; j++) branches[branched[j]] = (i, j);
+            if (rings[i].Back.Length > 0) backs[rings[i].Back] = i;
+            for (var j = 0; j < rings[i].Branches.Count; j++) branches[rings[i].Branches[j]] = (i, j);
         }
         var evs = new List<Ev>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
         // a ring that holds the steps after it, entered and not yet passed: the value it took
-        (int Ring, string? Value)? entered = null;
+        var entered = new List<(int Ring, string Value)>();
         foreach (var passage in picture.Passages)
         {
             var (step, deed) = (passage.Step, passage.Deed);
-            var value = deed == "Fired" ? null : passage.Value;
+            var value = deed == "Fired" ? "" : passage.Value;
             if (backs.TryGetValue(step, out var undone))
             {
                 if (deed == "Acted") evs.Add(
@@ -270,24 +265,23 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
             // a ring that holds the steps after it is passed as the step it runs in
             var candidates = Enumerable.Range(0, rings.Count)
-                .Where(i => rings[i].Step == step || rings[i].Step is null && rings[i].Name == step)
+                .Where(i => rings[i].Step == step || rings[i].Step.Length == 0 && rings[i].Name == step)
                 .ToList();
             if (candidates.Count == 0) continue;
             // a ring that holds the steps after it yields last; the step that yielded before it was the run's way out
-            if (candidates.All(i => i < last) && rings[candidates[0]].Step is not null) continue;
+            if (candidates.All(i => i < last) && rings[candidates[0]].Step.Length > 0) continue;
             var r = candidates.Where(i => i >= last)
                 .DefaultIfEmpty(candidates[0])
                 .First();
             // a later ring runs, so no refusal answered: the value passed the holding ring
-            if (entered is { } through && r > through.Ring)
-            {
+            foreach (var through in entered.Where(through => r > through.Ring))
                 evs.Add(
                     new Ev(through.Ring, "out", through.Value, "pass")
                 );
-                entered = null;
-            }
-            if (rings[r].Step is not null && deed == "Took") entered = (r, value);
-            if (rings[r].Step is not null && deed == "Yielded") entered = null;
+            entered = entered.Where(through => r <= through.Ring)
+                .ToList();
+            if (rings[r].Step.Length > 0 && deed == "Took") entered = [(r, value)];
+            if (rings[r].Step.Length > 0 && deed == "Yielded") entered = [];
             last = r;
             // a seed that wears no envelope hands its value to the first step
             if (!seed && r > 0 && deed is "Took" or "Acted") evs.Add(

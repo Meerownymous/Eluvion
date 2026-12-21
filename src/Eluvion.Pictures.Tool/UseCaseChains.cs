@@ -3,40 +3,32 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// Every use case in the given sources, by the name of its class: a class whose primary constructor
-/// hands a chain to SeedEnvelope. Each use case is its rings, from the seed outwards, each ring
-/// described by the given docs, and by what it takes from outside the use case, as the given outside reads it.
-/// </summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outside outside)
+/// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs, IUseCaseOutside outside) : IChains
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs) : this(
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, IClassDocs docs) : this(
         trees,
         docs,
         new Outside(trees)
     )
     { }
 
-    /// <summary>Every use case, by the name of its class.</summary>
     public IReadOnlyDictionary<string, Chain> All() =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        )
-            .SelectMany(type =>
-                Envelopes(type)
-                    .SelectMany(envelope =>
-                        envelope.ArgumentList.Arguments
-                            .Take(1)
-                    )
-                    .Select(argument => Unwrapped(argument.Expression))
-                    .OfType<InvocationExpressionSyntax>()
-                    .Take(1)
-                    .Select(chain => (Name: type.Identifier.Text, Type: type, Chain: chain))
-            )
-            .GroupBy(useCase => useCase.Name)
+        ).SelectMany(declared =>
+            Envelopes(declared)
+                .SelectMany(envelope =>
+                    envelope.ArgumentList.Arguments
+                        .Take(1)
+                ).Select(argument => Unwrapped(argument.Expression))
+                .OfType<InvocationExpressionSyntax>()
+                .Take(1)
+                .Select(chain => (Name: declared.Identifier.Text, Class: declared, Chain: chain))
+        ).GroupBy(useCase => useCase.Name)
             .ToDictionary(
                 group => group.Key,
                 group =>
@@ -45,67 +37,62 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                             .Chain,
                         Parameters(
                             group.First()
-                                .Type
+                                .Class
                         ),
-                        Outside.Namespace(
+                        new NamespaceText(
                             group.First()
-                                .Type
-                        ),
+                                .Class
+                        ).Text(),
                         Yields(
                             group.First()
-                                .Type
+                                .Class
                         )
                     )
             );
 
     // the SeedEnvelope the class wears and hands its chain
-    private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<BaseListSyntax>()
             .SelectMany(list => list.Types)
             .OfType<PrimaryConstructorBaseTypeSyntax>()
-            .Where(baseType =>
-                baseType.ChildNodes()
+            .Where(listed =>
+                listed.ChildNodes()
                     .OfType<GenericNameSyntax>()
                     .Any(envelope => envelope.Identifier.Text == "SeedEnvelope")
             );
 
     // every value the use case can yield: the cases of the union it hands out, or its one type
-    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax type) =>
-        Envelopes(type)
+    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax declared) =>
+        Envelopes(declared)
             .SelectMany(envelope =>
                 envelope.ChildNodes()
                     .OfType<GenericNameSyntax>()
-            )
-            .SelectMany(envelope =>
+            ).SelectMany(envelope =>
                 envelope.TypeArgumentList.Arguments
                     .Take(1)
-            )
-            .Take(1)
+            ).Take(1)
             .SelectMany(yielded =>
                 new[] { yielded }
                     .OfType<GenericNameSyntax>()
                     .Where(union => union.Identifier.Text == "OneOf")
                     .SelectMany(union => union.TypeArgumentList.Arguments)
                     .DefaultIfEmpty(yielded)
-            )
-            .Select(each =>
+            ).Select(each =>
                 new WrittenType()
                     .Of(each)
-            )
-            .ToList();
+            ).ToList();
 
     // the parameters of the use case's constructor, by name, each with its type
-    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
-        type.ChildNodes()
+    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax declared) =>
+        declared.ChildNodes()
             .OfType<ParameterListSyntax>()
             .SelectMany(list => list.Parameters)
             .SelectMany(parameter =>
                 parameter.ChildNodes()
                     .OfType<TypeSyntax>()
                     .Select(written => (parameter.Identifier.Text, written.ToString()))
-            )
-            .ToDictionary();
+            ).ToDictionary();
 
     // the chain the primary constructor hands to SeedEnvelope, its lambda, its await and its Yield left off
     private static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
@@ -117,14 +104,12 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 new[] { expression }
                     .OfType<AwaitExpressionSyntax>()
                     .Select(awaited => awaited.Expression)
-            )
-            .Select(Unwrapped)
+            ).Select(Unwrapped)
             .Concat(
                 Called(expression)
                     .Where(call => call.Name == "Yield")
                     .Select(call => call.On)
-            )
-            .DefaultIfEmpty(expression)
+            ).DefaultIfEmpty(expression)
             .First();
 
     // the given expression where it is a call on a member of what stands before it: the name of the member, the call,
@@ -166,22 +151,21 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .Select(made =>
                 new MadeClass()
                     .Of(made.Type)
-            )
-            .Concat(
+            ).Concat(
                 Called(head)
                     .Select(call => call.On.ToString())
-            )
-            .Append(
+            ).Append(
                 head.ToString()
-            )
-            .First();
+            ).First();
         var rings = new List<Ring>
         {
             Touching(
                 Ring(
                     seedName,
                     "seed",
-                    "await " + Docs.Laid(head),
+                    "await "
+                    + new LaidText(head)
+                        .Text(),
                     asSeed ? ".AsSeed()" : seedName
                 ),
                 [head],
@@ -197,7 +181,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             var args = call.ArgumentList.Arguments.Select(argument => argument.Expression)
                 .ToList();
             // the call as the source lays it out, from its "." on
-            var code = Docs.Laid(call, dot);
+            var code = new LaidText(call, dot)
+                .Text();
             var ring = name switch
             {
                 // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
@@ -250,11 +235,9 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                         Back = Named(args[1]),
                         BackDoc = docs.Of(
                             Named(args[1])
-                        )
-                            .FirstOrDefault()
+                        ).FirstOrDefault(new Doc())
                     }
-                )
-                    .ToList();
+                ).ToList();
             if (name is "Reversible" or "Settled")
             {
                 rings[^1] = rings[^1] with { After = code };
@@ -272,8 +255,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 .Select(made =>
                     new MadeClass()
                         .Of(made.Type)
-                )
-                .Distinct()
+                ).Distinct()
                 .ToList(),
             section,
             yields
@@ -292,7 +274,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             kind,
             code,
             Doc: docs.Of(described)
-                .FirstOrDefault()
+                .FirstOrDefault(new Doc())
         );
 
     // the class a step is made of, where it is made in place; the step as it stands otherwise
@@ -302,9 +284,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .Select(made =>
                 new MadeClass()
                     .Of(made.Type)
-            )
-            .Append(
+            ).Append(
                 expression.ToString()
-            )
-            .First();
+            ).First();
 }

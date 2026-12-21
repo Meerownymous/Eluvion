@@ -2,10 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A use case as its class makes it: its rings from the seed outwards, every class its chain makes, where a section
-/// that takes itself back begins and ends, and every value it can yield.
-/// </summary>
+/// <summary>A use case as its class makes it: its rings from the seed outwards, the classes it makes, its reversible section and its outcomes.</summary>
 public sealed record Chain(
     IReadOnlyList<Ring> Rings,
     IReadOnlyList<string> Uses,
@@ -13,33 +10,62 @@ public sealed record Chain(
     IReadOnlyList<string> Yields
 );
 
-/// <summary>
-/// A ring of a use case as the pages read it: its name, its kind and its code, the step a run passes it as, its doc,
-/// what takes it back, the conditions it is verified against, the branches it picks between, what it takes from
-/// outside the use case, what a seed is built from, the code that ends a section behind it, and the branch a run
-/// picked. What a ring does not have is left out.
-/// </summary>
+/// <summary>A ring of a use case as the pages read it: its name, kind, code and step, and what else it has.</summary>
 public sealed record Ring(
     [property: JsonPropertyName("n")] string Name,
     [property: JsonPropertyName("k")] string Kind,
     [property: JsonPropertyName("c")] string Code,
-    [property: JsonPropertyName("step")] string? Step = null,
-    [property: JsonPropertyName("doc")] Doc? Doc = null,
-    [property: JsonPropertyName("back")] string? Back = null,
-    [property: JsonPropertyName("bdoc")] Doc? BackDoc = null,
-    [property: JsonPropertyName("if")] IReadOnlyList<Condition>? Conditions = null,
-    [property: JsonPropertyName("br")] IReadOnlyList<string>? Branches = null,
-    [property: JsonPropertyName("src")] IReadOnlyList<Touch>? Touches = null,
-    [property: JsonPropertyName("parts")] IReadOnlyList<Part>? Parts = null,
-    [property: JsonPropertyName("after")] string? After = null,
-    [property: JsonPropertyName("pick")] int? Pick = null
-);
+    [property: JsonPropertyName("step")] string Step,
+    [property: JsonPropertyName("doc")] Doc Doc
+)
+{
+    /// <summary>A ring without a doc, a run passing it as the given step or else by its name.</summary>
+    public Ring(string Name, string Kind, string Code, string Step = "") : this(Name, Kind, Code, Step, new Doc())
+    { }
+
+    /// <summary>A ring with the given doc, a run passing it by its name.</summary>
+    public Ring(string Name, string Kind, string Code, Doc Doc) : this(Name, Kind, Code, "", Doc)
+    { }
+
+    /// <summary>The effect that takes the ring back.</summary>
+    [JsonPropertyName("back")]
+    public string Back { get; init; } = "";
+
+    /// <summary>The doc of the effect that takes the ring back.</summary>
+    [JsonPropertyName("bdoc")]
+    public Doc BackDoc { get; init; } = new();
+
+    /// <summary>The conditions the ring verifies its value against.</summary>
+    [JsonPropertyName("if")]
+    public IReadOnlyList<Condition> Conditions { get; init; } = [];
+
+    /// <summary>The branches the ring picks between.</summary>
+    [JsonPropertyName("br")]
+    public IReadOnlyList<string> Branches { get; init; } = [];
+
+    /// <summary>What the ring takes from outside its use case.</summary>
+    [JsonPropertyName("src")]
+    public IReadOnlyList<Touch> Touches { get; init; } = [];
+
+    /// <summary>What a seed is built from.</summary>
+    [JsonPropertyName("parts")]
+    public IReadOnlyList<Part> Parts { get; init; } = [];
+
+    /// <summary>The code that ends a section behind the ring.</summary>
+    [JsonPropertyName("after")]
+    public string After { get; init; } = "";
+}
 
 /// <summary>The doc of a class: the head of its declaration, and the words of its summary.</summary>
 public sealed record Doc(
     [property: JsonPropertyName("sig")] string Sig,
     [property: JsonPropertyName("txt")] string Txt
-);
+)
+{
+    /// <summary>The doc of a class that has none.</summary>
+    public Doc() : this("", "")
+    { }
+}
 
 /// <summary>A parameter of a use case a ring takes, what the ring does with it, and whether it is the memory.</summary>
 public sealed record Touch(
@@ -48,16 +74,17 @@ public sealed record Touch(
     [property: JsonPropertyName("mem")] bool Memory
 );
 
-/// <summary>A parameter a seed is built from, its type, and the fields of that type where it is a record of the sources.</summary>
+/// <summary>A parameter a seed is built from, as it is declared, with the fields of its record where the sources hold one.</summary>
 public sealed record Part(
     [property: JsonPropertyName("p")] string Parameter,
     [property: JsonPropertyName("t")] string Type,
-    [property: JsonPropertyName("f")] IReadOnlyList<string> Fields
+    // A seed built from a record of no fields shows that it has none.
+    [property: JsonPropertyName("f"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] IReadOnlyList<string> Fields
 );
 
 /// <summary>A condition a use case is verified against: its name, the value it answers with, and its doc.</summary>
 public sealed record Condition(
     [property: JsonPropertyName("n")] string Name,
-    [property: JsonPropertyName("y")] string? Answer = null,
-    [property: JsonPropertyName("txt")] string? Txt = null
+    [property: JsonPropertyName("y")] string Answer = "",
+    [property: JsonPropertyName("txt")] string Txt = ""
 );

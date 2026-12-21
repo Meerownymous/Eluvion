@@ -1,12 +1,9 @@
+using System.Collections;
+
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A picture as the picture of one run of a use case. A picture of a stretch of code knows only what the steps in it
-/// did: its run is the run of the first of the given use cases that ends in it, or of the use case around it where
-/// one makes it in its chain, and what that yielded or threw comes out. A picture that names its use case is taken as
-/// it is.
-/// </summary>
-public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases)
+/// <summary>The given picture as the picture of one run of a use case, a stretch of code taken as the use case ending there.</summary>
+public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IReadOnlyCollection<string>> useCases) : IEnumerable<Picture>
 {
     /// <summary>A picture of the runs of the given use cases, none of which makes another.</summary>
     public Stretched(Picture picture, IEnumerable<string> useCases)
@@ -17,37 +14,53 @@ public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IRead
     { }
 
     /// <summary>The picture of the run; none where no use case ends in the stretch.</summary>
-    public IEnumerable<Picture> Run()
+    public IEnumerable<Picture> Run() =>
+        picture.UseCase.Length > 0
+            ? [picture]
+            : End()
+                .Select(Ran);
+
+    public IEnumerator<Picture> GetEnumerator() =>
+        Run()
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    // the passage the run ends in: the first that ends a use case, or a later one of the use case around it where one
+    // makes it in its chain; none where no use case ends in the stretch
+    private IEnumerable<int> End()
     {
-        if (picture.UseCase.Length > 0) return [picture];
         var passages = picture.Passages;
-        bool Ends(PicturedPassage passage, Func<string, bool> of) =>
-            useCases.ContainsKey(passage.Step) && of(passage.Step) && passage.Deed is "Yielded" or "Threw";
         var end = passages.ToList()
             .FindIndex(passage => Ends(passage, _ => true));
-        if (end < 0) return [];
-        // a use case made in the chain of another ends inside it: the run is the one of the use case around it
-        for (var outer = end + 1; outer < passages.Count; outer++)
+        for (var outer = end + 1; end >= 0 && outer < passages.Count; outer++)
             if (Ends(passages[outer], step => useCases[step].Contains(passages[end].Step)))
                 end = outer;
-        var last = passages[end];
+        return end < 0 ? [] : [end];
+    }
+
+    // whether the passage ends one of the use cases the given fact holds for
+    private bool Ends(PicturedPassage passage, Func<string, bool> of) =>
+        useCases.ContainsKey(passage.Step) && of(passage.Step) && passage.Deed is "Yielded" or "Threw";
+
+    // the run up to the passage it ends in; a step that threw is written as the name of what it threw and its message
+    private Picture Ran(int end)
+    {
+        var last = picture.Passages[end];
         var run = picture with
         {
-            UseCase = last.Type.Length > 0 ? last.Type : last.Step,
-            Passages = passages.Take(end + 1)
+            UseCase = last.FullName.Length > 0 ? last.FullName : last.Step,
+            Passages = picture.Passages.Take(end + 1)
                 .ToList()
         };
-        // a step that threw is written as the name of what it threw and its message
-        return [
-            last.Deed == "Threw"
-                ? run with
-                {
-                    Escaped = last.Value.Split(':')[0]
-                }
-                : run with
-                {
-                    Result = last.Value
-                }
-        ];
+        return last.Deed == "Threw"
+            ? run with
+            {
+                Escaped = last.Value.Split(':')[0]
+            }
+            : run with
+            {
+                Result = last.Value
+            };
     }
 }

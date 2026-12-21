@@ -4,17 +4,16 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The given C# sources.</summary>
-public sealed class Sources(Func<IEnumerable<string>> texts)
+public sealed class ParsedSources(Func<IEnumerable<string>> texts) : ISources
 {
     /// <summary>The C# files below the given folder, bin and obj left out.</summary>
-    public Sources(string folder) : this(() => InFolder(folder))
+    public ParsedSources(string folder) : this(() => InFolder(folder))
     { }
 
     /// <summary>The sources of Eluvion itself.</summary>
-    public Sources() : this(OfEluvion)
+    public ParsedSources() : this(OfEluvion)
     { }
 
-    /// <summary>Every source, parsed.</summary>
     public IEnumerable<SyntaxTree> Trees() =>
         texts()
             .Select(text => CSharpSyntaxTree.ParseText(text));
@@ -23,11 +22,10 @@ public sealed class Sources(Func<IEnumerable<string>> texts)
         Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(Path.DirectorySeparatorChar)
                 .Any(part => part is "bin" or "obj")
-            )
-            .Select(File.ReadAllText);
+            ).Select(File.ReadAllText);
 
     private static IEnumerable<string> OfEluvion() =>
-        typeof(Sources).Assembly
+        typeof(ParsedSources).Assembly
             .GetManifestResourceNames()
             .Where(name => name.StartsWith("eluvion/"))
             .Select(name =>

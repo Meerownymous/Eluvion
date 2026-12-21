@@ -3,14 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// A use case as the overview shows it: the entity it is about, which is the first folder under UseCases in its
-/// place, and the part of the application above that folder; its doc, whether it writes, the steps of its chain, every
-/// outcome it can yield with those the given ends of its runs reach, and how many runs there are.
-/// </summary>
-public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends)
+/// <summary>A use case as the overview shows it: its place, its doc, the steps of its chain, and the outcomes its runs reach.</summary>
+public sealed class UseCaseCard(string name, string place, string doc, Chain chain, IReadOnlyList<string> ends) : ICard
 {
-    /// <summary>The card as the overview page reads it.</summary>
     public JsonObject Card()
     {
         var folders = place.Length == 0 ? [] : place.Split('.');
@@ -44,8 +39,7 @@ public sealed class UseCaseCard(string name, string place, string doc, Chain cha
                             ["y"] = outcome,
                             ["hit"] = reached.Contains(outcome) || chain.Yields.Count == 1 || many && !plain.Contains(outcome)
                         }
-                    )
-                    .ToArray<JsonNode>()
+                    ).ToArray<JsonNode>()
             ),
             ["runs"] = ends.Count
         };

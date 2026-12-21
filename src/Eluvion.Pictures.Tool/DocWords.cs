@@ -1,12 +1,10 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The words of a part of a doc comment: a text as it stands, an element as the words of what it holds on one line, and
-/// a reference as the last part of the name it refers to. Anything else has no words.
-/// </summary>
+/// <summary>The words of a part of a doc comment: a text as it stands, an element on one line, a reference by its last name.</summary>
 public sealed class DocWords : NodeAnswer<string>
 {
     public override string VisitXmlText(XmlTextSyntax node) =>
@@ -15,7 +13,7 @@ public sealed class DocWords : NodeAnswer<string>
         );
 
     public override string VisitXmlElement(XmlElementSyntax node) =>
-        Docs.Flat(
+        Flat(
             string.Concat(
                 node.Content.Select(Of)
             )
@@ -32,4 +30,12 @@ public sealed class DocWords : NodeAnswer<string>
     public override string VisitXmlNameAttribute(XmlNameAttributeSyntax node) => node.Identifier.ToString();
 
     public override string DefaultVisit(SyntaxNode node) => "";
+
+    // the text on one line, every run of white space one blank
+    private static string Flat(string text) =>
+        Regex.Replace(
+            Regex.Replace(text, @"\s+", " "),
+            @"\( ",
+            "("
+        ).Trim();
 }
