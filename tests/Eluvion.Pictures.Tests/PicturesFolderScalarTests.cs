@@ -10,7 +10,11 @@ public sealed class PicturesFolderScalarTests
     {
         var folder = await new TempFolder()
             .Yield();
-        Environment.SetEnvironmentVariable(new FolderVariableText().Text(), folder);
+        Environment.SetEnvironmentVariable(
+            new FolderVariableText()
+                .Text(),
+            folder
+        );
         try
         {
             Assert.Equal(
@@ -22,7 +26,11 @@ public sealed class PicturesFolderScalarTests
         finally
         {
             // an empty value takes the variable out of the environment again
-            Environment.SetEnvironmentVariable(new FolderVariableText().Text(), "");
+            Environment.SetEnvironmentVariable(
+                new FolderVariableText()
+                    .Text(),
+                ""
+            );
         }
     }
 }

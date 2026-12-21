@@ -15,7 +15,8 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         : this(
             title,
             useCase,
-            new PicturesFolderScalar().Value()
+            new PicturesFolderScalar()
+                .Value()
         )
     { }
 
@@ -82,7 +83,8 @@ public sealed class Pictured : IDisposable
     public Pictured(string title)
         : this(
             title,
-            new PicturesFolderScalar().Value()
+            new PicturesFolderScalar()
+                .Value()
         )
     { }
 
