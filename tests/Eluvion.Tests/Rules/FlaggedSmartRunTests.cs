@@ -91,4 +91,24 @@ public sealed class FlaggedSmartRunTests
                 "using System.Threading.Tasks; public static class Texts { public static async Task<string> Read(this Task<string> text) => await text; }"
             ).Yield()
         );
+
+    [Fact]
+    public async Task ReportsElv14ForASmartThatYieldsAUseCase() =>
+        Assert.Equal<string>(
+            ["ELV14"],
+            await new Diagnosed(
+                new FlaggedSmartRun(),
+                "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this IUseCase<int> useCase) => useCase.Yield(); }"
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task ReportsElv14ForASmartOnAReversibleSectionThatAwaits() =>
+        Assert.Equal<string>(
+            ["ELV14"],
+            await new Diagnosed(
+                new FlaggedSmartRun(),
+                "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<IReversibleSection<int, int, string>> Later(this IReversibleSection<int, int, string> section) { await Task.Delay(1); return section; } }"
+            ).Yield()
+        );
 }

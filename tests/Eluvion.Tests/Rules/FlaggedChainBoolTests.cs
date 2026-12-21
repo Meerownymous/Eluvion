@@ -68,4 +68,34 @@ public sealed class FlaggedChainBoolTests
                     + ") => new Eluvion.Craft.CraftBranch<string, string>(condition, onTrue, onFalse); }"
             ).Yield()
         );
+
+    [Fact]
+    public async Task ReportsElv1ForAUseCaseOfBool() =>
+        Assert.Equal<string>(
+            ["ELV1"],
+            await new Diagnosed(
+                new FlaggedChainBool(),
+                "class Used { void Takes(Eluvion.IUseCase<bool> given) { } }"
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task ReportsElv1ForASectionOfBool() =>
+        Assert.Equal<string>(
+            ["ELV1"],
+            await new Diagnosed(
+                new FlaggedChainBool(),
+                "class Used { void Takes(Eluvion.ISection<int, bool> given) { } }"
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task ReportsElv1ForAReversibleSectionOfBool() =>
+        Assert.Equal<string>(
+            ["ELV1"],
+            await new Diagnosed(
+                new FlaggedChainBool(),
+                "class Used { void Takes(Eluvion.IReversibleSection<int, bool, string> given) { } }"
+            ).Yield()
+        );
 }

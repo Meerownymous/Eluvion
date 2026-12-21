@@ -111,4 +111,40 @@ public sealed class FlaggedBranchedChainTests
                     + ") => seed.Craft(craft); }"
             ).Yield()
         );
+
+    [Fact]
+    public async Task ReportsElv4ForAUseCaseBuiltInAConditional() =>
+        Assert.Equal<string>(
+            ["ELV4"],
+            await new Diagnosed(
+                new FlaggedBranchedChain(),
+                "class Used { Eluvion.IUseCase<string> Built("
+                    + "bool flag, System.Func<Eluvion.IUseCase<string>> first, System.Func<Eluvion.IUseCase<string>> second"
+                    + ") => flag ? first() : second(); }"
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task ReportsElv4ForASectionBuiltInAConditional() =>
+        Assert.Equal<string>(
+            ["ELV4"],
+            await new Diagnosed(
+                new FlaggedBranchedChain(),
+                "class Used { Eluvion.ISection<string, int> Built("
+                    + "bool flag, Eluvion.ISection<string, int> section, Eluvion.ICraft<string, string> craft"
+                    + ") => flag ? section.Craft(craft) : section; }"
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task ReportsElv4ForAReversibleSectionBuiltInAConditional() =>
+        Assert.Equal<string>(
+            ["ELV4"],
+            await new Diagnosed(
+                new FlaggedBranchedChain(),
+                "class Used { Eluvion.IReversibleSection<string, string, int> Built("
+                    + "bool flag, Eluvion.IReversibleSection<string, string, int> section, Eluvion.ICraft<string, string> craft"
+                    + ") => flag ? section.Craft(craft) : section; }"
+            ).Yield()
+        );
 }
