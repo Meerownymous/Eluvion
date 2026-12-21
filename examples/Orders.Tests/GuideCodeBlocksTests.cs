@@ -3,10 +3,10 @@ using Xunit;
 
 namespace Orders.Tests;
 
-public sealed class ReadmeCodeBlocksTests
+public sealed class GuideCodeBlocksTests
 {
     [Theory]
-    [ClassData(typeof(ReadmeCodeBlocks))]
+    [ClassData(typeof(GuideCodeBlocks))]
     public void StandsInTheSources(string block) =>
         Assert.Contains(
             new OrdersSources(),

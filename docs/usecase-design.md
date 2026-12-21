@@ -1,0 +1,323 @@
+# Designing a use case
+
+This page designs the use cases of the small shop in [examples/Orders](../examples/Orders), one decision at a time. The [README](../README.md) shows the finished code, and this page gives the reasons behind it.
+
+Every C# block below stands in `examples/Orders` or its tests. A test there fails where a block of this page differs from the code.
+
+## A use case starts as one sentence
+
+As a customer, I want to place an order.
+
+As a developer, I want the use case in one sentence before I write a step.
+
+We write down what the shop does with a wish, in the order it happens:
+
+> A customer wishes for some pieces of one product. The shop refuses an empty order and one the stock cannot serve. Otherwise it reserves the pieces, saves the order and answers that it is placed.
+
+The verbs of the sentence are the candidates for steps: wish, refuse, reserve, save and answer. Each one becomes an object of its own, named for what it gives.
+
+## What comes out picks the step
+
+As a developer, I want to know which kind of step each verb is.
+
+We ask of each verb what comes out of it:
+
+| Verb | What comes out | Step | In Orders |
+| --- | --- | --- | --- |
+| wish | an order under a new id | seed | `WishedOrder` |
+| refuse an empty order | `Unacceptable`, or nothing | craft, a case | `EmptyOrder` |
+| refuse a short stock | `OutOfStock`, or nothing | craft, a case | `ShortStock` |
+| reserve | the same order, the stock changed | effect | `ReservedPieces` |
+| save | the same order, the orders changed | effect | `InOrders` |
+| answer | the outcome `Placed` | craft | `AsPlaced` |
+
+A step that changes the world and hands the value on is an effect. A write that makes a new value, such as an id from the database, is a craft. The shop fires nothing without regard to the value, so it has no trigger.
+
+The values then line up as a chain of types:
+
+```text
+Wish     the wish of the customer
+→ Order  WishedOrder: the order the wish asks for
+→ Order  EmptyOrder, ShortStock: the order no refusal answers
+→ Order  BookedOrder: reserved and saved
+→ OneOf<Placed, Unacceptable, OutOfStock>  AsPlaced, or a refusal
+```
+
+[A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape.
+
+## A step is named for what it yields
+
+As a developer, I want to read a chain as what it makes.
+
+A step is named for its result. A name of an activity tells what the step does, and the reader still asks what it gives.
+
+| Step | What it yields | The name it avoids |
+| --- | --- | --- |
+| `FoundOrder` | the order found under the id | `LoadOrder`, `OrderLoader` |
+| `InOrders` | the order once it is in the orders | `SaveOrder`, `OrderSaver` |
+| `ReservedPieces` | the pieces of the order, reserved | `ReserveStock`, `StockReserver` |
+| `AsPlaced` | the order as the outcome `Placed` | `MarkPlaced`, `PlacedMapper` |
+
+A craft that only changes the form of the value takes `As` in front:
+
+```csharp
+/// <summary>The order as the outcome Placed.</summary>
+public sealed class AsPlaced()
+    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        order => new Placed(order.OrderId)
+    );
+```
+
+A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id. [A step is named for its result](design-rules.md#a-step-is-named-for-its-result) holds the rest of the rule.
+
+## A read answers with a value or its absence
+
+As a customer, I want to see my order again.
+
+As a developer, I want a missing order as a value in the chain.
+
+The shop also finds an order by its id. An id may name no order, and the interface of the orders says so in its type:
+
+```csharp
+/// <summary>
+/// The order saved under the given id, or NoSuchOrder where none
+/// is.
+/// </summary>
+Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+```
+
+`NoSuchOrder` is a record of its own and carries the id that found nothing:
+
+```csharp
+public sealed record NoSuchOrder(Guid OrderId);
+```
+
+The craft hands the answer of the orders on as it came:
+
+```csharp
+/// <summary>The order found under the id, or NoSuchOrder.</summary>
+public sealed class FoundOrder(IOrders orders)
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
+        orderId => orders.Order(orderId)
+    );
+```
+
+The use case starts at the id and ends with one of the two:
+
+```csharp
+/// <summary>The order saved under the given id.</summary>
+public sealed class OrderById(Guid orderId, IOrders orders)
+    : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
+        orderId.AsSeed()
+            .Craft(
+                new FoundOrder(orders)
+            )
+    );
+```
+
+The code holds no null, so the caller answers both cases with `Match`. A caller that forgets `NoSuchOrder` fails to compile.
+
+## A refusal ends the run before a write
+
+As a customer, I want to hear why the shop turns my order down.
+
+As a developer, I want each refusal as an object, asked before anything is written.
+
+We first state what holds for an empty order. A fact is asked of a value and names itself:
+
+```csharp
+/// <summary>The fact that an order is empty, of no piece.</summary>
+public sealed class IsEmpty()
+    : FactEnvelope<Order>(
+        order => order.Count < 1,
+        nameof(IsEmpty)
+    );
+```
+
+A case pairs the fact with the outcome it gives where the fact holds. Where it does not hold, the case gives nothing, and the order passes on:
+
+```csharp
+public sealed class EmptyOrder()
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new IsEmpty(),
+        new Unacceptable("An order holds one piece at least.")
+    );
+```
+
+A case that asks the world takes a function in place of the fact:
+
+```csharp
+public sealed class ShortStock(IStock stock)
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        async order =>
+            await stock.Available(order.Product) < order.Count,
+        order => new OutOfStock(order.Product)
+    );
+```
+
+An effect that throws would refuse the order as well, and only a caller with a `catch` would learn of the refusal. A case puts `Unacceptable` and `OutOfStock` into the outcome, so the compiler asks every caller to answer them. We keep exceptions for what the shop does not expect, such as a store that is down.
+
+[A refusal is a case](design-rules.md#a-refusal-is-a-case) shows the other steps that answer with an outcome.
+
+## Each write brings its way back
+
+As a customer, I want no pieces reserved for an order the shop failed to save.
+
+As a developer, I want each write paired with the step that takes it back.
+
+Placing an order writes twice: it reserves the pieces, then saves the order. We do not want the pieces to stay reserved where the save fails. So each write gets a reversal, an effect that takes it back:
+
+```csharp
+/// <summary>The pieces of the order released in the stock.</summary>
+public sealed class ReleasedPieces(IStock stock)
+    : EffectEnvelope<Order>(
+        order => stock.Release(order.OrderId)
+    );
+```
+
+```csharp
+/// <summary>The order removed from the orders.</summary>
+public sealed class RemovedOrder(IOrders orders)
+    : EffectEnvelope<Order>(
+        order => orders.Remove(order.OrderId)
+    );
+```
+
+A reversible section pairs each write with its reversal, and the two writes become one craft:
+
+```csharp
+public sealed class BookedOrder(
+    IOrders orders,
+    IStock stock,
+    IEffect<ReversalFailure<Order>> failures
+) : CraftEnvelope<Order, Order>(
+    new AsReversible<Order>(failures)
+        .Effect(
+            new ReservedPieces(stock),
+            new ReleasedPieces(stock)
+        ).Effect(
+            new InOrders(orders),
+            new RemovedOrder(orders)
+        ).Settled()
+);
+```
+
+Where a write throws, the reversals run from that write back to the start, and the exception goes on with its type intact. A reversal that throws goes to `failures`, and the way back goes on.
+
+The writes are real while the section runs. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
+
+## The use case is a seed
+
+As a developer, I want the whole use case in one class, readable from top to bottom.
+
+The use case hands its chain to `SeedEnvelope`, so it is a seed itself:
+
+```csharp
+public sealed class OrderPlacement(
+    OrderPlacement.Wish wish,
+    IOrders orders,
+    IStock stock,
+    IEffect<ReversalFailure<Order>> failures
+) : SeedEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
+    new WishedOrder(wish)
+        .VerifiedAgainst(
+            new EmptyOrder(),
+            new ShortStock(stock)
+        ).Craft(
+            new BookedOrder(orders, stock, failures)
+        ).Craft(
+            new AsPlaced()
+        )
+)
+{
+    /// <summary>A wish for some pieces of one product.</summary>
+    public sealed record Wish(string Product, int Count);
+}
+```
+
+The chain reads as the sentence we started from. `.VerifiedAgainst(…)` asks the refusals in order, and the steps after it run where none answers.
+
+The outcome type lists each refusal beside `Placed`. We want a reader to see every way the placement ends from its signature alone.
+
+Whatever calls the use case builds it and asks for its outcome, and nothing runs before `Yield()`:
+
+```csharp
+await new OrderPlacement(
+    new("Tea", 2),
+    new RamOrders(),
+    stock,
+    new IgnoredFailures()
+).Yield();
+```
+
+A controller or a consumer does the same, with the orders and the stock of the app.
+
+## A test for each outcome
+
+As a developer, I want a test for every way a use case ends.
+
+Each case of an outcome type gets a test, and so does a run that throws:
+
+| Outcome | Its tests |
+| --- | --- |
+| `Order` | `FindsTheSavedOrder` |
+| `NoSuchOrder` | `AnswersNoSuchOrderForAnUnknownId` |
+| `Placed` | `SavesThePlacedOrder`, `ReservesThePiecesOfTheOrder` |
+| `Unacceptable` | `RefusesAnOrderOfNoPiece`, `WritesNothingWhenUnacceptable` |
+| `OutOfStock` | `RefusesMorePiecesThanTheStockHas`, `WritesNothingWhenOutOfStock` |
+| an `IOException` | `ReleasesThePiecesWhereSavingFails`, `HandsAFailedRemovalToTheFailures` |
+
+`Pictured` names the run of the use case that follows it in the test:
+
+```csharp
+[Fact]
+public async Task AnswersNoSuchOrderForAnUnknownId()
+{
+    var orderId = Guid.NewGuid();
+    using var picture =
+        new Pictured("Answers NoSuchOrder for an unknown id");
+    Assert.Equal<OneOf<Order, NoSuchOrder>>(
+        new NoSuchOrder(orderId),
+        await new OrderById(orderId, new RamOrders())
+            .Yield()
+    );
+}
+```
+
+A refusal also promises that nothing was written. `UnreachableOrders` and `ReadOnlyStock` fail at every write, so a run without an exception proves it:
+
+```csharp
+[Fact]
+public async Task WritesNothingWhenOutOfStock()
+{
+    using var picture =
+        new Pictured("Writes nothing when out of stock");
+    Assert.Null(
+        await Record.ExceptionAsync(() =>
+            new OrderPlacement(
+                new("Tea", 6),
+                new UnreachableOrders(),
+                new ReadOnlyStock(new TeaStock()),
+                new IgnoredFailures()
+            ).Yield()
+        )
+    );
+}
+```
+
+`eluvion-pictures` runs the tests and draws what they reached:
+
+```bash
+dotnet run --project src/Eluvion.Pictures.Tool -- \
+    --app examples/Orders \
+    --tests examples/Orders.Tests \
+    --out pictures
+```
+
+Its `index.html` marks each outcome a test reaches, so an outcome without a test shows at a glance.
+
+## Where to go next
+
+- [docs/design-rules.md](design-rules.md): the rules every step follows, with flows, branches and counts
+- [examples/README.md](../examples/README.md): use cases over the storage library Apia, where a commit that another run beat answers as an outcome
+- [docs/adr](adr): the decisions, each with its reason
