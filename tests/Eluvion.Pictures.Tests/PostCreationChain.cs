@@ -15,7 +15,7 @@ public sealed class PostCreationChain() : SeedEnvelope<Chain>(
         return new UseCaseChains(
             trees,
             new SourceClassDocs(trees)
-        ).All()["PostCreation"];
+        )["PostCreation"];
     })
 )
 {

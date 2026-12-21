@@ -71,13 +71,14 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         trees.Concat(steps),
         docs
     );
+    // every use case of the app, each read once, for each is drawn
     var useCases = new UseCaseChains(
         trees,
         docs,
         new SourceUseCaseOutside(
             trees.Concat(steps)
         )
-    ).All();
+    ).ToDictionary();
     // the tests, for every run to show the test it comes from
     var tests = new TestSources(
         options.TryGetValue("tests", out var testProject)

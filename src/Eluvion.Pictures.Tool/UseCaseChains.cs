@@ -1,10 +1,11 @@
+using System.Collections;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IUseCaseOutside outside) : IChains
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IUseCaseOutside outside) : IReadOnlyDictionary<string, Chain>
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
     public UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : this(
@@ -14,7 +15,39 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
     )
     { }
 
-    public IReadOnlyDictionary<string, Chain> All() =>
+    private sealed record Declared(ClassDeclarationSyntax Class, InvocationExpressionSyntax Chain);
+
+    // every use case of the sources by the name of its class, the first of each name counting; its rings are read when it is asked
+    private readonly Lazy<Dictionary<string, Declared>> declared = new(() => UseCases(trees));
+
+    public Chain this[string key] =>
+        TryGetValue(key, out var chain) ? chain : throw new KeyNotFoundException(key);
+
+    public IEnumerable<string> Keys =>
+        declared.Value.Keys;
+
+    public IEnumerable<Chain> Values =>
+        Keys.Select(key => this[key]);
+
+    public int Count =>
+        declared.Value.Count;
+
+    public bool ContainsKey(string key) =>
+        declared.Value.ContainsKey(key);
+
+    public bool TryGetValue(string key, out Chain value)
+    {
+        value = declared.Value.TryGetValue(key, out var useCase) ? Read(useCase) : new Chain([], [], [], []);
+        return ContainsKey(key);
+    }
+
+    public IEnumerator<KeyValuePair<string, Chain>> GetEnumerator() =>
+        Keys.Select(key => new KeyValuePair<string, Chain>(key, this[key]))
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private static Dictionary<string, Declared> UseCases(IEnumerable<SyntaxTree> trees) =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
@@ -27,28 +60,24 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 ).Select(argument => Unwrapped(argument.Expression))
                 .OfType<InvocationExpressionSyntax>()
                 .Take(1)
-                .Select(chain => (Name: declared.Identifier.Text, Class: declared, Chain: chain))
+                .Select(chain => (Name: declared.Identifier.Text, UseCase: new Declared(declared, chain)))
         ).GroupBy(useCase => useCase.Name)
             .ToDictionary(
                 group => group.Key,
                 group =>
-                    Rings(
-                        group.First()
-                            .Chain,
-                        Parameters(
-                            group.First()
-                                .Class
-                        ),
-                        new NamespaceText(
-                            group.First()
-                                .Class
-                        ).Text(),
-                        Yields(
-                            group.First()
-                                .Class
-                        )
-                    )
+                    group.First()
+                        .UseCase
             );
+
+    // the rings of the declared use case, what it takes from outside and what it can yield
+    private Chain Read(Declared useCase) =>
+        Rings(
+            useCase.Chain,
+            Parameters(useCase.Class),
+            new NamespaceText(useCase.Class)
+                .Text(),
+            Yields(useCase.Class)
+        );
 
     // the SeedEnvelope the class wears and hands its chain
     private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax declared) =>
