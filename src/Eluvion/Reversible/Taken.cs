@@ -34,7 +34,7 @@ public sealed class Taken<TOrigin, T>(
             }
             catch
             {
-                // the failure bucket is the last route a failed reversal has; there is none behind it
+                // the failure bucket is the last route a failed reversal has, with none behind it
             }
         });
 }

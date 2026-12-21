@@ -197,7 +197,7 @@ A reversible section pairs each write with its reversal. It opens on the verifie
 ).Settled()
 ```
 
-Where a write throws, the reversals run from that write back to the start, and the exception goes on with its type intact. A reversal that throws goes to the failure bucket, an effect the caller hands in, and the way back goes on.
+Where a write throws, the reversals run from that write back to the start, before the exception goes on with its type intact. A reversal that throws goes to the failure bucket, an effect the caller hands in, without stopping the way back.
 
 The writes are real while the section runs. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 
@@ -205,7 +205,7 @@ The writes are real while the section runs. [ADR 0001](adr/0001-reversible-secti
 
 As a developer, I want the whole use case in one class, readable from top to bottom.
 
-The use case holds one chain, in a class that hands it to `UseCaseEnvelope`. The envelope hands the chain the seed of the wish, and the constructor takes only what the use case needs:
+The use case holds one chain, in a class whose constructor takes only what the use case needs. Its `UseCaseEnvelope` hands the chain the seed of the wish:
 
 ```csharp
 public sealed class OrderPlacement(
@@ -237,11 +237,11 @@ public sealed class OrderPlacement(
 }
 ```
 
-The chain reads as the sentence we started from, one call under the other. `.VerifiedAgainst(…)` asks the refusals in order, and the steps after it run where none answers; the writes between `.Reversible(…)` and `.Settled()` are taken back where one of them throws.
+The chain reads as the sentence we started from, one call under the other. The steps after `.VerifiedAgainst(…)` run where none of its refusals, asked in order, answers. The writes between `.Reversible(…)` and `.Settled()` are taken back where one of them throws.
 
-The outcome type lists each refusal beside `Placed`. We want a reader to see every way the placement ends from its signature alone.
+The outcome type lists each refusal beside `Placed`, so that a reader sees every way the placement ends from its signature alone.
 
-Whatever calls the use case builds it and hands `Yield(…)` the wish, as `new("Tea", 2)`, and a test adds `.Pictured(…)` to draw the run:
+A test builds the use case as any caller does and hands `Yield(…)` the wish, as `new("Tea", 2)`, with `.Pictured(…)` added to draw the run:
 
 ```csharp
 await new OrderPlacement(

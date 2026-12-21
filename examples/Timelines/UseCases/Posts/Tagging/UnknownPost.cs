@@ -8,7 +8,7 @@ using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>NoSuchPost, where the branch holds no post the tag is on; read by id, so the commit protects it.</summary>
+/// <summary>NoSuchPost, where the branch holds no post the tag is on, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CaseEnvelope<Tag, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
         async tag =>

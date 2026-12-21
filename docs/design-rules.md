@@ -22,7 +22,7 @@ A rule about a chain reaches the chain alone. Inside the method of one step, an 
 
 ## A step is one of five kinds
 
-A use case holds one chain of steps, and one `Yield(…)` runs them. A seed starts it with one value, `() → T`, and a flow with 0..n. Every step after the start is one of five kinds (ELV5), and we pick it by what comes out:
+A use case holds one chain of steps, which one `Yield(…)` runs. A seed starts it with one value, `() → T`. A flow starts it with 0..n values. Every step after the start is one of five kinds (ELV5), picked by what comes out:
 
 | Kind | Interface | Shape | What comes out |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ IEffect<Order> found =
     new CraftAsEffect<Order, Customer>(new OrderCustomer(customers));
 
 // An effect, or a trigger, ahead of a craft, as one craft for a part of
-// the library that takes a craft; a use case chains the two instead
+// the library that takes a craft, where a use case chains the two
 ICraft<Order, Invoice> invoiced =
     new Effected<Order, Invoice>(
         new InOrders(orders),
@@ -199,7 +199,7 @@ A craft case sees the value and may ask the world outside about it, as `ShortSto
 
 ## A reversible section takes its writes back
 
-`.Reversible(failureBucket)` opens a reversible section on a verified section, and `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, and `.Settled()` closes it:
+`.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, up to the `.Settled()` that closes it:
 
 ```csharp
 ).Reversible(failureBucket)
@@ -212,7 +212,7 @@ A craft case sees the value and may ask the world outside about it, as `ShortSto
 ).Settled()
 ```
 
-Where a step in it fails, the reversals run backwards from the break, and the exception goes on outwards with its type. A reversal that fails goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller hands in.
+Where a step in it fails, the reversals run backwards from the break, before the exception goes on outwards with its type. A reversal that fails goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller hands in.
 
 `Spread` and `Drained` are missing inside a section, so a fan-out stays outside it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
@@ -287,7 +287,7 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
 
-A seed, a craft, an effect, a trigger and a flow are named this way, and a fact for what holds, as `IsPayable`; a use case is named for what happens, as `OrderPlacement`. These seven interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
+Seeds, crafts, effects, triggers and flows take these names, as do facts for what holds, as `IsPayable`, and use cases for what happens, as `OrderPlacement`. These seven interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `ArrivedScalar` is an `IScalar`.
 
 A class never takes the bare name of an interface or a namespace (ELV8). `Reversible : IReversible` is out, and `Drained : ISeed` names the intent alone.
 
@@ -383,9 +383,9 @@ One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` 
 
 ## A use case holds one chain
 
-A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes and bridges.
+A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. Only parts of the library nest, such as envelopes and bridges, never a step of the use case.
 
-A use case holds one chain, from the seed of its wish to its last step, and starts no other. Its class hands `UseCaseEnvelope<TWish, TOutcome>` a lambda that writes the chain on the seed, and its constructor takes only what the use case needs:
+A use case holds one chain, from the seed of its wish to its last step, and starts no other. Its class, whose constructor takes only what the use case needs, hands `UseCaseEnvelope<TWish, TOutcome>` a lambda that writes the chain on the seed:
 
 ```csharp
 public sealed class OrderById(IOrders orders)

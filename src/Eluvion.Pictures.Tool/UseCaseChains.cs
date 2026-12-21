@@ -320,10 +320,10 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 ).ToList();
             if (name is "Reversible" or "Settled")
                 rings[^1] = rings[^1] with { After = code };
-            // a reversible section runs from the ring behind its Reversible to the ring ahead of its Settled; a Settled
-            // without an open Reversible finishes a verified section, which is no reversible one
+            // a reversible section runs from the ring behind its Reversible to the ring ahead of its Settled
             if (name == "Reversible")
                 section.Add(rings.Count);
+            // a Settled without an open Reversible finishes a verified section, which is no reversible one
             if (name == "Settled" && section.Count % 2 == 1)
                 section.Add(rings.Count - 1);
             rings.AddRange(

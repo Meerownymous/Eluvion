@@ -82,7 +82,7 @@ As a developer, I want each write as a step of its own, named for what it leaves
 
 ![The order passes ReservedPieces and InOrders and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
 
-The order passes `ReservedPieces`, then `InOrders`, and goes on unchanged. In `OrderPlacement` both run once the refusals of the next section let the order pass, and `OrderAsPlaced` then makes it `Placed`.
+The order passes `ReservedPieces`, then `InOrders`, and goes on unchanged. In `OrderPlacement` both run once the refusals of the next section let the order pass, before `OrderAsPlaced` makes it `Placed`.
 
 An effect acts on the world, here through one call on an interface, and hands the value on as it came:
 
@@ -144,7 +144,7 @@ public sealed class OrderPlacement(
 }
 ```
 
-Each call of the chain stands on its own line, one under the other. The seed holds the wish, and the craft `WishAsOrder` turns it into the order that the customer asks for:
+Each call of the chain stands on its own line, one under the other. The seed holds the wish. The craft `WishAsOrder` turns it into the order that the customer asks for:
 
 ```csharp
 /// <summary>
@@ -194,7 +194,7 @@ The run reaches `InOrders`, and the save throws. It then comes back through `Rem
 ).Settled()
 ```
 
-`.Reversible(failureBucket)` opens a reversible section on the verified section, and `.Effect(effect, reversal)` pairs a write with its reversal. `.Settled()` closes it, and the chain goes on. After the reversals, the exception goes on outwards with its type intact. A reversal that throws goes to the failure bucket, and the way back goes on.
+`.Reversible(failureBucket)` opens a reversible section on the verified section, in which `.Effect(effect, reversal)` pairs a write with its reversal. After `.Settled()`, which closes the section, the chain goes on. The exception of a failed write goes on outwards after the reversals, with its type intact. A reversal that throws goes to the failure bucket without stopping the way back.
 
 A reversal is an effect like any other:
 

@@ -23,6 +23,6 @@ await new OrderPlacement(
     .Yield(new("Tea", 6))
 ```
 
-The picture goes into the folder that the variable `ELUVION_PICTURES` names; where it is not set, the test writes nothing. `.Pictured(…)` is short for `.Watched(new PictureRecording(…))`, and a test that wants the passages themselves hands `Watched` a `ListRecording`.
+The picture goes into the folder that the variable `ELUVION_PICTURES` names, and nowhere where it is not set. `.Pictured(…)` is short for `.Watched(new PictureRecording(…))`, whose recording a test that wants the passages themselves swaps for a `ListRecording`.
 
 [A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop. [ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-a-watched-run-decorates-the-seed-of-its-chain.md) says how a watched run reaches its steps: the watch decorates the seed of the chain.

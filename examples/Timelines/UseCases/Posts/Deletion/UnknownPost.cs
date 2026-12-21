@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>NoSuchPost, where the branch holds no post to delete; read by id, so the commit protects it.</summary>
+/// <summary>NoSuchPost, where the branch holds no post to delete, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CaseEnvelope<Deleted, OneOf<Deleted, NoSuchPost, Stale>>(
         async deleted =>

@@ -7,7 +7,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>NoSuchPost, where the branch holds no post the like is of; read by id, so the commit protects it.</summary>
+/// <summary>NoSuchPost, where the branch holds no post the like is of, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CaseEnvelope<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(
         async like =>

@@ -1,6 +1,6 @@
 # Working with Eluvion
 
-This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), each holding one chain of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) designs the use cases of a small shop.
+This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), each holding one chain of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules that [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows in designing the use cases of a small shop.
 
 This page describes Eluvion 0.3.0. Eluvion 0.2.0 lacks flows, facts, refusals and the reversible section, so a project on it moves to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
 
@@ -56,7 +56,7 @@ A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its 
 
 ## A refusal is a case
 
-A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, and the first refusal ends the run before any write. Each call of the chain stands on a line of its own at one level, those of the reversible section included:
+A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, until the first refusal ends the run before any write. Each call of the chain stands on a line of its own at one level, those of the reversible section included:
 
 ```csharp
 seed
@@ -75,7 +75,7 @@ seed
     .Craft(new OrderAsPlaced())
 ```
 
-`.Reversible(failureBucket)` pairs each write with its reversal, and a reversal that throws goes to the failure bucket.
+`.Reversible(failureBucket)` pairs each write with its reversal. A reversal that throws goes to the failure bucket.
 
 `ShortStock` refuses an order for more pieces than the stock has:
 

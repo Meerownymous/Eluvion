@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>NoSuchTimeline, where the branch holds no timeline to delete; read by id, so the commit protects it.</summary>
+/// <summary>NoSuchTimeline, where the branch holds no timeline to delete, read by id for the commit to protect it.</summary>
 public sealed class UnknownTimeline(IBranch branch)
     : CaseEnvelope<Deleted, OneOf<Deleted, NoSuchTimeline, Stale>>(
         async deleted =>

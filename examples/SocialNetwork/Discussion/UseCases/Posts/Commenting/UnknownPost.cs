@@ -9,7 +9,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>NoSuchPost, where the branch holds no post the comment is on; read by id, so the commit protects it.</summary>
+/// <summary>NoSuchPost, where the branch holds no post the comment is on, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CaseEnvelope<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
         async comment =>

@@ -11,8 +11,8 @@ One object in a **Chain**, carrying one piece of the use case.
 _Avoid_: handler, stage, middleware, operation
 
 **Use case**:
-A class that holds one **Chain**, started by the **Seed** of its wish, and starts no other. Its
-constructor takes what the use case needs, and `Yield(wish)` hands it the wish.
+A class that holds one **Chain** and starts no other, begun by the **Seed** of the wish that
+`Yield(wish)` hands it. Its constructor takes what the use case needs.
 _Avoid_: handler, service, interactor
 
 **Chain**:

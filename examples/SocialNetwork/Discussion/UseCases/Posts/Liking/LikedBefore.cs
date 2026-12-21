@@ -7,7 +7,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>AlreadyLiked, where the branch holds the like; read by id, so the commit protects it.</summary>
+/// <summary>AlreadyLiked, where the branch holds the like, read by id for the commit to protect it.</summary>
 public sealed class LikedBefore(IBranch branch)
     : CaseEnvelope<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(
         async like =>
