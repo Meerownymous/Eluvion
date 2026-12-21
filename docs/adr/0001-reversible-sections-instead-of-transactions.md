@@ -28,6 +28,7 @@ We want a nested section to keep its shape, and the object spelling nests in its
 ## Rejected
 
 - `Transaction` or `Atomic`: both promise atomicity. `Saga` would be jargon beside `Spread` and `Drained`.
-- The chain spelling alone: a formatter that aligns chained calls flattens it.
+- The chain spelling alone: a formatter flattens chained calls. Amended by
+  [ADR 0005](0005-a-use-case-writes-its-sections-flat.md).
 - Triggers held to the end: a `Trigger` would mean two things, and its logs would vanish on failure.
 - A section that absorbs a failure: the type of the next step would depend on the run.
