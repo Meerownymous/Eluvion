@@ -53,7 +53,7 @@ public sealed class StandInEntities<T>(
             .Where(entity =>
                 scopes.All(given =>
                     given.Scope<T>()
-                        .Match(scope => scope.CanRead(entity), _ => true)
+                        .Match(scope => scope.CanRead(entity), none => true)
                 )
             );
 }

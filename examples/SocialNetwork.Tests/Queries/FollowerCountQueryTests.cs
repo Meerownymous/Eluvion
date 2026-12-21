@@ -18,7 +18,7 @@ public sealed class FollowerCountQueryTests
                     new StandInMemory(new BlueprintIdentity())
                         .Recall(),
                     new EntityScopes<Follow>(_ => true)
-                ).Match(_ => false, _ => true)
+                ).Match(_ => false, none => true)
         );
     }
 }
