@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="title desc">
+<title id="title">Writing an order as a disc</title>
+<desc id="desc">WishedOrder is the seed in the middle. The effects ReservedGoods and InOrders are rings around it. The order passes both and comes out unchanged.</desc>
+<style>
+  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
+  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .title{font-size:20px;font-weight:800;fill:#15132b}
+  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
+  .note{font-size:12px;fill:#15132b;opacity:.75}
+  .seed{fill:#ffc61a}
+  .ring{fill:none}
+  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
+  .edge{fill:none;stroke:#fff;stroke-width:1.5}
+  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
+  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
+  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
+  .outcome{font-size:12px;font-weight:700;fill:#15132b}
+  .test{font-size:11px;fill:#15132b}
+  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
+  .glow{fill:none;stroke:#fff}
+  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
+  .bad{fill:#e0001b}
+  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
+  @media (prefers-color-scheme:dark){
+    .in{fill:#0a2c25}.out{fill:#40280a}
+    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
+    .box,.mark{fill:#17172a;stroke:#f3f0ff}
+    .dot{fill:#f3f0ff;stroke:#0d0d17}
+    .edge{stroke:#0d0d17}
+    .axis{stroke:#f3f0ff}
+    .tick{stroke:#36cfc4}
+  }
+@keyframes run{0%{transform:translate(-260px,0px);opacity:0}5%{transform:translate(-260px,0px);opacity:1}25%{transform:translate(0px,0px)}40%{transform:translate(72px,0px)}48%{transform:translate(72px,0px)}62%{transform:translate(124px,0px)}70%{transform:translate(124px,0px)}82%{transform:translate(208px,0px)}94%{transform:translate(208px,0px);opacity:1}100%{transform:translate(208px,0px);opacity:0}}.dot{animation:run 6s ease-in-out infinite}@keyframes flash1{0%{stroke-opacity:1}40%{stroke-opacity:1}44%{stroke-opacity:.55}48%{stroke-opacity:1}100%{stroke-opacity:1}}@keyframes flash2{0%{stroke-opacity:1}62%{stroke-opacity:1}66%{stroke-opacity:.55}70%{stroke-opacity:1}100%{stroke-opacity:1}}.w1{animation:flash1 6s infinite}.w2{animation:flash2 6s infinite}@keyframes lit{0%{opacity:.45}80%{opacity:.45}82%{opacity:1}96%{opacity:1}100%{opacity:.45}}.o1{animation:lit 6s infinite}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="in" x="0" y="0" width="300" height="400"/><rect class="out" x="300" y="0" width="420" height="400"/><text class="side" x="286" y="30" text-anchor="end">in</text><text class="side" x="314" y="30">out</text>
+<text class="title" x="24" y="34">Writing an order</text>
+<line class="axis" x1="24" y1="215" x2="450" y2="215"/>
+<circle class="ring effect w2" cx="300" cy="215" r="124.0" stroke-width="52"/>
+<circle class="ring effect w1" cx="300" cy="215" r="72.0" stroke-width="52"/>
+<circle class="edge" cx="300" cy="215" r="46"/><circle class="edge" cx="300" cy="215" r="98"/><circle class="edge" cx="300" cy="215" r="150"/>
+<path id="r1" d="M 228.0 215 A 72.0 72.0 0 0 1 372.0 215" fill="none"/>
+<path id="r2" d="M 176.0 215 A 124.0 124.0 0 0 1 424.0 215" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">ReservedGoods</textPath></text>
+<text class="step" dy="0.36em"><textPath href="#r2" startOffset="50%" text-anchor="middle">InOrders</textPath></text>
+<circle class="seed" cx="300" cy="215" r="46"/>
+<g class="core"><text class="step" x="300" y="220" text-anchor="middle">WishedOrder</text></g>
+<line class="axis" x1="450" y1="215" x2="520" y2="215"/>
+<g class="o1"><rect class="box" x="520" y="202" width="59.0" height="26" rx="13"/><text class="outcome" x="549.5" y="219" text-anchor="middle">Order</text></g>
+<text class="note" x="24" y="380">Each effect writes as the order passes, and the order goes on unchanged.</text>
+<g transform="translate(300 215)"><circle class="dot" r="8"/></g>
+</svg>

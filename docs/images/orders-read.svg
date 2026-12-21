@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-labelledby="title desc">
+<title id="title">OrderById as a disc</title>
+<desc id="desc">The id of the order is the seed in the middle. The craft SavedOrder is the ring around it. One run ends in Order, another in NoSuchOrder.</desc>
+<style>
+  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
+  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .title{font-size:20px;font-weight:800;fill:#15132b}
+  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
+  .note{font-size:12px;fill:#15132b;opacity:.75}
+  .seed{fill:#ffc61a}
+  .ring{fill:none}
+  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
+  .edge{fill:none;stroke:#fff;stroke-width:1.5}
+  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
+  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
+  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
+  .outcome{font-size:12px;font-weight:700;fill:#15132b}
+  .test{font-size:11px;fill:#15132b}
+  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
+  .glow{fill:none;stroke:#fff}
+  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
+  .bad{fill:#e0001b}
+  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
+  @media (prefers-color-scheme:dark){
+    .in{fill:#0a2c25}.out{fill:#40280a}
+    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
+    .box,.mark{fill:#17172a;stroke:#f3f0ff}
+    .dot{fill:#f3f0ff;stroke:#0d0d17}
+    .edge{stroke:#0d0d17}
+    .axis{stroke:#f3f0ff}
+    .tick{stroke:#36cfc4}
+  }
+@keyframes run{0%{transform:translate(-260px,0px);opacity:0}4%{transform:translate(-260px,0px);opacity:1}16%{transform:translate(0px,0px)}24%{transform:translate(100px,0px)}32%{transform:translate(188px,-55px)}44%{transform:translate(188px,-55px);opacity:1}48%{transform:translate(188px,-55px);opacity:0}52%{transform:translate(-260px,0px);opacity:0}54%{transform:translate(-260px,0px);opacity:1}66%{transform:translate(0px,0px)}74%{transform:translate(100px,0px)}82%{transform:translate(188px,55px)}94%{transform:translate(188px,55px);opacity:1}98%{transform:translate(188px,55px);opacity:0}100%{transform:translate(188px,55px);opacity:0}}.dot{animation:run 8s ease-in-out infinite}@keyframes lit1{0%{opacity:.45}30%{opacity:.45}32%{opacity:1}46%{opacity:1}50%{opacity:.45}100%{opacity:.45}}@keyframes lit2{0%{opacity:.45}80%{opacity:.45}82%{opacity:1}96%{opacity:1}100%{opacity:.45}}.o1{animation:lit1 8s infinite}.o2{animation:lit2 8s infinite}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="in" x="0" y="0" width="300" height="380"/><rect class="out" x="300" y="0" width="420" height="380"/><text class="side" x="286" y="30" text-anchor="end">in</text><text class="side" x="314" y="30">out</text>
+<text class="title" x="24" y="34">OrderById</text>
+<line class="axis" x1="24" y1="205" x2="410" y2="205"/>
+<circle class="ring craft" cx="300" cy="205" r="80.0" stroke-width="60"/>
+<circle class="edge" cx="300" cy="205" r="50"/><circle class="edge" cx="300" cy="205" r="110"/>
+<path id="r1" d="M 220.0 205 A 80.0 80.0 0 0 1 380.0 205" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">SavedOrder</textPath></text>
+<circle class="seed" cx="300" cy="205" r="50"/>
+<text class="value" x="300" y="210" text-anchor="middle">orderId</text>
+<path class="axis" d="M 410 205 C 460 205 450 150 500 150" fill="none"/>
+<path class="axis" d="M 410 205 C 460 205 450 260 500 260" fill="none"/>
+<g class="o1"><rect class="box" x="500" y="137" width="59.0" height="26" rx="13"/><text class="outcome" x="529.5" y="154" text-anchor="middle">Order</text></g>
+<g class="o2"><rect class="box" x="500" y="247" width="103.4" height="26" rx="13"/><text class="outcome" x="551.7" y="264" text-anchor="middle">NoSuchOrder</text></g>
+<text class="note" x="24" y="360">Each run starts at Yield on the left, passes the ring and ends in an outcome on the right.</text>
+<g transform="translate(300 205)"><circle class="dot" r="8"/></g>
+</svg>

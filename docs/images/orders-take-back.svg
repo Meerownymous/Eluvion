@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-labelledby="title desc">
+<title id="title">BookedOrder taking its writes back</title>
+<desc id="desc">The order goes out through ReservedGoods to InOrders, whose save throws. It comes back through WithdrawnOrder and ReleasedGoods, and the exception goes on to the caller.</desc>
+<style>
+  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
+  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .title{font-size:20px;font-weight:800;fill:#15132b}
+  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
+  .note{font-size:12px;fill:#15132b;opacity:.75}
+  .seed{fill:#ffc61a}
+  .ring{fill:none}
+  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
+  .edge{fill:none;stroke:#fff;stroke-width:1.5}
+  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
+  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
+  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
+  .outcome{font-size:12px;font-weight:700;fill:#15132b}
+  .test{font-size:11px;fill:#15132b}
+  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
+  .glow{fill:none;stroke:#fff}
+  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
+  .bad{fill:#e0001b}
+  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
+  @media (prefers-color-scheme:dark){
+    .in{fill:#0a2c25}.out{fill:#40280a}
+    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
+    .box,.mark{fill:#17172a;stroke:#f3f0ff}
+    .dot{fill:#f3f0ff;stroke:#0d0d17}
+    .edge{stroke:#0d0d17}
+    .axis{stroke:#f3f0ff}
+    .tick{stroke:#36cfc4}
+  }
+@keyframes run{0%{transform:translate(-290px,0px);opacity:0}4%{transform:translate(-290px,0px);opacity:1}16%{transform:translate(0px,0px)}28%{transform:translate(74px,0px)}34%{transform:translate(74px,0px)}44%{transform:translate(120px,0px)}50%{transform:translate(120px,0px);fill:#e0001b}58%{transform:translate(0px,-134px);fill:#8b0f4a}64%{transform:translate(0px,-134px);fill:#8b0f4a}72%{transform:translate(-74px,0px);fill:#8b0f4a}78%{transform:translate(-74px,0px);fill:#8b0f4a}90%{transform:translate(-290px,0px);fill:#e0001b;opacity:1}96%{transform:translate(-290px,0px);fill:#e0001b;opacity:0}100%{transform:translate(-290px,0px);opacity:0}}.dot{animation:run 9s ease-in-out infinite}@keyframes cross{0%{opacity:0}46%{opacity:0}48%{opacity:1}92%{opacity:1}96%{opacity:0}100%{opacity:0}}.cross{animation:cross 9s infinite}@keyframes back1{0%{stroke-opacity:.35}54%{stroke-opacity:.35}58%{stroke-opacity:1}92%{stroke-opacity:1}96%{stroke-opacity:.35}100%{stroke-opacity:.35}}@keyframes back0{0%{stroke-opacity:.35}68%{stroke-opacity:.35}72%{stroke-opacity:1}92%{stroke-opacity:1}96%{stroke-opacity:.35}100%{stroke-opacity:.35}}.back1{animation:back1 9s infinite}.back0{animation:back0 9s infinite}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="in" x="0" y="0" width="330" height="420"/><rect class="out" x="330" y="0" width="390" height="420"/><text class="side" x="316" y="30" text-anchor="end">in</text><text class="side" x="344" y="30">out</text>
+<text class="title" x="24" y="34">BookedOrder</text>
+<line class="axis" x1="24" y1="225" x2="494" y2="225"/>
+<path class="ring effect" d="M 330 91.0 A 134.0 134.0 0 0 1 330 359.0" stroke-width="60"/>
+<path class="ring rev back1" d="M 330 359.0 A 134.0 134.0 0 0 1 330 91.0" stroke-width="60"/>
+<path id="r1" d="M 196.0 225 A 134.0 134.0 0 0 1 464.0 225" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="76%" text-anchor="middle">InOrders</textPath></text>
+<g class="name1"><text class="step" dy="0.36em"><textPath href="#r1" startOffset="24%" text-anchor="middle">WithdrawnOrder</textPath></text></g>
+<path class="ring effect" d="M 330 151.0 A 74.0 74.0 0 0 1 330 299.0" stroke-width="60"/>
+<path class="ring rev back0" d="M 330 299.0 A 74.0 74.0 0 0 1 330 151.0" stroke-width="60"/>
+<path id="r0" d="M 256.0 225 A 74.0 74.0 0 0 1 404.0 225" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r0" startOffset="76%" text-anchor="middle">ReservedGoods</textPath></text>
+<g class="name0"><text class="step" dy="0.36em"><textPath href="#r0" startOffset="24%" text-anchor="middle">ReleasedGoods</textPath></text></g>
+<circle class="edge" cx="330" cy="225" r="44"/><circle class="edge" cx="330" cy="225" r="104"/><circle class="edge" cx="330" cy="225" r="164"/>
+<line class="edge" x1="330" y1="61" x2="330" y2="389"/>
+<circle class="seed" cx="330" cy="225" r="44"/>
+<text class="value" x="330" y="230" text-anchor="middle">order</text>
+<g class="cross" transform="translate(464 225)"><circle class="bad" r="13"/><path d="M -5 -5 L 5 5 M 5 -5 L -5 5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+<text class="note" x="24" y="400">The save in InOrders throws. The reversals run from the break inwards, then the exception goes on.</text>
+<g transform="translate(330 225)"><circle class="dot" r="8"/></g>
+</svg>

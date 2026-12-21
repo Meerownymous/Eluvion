@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="title desc">
+<title id="title">OrderPlacement as a disc</title>
+<desc id="desc">WishedOrder is the seed. Around it lie the refusals EmptyOrder and ShortStock, then BookedOrder and AsPlaced. One run ends in Unacceptable, one in OutOfStock, one in Placed.</desc>
+<style>
+  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
+  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .title{font-size:20px;font-weight:800;fill:#15132b}
+  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
+  .note{font-size:12px;fill:#15132b;opacity:.75}
+  .seed{fill:#ffc61a}
+  .ring{fill:none}
+  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
+  .edge{fill:none;stroke:#fff;stroke-width:1.5}
+  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
+  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
+  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
+  .outcome{font-size:12px;font-weight:700;fill:#15132b}
+  .test{font-size:11px;fill:#15132b}
+  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
+  .glow{fill:none;stroke:#fff}
+  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
+  .bad{fill:#e0001b}
+  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
+  @media (prefers-color-scheme:dark){
+    .in{fill:#0a2c25}.out{fill:#40280a}
+    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
+    .box,.mark{fill:#17172a;stroke:#f3f0ff}
+    .dot{fill:#f3f0ff;stroke:#0d0d17}
+    .edge{stroke:#0d0d17}
+    .axis{stroke:#f3f0ff}
+    .tick{stroke:#36cfc4}
+  }
+@keyframes run{0%{transform:translate(-240px,0px);opacity:0}1.7%{transform:translate(-240px,0px);opacity:1}9.9%{transform:translate(0px,0px)}14.8%{transform:translate(58px,0px)}17.2%{transform:translate(58px,0px);fill:#e0001b}23.8%{transform:translate(242px,-120px);fill:#e0001b}30.4%{transform:translate(242px,-120px);fill:#e0001b;opacity:1}32.7%{transform:translate(242px,-120px);fill:#e0001b;opacity:0}33%{transform:translate(-240px,0px);opacity:0}34.6%{transform:translate(-240px,0px);opacity:1}42.9%{transform:translate(0px,0px)}47.9%{transform:translate(94px,0px)}50.2%{transform:translate(94px,0px);fill:#e0001b}56.8%{transform:translate(242px,-60px);fill:#e0001b}63.4%{transform:translate(242px,-60px);fill:#e0001b;opacity:1}65.7%{transform:translate(242px,-60px);fill:#e0001b;opacity:0}66%{transform:translate(-240px,0px);opacity:0}67.7%{transform:translate(-240px,0px);opacity:1}76.2%{transform:translate(0px,0px)}81.3%{transform:translate(184px,0px)}83.7%{transform:translate(184px,0px)}90.5%{transform:translate(242px,40px)}97.3%{transform:translate(242px,40px);opacity:1}99.7%{transform:translate(242px,40px);opacity:0}}.dot{animation:run 12s ease-in-out infinite}@keyframes lit1{0%{opacity:.4}23%{opacity:.4}24%{opacity:1}32%{opacity:1}33%{opacity:.4}100%{opacity:.4}}.o1{animation:lit1 12s infinite}@keyframes lit2{0%{opacity:.4}56%{opacity:.4}57%{opacity:1}65%{opacity:1}66%{opacity:.4}100%{opacity:.4}}.o2{animation:lit2 12s infinite}@keyframes lit3{0%{opacity:.4}90%{opacity:.4}91%{opacity:1}98%{opacity:1}99%{opacity:.4}100%{opacity:.4}}.o3{animation:lit3 12s infinite}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="in" x="0" y="0" width="290" height="470"/><rect class="out" x="290" y="0" width="470" height="470"/><text class="side" x="276" y="30" text-anchor="end">in</text><text class="side" x="304" y="30">out</text>
+<text class="title" x="24" y="34">OrderPlacement</text>
+<line class="axis" x1="24" y1="235" x2="474" y2="235"/>
+<circle class="ring craft" cx="290" cy="235" r="166.0" stroke-width="36"/>
+<circle class="ring craft" cx="290" cy="235" r="130.0" stroke-width="36"/>
+<circle class="ring case" cx="290" cy="235" r="94.0" stroke-width="36"/>
+<circle class="ring case" cx="290" cy="235" r="58.0" stroke-width="36"/>
+<circle class="edge" cx="290" cy="235" r="40"/><circle class="edge" cx="290" cy="235" r="76"/><circle class="edge" cx="290" cy="235" r="112"/><circle class="edge" cx="290" cy="235" r="148"/><circle class="edge" cx="290" cy="235" r="184"/>
+<path id="r0" d="M 232.0 235 A 58.0 58.0 0 0 1 348.0 235" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r0" startOffset="50%" text-anchor="middle">EmptyOrder</textPath></text>
+<path id="r1" d="M 196.0 235 A 94.0 94.0 0 0 1 384.0 235" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">ShortStock</textPath></text>
+<path id="r2" d="M 160.0 235 A 130.0 130.0 0 0 1 420.0 235" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r2" startOffset="50%" text-anchor="middle">BookedOrder</textPath></text>
+<path id="r3" d="M 124.0 235 A 166.0 166.0 0 0 1 456.0 235" fill="none"/>
+<text class="step" dy="0.36em"><textPath href="#r3" startOffset="50%" text-anchor="middle">AsPlaced</textPath></text>
+<circle class="seed" cx="290" cy="235" r="40"/>
+<g class="core"><text class="step" style="font-size:11px" x="290" y="239" text-anchor="middle">WishedOrder</text></g>
+<path class="axis" d="M 348 235 C 430 225 464 115 544 115" fill="none" stroke-dasharray="4 4"/>
+<path class="axis" d="M 384 235 C 450 225 474 175 544 175" fill="none" stroke-dasharray="4 4"/>
+<path class="axis" d="M 474 235 C 504 235 504 275 544 275" fill="none"/>
+<g class="o1"><rect class="box" x="544" y="102" width="110.80000000000001" height="26" rx="13"/><text class="outcome" x="599.4" y="119" text-anchor="middle">Unacceptable</text></g>
+<g class="o2"><rect class="box" x="544" y="162" width="96.0" height="26" rx="13"/><text class="outcome" x="592.0" y="179" text-anchor="middle">OutOfStock</text></g>
+<g class="o3"><rect class="box" x="544" y="262" width="66.4" height="26" rx="13"/><text class="outcome" x="577.2" y="279" text-anchor="middle">Placed</text></g>
+<text class="note" x="544" y="143">no piece</text>
+<text class="note" x="544" y="203">more than the shelf holds</text>
+<text class="note" x="24" y="455">A refusal that holds ends the run with its outcome, and the rings beyond it stay still.</text>
+<g transform="translate(290 235)"><circle class="dot" r="8"/></g>
+</svg>
