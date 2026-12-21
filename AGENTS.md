@@ -84,11 +84,11 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
 
 ## Texts
 
-`scripts/prose-check` holds a text to its form, in the workflow `prose` or by hand, and a review holds the rest. Each of its modes but `title` holds a sentence to twenty-five words.
+`scripts/prose-check` holds a text to its form, in the workflow `prose` or by hand, and a review holds the rest. Each of its modes but `title` and `commit` holds a sentence to twenty-five words.
 
 | Text | Blocks | Limit | Held by |
 | --- | --- | --- | --- |
-| Commit message | an order that begins with its verb | 20 words | a review |
+| Commit message | an order that begins with its verb | 20 words | `prose-check commit` on the title of each commit that a pull request brings, which turns down an article or a plural as the first word; a review, the verb |
 | Issue title, pull request title | an order that begins with its verb | 15 words | `prose-check title`, which turns down an article or a plural as the first word; a review, the verb |
 | Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words | `prose-check issue`; a review, the situation and the goal |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
