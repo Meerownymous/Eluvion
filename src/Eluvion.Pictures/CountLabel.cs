@@ -9,9 +9,8 @@ public sealed class CountLabel : ILabel
         new[] { value }
             .OfType<IEnumerable>()
             .SelectMany(items =>
-                new ClassLabel()
+                new HeldLabel()
                     .Written(items)
-                    .SelectMany(new HeldLabel().Written)
                     .Select(item =>
                         Counted(
                             items.Cast<object>()

@@ -7,5 +7,7 @@ public sealed class GenericLabel : ILabel
         new ClassLabel()
             .Written(value)
             .Where(text => text == $"{value}" && text.Contains('`'))
-            .SelectMany(new NamedLabel().Written);
+            .SelectMany(
+                new NamedLabel(new VerbatimTextLabel()).Written
+            );
 }

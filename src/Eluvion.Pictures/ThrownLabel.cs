@@ -7,9 +7,8 @@ public sealed class ThrownLabel : ILabel
         new[] { value }
             .OfType<Exception>()
             .SelectMany(thrown =>
-                new ClassLabel()
+                new BareLabel()
                     .Written(thrown)
-                    .SelectMany(new BareLabel().Written)
                     .Select(name => $"{name}: {thrown.Message}")
             );
 }

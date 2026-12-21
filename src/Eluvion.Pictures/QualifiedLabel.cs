@@ -1,10 +1,13 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A class as .NET writes it, written by its name and namespace without what it is of: <c>Eluvion.Craft.AsCraft</c>.</summary>
-public sealed class QualifiedLabel : ILabel
+/// <summary>A value written by the namespace and name of the class the given label writes, without its arguments: <c>Eluvion.Craft.AsCraft</c>.</summary>
+public sealed class QualifiedLabel(ILabel inner) : ILabel
 {
+    /// <summary>A value written by the namespace and name of its class.</summary>
+    public QualifiedLabel() : this(new ClassLabel())
+    { }
+
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<string>()
+        inner.Written(value)
             .Select(text => text.Split('`')[0]);
 }

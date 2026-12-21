@@ -14,13 +14,11 @@ public sealed class InPicture(JsonArray passages) : EffectEnvelope<Passage>(pass
     private static JsonObject Noted(Passage passage) =>
         new()
         {
-            ["step"] = new ClassLabel()
+            ["step"] = new BareLabel()
                 .Written(passage.Step)
-                .SelectMany(new BareLabel().Written)
                 .First(),
-            ["type"] = new ClassLabel()
+            ["type"] = new QualifiedLabel()
                 .Written(passage.Step)
-                .SelectMany(new QualifiedLabel().Written)
                 .First(),
             ["deed"] = passage.Deed.ToString(),
             ["value"] = new FirstLabel(

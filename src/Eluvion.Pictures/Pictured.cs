@@ -44,9 +44,8 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         }
         catch (Exception cause)
         {
-            picture["escaped"] = new ClassLabel()
+            picture["escaped"] = new BareLabel()
                 .Written(cause)
-                .SelectMany(new BareLabel().Written)
                 .First();
             throw;
         }
