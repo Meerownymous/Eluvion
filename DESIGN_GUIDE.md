@@ -198,14 +198,14 @@ stays silent. `ArrivedScalar<T>` would throw instead, and throwing is the one th
 analyzer must not do. So each of the three rules turns that answer into none or one symbol in
 its method `Bound`, under a pragma for `STRICT1016`.
 
-The pictures are the second. `src/Eluvion.Pictures` writes whatever a use case yields, null
-included, into a folder an environment variable may leave unnamed; its tool reads syntax as the
-rules do, and the JSON of the pictures, where a ring may have no doc and no reversal. Where an
-absence can be a count, they read it as one: the parameter list a class declares is none or one,
-selected with `OfType` rather than looked for. Where it is an answer, `is { }` takes it, and `??`
-and `!` stay out there as everywhere. What the tool needs from outside — a resource it carries,
-a process it starts, a picture it reads — comes through `ArrivedScalar<T>`, and its absence stops
-the tool.
+The pictures are the second, where a label reads what a use case yields as a count:
+`new[] { value }.OfType<string>()` holds no text for a null. `Environment`, the visit of Roslyn and the attributes
+System.Text.Json reads answer null where nothing is there. Each answer is checked in one statement
+under a pragma for `STRICT1016`, with a comment naming the API, as Home asks.
+
+The tool marks an absence in its own data with a value: a ring without a doc holds an empty `Doc`,
+and one without a reversal an empty text. What the tool needs from outside, such as a resource or a
+process, comes through `ArrivedScalar<T>`, and its absence stops the tool.
 
 One line in the pictures asks an object for its type, and
 [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) is switched off around it alone.
@@ -450,10 +450,10 @@ beside its line:
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
 | `ClassLabel` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
-| `Pictured` and its private `Unwatched` | `STRICT1003` is off around each class. | A `using` ends a pictured stretch, so it is an `IDisposable` alone, like `Stretch` in `Watching`. |
-| `FOLDER_VARIABLE` of `Pictured<T>` | `STRICT1010` is off around the constant. | The name of the variable is the contract between the pictures and their tool. |
+| `Pictured` and its private `Unwatched` | `STRICT1003` is off around each class. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a test sees its run through the watch of `Watching`, and a `using` ends the stretch that watch covers. |
+| `PicturesFolderScalar`, `NodeAnswer` and `PageJson` of the pictures | `STRICT1016` is off around one comparison each. | Home's rule for null at the border of a third-party API: Null At The Boundary |
+| `StandInBranch` of the examples | `STRICT1016` is off around one comparison. | Home's rule for null at the border of a third-party API: Apia's `IBranch` hands over an entity of an open `T`. |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` is off around one comparison. | Null At The Boundary |
-| A test of `ReadableLabel` | `STRICT1016` is off around one `null`. | Null At The Boundary: a use case may yield null, and a picture writes it. |
 
 ### Enforced By The Build
 
