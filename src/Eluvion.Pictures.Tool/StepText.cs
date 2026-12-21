@@ -2,8 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What a step does, read from the given doc comment: its first sentence, the subject turned into a verb.</summary>
-public sealed class StepText(string doc) : IDeedText
+/// <summary>What a step does, read from the given doc comment as a verb phrase, or the fallback where the comment tells nothing.</summary>
+public sealed class StepText(string doc, string fallback) : IText
 {
     private readonly (string Pattern, string Replacement)[] subjects =
     [
@@ -13,7 +13,7 @@ public sealed class StepText(string doc) : IDeedText
         (@"^The fact that (.*)$", "$1")
     ];
 
-    public string Deed(string fallback)
+    public string Text()
     {
         var sentence = Regex.Split(doc, @"(?<=\.)\s")[0]
             .TrimEnd('.');

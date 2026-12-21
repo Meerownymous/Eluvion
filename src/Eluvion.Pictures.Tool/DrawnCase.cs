@@ -29,8 +29,9 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
         string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
         string FactDeed(string fact) =>
             new StepText(
-                docs.Text(fact)
-            ).Deed(fact);
+                docs.Text(fact),
+                fact
+            ).Text();
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
@@ -103,8 +104,10 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
             {
                 var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
-                var does = new StepText(ring.Doc.Txt)
-                    .Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
+                var does = new StepText(
+                    ring.Doc.Txt,
+                    ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields"
+                ).Text();
                 if (e.Kind == "end")
                 {
                     v[$"{i}"] = 0;
@@ -186,7 +189,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt).Deed("takes it back")}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt, "takes it back").Text()}";
             outs.Add(
                 new JsonObject
                 {
