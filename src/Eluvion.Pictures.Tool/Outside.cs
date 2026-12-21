@@ -255,7 +255,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
         !Memory(written) ? "takes" : Bare(written) == "IRecall" ? "reads" : "uses";
 
     private static bool Memory(string written) =>
-        Bare(written) is "IRecall" or "IBranch" or "IMemory" or "IBranches";
+        Bare(written) is "IRecall" or "IBranch" or "IMemory" or "IMemorizing";
 
     // what a call on the memory does, by the name of the method; any other call reads
     private static string Deed(string method) =>
