@@ -58,7 +58,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
                                 name,
                                 How(
                                     Class(
-                                        new MadeClass()
+                                        new MadeClassAnswer()
                                             .Of(made.Type),
                                         list.Arguments.Count,
                                         home
@@ -95,7 +95,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
         Creations(seed)
             .SelectMany(creation =>
                 Class(
-                    new MadeClass()
+                    new MadeClassAnswer()
                         .Of(creation.Made.Type),
                     creation.Arguments.Arguments.Count,
                     home
@@ -145,10 +145,10 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
         conditions.OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
                 (
-                    Name: new MadeClass()
+                    Name: new MadeClassAnswer()
                         .Of(made.Type),
                     Classes: Class(
-                        new MadeClass()
+                        new MadeClassAnswer()
                             .Of(made.Type),
                         made.ChildNodes()
                             .OfType<ArgumentListSyntax>()
@@ -236,7 +236,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
                                 .SelectMany(_ =>
                                     How(
                                         Class(
-                                            new MadeClass()
+                                            new MadeClassAnswer()
                                                 .Of(creation.Made.Type),
                                             creation.Arguments.Arguments.Count,
                                             new NamespaceText(declared)

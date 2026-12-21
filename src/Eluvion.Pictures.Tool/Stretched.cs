@@ -13,8 +13,8 @@ public sealed class Stretched(Picture picture, IReadOnlyDictionary<string, IRead
         )
     { }
 
-    /// <summary>The picture of the run; none where no use case ends in the stretch.</summary>
-    public IEnumerable<Picture> Run() =>
+    // the picture of the run; none where no use case ends in the stretch
+    private IEnumerable<Picture> Run() =>
         picture.UseCase.Length > 0
             ? [picture]
             : End()

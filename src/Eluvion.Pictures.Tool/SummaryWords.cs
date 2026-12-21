@@ -15,7 +15,7 @@ public sealed class SummaryWords(SyntaxNode node) : IEnumerable<string>
             .Where(element => element.StartTag.Name.ToString() == "summary")
             .Take(1)
             .Select(summary =>
-                new DocWords()
+                new DocWordsAnswer()
                     .Of(summary)
             ).GetEnumerator();
 

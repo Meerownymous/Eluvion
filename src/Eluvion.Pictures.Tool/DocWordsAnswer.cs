@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The words of a part of a doc comment: a text as it stands, an element on one line, a reference by its last name.</summary>
-public sealed class DocWords : NodeAnswer<string>
+public sealed class DocWordsAnswer : NodeAnswer<string>
 {
     public override string VisitXmlText(XmlTextSyntax node) =>
         string.Concat(

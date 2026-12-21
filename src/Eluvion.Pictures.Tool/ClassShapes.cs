@@ -220,7 +220,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, IClassDocs docs) 
             .DescendantNodes()
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(creation =>
-                new MadeClass()
+                new MadeClassAnswer()
                     .Of(creation.Type)
             );
 
