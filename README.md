@@ -287,10 +287,6 @@ We do not want four objects for a use case that stores one row in three lines, w
 
 [Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
 
-## A run over Apia commits its writes once
-
-[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
-
 ## License
 
 MIT. See [LICENSE](https://github.com/Meerownymous/Eluvion/blob/main/LICENSE).
