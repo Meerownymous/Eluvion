@@ -48,9 +48,8 @@ A project that uses Eluvion sees its interfaces and nothing else, so the seven i
 /// </summary>
 /// <remarks>
 /// Name it for the state it reaches: <c>InRepo</c>,
-/// <c>ReservedStock</c>. A write that makes a new value, such as
-/// an id, is an <see cref="ICraft{TIn,TOut}"/>. A check that
-/// fails throws.
+/// <c>ReservedStock</c>. A step writes or turns, never both. A
+/// check that fails throws.
 /// The design rules set it beside the other kinds of step:
 /// <see href="…/docs/design-rules.md#a-step-is-one-of-five-kinds">
 /// A step is one of five kinds</see>.

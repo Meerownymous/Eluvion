@@ -34,7 +34,7 @@ A use case is a chain of steps, and one `Yield()` at its end runs them. A seed s
 
 An effect changes a database or a cache, and the value travels on as it came. A trigger fires on its own, and the value waits.
 
-A write that makes a new value, such as an id or a version, is a craft named for that value. A write that hands back the value it took is an effect:
+An effect writes, a craft turns, and no step does both. A value a write needs, such as an id, comes from a craft ahead of the write:
 
 ```csharp
 // A craft that writes and hands back its input hides a write
@@ -49,12 +49,6 @@ public sealed class StoredOrder(IOrders orders)
 public sealed class InOrders(IOrders orders)
     : EffectEnvelope<Order>(
         order => orders.Save(order)
-    );
-
-// A write that makes a value is a craft, named for the value
-public sealed class OrderAsPersisted(IOrders orders)
-    : CraftEnvelope<Order, PersistedOrder>(async order =>
-        new PersistedOrder(order, await orders.Insert(order))
     );
 ```
 
@@ -379,6 +373,8 @@ public static ISeed<Invoice> Invoiced(
 One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
 ## A use case is a seed
+
+A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes, bridges and sections.
 
 A use case is a class that hands its chain to `SeedEnvelope`. It is an `ISeed<T>`, so it fits every place a seed fits and takes decorators from outside:
 
