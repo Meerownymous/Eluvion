@@ -41,7 +41,7 @@ public sealed class RingTouchesTests
         Assert.Equal(
             ["wish takes"],
             (
-                await new StepTouches("new WishedTag(wish)")
+                await new StepTouches("wish.AsSeed()")
                     .Yield()
             ).Select(touch => $"{touch.Parameter} {touch.How}")
         );

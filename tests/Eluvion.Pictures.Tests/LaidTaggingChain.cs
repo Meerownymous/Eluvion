@@ -11,7 +11,7 @@ public sealed class LaidTaggingChain() : SeedEnvelope<Chain>(
             [
                 CSharpSyntaxTree.ParseText(
                     """
-                    public sealed class Tagging(Wish wish, IBranch branch) : SeedEnvelope<Tag>(
+                    public sealed class Tagging(Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(
                         new Tagged(wish.PostId)
                             .AsSeed()
                             .VerifiedAgainst(

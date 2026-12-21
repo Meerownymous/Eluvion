@@ -21,7 +21,7 @@ public sealed class PostCreationChain() : SeedEnvelope<Chain>(
 {
     private const string USE_CASE = """
         /// <summary>A post taken from the given body and stored.</summary>
-        public sealed class PostCreation(string body, Store repo) : SeedEnvelope<Post>(
+        public sealed class PostCreation(string body, Store repo) : UseCaseEnvelope<Post>(
             new FromJson<Command>(body)
                 .Craft(new AsPost())
                 .Effect(new InRepo<Post>(repo), new OutOfRepo(repo))

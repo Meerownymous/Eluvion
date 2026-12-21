@@ -80,10 +80,10 @@ public sealed class ShapesDrawingTests
             ["CraftSwitch<Tag, OneOf<Tag, Unacceptable>>", "ICraft<Tag, OneOf<Tag, Unacceptable>>"],
             await new WrittenSwitch(
                 """
-                public sealed class WishedTag(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
+                public sealed class TagOfWish(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
                 public sealed class UnlabelledTag(Wish wish) : CaseEnvelope<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable());
                 """,
-                ["await new WishedTag(wish)", ".VerifiedAgainst(new UnlabelledTag(wish))"]
+                ["await new TagOfWish(wish)", ".VerifiedAgainst(new UnlabelledTag(wish))"]
             ).Yield()
         );
 
@@ -113,7 +113,7 @@ public sealed class ShapesDrawingTests
                         """
                         namespace Discussion.Liking;
                         public sealed class UnknownPost(IBranch branch, Guid id) : CaseEnvelope<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost());
-                        public sealed class PostLiking(Wish wish) : SeedEnvelope<OneOf<Like, NoSuchPost>>(new WishedLike(wish));
+                        public sealed class PostLiking(Wish wish) : UseCaseEnvelope<OneOf<Like, NoSuchPost>>(wish.AsSeed().Craft(new WishAsLike()));
                         """
                     )
                 ],

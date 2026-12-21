@@ -16,8 +16,8 @@ public sealed class SeedPartsTests
                         CSharpSyntaxTree.ParseText(
                             """
                             namespace App;
-                            public sealed class WishedTag(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
-                            public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : SeedEnvelope<Tag>(new WishedTag(wish))
+                            public sealed class TagOfWish(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
+                            public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(new TagOfWish(wish))
                             {
                                 public sealed record Wish(Guid PostId, string Label);
                             }
@@ -26,8 +26,34 @@ public sealed class SeedPartsTests
                         )
                     ]
                 ),
-                SyntaxFactory.ParseExpression("new WishedTag(wish)"),
+                SyntaxFactory.ParseExpression("new TagOfWish(wish)"),
                 "App"
+            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {string.Join(", ", part.Fields)} }}")
+                .Single()
+        );
+
+    [Fact]
+    public void BuildsAWishMadeASeedFromTheFieldsOfTheWish() =>
+        Assert.Equal(
+            "wish: Wish { Guid PostId, string Label }",
+            new SeedParts(
+                new SourceDeclarations(
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            """
+                            namespace App;
+                            public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()))
+                            {
+                                public sealed record Wish(Guid PostId, string Label);
+                            }
+                            public sealed record Wish(int Other);
+                            """
+                        )
+                    ]
+                ),
+                SyntaxFactory.ParseExpression("wish.AsSeed()"),
+                "App",
+                new Dictionary<string, string> { ["wish"] = "PostTagging.Wish", ["branch"] = "IBranch" }
             ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );

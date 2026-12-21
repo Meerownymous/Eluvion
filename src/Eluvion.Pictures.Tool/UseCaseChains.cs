@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
+/// <summary>Every use case in the given sources, a class that hands its chain to UseCaseEnvelope, as the rings of that chain.</summary>
 public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, ILookup<string, TypeDeclarationSyntax> declarations) : IReadOnlyDictionary<string, Chain>
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
@@ -79,7 +79,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             Yields(useCase.Class)
         );
 
-    // the SeedEnvelope the class wears and hands its chain
+    // the UseCaseEnvelope the class wears and hands its chain
     private static IEnumerable<PrimaryConstructorBaseTypeSyntax> Envelopes(ClassDeclarationSyntax declared) =>
         declared.ChildNodes()
             .OfType<BaseListSyntax>()
@@ -88,7 +88,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
             .Where(listed =>
                 listed.ChildNodes()
                     .OfType<GenericNameSyntax>()
-                    .Any(envelope => envelope.Identifier.Text == "SeedEnvelope")
+                    .Any(envelope => envelope.Identifier.Text == "UseCaseEnvelope")
             );
 
     // every value the use case can yield: the cases of the union it hands out, or its one type
@@ -123,7 +123,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                     .Select(written => (parameter.Identifier.Text, written.ToString()))
             ).ToDictionary();
 
-    // the chain the primary constructor hands to SeedEnvelope, its lambda, its await and its Yield left off
+    // the chain the primary constructor hands to UseCaseEnvelope, its lambda, its await and its Yield left off
     private static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
         new[] { expression }
             .OfType<LambdaExpressionSyntax>()
@@ -202,7 +202,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 home
             )
         };
-        var built = new SeedParts(declarations, head, home)
+        var built = new SeedParts(declarations, head, home, parameters)
             .ToList();
         if (built.Count > 0) rings[0] = rings[0] with { Parts = built };
         var section = new List<int>();
@@ -271,10 +271,13 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                     }
                 ).ToList();
             if (name is "Reversible" or "Settled")
-            {
                 rings[^1] = rings[^1] with { After = code };
-                section.Add(name == "Reversible" ? rings.Count : rings.Count - 1);
-            }
+            // a reversible section runs from the ring behind its Reversible to the ring ahead of its Settled; a Settled
+            // without an open Reversible finishes a verified section, which is no reversible one
+            if (name == "Reversible")
+                section.Add(rings.Count);
+            if (name == "Settled" && section.Count % 2 == 1)
+                section.Add(rings.Count - 1);
             rings.AddRange(
                 ring.Select(made => Touching(made, args, parameters, home))
             );

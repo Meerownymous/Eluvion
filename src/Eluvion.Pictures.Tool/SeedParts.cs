@@ -4,9 +4,19 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What the seed an expression makes is built from: each parameter of its class, with the fields of a record, read from declarations.</summary>
-public sealed class SeedParts(ILookup<string, TypeDeclarationSyntax> declarations, ExpressionSyntax seed, string home) : IReadOnlyList<Part>
+/// <summary>The parts a seed is built from: the parameters of its class or the value made a seed, with the fields of a record.</summary>
+public sealed class SeedParts(
+    ILookup<string, TypeDeclarationSyntax> declarations,
+    ExpressionSyntax seed,
+    string home,
+    IReadOnlyDictionary<string, string> parameters
+) : IReadOnlyList<Part>
 {
+    /// <summary>What the seed an expression makes is built from, where no parameter of the use case is made a seed.</summary>
+    public SeedParts(ILookup<string, TypeDeclarationSyntax> declarations, ExpressionSyntax seed, string home)
+        : this(declarations, seed, home, new Dictionary<string, string>())
+    { }
+
     public Part this[int index] =>
         Read()
             .ElementAt(index);
@@ -31,14 +41,30 @@ public sealed class SeedParts(ILookup<string, TypeDeclarationSyntax> declaration
                     home
                 )
             ).SelectMany(declared => declared.Parameters.Parameters)
-            .Select(parameter =>
+            .Select(parameter => (Name: parameter.Identifier.Text, Type: $"{parameter.Type}"))
+            .Concat(
+                MadeSeeds(seed)
+            ).Select(parameter =>
                 new Part(
-                    parameter.Identifier.Text,
-                    Bare($"{parameter.Type}"),
-                    Fields($"{parameter.Type}", home)
+                    parameter.Name,
+                    Bare(parameter.Type),
+                    Fields(parameter.Type, home)
                         .ToList()
                 )
             );
+
+    // the parameter of the use case that the given expression makes a seed, as in wish.AsSeed(), with its type
+    private IEnumerable<(string Name, string Type)> MadeSeeds(ExpressionSyntax expression) =>
+        new[] { expression }
+            .OfType<InvocationExpressionSyntax>()
+            .Select(call => call.Expression)
+            .OfType<MemberAccessExpressionSyntax>()
+            .Where(access => access.Name.Identifier.Text == "AsSeed")
+            .Select(access => access.Expression)
+            .OfType<IdentifierNameSyntax>()
+            .Select(made => made.Identifier.Text)
+            .Where(parameters.ContainsKey)
+            .Select(name => (name, parameters[name]));
 
     // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
     private IEnumerable<string> Fields(string className, string home)
