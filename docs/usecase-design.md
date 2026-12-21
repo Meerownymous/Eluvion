@@ -76,7 +76,7 @@ As a customer, I want to see my order again.
 
 As a developer, I want a missing order as a value in the chain.
 
-We design the read first, for it is the shortest use case. An id may name no order, and the interface of the orders says so in its type:
+The shop also finds an order by its id. An id may name no order, and the interface of the orders says so in its type:
 
 ```csharp
 /// <summary>
@@ -239,7 +239,7 @@ The chain reads as the sentence we started from. `.VerifiedAgainst(…)` asks th
 
 The outcome type lists each refusal beside `Placed`. We want a reader to see every way the placement ends from its signature alone.
 
-The edge builds the use case and asks for its outcome, and nothing runs before `Yield()`:
+Whatever calls the use case builds it and asks for its outcome, and nothing runs before `Yield()`:
 
 ```csharp
 await new OrderPlacement(
