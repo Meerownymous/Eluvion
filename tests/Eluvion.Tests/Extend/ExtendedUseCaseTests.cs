@@ -1,24 +1,23 @@
 using Eluvion.Craft;
-using Eluvion.Effect;
+using Eluvion.Extend;
 using Eluvion.Flow;
 using Eluvion.Reversible;
 using Eluvion.Seed;
 using Eluvion.Tests.Examples;
 using Eluvion.UseCase;
-using Eluvion.Watch;
-using Tonga.Optional;
+using Tonga;
 using Xunit;
 
-namespace Eluvion.Tests.Watch;
+namespace Eluvion.Tests.Extend;
 
-public sealed class WatchedUseCaseTests
+public sealed class ExtendedUseCaseTests
 {
     [Fact]
     public async Task Outcome_GivesWhatTheUseCaseGives() =>
         Assert.Equal(
             6,
             await new NumberDoubling()
-                .Watched(new NoRecording())
+                .Extended(new NoExtending())
                 .Yield(3)
         );
 
@@ -27,27 +26,14 @@ public sealed class WatchedUseCaseTests
     {
         var passages = new List<Passage>();
         await new PieceCounting()
-            .Watched(
-                new ListRecording(passages)
+            .Extended(
+                new Recording(
+                    new ListRecording(passages)
+                )
             ).Yield(new("Tea", 2));
         Assert.Equal(
-            ["Took Wish { Product = Tea, Count = 2 }", "Yielded 2 Tea", "Yielded 2 Tea"],
+            ["Took Wish { Product = Tea, Count = 2 }", "Yielded 2 Tea"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")
-        );
-    }
-
-    [Fact]
-    public async Task Outcome_RecordsTheUseCaseItselfLast()
-    {
-        var passages = new List<Passage>();
-        await new NumberDoubling()
-            .Watched(
-                new ListRecording(passages)
-            ).Yield(3);
-        Assert.Equal(
-            typeof(NumberDoubling),
-            passages.Last()
-                .Step
         );
     }
 
@@ -56,17 +42,19 @@ public sealed class WatchedUseCaseTests
     {
         var passages = new List<Passage>();
         await new NumberSigning()
-            .Watched(
-                new ListRecording(passages)
+            .Extended(
+                new Recording(
+                    new ListRecording(passages)
+                )
             ).Yield(-3);
         Assert.Contains(
-            "Eluvion.Tests.Examples.Negative",
-            passages.Select(passage => $"{passage.Step}")
+            typeof(Negative),
+            passages.Select(passage => passage.Step)
         );
     }
 
     [Fact]
-    public async Task Outcome_RecordsWhatAStepAndTheUseCaseThrew()
+    public async Task Outcome_RecordsWhatAStepThrew()
     {
         var passages = new List<Passage>();
         await Record.ExceptionAsync(() =>
@@ -76,12 +64,14 @@ public sealed class WatchedUseCaseTests
                         new SectionBroke("broken")
                     )
                 )
-            ).Watched(
-                new ListRecording(passages)
+            ).Extended(
+                new Recording(
+                    new ListRecording(passages)
+                )
             ).Yield(3)
         );
         Assert.Equal(
-            ["Broken`1 Threw", "AsUseCase`2 Threw"],
+            ["Broken`1 Threw"],
             passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
@@ -97,8 +87,10 @@ public sealed class WatchedUseCaseTests
                     seed.Effect(
                         new Broken<int>(cause)
                     )
-                ).Watched(
-                    new ListRecording(new List<Passage>())
+                ).Extended(
+                    new Recording(
+                        new ListRecording(new List<Passage>())
+                    )
                 ).Yield(3)
             )
         );
@@ -112,12 +104,14 @@ public sealed class WatchedUseCaseTests
             seed.Trigger(
                 new WrittenLine(new List<string>(), "written")
             )
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield(3);
         Assert.Equal(
-            "WrittenLine Fired",
-            $"{passages[0].Step.Name} {passages[0].Deed}"
+            ["WrittenLine Fired"],
+            passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
 
@@ -140,21 +134,21 @@ public sealed class WatchedUseCaseTests
                         new SectionBroke("unremoved")
                     )
                 ).Settled()
-            ).Watched(
-                new ListRecording(passages)
+            ).Extended(
+                new Recording(
+                    new ListRecording(passages)
+                )
             ).Yield(3)
         );
         Assert.Equal(
-            [
-                "Settled`2 Took", "InOrder`1 Acted", "Broken`1 Threw", "Broken`1 Threw", "InList`1 Acted",
-                "InOrder`1 Acted", "Settled`2 Threw", "AsUseCase`2 Threw"
-            ],
-            passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
+            ["InOrder`1 Acted", "Broken`1 Threw", "Broken`1 Threw", "InList`1 Acted", "InOrder`1 Acted"],
+            passages.Where(passage => passage.Step.Namespace == typeof(InOrder<>).Namespace)
+                .Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
 
     [Fact]
-    public async Task Outcome_RecordsTheWritesOfAReversibleSectionOnAVerifiedSection()
+    public async Task Outcome_RecordsTheWritesOfAReversibleSectionOnAVerifiedSectionInsideItsSwitch()
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, string>(seed =>
@@ -166,18 +160,22 @@ public sealed class WatchedUseCaseTests
                     new InOrder<int>(new List<string>(), "unbooked")
                 ).Settled()
                 .Craft(
-                    new AsCraft<int, string>(number => $"{number}")
+                    new NumberAsText()
                 ).Settled()
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield(3);
         Assert.Equal(
             [
-                "CraftSwitch`2 Took", "Negative Took", "Negative Yielded", "Settled`2 Took", "InOrder`1 Acted",
-                "Settled`2 Yielded", "AsCraft`2 Took", "AsCraft`2 Yielded", "AsCraft`2 Took", "AsCraft`2 Yielded",
-                "CraftSwitch`2 Yielded", "AsUseCase`2 Yielded"
+                "CraftSwitch`2 Took", "Negative Took", "Negative Yielded", "InOrder`1 Acted", "NumberAsText Took",
+                "NumberAsText Yielded", "CraftSwitch`2 Yielded"
             ],
-            passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
+            passages.Where(passage =>
+                new[] { typeof(CraftSwitch<int, string>), typeof(Negative), typeof(InOrder<int>), typeof(NumberAsText) }
+                    .Contains(passage.Step)
+            ).Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
 
@@ -191,11 +189,13 @@ public sealed class WatchedUseCaseTests
                 new InOrder<int>(new List<string>(), "picked"),
                 new InList<int>(new List<int>())
             )
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield(3);
         Assert.Equal(
-            ["InList`1 Acted", "EffectBranch`1 Acted", "AsUseCase`2 Yielded"],
+            ["InList`1 Acted", "EffectBranch`1 Acted"],
             passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
@@ -210,29 +210,33 @@ public sealed class WatchedUseCaseTests
                 new InOrder<IEnumerable<int>>(new List<string>(), "met"),
                 new InList<IEnumerable<int>>(new List<IEnumerable<int>>())
             )
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield([1]);
         Assert.Equal(
-            ["InList`1 Acted", "AtLeast`1 Acted", "AsUseCase`2 Yielded"],
+            ["InList`1 Acted", "AtLeast`1 Acted"],
             passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
 
     [Fact]
-    public async Task Outcome_RecordsTheCaseThatAnsweredASwitch()
+    public async Task Outcome_RecordsTheCaseThatAnsweredASwitchInsideIt()
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, string>(seed =>
             seed.Switch<int, string>(
                 [new Negative()],
-                new AsCraft<int, string>(_ => "positive")
+                new NumberAsText()
             )
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield(-3);
         Assert.Equal(
-            ["CraftSwitch`2 Took", "Negative Took", "Negative Yielded", "CraftSwitch`2 Yielded", "AsUseCase`2 Yielded"],
+            ["CraftSwitch`2 Took", "Negative Took", "Negative Yielded", "CraftSwitch`2 Yielded"],
             passages.Select(passage => $"{passage.Step.Name} {passage.Deed}")
         );
     }
@@ -246,13 +250,77 @@ public sealed class WatchedUseCaseTests
                 .Effect(
                     new InList<int>(new List<int>())
                 ).Drained()
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield([1, 2]);
         Assert.Equal(
             ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
-            passages.SkipLast(1)
-                .Select(passage => $"{passage.Deed} {passage.Value}")
+            passages.Select(passage => $"{passage.Deed} {passage.Value}")
+        );
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepsAfterADrainedFlow()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, int>(seed =>
+            seed.Spread()
+                .Drained()
+                .Craft(
+                    new CountOf<int>()
+                )
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
+        ).Yield([1, 2]);
+        Assert.Equal(
+            "CountOf`1 Yielded 2",
+            $"{passages[^1].Step.Name} {passages[^1].Deed} {passages[^1].Value}"
+        );
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepsAfterTheFirstValueOfAFlow()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
+            seed.Spread()
+                .FirstOf()
+                .Effect(
+                    new InList<IOptional<int>>(new List<IOptional<int>>())
+                )
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
+        ).Yield([1, 2]);
+        Assert.Equal(
+            "InList`1 Acted",
+            $"{passages[^1].Step.Name} {passages[^1].Deed}"
+        );
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepsAfterTheLastValueOfAFlow()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
+            seed.Spread()
+                .LastOf()
+                .Trigger(
+                    new WrittenLine(new List<string>(), "written")
+                )
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
+        ).Yield([1, 2]);
+        Assert.Equal(
+            "WrittenLine Fired",
+            $"{passages[^1].Step.Name} {passages[^1].Deed}"
         );
     }
 }

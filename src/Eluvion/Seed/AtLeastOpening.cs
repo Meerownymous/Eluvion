@@ -1,5 +1,4 @@
 using Eluvion.Effect;
-using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
@@ -7,17 +6,12 @@ namespace Eluvion.Seed;
 public sealed class AtLeastOpening<T>(int bound, IEffect<IEnumerable<T>> onMet, IEffect<IEnumerable<T>> onShort)
     : IOpening<ISeed<IEnumerable<T>>, ISeed<IEnumerable<T>>>
 {
-    public ISeed<IEnumerable<T>> Plain(ISeed<IEnumerable<T>> origin) =>
+    public ISeed<IEnumerable<T>> Opened(ISeed<IEnumerable<T>> origin, IExtending extending) =>
         origin.Effect(
-            new AtLeast<T>(bound, onMet, onShort)
-        );
-
-    public ISeed<IEnumerable<T>> Watched(ISeed<IEnumerable<T>> origin, IRecording recording) =>
-        new AtLeastOpening<T>(
-            bound,
-            new WatchedEffect<IEnumerable<T>>(onMet, recording),
-            new WatchedEffect<IEnumerable<T>>(onShort, recording)
-        ).Plain(
-            new WatchedSeed<IEnumerable<T>>(origin, recording)
+            new AtLeast<T>(
+                bound,
+                extending.Extended(onMet),
+                extending.Extended(onShort)
+            )
         );
 }

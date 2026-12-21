@@ -1,5 +1,4 @@
-using Eluvion.Effect;
-using Eluvion.Watch;
+using Eluvion.Extend;
 
 namespace Eluvion.Reversible;
 
@@ -7,19 +6,14 @@ namespace Eluvion.Reversible;
 public sealed class ReversibleSectionOpening<T, TOutcome>(IEffect<ReversalFailure<T>> failureBucket)
     : IOpening<ISection<T, TOutcome>, IReversibleSection<T, T, TOutcome>>
 {
-    public IReversibleSection<T, T, TOutcome> Plain(ISection<T, TOutcome> origin) =>
-        new OpenedReversibleSection<T, T, TOutcome>(
-            origin,
-            new AsReversible<T>(failureBucket)
-        );
-
-    public IReversibleSection<T, T, TOutcome> Watched(ISection<T, TOutcome> origin, IRecording recording) =>
-        new WatchedReversibleSection<T, T, TOutcome>(
-            new ReversibleSectionOpening<T, TOutcome>(
-                new WatchedEffect<ReversalFailure<T>>(failureBucket, recording)
-            ).Plain(
-                new WatchedSection<T, TOutcome>(origin, recording)
+    public IReversibleSection<T, T, TOutcome> Opened(ISection<T, TOutcome> origin, IExtending extending) =>
+        new ExtendedReversibleSection<T, T, TOutcome>(
+            new OpenedReversibleSection<T, T, TOutcome>(
+                origin,
+                new AsReversible<T>(
+                    extending.Extended(failureBucket)
+                )
             ),
-            recording
+            extending
         );
 }

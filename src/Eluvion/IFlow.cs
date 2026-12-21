@@ -22,4 +22,7 @@ public interface IFlow<TSpawned>
 
     /// <summary>This flow with every spawned value transformed through the given craft.</summary>
     IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<TSpawned, TNewSpawn> craft);
+
+    /// <summary>The given part of a chain opened on this flow, its steps extended as this flow extends its own.</summary>
+    TOpened Opened<TOpened>(IOpening<IFlow<TSpawned>, TOpened> opening);
 }

@@ -1,5 +1,4 @@
 using Eluvion.Effect;
-using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
@@ -7,17 +6,12 @@ namespace Eluvion.Seed;
 public sealed class EffectBranchOpening<T>(Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse)
     : IOpening<ISeed<T>, ISeed<T>>
 {
-    public ISeed<T> Plain(ISeed<T> origin) =>
+    public ISeed<T> Opened(ISeed<T> origin, IExtending extending) =>
         origin.Effect(
-            new EffectBranch<T>(condition, onTrue, onFalse)
-        );
-
-    public ISeed<T> Watched(ISeed<T> origin, IRecording recording) =>
-        new EffectBranchOpening<T>(
-            condition,
-            new WatchedEffect<T>(onTrue, recording),
-            new WatchedEffect<T>(onFalse, recording)
-        ).Plain(
-            new WatchedSeed<T>(origin, recording)
+            new EffectBranch<T>(
+                condition,
+                extending.Extended(onTrue),
+                extending.Extended(onFalse)
+            )
         );
 }

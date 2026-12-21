@@ -1,5 +1,4 @@
 using Eluvion.UseCase;
-using Eluvion.Watch;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -21,7 +20,7 @@ public sealed class PicturedTests
         var folder = await new TempFolder()
             .Yield();
         await new Doubling()
-            .Watched(
+            .Pictured(
                 new PictureRecording("doubles", folder)
             ).Yield(21);
         Assert.Equal(
@@ -41,7 +40,7 @@ public sealed class PicturedTests
             .Yield();
         await Record.ExceptionAsync(() =>
             new Breaking()
-                .Watched(
+                .Pictured(
                     new PictureRecording("breaks", folder)
                 ).Yield(7)
         );
@@ -64,7 +63,7 @@ public sealed class PicturedTests
         Assert.IsType<InvalidOperationException>(
             await Record.ExceptionAsync(() =>
                 new Breaking()
-                    .Watched(
+                    .Pictured(
                         new PictureRecording("breaks", folder)
                     ).Yield(7)
             )

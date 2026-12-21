@@ -1,11 +1,11 @@
-namespace Eluvion.Watch;
+namespace Eluvion.Extend;
 
-/// <summary>What a step did in a watched run.</summary>
+/// <summary>What a step did in a recorded run.</summary>
 public enum Deed
 {
     /// <summary>A craft took the value it then crafted from.</summary>
     Took,
-    /// <summary>A seed or a craft handed out its value.</summary>
+    /// <summary>A craft or a use case handed out its value.</summary>
     Yielded,
     /// <summary>An effect acted on the value.</summary>
     Acted,

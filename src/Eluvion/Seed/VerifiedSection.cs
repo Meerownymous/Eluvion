@@ -1,4 +1,5 @@
 using Eluvion.Craft;
+using Eluvion.Extend;
 using Tonga;
 
 namespace Eluvion.Seed;
@@ -41,7 +42,7 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
             )
         );
 
-    public TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening) => opening.Plain(this);
+    public TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening) => opening.Opened(this, new NoExtending());
 }
 
 public static partial class SeedSmarts

@@ -1,3 +1,5 @@
+using Eluvion.Extend;
+
 namespace Eluvion.Seed;
 
 /// <summary>A seed whose value has been transformed by a craft.</summary>
@@ -14,5 +16,5 @@ public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> inner, ICraft<TSee
     public ISeed<TNext> Craft<TNext>(ICraft<TCrafted, TNext> next) =>
         new CraftedSeed<TCrafted, TNext>(this, next);
 
-    public TOpened Opened<TOpened>(IOpening<ISeed<TCrafted>, TOpened> opening) => opening.Plain(this);
+    public TOpened Opened<TOpened>(IOpening<ISeed<TCrafted>, TOpened> opening) => opening.Opened(this, new NoExtending());
 }

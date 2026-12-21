@@ -1,3 +1,5 @@
+using Eluvion.Extend;
+
 namespace Eluvion.Flow;
 
 /// <summary>A flow spawning what a function hands out.</summary>
@@ -15,4 +17,6 @@ public abstract class FlowEnvelope<T>(Func<CancellationToken, IAsyncEnumerable<T
 
     public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
         new CraftedFlow<T, TNewSpawn>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => opening.Opened(this, new NoExtending());
 }

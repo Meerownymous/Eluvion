@@ -1,5 +1,4 @@
 using Eluvion.Trigger;
-using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
@@ -7,17 +6,12 @@ namespace Eluvion.Seed;
 public sealed class TriggerBranchOpening<T>(Func<bool> condition, ITrigger onTrue, ITrigger onFalse)
     : IOpening<ISeed<T>, ISeed<T>>
 {
-    public ISeed<T> Plain(ISeed<T> origin) =>
+    public ISeed<T> Opened(ISeed<T> origin, IExtending extending) =>
         origin.Trigger(
-            new TriggerBranch(condition, onTrue, onFalse)
-        );
-
-    public ISeed<T> Watched(ISeed<T> origin, IRecording recording) =>
-        new TriggerBranchOpening<T>(
-            condition,
-            new WatchedTrigger(onTrue, recording),
-            new WatchedTrigger(onFalse, recording)
-        ).Plain(
-            new WatchedSeed<T>(origin, recording)
+            new TriggerBranch(
+                condition,
+                extending.Extended(onTrue),
+                extending.Extended(onFalse)
+            )
         );
 }

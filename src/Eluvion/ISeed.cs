@@ -25,6 +25,6 @@ public interface ISeed<TSpawned>
     /// <summary>This seed with its yielded value transformed through the given craft.</summary>
     ISeed<TNewSpawn> Craft<TNewSpawn>(ICraft<TSpawned, TNewSpawn> craft);
 
-    /// <summary>The given part of a chain opened on this seed, watched where this seed is.</summary>
+    /// <summary>The given part of a chain opened on this seed, its steps extended as this seed extends its own.</summary>
     TOpened Opened<TOpened>(IOpening<ISeed<TSpawned>, TOpened> opening);
 }

@@ -2,7 +2,7 @@ using Eluvion.Craft;
 using Eluvion.Seed;
 using Eluvion.Tests.Examples;
 using Eluvion.UseCase;
-using Eluvion.Watch;
+using Eluvion.Extend;
 using OneOf;
 using Xunit;
 
@@ -79,7 +79,7 @@ public sealed class CraftedOrElseTests
         );
 
     [Fact]
-    public async Task RecordsTheCraftItIsGivenInAWatchedRun()
+    public async Task RecordsTheCraftItIsGivenInARecordedRun()
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, OneOf<int, string, DateTime>>(seed =>
@@ -89,8 +89,10 @@ public sealed class CraftedOrElseTests
                 new Halved(),
                 DateTime.UnixEpoch
             ).Settled()
-        ).Watched(
-            new ListRecording(passages)
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
         ).Yield(3);
         Assert.Contains(passages, passage => passage.Step == typeof(Halved));
     }

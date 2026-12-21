@@ -1,3 +1,5 @@
+using Eluvion.Extend;
+
 namespace Eluvion.Seed;
 
 /// <summary>A seed that acts on the value it yields.</summary>
@@ -31,5 +33,5 @@ public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueA
     public ISeed<TNewSeed> Craft<TNewSeed>(ICraft<TSeed, TNewSeed> craft) =>
         new CraftedSeed<TSeed, TNewSeed>(this, craft);
 
-    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Plain(this);
+    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Opened(this, new NoExtending());
 }

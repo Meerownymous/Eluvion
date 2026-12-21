@@ -24,6 +24,6 @@ public interface ISection<T, TOutcome>
     /// <summary>This section finished, its value carried to the outcome by the given craft.</summary>
     ISeed<TOutcome> Settled(ICraft<T, TOutcome> outcome);
 
-    /// <summary>The given part of a chain opened on this section, watched where this section is.</summary>
+    /// <summary>The given part of a chain opened on this section, its steps extended as this section extends its own.</summary>
     TOpened Opened<TOpened>(IOpening<ISection<T, TOutcome>, TOpened> opening);
 }

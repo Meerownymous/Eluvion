@@ -1,5 +1,5 @@
 using Eluvion.Craft;
-using Eluvion.Watch;
+using Eluvion.Extend;
 using Tonga;
 
 namespace Eluvion.Seed;
@@ -8,20 +8,13 @@ namespace Eluvion.Seed;
 public sealed class VerifiedOpening<TSeed, TOutcome>(IEnumerable<ICraft<TSeed, IOptional<TOutcome>>> refusals)
     : IOpening<ISeed<TSeed>, ISection<TSeed, TOutcome>>
 {
-    public ISection<TSeed, TOutcome> Plain(ISeed<TSeed> origin) =>
-        new VerifiedSection<TSeed, TSeed, TOutcome>(
-            origin,
-            refusals,
-            new AsCraft<TSeed, TSeed>(value => value)
-        );
-
-    public ISection<TSeed, TOutcome> Watched(ISeed<TSeed> origin, IRecording recording) =>
-        new WatchedSection<TSeed, TOutcome>(
-            new VerifiedOpening<TSeed, TOutcome>(
-                refusals.Select(refusal => new WatchedCraft<TSeed, IOptional<TOutcome>>(refusal, recording))
-            ).Plain(
-                new WatchedSeed<TSeed>(origin, recording)
+    public ISection<TSeed, TOutcome> Opened(ISeed<TSeed> origin, IExtending extending) =>
+        new ExtendedSection<TSeed, TOutcome>(
+            new VerifiedSection<TSeed, TSeed, TOutcome>(
+                origin,
+                refusals.Select(extending.Extended),
+                new AsCraft<TSeed, TSeed>(value => value)
             ),
-            recording
+            extending
         );
 }

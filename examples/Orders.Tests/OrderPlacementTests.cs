@@ -1,8 +1,10 @@
 using Eluvion.Effect;
+using Eluvion.Extend;
 using Eluvion.Pictures;
 using Eluvion.Reversible;
 using Eluvion.UseCase;
 using OneOf;
+using Orders.Steps;
 using Orders.Tests.Storage;
 using Orders.UseCases;
 using Xunit;
@@ -135,5 +137,25 @@ public sealed class OrderPlacementTests
                 .Yield(new("Tea", 2))
         );
         Assert.Single(failures);
+    }
+
+    [Fact]
+    public async Task RecordsEachWriteOfItsChain()
+    {
+        var passages = new List<Passage>();
+        await new OrderPlacement(
+            new RamOrders(),
+            new TeaStock(),
+            new IgnoredFailures()
+        ).Extended(
+            new Recording(
+                new ListRecording(passages)
+            )
+        ).Yield(new("Tea", 2));
+        Assert.Equal(
+            [typeof(ReservedPieces), typeof(InOrders)],
+            passages.Where(passage => passage.Deed == Deed.Acted)
+                .Select(passage => passage.Step)
+        );
     }
 }

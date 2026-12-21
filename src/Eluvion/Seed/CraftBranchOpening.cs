@@ -1,5 +1,4 @@
 using Eluvion.Craft;
-using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
@@ -10,17 +9,12 @@ public sealed class CraftBranchOpening<T, TCrafted>(
     ICraft<T, TCrafted> onFalse
 ) : IOpening<ISeed<T>, ISeed<TCrafted>>
 {
-    public ISeed<TCrafted> Plain(ISeed<T> origin) =>
+    public ISeed<TCrafted> Opened(ISeed<T> origin, IExtending extending) =>
         origin.Craft(
-            new CraftBranch<T, TCrafted>(condition, onTrue, onFalse)
-        );
-
-    public ISeed<TCrafted> Watched(ISeed<T> origin, IRecording recording) =>
-        new CraftBranchOpening<T, TCrafted>(
-            condition,
-            new WatchedCraft<T, TCrafted>(onTrue, recording),
-            new WatchedCraft<T, TCrafted>(onFalse, recording)
-        ).Plain(
-            new WatchedSeed<T>(origin, recording)
+            new CraftBranch<T, TCrafted>(
+                condition,
+                extending.Extended(onTrue),
+                extending.Extended(onFalse)
+            )
         );
 }

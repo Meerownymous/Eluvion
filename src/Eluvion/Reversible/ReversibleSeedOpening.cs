@@ -1,5 +1,4 @@
-using Eluvion.Effect;
-using Eluvion.Watch;
+using Eluvion.Extend;
 
 namespace Eluvion.Reversible;
 
@@ -7,19 +6,14 @@ namespace Eluvion.Reversible;
 public sealed class ReversibleSeedOpening<T>(IEffect<ReversalFailure<T>> failureBucket)
     : IOpening<ISeed<T>, IReversibleSeed<T, T>>
 {
-    public IReversibleSeed<T, T> Plain(ISeed<T> origin) =>
-        new OpenedReversibleSeed<T, T>(
-            origin,
-            new AsReversible<T>(failureBucket)
-        );
-
-    public IReversibleSeed<T, T> Watched(ISeed<T> origin, IRecording recording) =>
-        new WatchedReversibleSeed<T, T>(
-            new ReversibleSeedOpening<T>(
-                new WatchedEffect<ReversalFailure<T>>(failureBucket, recording)
-            ).Plain(
-                new WatchedSeed<T>(origin, recording)
+    public IReversibleSeed<T, T> Opened(ISeed<T> origin, IExtending extending) =>
+        new ExtendedReversibleSeed<T, T>(
+            new OpenedReversibleSeed<T, T>(
+                origin,
+                new AsReversible<T>(
+                    extending.Extended(failureBucket)
+                )
             ),
-            recording
+            extending
         );
 }
