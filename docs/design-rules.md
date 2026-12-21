@@ -11,7 +11,7 @@ These rules hold for every use case built on Eluvion, beside the general C# rule
 | ELV5 | A step transforms, selects, expands, acts or fires | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | ELV6 | A step is named for its result | [A step is named for its result](#a-step-is-named-for-its-result) |
 | ELV8 | No class takes the bare name of an interface or a namespace | [A step is named for its result](#a-step-is-named-for-its-result) |
-| ELV10 | A class with behaviour implements an interface, one of Eluvion's first | [An object is built once](#an-object-is-built-once) |
+| ELV10 | A step implements an interface of Eluvion before one of its own | [An object is built once](#an-object-is-built-once) |
 | ELV13 | Nothing changes after it is built | [An object is built once](#an-object-is-built-once) |
 | ELV14 | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
 | ELV19 | An exception type ends in `Exception` | [A fact is asked](#a-fact-is-asked) |
@@ -58,7 +58,7 @@ public sealed class AsPersistedOrder(IOrders orders)
     );
 ```
 
-A class implements one kind of step. Where a step has to stand in the place of another kind, a bridge of the library carries it:
+A class implements one kind of step, for [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) gives it one interface. Where a step has to take the place of another kind, a bridge of the library does it:
 
 ```csharp
 // An effect in the place of a craft
@@ -78,10 +78,10 @@ ICraft<Order, Invoice> invoiced =
 
 A chain carries the answer to a question as a count. A condition that holds gives one value, one that fails gives none, and several matches give several (ELV3).
 
-Expand is where a count comes from. This step hands back one post where the user may delete it, and the chain runs once per post it gets:
+Expand is where a count comes from. This step gives back one post where the user may delete it, and the chain runs once per post it gets:
 
 ```csharp
-static IEnumerable<Post> DeletableBy(User user, Post post)
+static IEnumerable<Post> PostsDeletableBy(User user, Post post)
 {
     if (post.AuthorId == user.Id || user.IsAdmin)
         yield return post;
@@ -91,10 +91,10 @@ static IEnumerable<Post> DeletableBy(User user, Post post)
 Select narrows a flow to the values that a fact holds for. `Matching` is that step, so the facts that validate a value also select it:
 
 ```csharp
-seed.Spread().Matching(new DeletableBy(user))
+seed.Spread().Matching(new IsDeletableBy(user))
 ```
 
-We use the fact where a chain also validates against it, and the Expand where the step builds what it hands on. Either way, the fact is asked for each value at yield, and no step asks whether anything was found.
+We use the fact where a chain also validates against it, and the Expand where the step builds what it passes on. Either way, the fact is asked for each value at yield, and no step asks whether anything was found.
 
 The type says how many values there are:
 
@@ -186,7 +186,7 @@ new WishedOrder(wish)
     )
 ```
 
-A craft case sees the value and may ask a memory about it at its own pace, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks the wish or the memory it was built with.
+A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks what it was built with, such as the wish.
 
 | Step | What it does |
 | --- | --- |
@@ -301,7 +301,7 @@ A class of an interface of .NET carries its noun, -er included: the private `Cha
 
 ## An object is built once
 
-A class with behaviour implements an interface, and a new step looks at Eluvion's first (ELV10). These are `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection` and `IFact`.
+[STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection` or `IFact`.
 
 A reversal is bound to its value and needs no input, so it is an `ITrigger`.
 
