@@ -12,7 +12,7 @@ A use case in Eluvion is a chain of small objects, the steps, each named for wha
 dotnet add package Eluvion
 ```
 
-That release lacks the refusals, the reversal and the pictures of this page. This page shows the code of this repository, which targets net10.0.
+That release lacks the refusals, the reversal, the pictures and [the agents template](#a-template-teaches-our-coding-agent-eluvion), which writes an `AGENTS.md` for the coding agents of a project. This page shows the code of this repository, which targets net10.0.
 
 This page follows one order through a small shop, [examples/Orders](https://github.com/Meerownymous/Eluvion/tree/main/examples/Orders). The order is found, placed, refused, taken back and tested.
 
@@ -72,7 +72,7 @@ public sealed class FoundOrder(IOrders orders)
     );
 ```
 
-We can build a use case anywhere and hand it on, for it reads nothing before `Yield()` asks for the outcome. [Step Semantics](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#step-semantics) in the design guide gives the shape of each kind of step.
+We can build a use case anywhere and hand it on, for it reads nothing before `Yield()` asks for the outcome. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
 
 ## An effect writes the order
 
@@ -102,7 +102,7 @@ public sealed class InOrders(IOrders orders)
     );
 ```
 
-Every step is named for its result: `InOrders` is the order once it is in the orders. [Effect](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#effect) in the design guide says what an effect may change.
+Every step is named for its result: `InOrders` is the order once it is in the orders. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
 
 ## A refusal is an outcome
 
@@ -166,7 +166,7 @@ public sealed class ShortStock(IStock stock)
     );
 ```
 
-We want a reader to see every way a use case ends in its type. [Control Flow](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#control-flow) in the design guide shows the other steps that decide without an `if`.
+We want a reader to see every way a use case ends in its type. [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) in the design rules shows the other steps that decide without an `if`.
 
 ## A reversal takes the writes back
 
@@ -263,7 +263,7 @@ A chain carries objects alone, so a value in it is never a `bool` and never `nul
 | `IFlow<T>` | 0..n, and the chain runs once per value |
 | `IOptional<T>` | 0..1 |
 
-A named step crosses between them: `Spread`, `Drained`, `FirstOf` and `LastOf`. [Cardinality = Logic](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#cardinality--logic) in the design guide shows them with branches, switches and the gate `AtLeast`. Inside the method of one step, an `if` or a `bool` is ordinary C#.
+A named step crosses between them: `Spread`, `Drained`, `FirstOf` and `LastOf`. [A count makes the decision](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision) in the design rules shows them, with `Matching` and the gate `AtLeast`. Inside the method of one step, an `if` or a `bool` is ordinary C#.
 
 ## A short use case needs no chain
 
@@ -278,10 +278,27 @@ We do not want four objects for a use case that stores one row in three lines, w
 
 ## The guides go deeper
 
-- [DESIGN_GUIDE.md](https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md): the rules a step follows, with flows, branches and a watched run
-- [USECASE_DESIGN.md](https://github.com/Meerownymous/Eluvion/blob/main/USECASE_DESIGN.md): the long form, how to split a use case, with each rule traced to its source
+- [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md): the rules of Eluvion, each with its reason, and the three rules of the build
+- [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md): how to design a use case, decision by decision, on `examples/Orders`
 - [GLOSSARY.md](https://github.com/Meerownymous/Eluvion/blob/main/GLOSSARY.md): the words this project uses, and the ones it avoids
 - [docs/adr](https://github.com/Meerownymous/Eluvion/tree/main/docs/adr): the decisions, each with its reason
+
+## A template teaches our coding agent Eluvion
+
+Our coding agent reads `AGENTS.md` before it writes a line. The template `eluvion-agents` writes that file: how to pick and name a step, how a use case refuses, and which namespace holds which type. Before its first use case, the agent asks us once whether to add Eluvion.Rules, and notes the answer in the file.
+
+```bash
+# We pack the template from a checkout of this repository.
+dotnet pack templates/Eluvion.Templates.csproj -o packages
+dotnet new install packages/Eluvion.Templates.*.nupkg
+
+# In the root of our project, we add its AGENTS.md.
+dotnet new eluvion-agents
+```
+
+If our project has an `AGENTS.md` already, we keep ours. `dotnet new eluvion-agents --output docs/eluvion` writes the page there, and our own file links it.
+
+[ADR 0004](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0004-a-projects-agents-learn-eluvion-from-a-template.md) says why the agent learns Eluvion from a template.
 
 ## A run over Apia commits its writes once
 

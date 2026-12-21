@@ -6,6 +6,9 @@ namespace Eluvion;
 /// <remarks>
 /// Open one on a seed with <c>VerifiedAgainst</c>, write its steps flat behind it, and finish with <see cref="Settled"/>.
 /// A seed envelope finishes a section whose value is the outcome already.
+/// The design rules show the refusals a section holds:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case">
+/// A refusal is a case</see>.
 /// </remarks>
 public interface ISection<T, TOutcome>
 {

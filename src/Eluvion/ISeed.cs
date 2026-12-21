@@ -4,6 +4,9 @@ namespace Eluvion;
 /// <remarks>
 /// Name it for what it holds or where it came from: <c>OrderFromRepo</c>. Building a seed runs nothing, and the work
 /// starts at <see cref="Yield"/>. Take an <see cref="IFlow{T}"/> for nought to many values.
+/// The design rules set it beside the other kinds of step:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
+/// A step is one of five kinds</see>.
 /// </remarks>
 public interface ISeed<TSpawned>
 {

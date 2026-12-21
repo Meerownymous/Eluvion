@@ -34,7 +34,7 @@ public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax
                 "A chain built inside a branch has its shape decided by the language around it, "
                 + "so what the chain says is spread over the paths through a method instead of "
                 + "standing in one reading.",
-            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
+            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step"
         );
 
     /// <summary>ELV4 over the library's own interfaces a chain is assembled out of.</summary>
