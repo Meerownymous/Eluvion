@@ -5,7 +5,7 @@ using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
-using Timelines.UseCases.Posts.ByOwnerAndTag;
+using Timelines.UseCases.Posts.ByOwnerTag;
 using Timelines.UseCases.Tags;
 using Xunit;
 
@@ -44,7 +44,7 @@ public sealed class PostsByTagTests
         using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByTag(new(owner, "austria"), memory.Recall())
+            (await new PostsByOwnerTag(new(owner, "austria"), memory.Recall())
                 .Yield()
             ).Select(listed => listed.Post.Content)
         );

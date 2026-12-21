@@ -3,10 +3,10 @@ using Apia.Memory;
 using Apia.Query;
 using Timelines.UseCases.Tags;
 
-namespace Timelines.UseCases.Posts.ByOwnerAndTag;
+namespace Timelines.UseCases.Posts.ByOwnerTag;
 
-/// <summary>Every post of the person that carries the label, across all their timelines.</summary>
-public sealed class PostsByTagQuery(Guid ownerId, string label) : AggregateQueryEnvelope<Post>(
+/// <summary>Every post the owner tagged with the label, across all their timelines.</summary>
+public sealed class OwnerTaggedPostsQuery(Guid ownerId, string label) : AggregateQueryEnvelope<Post>(
     recall => Tagged(ownerId, label, recall)
 )
 {
