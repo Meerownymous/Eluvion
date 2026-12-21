@@ -24,19 +24,16 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        )
-            .SelectMany(type =>
-                Envelopes(type)
-                    .SelectMany(envelope =>
-                        envelope.ArgumentList.Arguments
-                            .Take(1)
-                    )
-                    .Select(argument => Unwrapped(argument.Expression))
-                    .OfType<InvocationExpressionSyntax>()
-                    .Take(1)
-                    .Select(chain => (Name: type.Identifier.Text, Type: type, Chain: chain))
-            )
-            .GroupBy(useCase => useCase.Name)
+        ).SelectMany(type =>
+            Envelopes(type)
+                .SelectMany(envelope =>
+                    envelope.ArgumentList.Arguments
+                        .Take(1)
+                ).Select(argument => Unwrapped(argument.Expression))
+                .OfType<InvocationExpressionSyntax>()
+                .Take(1)
+                .Select(chain => (Name: type.Identifier.Text, Type: type, Chain: chain))
+        ).GroupBy(useCase => useCase.Name)
             .ToDictionary(
                 group => group.Key,
                 group =>
@@ -76,24 +73,20 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .SelectMany(envelope =>
                 envelope.ChildNodes()
                     .OfType<GenericNameSyntax>()
-            )
-            .SelectMany(envelope =>
+            ).SelectMany(envelope =>
                 envelope.TypeArgumentList.Arguments
                     .Take(1)
-            )
-            .Take(1)
+            ).Take(1)
             .SelectMany(yielded =>
                 new[] { yielded }
                     .OfType<GenericNameSyntax>()
                     .Where(union => union.Identifier.Text == "OneOf")
                     .SelectMany(union => union.TypeArgumentList.Arguments)
                     .DefaultIfEmpty(yielded)
-            )
-            .Select(each =>
+            ).Select(each =>
                 new WrittenType()
                     .Of(each)
-            )
-            .ToList();
+            ).ToList();
 
     // the parameters of the use case's constructor, by name, each with its type
     private static Dictionary<string, string> Parameters(ClassDeclarationSyntax type) =>
@@ -104,8 +97,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 parameter.ChildNodes()
                     .OfType<TypeSyntax>()
                     .Select(written => (parameter.Identifier.Text, written.ToString()))
-            )
-            .ToDictionary();
+            ).ToDictionary();
 
     // the chain the primary constructor hands to SeedEnvelope, its lambda, its await and its Yield left off
     private static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
@@ -117,14 +109,12 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 new[] { expression }
                     .OfType<AwaitExpressionSyntax>()
                     .Select(awaited => awaited.Expression)
-            )
-            .Select(Unwrapped)
+            ).Select(Unwrapped)
             .Concat(
                 Called(expression)
                     .Where(call => call.Name == "Yield")
                     .Select(call => call.On)
-            )
-            .DefaultIfEmpty(expression)
+            ).DefaultIfEmpty(expression)
             .First();
 
     // the given expression where it is a call on a member of what stands before it: the name of the member, the call,
@@ -166,15 +156,12 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .Select(made =>
                 new MadeClass()
                     .Of(made.Type)
-            )
-            .Concat(
+            ).Concat(
                 Called(head)
                     .Select(call => call.On.ToString())
-            )
-            .Append(
+            ).Append(
                 head.ToString()
-            )
-            .First();
+            ).First();
         var rings = new List<Ring>
         {
             Touching(
@@ -250,11 +237,9 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                         Back = Named(args[1]),
                         BackDoc = docs.Of(
                             Named(args[1])
-                        )
-                            .FirstOrDefault()
+                        ).FirstOrDefault()
                     }
-                )
-                    .ToList();
+                ).ToList();
             if (name is "Reversible" or "Settled")
             {
                 rings[^1] = rings[^1] with { After = code };
@@ -272,8 +257,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                 .Select(made =>
                     new MadeClass()
                         .Of(made.Type)
-                )
-                .Distinct()
+                ).Distinct()
                 .ToList(),
             section,
             yields
@@ -302,9 +286,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             .Select(made =>
                 new MadeClass()
                     .Of(made.Type)
-            )
-            .Append(
+            ).Append(
                 expression.ToString()
-            )
-            .First();
+            ).First();
 }

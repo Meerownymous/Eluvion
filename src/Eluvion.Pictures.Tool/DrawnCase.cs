@@ -30,8 +30,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
             Enumerable.Range(
                 i + 1,
                 Math.Max(0, n - i - 1)
-            )
-                .Where(j => Name(j) == "Drained")
+            ).Where(j => Name(j) == "Drained")
                 .DefaultIfEmpty(i)
                 .First();
         // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
@@ -39,8 +38,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
         string FactDeed(string fact) =>
             new StepText(
                 docs.Text(fact)
-            )
-                .Deed(fact);
+            ).Deed(fact);
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
@@ -75,12 +73,10 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                         Enumerable.Range(
                             a.Ring + 1,
                             Math.Max(0, (at + 1 < evs.Count ? evs[at + 1].Ring : a.Ring) - a.Ring - 1)
-                        )
-                            .Where(j => Name(j) == "Spread")
+                        ).Where(j => Name(j) == "Spread")
                             .Select(j => new Ev(j, "end", X: "0"))
                     )
-            )
-                .ToList();
+            ).ToList();
         }
 
         var outs = new JsonArray();
@@ -117,8 +113,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                 var ring = rings[i];
                 var does = new StepText(
                     Words(ring.Doc)
-                )
-                    .Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
+                ).Deed(ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields");
                 if (e.Kind == "end")
                 {
                     v[$"{i}"] = 0;
@@ -164,8 +159,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
                 .Concat(
                     held.Where(entry => entry.Key == first.Ring)
                         .Select(entry => entry.Value)
-                )
-                .Take(1)
+                ).Take(1)
                 .ToList();
             if (ui == 0)
             {
@@ -213,8 +207,7 @@ public sealed class DrawnCase(Chain chain, Picture picture, Docs docs)
             ["side"] = result is null ? "w" : "r", ["t"] = picture.Title,
             ["s"] = new PageJson<IEnumerable<Ring>>(
                 rings.Select((ring, i) => picks.TryGetValue(i, out var pick) ? ring with { Pick = pick } : ring)
-            )
-                .Node(),
+            ).Node(),
             ["end"] = End()
                 .FirstOrDefault(),
             ["runs"] = outs

@@ -28,15 +28,13 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
         var nodes = trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
-        )
-            .ToList();
+        ).ToList();
         return nodes.OfType<TypeDeclarationSyntax>()
             .SelectMany(type =>
                 Doc(
                     type,
                     Head(type)
-                )
-                    .Select(doc => (Name: type.Identifier.Text, Doc: doc))
+                ).Select(doc => (Name: type.Identifier.Text, Doc: doc))
             )
             // the smart that makes a seed of a value stands for the seed it makes
             .Concat(
@@ -46,11 +44,9 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
                         Doc(
                             method,
                             $"{method.Identifier}{method.TypeParameterList}{Laid(method.ParameterList)}"
-                        )
-                            .Select(doc => (Name: ".AsSeed()", Doc: doc))
+                        ).Select(doc => (Name: ".AsSeed()", Doc: doc))
                     )
-            )
-            .GroupBy(described => described.Name)
+            ).GroupBy(described => described.Name)
             .ToDictionary(
                 group => group.Key,
                 group =>
@@ -94,8 +90,7 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
             "\n",
             text.ToString(
                 TextSpan.FromBounds(from.SpanStart, node.Span.End)
-            )
-                .Replace("\r\n", "\n")
+            ).Replace("\r\n", "\n")
                 .Split('\n')
                 .Select((each, at) => at == 0 ? each : each[Math.Min(indent, each.Length - each.TrimStart().Length)..])
         );
@@ -107,6 +102,5 @@ public sealed class Docs(IEnumerable<SyntaxTree> trees)
             Regex.Replace(text, @"\s+", " "),
             @"\( ",
             "("
-        )
-            .Trim();
+        ).Trim();
 }

@@ -14,20 +14,16 @@ public sealed class Page(string template, string title, string footer, JsonObjec
             .Replace(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            )
-            .Replace(
+            ).Replace(
                 "{{FOOTER}}",
                 WebUtility.HtmlEncode(footer)
-            )
-            .Replace(
+            ).Replace(
                 "{{NAME}}",
                 WebUtility.HtmlEncode(name)
-            )
-            .Replace(
+            ).Replace(
                 "{{DOC}}",
                 WebUtility.HtmlEncode(doc)
-            )
-            .Replace(
+            ).Replace(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
                 + $"const NOTHING={JsonSerializer.Serialize(DrawnCase.NOTHING, OPTIONS)};\n"

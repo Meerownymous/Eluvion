@@ -50,8 +50,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                         shape.Typed,
                         shape.TypedInterface
                     )
-                )
-                .ToArray<JsonNode>()
+                ).ToArray<JsonNode>()
         );
 
     // a class as the shapes page draws it
@@ -71,8 +70,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        )
-            .ToList();
+        ).ToList();
         var home = declared.Where(type => type.Identifier.Text == useCase)
             .Select(Namespace)
             .FirstOrDefault("");
@@ -87,8 +85,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                             Namespace(type),
                             home
                         )
-                    )
-                        .ToList()
+                    ).ToList()
             );
         // new CommittedBranch<Post, NoSuchTimeline>(branch): the types the use case makes a class of
         var typesOf = code
@@ -96,8 +93,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                 CSharpSyntaxTree.ParseText($"_ = {(line.TrimStart().StartsWith('.') ? "x" : "")}{line.Trim()};")
                     .GetRoot()
                     .DescendantNodes()
-            )
-            .OfType<ObjectCreationExpressionSyntax>()
+            ).OfType<ObjectCreationExpressionSyntax>()
             .Select(creation => creation.Type)
             .OfType<GenericNameSyntax>()
             .GroupBy(generic => generic.Identifier.Text)
@@ -126,8 +122,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
                         .OfType<TypeParameterListSyntax>()
                         .Where(parameters => parameters.Parameters.Count == made.Count)
                         .SelectMany(parameters => parameters.Parameters.Select((parameter, i) => (parameter.Identifier.Text, made[i])))
-                )
-                    .ToDictionary();
+                ).ToDictionary();
                 string Closed(string text) =>
                     of.Count == 0 ? text : Regex.Replace(text, $@"\b(?:{string.Join('|', of.Keys)})\b", parameter => of[parameter.Value]);
                 shapes.Add(
@@ -171,8 +166,7 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
         one.Split('.')
             .Zip(
                 other.Split('.')
-            )
-            .TakeWhile(pair => pair.First == pair.Second)
+            ).TakeWhile(pair => pair.First == pair.Second)
             .Count() + (one == other ? 1 : 0);
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
@@ -188,23 +182,20 @@ public sealed class ClassShapes(IEnumerable<SyntaxTree> trees, Docs docs)
             .SelectMany(made =>
                 classes.GetValueOrDefault(made, [])
                     .Take(1)
-            )
-            .SelectMany(BaseTypes)
+            ).SelectMany(BaseTypes)
             .OfType<GenericNameSyntax>()
             .Where(generic => generic.Identifier.Text == "CaseEnvelope")
             .Select(envelope =>
                 envelope.TypeArgumentList.Arguments.Select(argument => argument.ToString())
                     .ToList()
-            )
-            .ToList();
+            ).ToList();
         if (cases.Count == 0) return [];
         var outcome = cases[0][^1];
         var value = cases.Where(types => types.Count == 2)
             .Select(types => types[0])
             .Concat(
                 at > 0 ? Yielded(code[at - 1], useCase) : []
-            )
-            .Append("TIn")
+            ).Append("TIn")
             .First();
         string Closed(string text) =>
             Regex.Replace(text, @"\b(?:TIn|TOut)\b", parameter => parameter.Value == "TOut" ? outcome : value);

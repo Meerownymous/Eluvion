@@ -28,24 +28,21 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             // a stretch names no use case: its test is the one of the title that makes the use case
             .Concat(
                 tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}("))
-            )
-            .Take(1);
+            ).Take(1);
 
     private static List<(string, string, string, int, int)> Read(IEnumerable<SyntaxTree> trees) =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
-        )
-            .SelectMany(node =>
-                Picturing(node)
-                    .SelectMany(picturing =>
-                        node.AncestorsAndSelf()
-                            .OfType<MethodDeclarationSyntax>()
-                            .Take(1)
-                            .Select(test => Read(picturing.UseCase, picturing.Title, node, test))
-                    )
-            )
-            .ToList();
+        ).SelectMany(node =>
+            Picturing(node)
+                .SelectMany(picturing =>
+                    node.AncestorsAndSelf()
+                        .OfType<MethodDeclarationSyntax>()
+                        .Take(1)
+                        .Select(test => Read(picturing.UseCase, picturing.Title, node, test))
+                )
+        ).ToList();
 
     private static (string, string, string, int, int) Read(string useCase, string title, SyntaxNode node, MethodDeclarationSyntax test)
     {
@@ -88,8 +85,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                     .Select(title => (useCase, title))
                             )
                     )
-            )
-            .Concat(
+            ).Concat(
                 new[] { node }
                     .OfType<ObjectCreationExpressionSyntax>()
                     .SelectMany(made =>
@@ -152,8 +148,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                     .Take(1)
                     .OfType<BlockSyntax>()
                     .Select(block => (First: statement[0], Last: block.Statements.Last()))
-            )
-            .DefaultIfEmpty((statement[0], statement[0]))
+            ).DefaultIfEmpty((statement[0], statement[0]))
             .First();
     }
 
@@ -172,8 +167,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             .SelectMany(argument =>
                 argument.ChildNodes()
                     .OfType<LiteralExpressionSyntax>()
-            )
-            .Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
+            ).Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
             .Select(literal => literal.Token.ValueText);
 
     // the test as it stands in its file, its attributes included, moved to the left edge
@@ -184,8 +178,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             .ToString() + test.WithoutLeadingTrivia()
                 .WithoutTrailingTrivia()
                 .ToString()
-        )
-            .Replace("\r\n", "\n")
+        ).Replace("\r\n", "\n")
             .Split('\n');
         var indent = lines.Where(line => line.Trim().Length > 0)
             .Min(line => line.Length - line.TrimStart().Length);

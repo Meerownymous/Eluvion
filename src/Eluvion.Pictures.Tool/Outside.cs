@@ -26,13 +26,11 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-        )
-            .SelectMany(type =>
-                type.ChildNodes()
-                    .OfType<ParameterListSyntax>()
-                    .Select(parameters => (Type: type, Parameters: parameters))
-            )
-            .ToLookup(type => type.Type.Identifier.Text)
+        ).SelectMany(type =>
+            type.ChildNodes()
+                .OfType<ParameterListSyntax>()
+                .Select(parameters => (Type: type, Parameters: parameters))
+        ).ToLookup(type => type.Type.Identifier.Text)
     );
 
     /// <summary>
@@ -50,8 +48,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                         .How,
                     Memory(parameters[touch.Key])
                 )
-            )
-            .ToList();
+            ).ToList();
 
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
@@ -61,8 +58,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .DefaultIfEmpty(
                 Used(expression, parameters)
                     .Select(name => (name, Plain(parameters[name])))
-            )
-            .First();
+            ).First();
 
     private IEnumerable<(string Parameter, string How)> Handed(
         ObjectCreationExpressionSyntax made,
@@ -88,15 +84,12 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                                     ),
                                     at,
                                     0
-                                )
-                                    .Append(
-                                        Plain(parameters[name])
-                                    )
-                                    .First()
+                                ).Append(
+                                    Plain(parameters[name])
+                                ).First()
                             )
                         )
-                )
-                .First()
+                ).First()
         );
 
     // the given expression where it makes a class in place and hands it arguments, with those arguments
@@ -130,8 +123,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     creation.Arguments.Arguments.Count,
                     home
                 )
-            )
-            .SelectMany(type => type.Parameters.Parameters)
+            ).SelectMany(type => type.Parameters.Parameters)
             .Select(parameter =>
                 new Part(
                     parameter.Identifier.Text,
@@ -139,8 +131,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     Fields($"{parameter.Type}", home)
                         .ToList()
                 )
-            )
-            .ToList();
+            ).ToList();
 
     // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
     private IEnumerable<string> Fields(string type, string home)
@@ -151,27 +142,23 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             tree.GetRoot()
                 .DescendantNodes()
                 .OfType<RecordDeclarationSyntax>()
-        )
-            .Where(record => record.Identifier.Text == parts[^1])
+        ).Where(record => record.Identifier.Text == parts[^1])
             .SelectMany(record =>
                 record.ChildNodes()
                     .OfType<ParameterListSyntax>()
                     .Select(fields => (Record: record, Fields: fields))
-            )
-            .OrderByDescending(record =>
+            ).OrderByDescending(record =>
                 parts.Length > 1
                 && record.Record.Ancestors()
                     .Take(1)
                     .OfType<TypeDeclarationSyntax>()
                     .Any(outer => outer.Identifier.Text == parts[^2])
-            )
-            .ThenByDescending(record =>
+            ).ThenByDescending(record =>
                 Shared(
                     Namespace(record.Record),
                     home
                 )
-            )
-            .Take(1)
+            ).Take(1)
             .SelectMany(record => record.Fields.Parameters)
             .Select(field => $"{field.Type} {field.Identifier}");
     }
@@ -193,12 +180,10 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                             .OfType<ArgumentListSyntax>()
                             .Sum(arguments => arguments.Arguments.Count),
                         home
-                    )
-                        .Select(type => type.Type)
+                    ).Select(type => type.Type)
                         .ToList()
                 )
-            )
-            .Select(made =>
+            ).Select(made =>
                 new Condition(
                     made.Name,
                     // a case answers with the value its envelope is handed last
@@ -206,27 +191,23 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                         .SelectMany(type =>
                             type.ChildNodes()
                                 .OfType<BaseListSyntax>()
-                        )
-                        .SelectMany(list => list.Types)
+                        ).SelectMany(list => list.Types)
                         .OfType<PrimaryConstructorBaseTypeSyntax>()
                         .Take(1)
                         .SelectMany(envelope => envelope.ArgumentList.Arguments.TakeLast(1))
                         .SelectMany(argument =>
                             argument.ChildNodes()
                                 .OfType<ObjectCreationExpressionSyntax>()
-                        )
-                        .Select(answer =>
+                        ).Select(answer =>
                             answer.Type.ToString()
                                 .Split('<')[0]
                                 .Split('.')[^1]
-                        )
-                        .FirstOrDefault(),
+                        ).FirstOrDefault(),
                     made.Type
                         .SelectMany(Docs.Summary)
                         .FirstOrDefault()
                 )
-            )
-            .ToList();
+            ).ToList();
 
     // the class of the given name made with the given number of arguments, the one nearest the given namespace
     // first; none where the sources hold no such class
@@ -238,16 +219,14 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                     Namespace(type.Type),
                     home
                 )
-            )
-            .Take(1);
+            ).Take(1);
 
     // how many leading parts two namespaces share
     private static int Shared(string one, string other) =>
         one.Split('.')
             .Zip(
                 other.Split('.')
-            )
-            .TakeWhile(pair => pair.First == pair.Second)
+            ).TakeWhile(pair => pair.First == pair.Second)
             .Count();
 
     /// <summary>The namespace the given node is declared in.</summary>
@@ -272,14 +251,12 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
             .SelectMany(call =>
                 call.ChildNodes()
                     .OfType<MemberAccessExpressionSyntax>()
-            )
-            .Where(access =>
+            ).Where(access =>
                 access.ChildNodes()
                     .Take(1)
                     .OfType<IdentifierNameSyntax>()
                     .Any(target => target.Identifier.Text == parameter)
-            )
-            .Select(access => DEEDS.GetValueOrDefault(access.Name.Identifier.Text, "reads"))
+            ).Select(access => DEEDS.GetValueOrDefault(access.Name.Identifier.Text, "reads"))
             .Concat(
                 type.DescendantNodes()
                     .SelectMany(Creations)

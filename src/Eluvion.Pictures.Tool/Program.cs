@@ -47,10 +47,8 @@ var steps = options.TryGetValue("with", out var with)
         .SelectMany(folder =>
             new Sources(
                 Path.GetFullPath(folder)
-            )
-                .Trees()
-        )
-        .ToList()
+            ).Trees()
+        ).ToList()
     : [];
 var docs = new Docs(
     trees.Concat(steps)
@@ -69,8 +67,7 @@ var useCases = new UseCaseChains(
     new Outside(
         trees.Concat(steps)
     )
-)
-    .All();
+).All();
 // the tests, for every run to show the test it comes from
 var tests = new TestSources(
     options.TryGetValue("tests", out var testProject)
@@ -81,10 +78,8 @@ var tests = new TestSources(
                     Path.GetDirectoryName(
                         Path.GetFullPath(testProject)
                     )
-                )
-                    .Value()
-        )
-            .Trees()
+                ).Value()
+        ).Trees()
         : []
 );
 // a picture of a stretch of code becomes the picture of the use case that ran in it
@@ -95,16 +90,13 @@ var pictures = Directory.Exists(passages)
             new Stretched(
                 new DeserializedScalar<Picture>(
                     File.ReadAllText(path)
-                )
-                    .Value(),
+                ).Value(),
                 useCases.ToDictionary(
                     useCase => useCase.Key,
                     IReadOnlyCollection<string> (useCase) => useCase.Value.Uses
                 )
-            )
-                .Run()
-        )
-        .ToList()
+            ).Run()
+        ).ToList()
     : [];
 var appName = Path.GetFileName(
     app.TrimEnd(Path.DirectorySeparatorChar)
@@ -152,8 +144,7 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             ),
             name,
             docs.Text(name)
-        )
-            .Html()
+        ).Html()
     );
     File.WriteAllText(
         Path.Combine(output, $"{name}.depth.html"),
@@ -169,8 +160,7 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             ),
             name,
             docs.Text(name)
-        )
-            .Html()
+        ).Html()
     );
     File.WriteAllText(
         Path.Combine(output, $"{name}.flow.html"),
@@ -186,8 +176,7 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
             ),
             name,
             docs.Text(name)
-        )
-            .Html()
+        ).Html()
     );
     drawn.Add(name);
     cards.Add(
@@ -200,10 +189,8 @@ foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
                 new DrawnCase(chain, picture, docs)
                     .End()
                     .FirstOrDefault("")
-            )
-                .ToList()
-        )
-            .Card()
+            ).ToList()
+        ).Card()
     );
 }
 var unpictured = useCases.Keys.Except(drawn)
@@ -226,8 +213,7 @@ File.WriteAllText(
                 )
             }
         )
-    )
-        .Html()
+    ).Html()
 );
 Console.WriteLine($"{drawn.Count} use cases drawn into {output}" + (unpictured.Count > 0 ? $"; no test pictures {string.Join(", ", unpictured)}" : ""));
 return 0;

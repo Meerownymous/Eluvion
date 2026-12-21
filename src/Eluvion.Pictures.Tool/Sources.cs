@@ -23,8 +23,7 @@ public sealed class Sources(Func<IEnumerable<string>> texts)
         Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(Path.DirectorySeparatorChar)
                 .Any(part => part is "bin" or "obj")
-            )
-            .Select(File.ReadAllText);
+            ).Select(File.ReadAllText);
 
     private static IEnumerable<string> OfEluvion() =>
         typeof(Sources).Assembly

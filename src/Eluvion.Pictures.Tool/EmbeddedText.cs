@@ -10,8 +10,6 @@ public sealed class EmbeddedText(string name)
         new StreamReader(
             new ArrivedScalar<Stream>(() =>
                 typeof(EmbeddedText).Assembly.GetManifestResourceStream(name)
-            )
-                .Value()
-        )
-            .ReadToEnd();
+            ).Value()
+        ).ReadToEnd();
 }

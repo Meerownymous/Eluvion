@@ -44,8 +44,7 @@ public sealed class UseCaseCard(string name, string place, string doc, Chain cha
                             ["y"] = outcome,
                             ["hit"] = reached.Contains(outcome) || chain.Yields.Count == 1 || many && !plain.Contains(outcome)
                         }
-                    )
-                    .ToArray<JsonNode>()
+                    ).ToArray<JsonNode>()
             ),
             ["runs"] = ends.Count
         };
