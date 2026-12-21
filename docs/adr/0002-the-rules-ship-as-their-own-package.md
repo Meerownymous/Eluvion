@@ -63,9 +63,8 @@ The decision stands, and the general rules have moved out of the package.
 
 - `ELV15` to `ELV18` and `ELV20` to `ELV24` left `Eluvion.Rules`. Strictify holds them as
   `STRICT1021` to `STRICT1024` and `STRICT2001` to `STRICT2005`.
-- `src/Eluvion` and `tests/Eluvion.Tests` reference `Strictify.Harsh`. A breach fails their build,
-  save for the few rules that only warn. The other projects of the solution reference
-  `Strictify.Tolerant`, which warns.
+- Every project of the solution references `Strictify.Harsh`. A breach fails its build, save for
+  the few rules that only warn.
 - The Strictify package serves this repository alone. `PrivateAssets="all"` keeps it out of the
   packages we publish.
 - The design guide lists every exception with its reason, under "The rules of Strictify".
