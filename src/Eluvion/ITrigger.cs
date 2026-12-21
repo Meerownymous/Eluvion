@@ -4,6 +4,9 @@ namespace Eluvion;
 /// <remarks>
 /// Name it for what it announces: <c>PublishedPost</c>, <c>WarehouseNotification</c>. Nothing takes a trigger back, so it
 /// stands behind the work it depends on.
+/// The design rules set it beside the other kinds of step:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
+/// A step is one of five kinds</see>.
 /// </remarks>
 public interface ITrigger
 {
