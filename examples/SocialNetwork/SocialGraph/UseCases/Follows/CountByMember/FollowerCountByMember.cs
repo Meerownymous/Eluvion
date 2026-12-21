@@ -8,11 +8,9 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 public sealed class FollowerCountByMember(IRecall socialGraph)
     : UseCaseEnvelope<FollowerCountByMember.Wish, int>(seed =>
         seed
+            .Craft(new WishAsFollowersQuery())
             .Craft(
-                new Projected<Wish, int>(
-                    socialGraph,
-                    wish => new FollowerCountQuery(wish.MemberId)
-                )
+                new Projected<int>(socialGraph)
             )
     )
 {

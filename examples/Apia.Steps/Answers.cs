@@ -4,10 +4,8 @@ using Eluvion.Craft;
 
 namespace Apia.Steps;
 
-/// <summary>The results the recall answers to the query the value asks, in the order of the query.</summary>
-public sealed class Answers<TIn, T>(IRecall recall, Func<TIn, IAggregateQuery<T>> valueAsQuery)
-    : CraftEnvelope<TIn, IReadOnlyList<T>>(async value =>
-        await recall.Aggregate(
-            valueAsQuery(value)
-        ).ToListAsync()
-    );
+/// <summary>The results the recall answers to the aggregate query, in the order of the query.</summary>
+public sealed class Answers<T>(IRecall recall) : CraftEnvelope<IAggregateQuery<T>, IReadOnlyList<T>>(async query =>
+    await recall.Aggregate(query)
+        .ToListAsync()
+);

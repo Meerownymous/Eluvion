@@ -8,11 +8,9 @@ namespace SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 public sealed class LikeCountByPost(IRecall discussion)
     : UseCaseEnvelope<LikeCountByPost.Wish, int>(seed =>
         seed
+            .Craft(new WishAsLikesQuery())
             .Craft(
-                new Projected<Wish, int>(
-                    discussion,
-                    wish => new LikeCountQuery(wish.PostId)
-                )
+                new Projected<int>(discussion)
             )
     )
 {

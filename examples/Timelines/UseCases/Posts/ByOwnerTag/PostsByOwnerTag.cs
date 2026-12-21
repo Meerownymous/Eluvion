@@ -9,14 +9,9 @@ namespace Timelines.UseCases.Posts.ByOwnerTag;
 public sealed class PostsByOwnerTag(IRecall recall)
     : UseCaseEnvelope<PostsByOwnerTag.Wish, IReadOnlyList<PostAndLabels>>(seed =>
         seed
+            .Craft(new WishAsPostsQuery())
             .Craft(
-                new Answers<Wish, PostAndLabels>(
-                    recall,
-                    wish =>
-                        new PostsAndLabelsQuery(
-                            new OwnerTaggedPostsQuery(wish.OwnerId, wish.Label)
-                        )
-                )
+                new Answers<PostAndLabels>(recall)
             )
     )
 {
