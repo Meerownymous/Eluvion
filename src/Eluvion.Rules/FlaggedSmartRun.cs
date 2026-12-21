@@ -33,7 +33,7 @@ public sealed class FlaggedSmartRun(IPrimitives primitives, (string Method, IPri
                 "A smart that reads a value, fires an effect or walks a sequence does it while the "
                 + "chain is still being written, not when it is yielded, so the chain no longer "
                 + "says when its work happens.",
-            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#smarts"
+            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-smart-only-wraps"
         );
 
     /// <summary>ELV14 over the library's own interfaces and the methods that run them and the scalar of Tonga.</summary>

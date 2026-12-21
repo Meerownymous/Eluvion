@@ -33,7 +33,7 @@ public sealed class FlaggedChainBool(IPrimitives primitives) : FlaggedSyntax(
             description:
                 "A bool as a chain's value hands the next step a yes or no to make sense of, so "
                 + "the two outcomes the chain should carry as objects travel it as one bool.",
-            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
+            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision"
         );
 
     /// <summary>ELV1 over the library's own interfaces that carry a chain's value.</summary>
