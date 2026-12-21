@@ -372,11 +372,11 @@ public static ISeed<Invoice> Invoiced(
 
 One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
-## A use case is a seed
+## A use case is a chain
 
 A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. A step holds no other step of the use case; only parts of the library nest, such as envelopes, bridges and sections.
 
-A use case is a class that hands its chain to `SeedEnvelope`. It is an `ISeed<T>`, so it fits every place a seed fits and takes decorators from outside:
+A use case is a chain, from its seed to its last step, in a class of its own. The class hands the chain to `SeedEnvelope` and takes the type `ISeed<T>`, so it fits where a seed fits and takes decorators from outside:
 
 ```csharp
 public sealed class OrderById(Guid orderId, IOrders orders)

@@ -12,7 +12,7 @@ in them.
 | Folder | What it holds |
 | --- | --- |
 | `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing here keeps an entity. |
-| `Timelines/` | The entities and queries of Apia's example, and its ten use cases rewritten. Each use case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes. |
+| `Timelines/` | The entities and queries of Apia's example, and its ten use cases rewritten. Each use case is a chain to its outcome, built from the wish and the memory it reads or writes. |
 | `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`. |
 | `Timelines.Tests/` | The tests, which run the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process. |
 

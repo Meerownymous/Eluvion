@@ -206,11 +206,11 @@ Where a write throws, the reversals run from that write back to the start, and t
 
 The writes are real while the section runs. [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 
-## The use case is a seed
+## The use case is a chain
 
 As a developer, I want the whole use case in one class, readable from top to bottom.
 
-The use case gives its chain to `SeedEnvelope`, so it is a seed itself:
+The use case is the chain, in a class that hands it to `SeedEnvelope`:
 
 ```csharp
 public sealed class OrderPlacement(

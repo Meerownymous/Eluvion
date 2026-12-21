@@ -49,7 +49,7 @@ public interface IOrders
 
 `OneOf<Order, NoSuchOrder>` comes from the OneOf package and holds one of the two. So a missing order is a value that travels the chain like any other.
 
-The use case hands its chain to `SeedEnvelope`, and so it is a seed itself:
+The use case is the chain, in a class that hands it to `SeedEnvelope`:
 
 ```csharp
 /// <summary>The order saved under the given id.</summary>
