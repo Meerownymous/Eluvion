@@ -64,7 +64,9 @@ A craft that turns one value into another is named `XAsY`. A leading `As` names 
 ```csharp
 /// <summary>The order as the outcome Placed.</summary>
 public sealed class OrderAsPlaced()
-    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(order => new Placed(order.OrderId));
+    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        order => new Placed(order.OrderId)
+    );
 ```
 
 A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id.
@@ -96,7 +98,9 @@ The craft gives back the answer of the orders as it came:
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(orderId => orders.Order(orderId));
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
+        orderId => orders.Order(orderId)
+    );
 ```
 
 The use case starts at the id it is wished for and ends with one of the two:
@@ -130,7 +134,10 @@ A case pairs the fact with the outcome it gives where the fact holds. Where it d
 
 ```csharp
 public sealed class EmptyOrder()
-    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(new IsEmpty(), new Unacceptable("An order holds one piece at least."));
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new IsEmpty(),
+        new Unacceptable("An order holds one piece at least.")
+    );
 ```
 
 A case that asks the world takes a function in place of the fact:
@@ -259,10 +266,13 @@ public async Task AnswersNoSuchOrderForAnUnknownId()
 `.Pictured(…)` builds on `Extended(…)`, which hands each step of the chain through an `IExtending`. A test that reads the passages itself hands the use case `RecordedSteps`, which record into a list:
 
 ```csharp
-await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
-    .Extended(
-        new RecordedSteps(new ListRecording(passages))
-    ).Yield(new("Tea", 2));
+await new OrderPlacement(
+    new RamOrders(),
+    new TeaStock(),
+    new IgnoredFailures()
+).Extended(
+    new RecordedSteps(new ListRecording(passages))
+).Yield(new("Tea", 2));
 ```
 
 A refusal also promises that nothing was written. `UnreachableOrders` and `ReadOnlyStock` fail at every write, so a run without an exception proves it:
@@ -272,8 +282,11 @@ A refusal also promises that nothing was written. `UnreachableOrders` and `ReadO
 public async Task WritesNothingWhenOutOfStock() =>
     Assert.Null(
         await Record.ExceptionAsync(() =>
-            new OrderPlacement(new UnreachableOrders(), new ReadOnlyStock(new TeaStock()), new IgnoredFailures())
-                .Pictured("Writes nothing when out of stock")
+            new OrderPlacement(
+                new UnreachableOrders(),
+                new ReadOnlyStock(new TeaStock()),
+                new IgnoredFailures()
+            ).Pictured("Writes nothing when out of stock")
                 .Yield(new("Tea", 6))
         )
     );

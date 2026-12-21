@@ -64,7 +64,10 @@ IEffect<Order> found =
 // An effect, or a trigger, ahead of a craft, as one craft for a part of
 // the library that takes a craft, where a use case chains the two
 ICraft<Order, Invoice> invoiced =
-    new Effected<Order, Invoice>(new InOrders(orders), new OrderAsInvoice());
+    new Effected<Order, Invoice>(
+        new InOrders(orders),
+        new OrderAsInvoice()
+    );
 ```
 
 ## A count makes the decision
@@ -128,7 +131,11 @@ else
     seed.Effect(new Refused(log));
 
 // A step decides it
-seed.Branch(() => user.Id == post.AuthorId, onTrue: new Deleted(repo), onFalse: new Refused(log))
+seed.Branch(
+    () => user.Id == post.AuthorId,
+    onTrue: new Deleted(repo),
+    onFalse: new Refused(log)
+)
 ```
 
 `.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch` and two triggers a `TriggerBranch`, which keep the value, and two crafts of one result type a `CraftBranch`.
@@ -148,7 +155,10 @@ Where two paths yield types of their own, the result is a union, and `Cases` giv
 
 ```csharp
 .Effect(
-    new Cases<Approvable, Declined>(approvable => new InApprovalQueue(queue), declined => new InDeclineLog(log))
+    new Cases<Approvable, Declined>(
+        approvable => new InApprovalQueue(queue),
+        declined => new InDeclineLog(log)
+    )
 )
 ```
 
@@ -200,7 +210,13 @@ A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` 
 
 ```csharp
 .Effect(
-    new Validated<CreatePost>(new AsFact<CreatePost>(post => post.Title.Length > 0, "title given"), new TitleWithinLimit())
+    new Validated<CreatePost>(
+        new AsFact<CreatePost>(
+            post => post.Title.Length > 0,
+            "title given"
+        ),
+        new TitleWithinLimit()
+    )
 )
 
 .Effect(new Validated<int>(n => n > 0, n => n < 100))
@@ -210,7 +226,10 @@ A fact arrives as a function or as an object, and each has a constructor, so the
 
 ```csharp
 public sealed class TitleWithinLimit()
-    : FactEnvelope<CreatePost>(post => post.Title.Length <= 120, nameof(TitleWithinLimit));
+    : FactEnvelope<CreatePost>(
+        post => post.Title.Length <= 120,
+        nameof(TitleWithinLimit)
+    );
 ```
 
 The break is an `UnfulfilledFactException`, and its message names the fact. An exception type ends in `Exception` (ELV19).

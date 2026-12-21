@@ -65,7 +65,9 @@ The constructor takes what the use case needs, here the orders, and the craft as
 ```csharp
 /// <summary>The order found under the id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(orderId => orders.Order(orderId));
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
+        orderId => orders.Order(orderId)
+    );
 ```
 
 We can build a use case anywhere and hand it on, for it reads nothing before `Yield(orderId)` hands it the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
@@ -207,8 +209,11 @@ The flow page shows the steps of a use case top down, each with what it reads an
 public async Task RefusesMorePiecesThanTheStockHas() =>
     Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
         new OutOfStock("Tea"),
-        await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
-            .Pictured("Refuses more pieces than the stock has")
+        await new OrderPlacement(
+            new RamOrders(),
+            new TeaStock(),
+            new IgnoredFailures()
+        ).Pictured("Refuses more pieces than the stock has")
             .Yield(new("Tea", 6))
     );
 ```

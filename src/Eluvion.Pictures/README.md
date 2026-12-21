@@ -15,8 +15,11 @@ As a developer, I want to see which outcome of a use case still lacks a test.
 `.Pictured(…)` on a use case, of the namespace `Eluvion.Pictures`, records its run and names the picture. The rest of the test stays as it was:
 
 ```csharp
-await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
-    .Pictured("Refuses more pieces than the stock has")
+await new OrderPlacement(
+    new RamOrders(),
+    new TeaStock(),
+    new IgnoredFailures()
+).Pictured("Refuses more pieces than the stock has")
     .Yield(new("Tea", 6))
 ```
 
