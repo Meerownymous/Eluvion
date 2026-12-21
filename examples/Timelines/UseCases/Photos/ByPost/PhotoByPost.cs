@@ -7,7 +7,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Photos.ByPost;
 
-/// <summary>Hands out a photo of a post of the person, which streams its picture.</summary>
+/// <summary>A photo of a post of the person, with a stream of its picture.</summary>
 public sealed class PhotoByPost(PhotoByPost.Wish wish, IRecall recall)
     : SeedEnvelope<OneOf<IBlob<Photo>, NoSuchPhoto>>(
         new RecalledEntity<Post>(recall, wish.PostId)

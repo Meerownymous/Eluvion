@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
-/// <summary>Lists the posts of everyone a member follows, newest first.</summary>
+/// <summary>The feed of a member: the posts of everyone they follow, newest first.</summary>
 public sealed class FeedByMember(FeedByMember.Wish wish, IRecall recall)
     : SeedEnvelope<IReadOnlyList<Post>>(
         new FollowedIds(recall, wish.MemberId)

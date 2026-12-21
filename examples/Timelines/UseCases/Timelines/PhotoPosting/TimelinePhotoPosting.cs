@@ -8,7 +8,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.PhotoPosting;
 
-/// <summary>Posts the given pictures, each with its media type, into a timeline of the person as the photos of one captioned post, in order.</summary>
+/// <summary>The posting of pictures into a timeline of the person, in order, as the photos of one captioned post.</summary>
 public sealed class TimelinePhotoPosting(
     TimelinePhotoPosting.Wish wish, IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
 )

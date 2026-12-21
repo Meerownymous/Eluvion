@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 
-/// <summary>Counts the likes of a post.</summary>
+/// <summary>The number of likes of a post.</summary>
 public sealed class LikeCountByPost(LikeCountByPost.Wish wish, IRecall discussion)
     : SeedEnvelope<int>(
         new Projected<int>(

@@ -6,7 +6,7 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>Lets a member like a post; one member likes a post once.</summary>
+/// <summary>The liking of a post by a member; one member likes a post once.</summary>
 public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
     : SeedEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
         new WishedLike(wish)

@@ -29,7 +29,7 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
         ).Select(post => post.PostId)
             .ToListAsync();
 
-    /// <summary>Deletes each of the posts, then every tag and every photo of any of them.</summary>
+    /// <summary>The posts staged as deleted in the branch, with every tag and every photo of any of them.</summary>
     private static async Task PostsGone(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
         foreach (var postId in postIds)

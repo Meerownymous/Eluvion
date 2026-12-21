@@ -7,7 +7,7 @@ using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>Labels a post of the person; the same label on the same post is one tag.</summary>
+/// <summary>The tagging of a post of the person with a label; the same label on the same post is one tag.</summary>
 public sealed class PostTagging(PostTagging.Wish wish, IBranch branch)
     : SeedEnvelope<OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(
         new WishedTag(wish)

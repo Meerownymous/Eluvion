@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
-/// <summary>Lists all timelines of a person, by title.</summary>
+/// <summary>The timelines of a person, by title.</summary>
 public sealed class TimelinesByOwner(TimelinesByOwner.Wish wish, IRecall recall)
     : SeedEnvelope<IReadOnlyList<Timeline>>(
         new OwnedTimelines(recall, wish.OwnerId)

@@ -7,7 +7,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one; one member follows another once.</summary>
+/// <summary>The creation of a follow of one member by another; one member follows another once.</summary>
 public sealed class FollowCreation(FollowCreation.Wish wish, IBranch socialGraph)
     : SeedEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
         new AsSeed<Wish>(wish)

@@ -6,7 +6,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>Makes a person a member under a username, whatever its capitals and surrounding blanks.</summary>
+/// <summary>The registration of a person as a member under a username, whatever its capitals and surrounding blanks.</summary>
 public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch membership)
     : SeedEnvelope<OneOf<Member, Unacceptable, UsernameTaken>>(
         new WishedMember(wish)

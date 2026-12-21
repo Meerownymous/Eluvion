@@ -6,7 +6,7 @@ using Apia.Steps;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>Deletes a timeline of the person together with its posts, their tags and their photos.</summary>
+/// <summary>The deletion of a timeline of the person, with its posts, their tags and their photos.</summary>
 public sealed class TimelineDeletion(TimelineDeletion.Wish wish, IBranch branch)
     : SeedEnvelope<OneOf<Deleted, NoSuchTimeline, Stale>>(
         new Deleted(wish.TimelineId)

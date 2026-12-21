@@ -6,7 +6,7 @@ using Apia.Steps;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
-/// <summary>Gives a person a new timeline; any number of timelines per person is possible.</summary>
+/// <summary>The creation of a timeline for a person, who may have any number of them.</summary>
 public sealed class TimelineCreation(TimelineCreation.Wish wish, IBranch branch)
     : SeedEnvelope<OneOf<Timeline, Unacceptable, Stale>>(
         new WishedTimeline(wish)

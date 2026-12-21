@@ -7,7 +7,7 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.UseCases.Posts.ByTimeline;
 
-/// <summary>Lists the posts of a timeline of the person with their labels, newest first.</summary>
+/// <summary>The posts of a timeline of the person, with their labels, newest first.</summary>
 public sealed class PostsByTimeline(PostsByTimeline.Wish wish, IRecall recall)
     : SeedEnvelope<OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
         new RecalledEntity<Timeline>(recall, wish.TimelineId)
