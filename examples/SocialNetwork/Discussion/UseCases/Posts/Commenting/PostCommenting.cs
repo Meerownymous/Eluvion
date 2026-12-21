@@ -2,6 +2,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.UseCases;
@@ -10,9 +11,11 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>The commenting on a post in the name of a member.</summary>
 public sealed class PostCommenting(PostCommenting.Wish wish, IBranch discussion, Func<DateTime> now)
-    : SeedEnvelope<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
-        new WishedComment(wish, now)
-            .VerifiedAgainst(
+    : UseCaseEnvelope<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
+        wish.AsSeed()
+            .Craft(
+                new WishAsComment(now)
+            ).VerifiedAgainst(
                 new UnknownPost(discussion, wish.PostId),
                 new BlankComment(wish)
             ).Effect(

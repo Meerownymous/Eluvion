@@ -13,7 +13,7 @@ public sealed class UseCaseOutcomes() : EnumerableEnvelope<string>(() =>
         ).SelectMany(useCase => useCase.GetInterfaces())
         .Where(contract =>
             contract.IsGenericType
-            && contract.GetGenericTypeDefinition() == typeof(ISeed<>)
+            && contract.GetGenericTypeDefinition() == typeof(IUseCase<>)
         ).SelectMany(seed =>
             seed.GetGenericArguments()[0]
                 .GetGenericArguments()

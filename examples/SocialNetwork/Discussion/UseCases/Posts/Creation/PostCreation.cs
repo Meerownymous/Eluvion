@@ -2,6 +2,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.UseCases;
 
@@ -9,9 +10,11 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>The creation of a post with the text of a member.</summary>
 public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Func<DateTime> now)
-    : SeedEnvelope<OneOf<Post, Unacceptable, Stale>>(
-        new WishedPost(wish, now)
-            .VerifiedAgainst(
+    : UseCaseEnvelope<OneOf<Post, Unacceptable, Stale>>(
+        wish.AsSeed()
+            .Craft(
+                new WishAsPost(now)
+            ).VerifiedAgainst(
                 new BlankPost(wish)
             ).Effect(
                 new InBranch<Post>(discussion)

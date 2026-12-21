@@ -3,6 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using Timelines.UseCases.Posts;
 
@@ -12,17 +13,24 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 public sealed class TimelinePhotoPosting(
     TimelinePhotoPosting.Wish wish, IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
 )
-    : SeedEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        new WishedPhotoPost(wish, now)
-            .VerifiedAgainst(
+    : UseCaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        wish.AsSeed()
+            .Craft(
+                new WishAsPhotoPost(now)
+            ).VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new NoPicture(pictures),
                 new NoImage(pictures)
             ).Effect(
                 new InBranch<Post>(branch)
+            ).Craft(
+                new WithPhotoIds(pictures)
             ).Effect(
                 new PhotosInBranch(branch, pictures)
-            ).Craft(
+            ).Effect(
+                new PostPhotosInBranch(branch)
+            ).Craft(new PicturedPostAsPost())
+            .Craft(
                 new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
             )
     )

@@ -1,6 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Likes;
 
@@ -8,8 +9,9 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
 /// <summary>The liking of a post by a member; one member likes a post once.</summary>
 public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
-    : SeedEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
-        new WishedLike(wish)
+    : UseCaseEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
+        wish.AsSeed()
+            .Craft(new WishAsLike())
             .VerifiedAgainst(
                 new UnknownPost(discussion, wish.PostId),
                 new LikedBefore(discussion, wish)

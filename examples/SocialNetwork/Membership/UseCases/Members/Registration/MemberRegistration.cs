@@ -1,6 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.UseCases;
 
@@ -8,8 +9,9 @@ namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
 /// <summary>The registration of a person as a member under a username, whatever its capitals and surrounding blanks.</summary>
 public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch membership)
-    : SeedEnvelope<OneOf<Member, Unacceptable, UsernameTaken>>(
-        new WishedMember(wish)
+    : UseCaseEnvelope<OneOf<Member, Unacceptable, UsernameTaken>>(
+        wish.AsSeed()
+            .Craft(new WishAsMember())
             .VerifiedAgainst(
                 new BlankUsername(wish),
                 new HeldUsername(membership, wish)

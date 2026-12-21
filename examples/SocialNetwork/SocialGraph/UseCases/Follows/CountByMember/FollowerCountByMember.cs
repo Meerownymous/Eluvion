@@ -1,12 +1,13 @@
 using Apia.Memory;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
 /// <summary>The number of followers of a member.</summary>
 public sealed class FollowerCountByMember(FollowerCountByMember.Wish wish, IRecall socialGraph)
-    : SeedEnvelope<int>(
+    : UseCaseEnvelope<int>(
         new Projected<int>(
             socialGraph,
             new FollowerCountQuery(wish.MemberId)

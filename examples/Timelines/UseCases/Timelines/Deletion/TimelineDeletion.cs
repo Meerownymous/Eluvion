@@ -1,21 +1,35 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Eluvion.Seed;
-using OneOf;
 using Apia.Steps;
+using Eluvion.Seed;
+using Eluvion.UseCase;
+using OneOf;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
 /// <summary>The deletion of a timeline of the person, with its posts, their tags and their photos.</summary>
 public sealed class TimelineDeletion(TimelineDeletion.Wish wish, IBranch branch)
-    : SeedEnvelope<OneOf<Deleted, NoSuchTimeline, Stale>>(
-        new Deleted(wish.TimelineId)
-            .AsSeed()
+    : UseCaseEnvelope<OneOf<Deleted, NoSuchTimeline, Stale>>(
+        wish.AsSeed()
+            .Craft(new WishAsDeleted())
             .VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId)
+            ).Craft(
+                new WithPostIds(branch)
             ).Effect(
                 new TimelineGone(branch)
-            ).Craft(
+            ).Effect(
+                new PostsGone(branch)
+            ).Effect(
+                new TagsGone(branch)
+            )
+            // The pictures are found through the photos of the posts, so they go first.
+            .Effect(
+                new PhotosGone(branch)
+            ).Effect(
+                new PostPhotosGone(branch)
+            ).Craft(new TimelinePostsAsDeleted())
+            .Craft(
                 new CommittedBranch<Deleted, NoSuchTimeline>(branch)
             )
     )

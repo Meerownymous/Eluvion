@@ -1,6 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using Apia.Steps;
 using Timelines.UseCases.Posts;
@@ -9,9 +10,11 @@ namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>The posting of a place, a link or a text into a timeline of the person.</summary>
 public sealed class TimelinePosting(TimelinePosting.Wish wish, IBranch branch, Func<DateTime> now)
-    : SeedEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        new WishedPost(wish, now)
-            .VerifiedAgainst(
+    : UseCaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        wish.AsSeed()
+            .Craft(
+                new WishAsPost(now)
+            ).VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new UnpostableContent(wish)
             ).Effect(

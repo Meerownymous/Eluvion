@@ -1,6 +1,7 @@
 using Eluvion;
 using Eluvion.Reversible;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using Orders.Steps;
 using Orders.Storage;
@@ -12,17 +13,22 @@ public sealed class OrderPlacement(
     OrderPlacement.Wish wish,
     IOrders orders,
     IStock stock,
-    IEffect<ReversalFailure<Order>> failures
-) : SeedEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
-    new WishedOrder(wish)
+    IEffect<ReversalFailure<Order>> failureBucket
+) : UseCaseEnvelope<OneOf<Placed, Unacceptable, OutOfStock>>(
+    wish.AsSeed()
+        .Craft(new WishAsOrder())
         .VerifiedAgainst(
             new EmptyOrder(),
             new ShortStock(stock)
-        ).Craft(
-            new BookedOrder(orders, stock, failures)
-        ).Craft(
-            new OrderAsPlaced()
-        )
+        ).Reversible(failureBucket)
+        .Effect(
+            new ReservedPieces(stock),
+            new ReleasedPieces(stock)
+        ).Effect(
+            new InOrders(orders),
+            new RemovedOrder(orders)
+        ).Settled()
+        .Craft(new OrderAsPlaced())
 )
 {
     /// <summary>A wish for some pieces of one product.</summary>
