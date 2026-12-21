@@ -8,9 +8,6 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>A page of one use case, its template filled with the given title, footer, cases, classes, name and doc.</summary>
 public sealed class Page(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "") : IHtmlPage
 {
-    // what a case says before its first run, as every drawn case does
-    private const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
-
     public string Html() =>
         Template(template)
             .Replace(
@@ -28,7 +25,7 @@ public sealed class Page(string template, string title, string footer, JsonObjec
             ).Replace(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={JsonSerializer.Serialize(NOTHING, options)};\n"
+                + $"const NOTHING={JsonSerializer.Serialize(new InboundYieldText().Text(), options)};\n"
                 + $"const CASES={Json(cases)};\n"
                 + $"const USES={Json(uses)};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"

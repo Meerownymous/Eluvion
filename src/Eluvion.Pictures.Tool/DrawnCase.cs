@@ -6,9 +6,6 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
 public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : ICase
 {
-    // what every case says before its first run, as the page does where it runs a chain of its own
-    private const string NOTHING = "Yield goes in, layer by layer. Nothing happens yet.";
-
     private sealed record Ev(int Ring, string Kind, string V = "", string X = "");
 
     public IEnumerable<string> End() =>
@@ -174,7 +171,11 @@ public sealed class DrawnCase(Chain chain, Picture picture, IClassDocs docs) : I
                                 ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs through, and out comes {result}."
                                 : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs as far as {Name(up)}.";
             var says = new JsonArray();
-            if (ui == 0) says.Add(NOTHING);
+            if (ui == 0)
+                says.Add(
+                    new InboundYieldText()
+                        .Text()
+                );
             says.Add(lead + say);
             if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
             u["say"] = says;
