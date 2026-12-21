@@ -76,8 +76,8 @@ public sealed class ReversibleSectionTests
     }
 
     [Fact]
-    public async Task Settled_ThrowsTheFailureOfTheWriteOnwards() =>
-        await Assert.ThrowsAsync<SectionBroke>(() =>
+    public async Task Settled_ThrowsTheFailureOfTheWriteOnwards() => await
+        Assert.ThrowsAsync<SectionBroke>(() =>
             new AsSeed<int>(3)
                 .VerifiedAgainst(new Negative())
                 .Reversible(new Kept<ReversalFailure<int>>())
