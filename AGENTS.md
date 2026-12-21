@@ -80,8 +80,8 @@ Every step of an app built on Eluvion carries a one-sentence `<summary>`, and th
 After a change to a use case or a step, we draw the pictures and look at the pages the tool names:
 
 ```bash
-dotnet eluvion-pictures --app <app folder> \
-    --tests <test project> --out pictures
+dotnet run --project src/Eluvion.Pictures.Tool -- \
+    --app <app folder> --tests <test project> --out pictures
 ```
 
 ## Texts
