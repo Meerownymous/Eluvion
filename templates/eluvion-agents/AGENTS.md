@@ -2,6 +2,8 @@
 
 This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), as chains of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) designs the use cases of a small shop.
 
+This page describes Eluvion 0.3.0. Eluvion 0.2.0 lacks flows, facts, refusals and the reversible section, so a project on it moves to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
+
 ## Eluvion.Rules
 
 Status: not asked yet.
@@ -83,8 +85,8 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | Namespace | Holds |
 | --- | --- |
 | `Eluvion` | `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible` |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)` and `Craft(…)` with a lambda on a seed; `Settled()` and `CraftOrElse(…)` on a section |
-| `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope`, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
+| `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
@@ -92,8 +94,9 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
 | `Eluvion.Watch` | `Watched`, `Passage` |
-| `Eluvion.Pictures` | `Pictured` |
+
+An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
 
 ## Before you finish
 
-Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) shows how `Pictured` draws them.
+Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
