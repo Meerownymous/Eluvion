@@ -67,11 +67,7 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
 ///     post = await new TimelinePosting(wish, branch, now).Yield();
 /// </code>
 /// </example>
-// ADR 0003: a test sees a run through the watch of Watching and stays as it was written, and the using around the run
-// ends the stretch that watch covers, so the stretch is an IDisposable alone.
-#pragma warning disable STRICT1003
 public sealed class Pictured : IDisposable
-#pragma warning restore STRICT1003
 {
     private readonly string title;
     private readonly string folder;
@@ -112,10 +108,7 @@ public sealed class Pictured : IDisposable
     }
 
     // where no folder takes the picture, nothing is watched
-    // ADR 0003: the stretch of a picture that no folder takes is ended by the same using, so it is an IDisposable alone.
-#pragma warning disable STRICT1003
     private sealed class Unwatched : IDisposable
-#pragma warning restore STRICT1003
     {
         public void Dispose()
         { }
