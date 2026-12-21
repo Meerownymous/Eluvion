@@ -237,7 +237,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
                         Back = Named(args[1]),
                         BackDoc = docs.Of(
                             Named(args[1])
-                        ).FirstOrDefault()
+                        ).FirstOrDefault(new Doc())
                     }
                 ).ToList();
             if (name is "Reversible" or "Settled")
@@ -276,7 +276,7 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, Docs docs, Outs
             kind,
             code,
             Doc: docs.Of(described)
-                .FirstOrDefault()
+                .FirstOrDefault(new Doc())
         );
 
     // the class a step is made of, where it is made in place; the step as it stands otherwise

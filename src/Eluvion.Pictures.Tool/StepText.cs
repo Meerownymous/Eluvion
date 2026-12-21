@@ -20,11 +20,12 @@ public sealed class StepText(string doc)
             .TrimEnd('.');
         sentence = Regex.Split(sentence, ": |; ")[0];
         if (sentence.Length > 80) sentence = sentence.Split(", ")[0];
-        var subject = subjects.FirstOrDefault(subject => Regex.IsMatch(sentence, subject.Pattern));
         return sentence.Length == 0
             ? fallback
-            : subject.Pattern is not null
-                ? Regex.Replace(sentence, subject.Pattern, subject.Replacement)
-                : "yields " + char.ToLowerInvariant(sentence[0]) + sentence[1..];
+            : subjects.Where(subject => Regex.IsMatch(sentence, subject.Pattern))
+                .Select(subject => Regex.Replace(sentence, subject.Pattern, subject.Replacement))
+                .DefaultIfEmpty(
+                    "yields " + char.ToLowerInvariant(sentence[0]) + sentence[1..]
+                ).First();
     }
 }

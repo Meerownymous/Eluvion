@@ -10,8 +10,8 @@ public sealed record Picture(
     string Title,
     IReadOnlyList<PicturedPassage> Passages,
     string UseCase = "",
-    string? Result = null,
-    string? Escaped = null
+    string Result = "",
+    string Escaped = ""
 );
 
 /// <summary>A passage of a pictured run: the step by its name and its full name, what it did, and the value it did it with.</summary>

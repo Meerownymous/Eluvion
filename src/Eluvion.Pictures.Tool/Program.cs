@@ -119,7 +119,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         // the runs that went as planned first, each side in the order the tests ran
         var runs = pictures
             .Where(picture => Named(picture) == name)
-            .OrderBy(picture => picture.Escaped is not null)
+            .OrderBy(picture => picture.Escaped.Length > 0)
             .DistinctBy(picture => picture.Title)
             .ToList();
         if (runs.Count == 0) continue;

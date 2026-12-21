@@ -192,10 +192,10 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees)
                             answer.Type.ToString()
                                 .Split('<')[0]
                                 .Split('.')[^1]
-                        ).FirstOrDefault(),
+                        ).FirstOrDefault(""),
                     made.Classes
                         .SelectMany(Docs.Summary)
-                        .FirstOrDefault()
+                        .FirstOrDefault("")
                 )
             ).ToList();
 
