@@ -6,8 +6,8 @@ dotnet_diagnostic.ELV1.severity = error
 dotnet_diagnostic.ELV4.severity = error
 dotnet_diagnostic.ELV14.severity = error
 
-# A step is named for its result, and a fact for what holds.
-strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact
+# A step is named for its result, a fact for what holds, and a use case for what happens.
+strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase
 # The words of the chain: seed.Craft(…).Effect(…).Trigger(…)
 strictify.echoing_methods = Craft, Effect, Trigger
 # The remarks teach how to design a step.

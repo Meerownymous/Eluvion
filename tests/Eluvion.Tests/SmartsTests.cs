@@ -2,6 +2,7 @@ using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Flow;
 using Eluvion.Seed;
+using Eluvion.Tests.Examples;
 using Eluvion.Tests.Flow;
 using Eluvion.Trigger;
 using Tonga.Scalar;
@@ -49,6 +50,16 @@ public sealed class SmartsTests
             42,
             await new AsScalar<int>(42)
                 .AsSeed<int>()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task AsSeed_OnAUseCase_StartsAChainWithItsOutcome() =>
+        Assert.Equal(
+            12,
+            await new NumberDoubling(3)
+                .AsSeed<int>()
+                .Craft(new Doubled())
                 .Yield()
         );
 
