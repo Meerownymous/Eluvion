@@ -13,8 +13,7 @@ public sealed class PhotoByPost(PhotoByPost.Wish wish, IRecall recall)
         new RecalledEntity<Post>(recall, wish.PostId)
             .VerifiedAgainst(
                 new UnknownPost(wish.PostId, wish.Position)
-            )
-            .Craft(
+            ).Craft(
                 new PhotoOfPost(recall, wish.PostId, wish.Position)
             )
     )

@@ -49,8 +49,7 @@ public sealed class PostsDeletionTests
             new UserId("ada"),
             new User("ada"),
             posts
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [2],
             posts.Items.Select(post => post.No)
@@ -71,8 +70,7 @@ public sealed class PostsIndexingTests
             new Store<Post>(),
             new Store<Post>(),
             log
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(["nothing"], log.Lines);
     }
 }
@@ -87,8 +85,7 @@ public sealed class OrderApprovalTests
             (await Approval(
                 new Store<Order> { Items = { new Order(7, false) } },
                 new Log()
-            )
-                .Yield()
+            ).Yield()
             ).Approved
         );
     }
@@ -102,8 +99,7 @@ public sealed class OrderApprovalTests
                 Approval(
                     new Store<Order> { Items = { new Order(7, false) }, Broken = true },
                     psp
-                )
-                    .Yield()
+                ).Yield()
             );
         Assert.Equal(["charged", "refunded"], psp.Lines);
     }

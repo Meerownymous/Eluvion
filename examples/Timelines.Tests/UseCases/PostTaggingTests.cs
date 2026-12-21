@@ -23,21 +23,18 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Keeps the same label on the same post as one tag");
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Single(
             await memory.All<Tag>()
                 .ToListAsync()
@@ -53,16 +50,14 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is unacceptable without a label");
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, " "),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -77,8 +72,7 @@ public sealed class PostTaggingTests
                 new StandInMemory(TimelinesIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -92,16 +86,14 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, "travel"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }

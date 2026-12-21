@@ -25,8 +25,7 @@ public sealed class PostLikingTests
             new(member, postId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [(member, postId)],
             await memory.All<Like>()
@@ -47,16 +46,14 @@ public sealed class PostLikingTests
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers already liked when the member likes the post again");
         Assert.True(
             (await new PostLiking(
                 wish,
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -73,15 +70,13 @@ public sealed class PostLikingTests
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Keeps one like when the member likes the post again");
         await new PostLiking(
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             1,
             await memory.All<Like>()
@@ -99,22 +94,19 @@ public sealed class PostLikingTests
         await new Scenario(
             new GreetingPost(first),
             new GreetingPost(second)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostLiking(
             new(member, first),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers the like when the member likes another post");
         Assert.True(
             (await new PostLiking(
                 new(member, second),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT0
         );
     }
@@ -129,8 +121,7 @@ public sealed class PostLikingTests
                 new StandInMemory(SocialNetworkIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -144,8 +135,7 @@ public sealed class PostLikingTests
             new(Guid.NewGuid(), Guid.NewGuid()),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Like>()
                 .ToListAsync()
@@ -165,8 +155,7 @@ public sealed class PostLikingTests
                 new(Guid.NewGuid(), postId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }

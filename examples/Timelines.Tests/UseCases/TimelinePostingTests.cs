@@ -24,8 +24,7 @@ public sealed class TimelinePostingTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(1)
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Remembers a place");
         Assert.Equal(
             ["Café Central, Vienna"],
@@ -51,8 +50,7 @@ public sealed class TimelinePostingTests
                 memory.Memorizing()
                     .NewBranch(),
                 () => Noon.On(3)
-            )
-                .Yield()
+            ).Yield()
             ).AsT0.PostedAt
         );
     }
@@ -68,8 +66,7 @@ public sealed class TimelinePostingTests
                     .Memorizing()
                     .NewBranch(),
                 () => Noon.On(1)
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -89,8 +86,7 @@ public sealed class TimelinePostingTests
                 memory.Memorizing()
                     .NewBranch(),
                 () => Noon.On(1)
-            )
-                .Yield()
+            ).Yield()
             ).AsT2.Reason
         );
     }
@@ -110,8 +106,7 @@ public sealed class TimelinePostingTests
                 memory.Memorizing()
                     .NewBranch(),
                 () => Noon.On(1)
-            )
-                .Yield()
+            ).Yield()
             ).AsT2.Reason
         );
     }
@@ -127,8 +122,7 @@ public sealed class TimelinePostingTests
                     .Memorizing()
                     .NewBranch(),
                 () => Noon.On(1)
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -147,8 +141,7 @@ public sealed class TimelinePostingTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
                 () => Noon.On(1)
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }

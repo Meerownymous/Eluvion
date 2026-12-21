@@ -42,8 +42,7 @@ public sealed class CommentsByPostTests
                     Noon.On(2)
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Lists the comments on the post oldest first");
         Assert.Equal(
             ["sooner", "later"],
@@ -63,8 +62,7 @@ public sealed class CommentsByPostTests
                 new(Guid.NewGuid()),
                 new StandInMemory(SocialNetworkIds.Of)
                     .Recall()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -86,8 +84,7 @@ public sealed class LikeCountByPostTests
                 Guid.NewGuid(),
                 new BelongingLikes(1)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Counts the likes of the post");
         Assert.Equal(
             2,
@@ -114,8 +111,7 @@ public sealed class FollowerCountByMemberTests
             new Seed<Follow>(
                 new Follow(Guid.NewGuid(), ada, Guid.NewGuid())
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Counts every follower of the member");
         Assert.Equal(
             2,
@@ -157,15 +153,13 @@ public sealed class FeedByMemberTests
                     Noon.On(3)
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Lists the posts of everyone the member follows newest first");
         Assert.Equal(
             ["grace's", "ada's"],
             (await new FeedByMember(new(reader), memory.Recall())
                 .Yield()
-            )
-                .Select(post => post.Text)
+            ).Select(post => post.Text)
         );
     }
 
@@ -181,8 +175,7 @@ var memory = new StandInMemory(SocialNetworkIds.Of);
                 "other's",
                 Noon.On(2)
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Leaves out the posts of everyone else");
         Assert.Empty(
             await new FeedByMember(new(reader), memory.Recall())
@@ -208,8 +201,7 @@ var memory = new StandInMemory(SocialNetworkIds.Of);
                     Noon.On(2)
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Leaves out whom the member follows");
         Assert.Empty(
             await new FeedByMember(new(reader), memory.Recall())

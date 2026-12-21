@@ -21,8 +21,7 @@ public sealed class PostCreationTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [
                 (author, "Hello", Noon.On(2))
@@ -43,16 +42,14 @@ public sealed class PostCreationTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Posts one text twice when the member wishes it twice");
         await new PostCreation(
             wish,
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             2,
             await memory.All<Post>()
@@ -71,8 +68,7 @@ public sealed class PostCreationTests
                     .Memorizing()
                     .NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -87,8 +83,7 @@ public sealed class PostCreationTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Post>()
                 .ToListAsync()
@@ -105,11 +100,9 @@ public sealed class PostCreationTests
                 new StaleAnsweringMemorizing(
                     new StandInMemory(SocialNetworkIds.Of)
                         .Memorizing()
-                )
-                    .NewBranch(),
+                ).NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }

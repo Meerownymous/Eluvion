@@ -31,15 +31,13 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(sunset, 0, "sunset"),
                 new BelongingPhoto(beach, 1, "beach")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
@@ -73,15 +71,13 @@ public sealed class TimelineDeletionTests
                 new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"),
                 new BelongingPost("Two eggs")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Keeps the posts of other timelines");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["Two eggs"],
             await memory.All<Post>()
@@ -100,8 +96,7 @@ public sealed class TimelineDeletionTests
                 new StandInMemory(TimelinesIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -114,16 +109,14 @@ public sealed class TimelineDeletionTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost("Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelineDeletion(
                 new(travel.OwnerId, travel.TimelineId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }

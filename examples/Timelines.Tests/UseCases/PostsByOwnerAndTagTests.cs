@@ -40,15 +40,13 @@ public sealed class PostsByOwnerAndTagTests
                     new BelongingTags("home")
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
             (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall())
                 .Yield()
-            )
-                .Select(listed => listed.Post.Content)
+            ).Select(listed => listed.Post.Content)
         );
     }
 }

@@ -29,8 +29,7 @@ public sealed class TimelinePhotoPostingTests
             [
                 Jpeg.Of("sunset")
             ]
-        )
-            .Yield()
+        ).Yield()
         ).AsT0;
         using var picture = new Pictured("Keeps the picture under the post");
         Assert.Equal(
@@ -40,8 +39,7 @@ public sealed class TimelinePhotoPostingTests
                     .Yield()
                 ).AsT0
                     .Stream()
-            )
-                .ReadToEndAsync()
+            ).ReadToEndAsync()
         );
     }
 
@@ -61,8 +59,7 @@ public sealed class TimelinePhotoPostingTests
                 Jpeg.Of("sunset"),
                 Jpeg.Of("beach")
             ]
-        )
-            .Yield()
+        ).Yield()
         ).AsT0;
         using var picture = new Pictured("Keeps every picture at its position");
         Assert.Equal(
@@ -72,8 +69,7 @@ public sealed class TimelinePhotoPostingTests
                     .Yield()
                 ).AsT0
                     .Stream()
-            )
-                .ReadToEndAsync()
+            ).ReadToEndAsync()
         );
     }
 
@@ -95,8 +91,7 @@ public sealed class TimelinePhotoPostingTests
                 Jpeg.Of("beach"),
                 Jpeg.Of("dunes")
             ]
-        )
-            .Yield()
+        ).Yield()
         ).AsT0;
         Assert.Equal(
             [(post.PostId, 0), (post.PostId, 1), (post.PostId, 2)],
@@ -122,8 +117,7 @@ public sealed class TimelinePhotoPostingTests
                     .NewBranch(),
                 () => Noon.On(1),
                 []
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -149,8 +143,7 @@ public sealed class TimelinePhotoPostingTests
                         new PictureOf("notes")
                     )
                 ]
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -175,8 +168,7 @@ public sealed class TimelinePhotoPostingTests
                     new PictureOf("notes")
                 )
             ]
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Timelines.UseCases.Posts.Post>()
                 .ToListAsync()
@@ -197,8 +189,7 @@ public sealed class TimelinePhotoPostingTests
                 [
                     Jpeg.Of("sunset")
                 ]
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -220,8 +211,7 @@ public sealed class TimelinePhotoPostingTests
                 [
                     Jpeg.Of("sunset")
                 ]
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }

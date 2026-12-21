@@ -13,11 +13,9 @@ public sealed class PostDeletion(PostDeletion.Wish wish, IBranch branch)
             .AsSeed()
             .VerifiedAgainst(
                 new UnknownPost(branch, wish.PostId)
-            )
-            .Effect(
+            ).Effect(
                 new PostGone(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Deleted, NoSuchPost>(branch)
             )
     )

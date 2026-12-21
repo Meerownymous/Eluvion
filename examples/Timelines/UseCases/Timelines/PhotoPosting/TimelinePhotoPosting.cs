@@ -21,14 +21,11 @@ public sealed class TimelinePhotoPosting(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new NoPicture(pictures),
                 new NoImage(pictures)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Post>(branch)
-            )
-            .Effect(
+            ).Effect(
                 new PhotosInBranch(branch, pictures)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
             )
     )

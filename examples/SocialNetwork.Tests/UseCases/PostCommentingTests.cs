@@ -26,8 +26,7 @@ public sealed class PostCommentingTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [(postId, author, "Hi")],
             await memory.All<Comment>()
@@ -47,8 +46,7 @@ public sealed class PostCommentingTests
                     .Memorizing()
                     .NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -63,8 +61,7 @@ public sealed class PostCommentingTests
             memory.Memorizing()
                 .NewBranch(),
             () => Noon.On(2)
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Comment>()
                 .ToListAsync()
@@ -85,8 +82,7 @@ public sealed class PostCommentingTests
                 memory.Memorizing()
                     .NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -102,8 +98,7 @@ public sealed class PostCommentingTests
                     .Memorizing()
                     .NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -122,8 +117,7 @@ public sealed class PostCommentingTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
                 () => Noon.On(2)
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }

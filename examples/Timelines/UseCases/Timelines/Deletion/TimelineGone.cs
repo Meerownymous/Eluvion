@@ -26,8 +26,7 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
     private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
-        )
-            .Select(post => post.PostId)
+        ).Select(post => post.PostId)
             .ToListAsync();
 
     /// <summary>Deletes each of the posts, then every tag and every photo of any of them.</summary>

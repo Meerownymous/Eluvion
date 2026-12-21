@@ -26,8 +26,7 @@ public sealed class FollowCreationTests
             new(follower, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [(follower, ada.MemberId)],
             await memory.All<Follow>()
@@ -45,22 +44,19 @@ public sealed class FollowCreationTests
         await new Scenario(
             new Seed<Member>(ada),
             new Seed<Member>(grace)
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new FollowCreation(
             new(grace.MemberId, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers the follow when the followed member follows back");
         Assert.True(
             (await new FollowCreation(
                 new(ada.MemberId, grace.MemberId),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT0
         );
     }
@@ -75,8 +71,7 @@ public sealed class FollowCreationTests
                 new StandInMemory(SocialNetworkIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -90,8 +85,7 @@ public sealed class FollowCreationTests
             new(Guid.NewGuid(), Guid.NewGuid()),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Follow>()
                 .ToListAsync()
@@ -111,8 +105,7 @@ public sealed class FollowCreationTests
                 new(ada.MemberId, ada.MemberId),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -129,8 +122,7 @@ public sealed class FollowCreationTests
             new(ada.MemberId, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Follow>()
                 .ToListAsync()
@@ -149,16 +141,14 @@ public sealed class FollowCreationTests
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers already followed when the member follows again");
         Assert.True(
             (await new FollowCreation(
                 wish,
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }
@@ -175,15 +165,13 @@ public sealed class FollowCreationTests
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Keeps one follow when the member follows again");
         await new FollowCreation(
             wish,
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             1,
             await memory.All<Follow>()
@@ -204,8 +192,7 @@ public sealed class FollowCreationTests
                 new(Guid.NewGuid(), ada.MemberId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT3
         );
     }

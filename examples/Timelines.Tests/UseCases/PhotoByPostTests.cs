@@ -23,8 +23,7 @@ public sealed class PhotoByPostTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is no such photo for a post without one");
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
@@ -42,8 +41,7 @@ public sealed class PhotoByPostTests
                 new(Guid.NewGuid(), Guid.NewGuid(), 0),
                 new StandInMemory(TimelinesIds.Of)
                     .Recall()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -61,8 +59,7 @@ public sealed class PhotoByPostTests
                 "Sunset",
                 new BelongingPhoto(Guid.NewGuid(), 0, "sunset")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is no such photo beyond the last one");
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())

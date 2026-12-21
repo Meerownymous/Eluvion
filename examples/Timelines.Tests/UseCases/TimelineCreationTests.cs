@@ -20,8 +20,7 @@ public sealed class TimelineCreationTests
             new(owner, "Travel"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["Travel"],
             await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner)
@@ -40,8 +39,7 @@ public sealed class TimelineCreationTests
                 new StandInMemory(TimelinesIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -56,10 +54,8 @@ public sealed class TimelineCreationTests
                 new StaleAnsweringMemorizing(
                     new StandInMemory(TimelinesIds.Of)
                         .Memorizing()
-                )
-                    .NewBranch()
-            )
-                .Yield()
+                ).NewBranch()
+            ).Yield()
             ).IsT2
         );
     }
@@ -73,8 +69,7 @@ public sealed class TimelineCreationTests
             new(Guid.NewGuid(), ""),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Timeline>()
                 .ToListAsync()

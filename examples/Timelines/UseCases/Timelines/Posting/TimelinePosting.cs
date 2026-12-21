@@ -14,11 +14,9 @@ public sealed class TimelinePosting(TimelinePosting.Wish wish, IBranch branch, F
             .VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new UnpostableContent(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Post>(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
             )
     )

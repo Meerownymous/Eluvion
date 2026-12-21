@@ -29,15 +29,13 @@ public sealed class PostDeletionTests
                 "Arrived",
                 new BelongingTags("travel")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Forgets the tags with the post");
         await new PostDeletion(
             new(travel.OwnerId, postId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Tag>()
                 .ToListAsync()
@@ -60,15 +58,13 @@ public sealed class PostDeletionTests
                 new BelongingPhoto(sunset, 0, "sunset"),
                 new BelongingPhoto(beach, 1, "beach")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Forgets every photo with the post");
         await new PostDeletion(
             new(travel.OwnerId, postId),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             0,
             await memory.All<PostPhoto>()
@@ -89,8 +85,7 @@ public sealed class PostDeletionTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Names the deleted post");
         Assert.Equal(
             postId,
@@ -98,8 +93,7 @@ public sealed class PostDeletionTests
                 new(travel.OwnerId, postId),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).AsT0.Id
         );
     }
@@ -114,8 +108,7 @@ public sealed class PostDeletionTests
                 new StandInMemory(TimelinesIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -129,16 +122,14 @@ public sealed class PostDeletionTests
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostDeletion(
                 new(travel.OwnerId, postId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }

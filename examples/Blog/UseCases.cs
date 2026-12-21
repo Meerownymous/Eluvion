@@ -12,18 +12,14 @@ public sealed class PostCreation(string body, string userId, Store<User> users, 
         new FromJson<CreatePostCommand>(body)
             .Effect(
                 new Validated<CreatePostCommand>(new TitleGiven(), new TitleWithinLimit())
-            )
-            .Craft(
+            ).Craft(
                 new WithAuthor(userId, users)
-            )
-            .Craft(new AsPost())
+            ).Craft(new AsPost())
             .Effect(
                 new InRepo<Post>(posts)
-            )
-            .Effect(
+            ).Effect(
                 new InSearchIndex(index)
-            )
-            .Trigger(
+            ).Trigger(
                 new Published<PostCreated>(bus)
             )
     );
@@ -33,15 +29,12 @@ public sealed class PostsDeletion(UserId userId, User user, Store<Post> posts) :
     userId.AsSeed()
         .Craft(
             new RecentPosts(posts)
-        )
-        .Spread()
+        ).Spread()
         .Matching(
             new DeletableBy(user)
-        )
-        .Effect(
+        ).Effect(
             new Deleted(posts)
-        )
-        .Drained()
+        ).Drained()
 );
 
 /// <summary>The recent posts of the given user, indexed, and stored where there is at least one.</summary>
@@ -50,12 +43,10 @@ public sealed class PostsIndexing(UserId userId, Store<Post> posts, Store<Post> 
         userId.AsSeed()
             .Craft(
                 new RecentPosts(posts)
-            )
-            .Spread()
+            ).Spread()
             .Effect(
                 new InSearchIndex(index)
-            )
-            .Drained()
+            ).Drained()
             .AtLeast(
                 1,
                 onMet: new Stored(archive),
@@ -69,26 +60,20 @@ public sealed class OrderApproval(OrderId orderId, Store<Order> orders, Log ledg
         orderId.AsSeed()
             .Craft(
                 new OrderFromRepo(orders)
-            )
-            .Reversible(
+            ).Reversible(
                 new ReversalFailureLogged(log)
-            )
-            .Effect(
+            ).Effect(
                 new ReservedStock(ledger),
                 new ReleasedStock(ledger)
-            )
-            .Effect(
+            ).Effect(
                 new ChargedPayment(psp),
                 new RefundedPayment(psp)
-            )
-            .Craft(
+            ).Craft(
                 new AsApproved(approver)
-            )
-            .Effect(
+            ).Effect(
                 new InOrderRepo(orders),
                 new WithdrawnOrder(orders)
-            )
-            .Settled()
+            ).Settled()
             .Trigger(
                 new Published<OrderApproved>(bus)
             )

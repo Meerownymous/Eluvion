@@ -29,8 +29,7 @@ public sealed class PostsByTimelineTests
                 Noon.On(5),
                 "Left"
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Lists the posts newest first with their labels");
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],
@@ -50,8 +49,7 @@ public sealed class PostsByTimelineTests
                 new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(TimelinesIds.Of)
                     .Recall()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }

@@ -20,14 +20,12 @@ public sealed class StandInMemoryTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         Assert.Equal(
             ["Travel"],
             await memory.Scoped(
                 new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-            )
-                .All<Timeline>()
+            ).All<Timeline>()
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
         );
@@ -41,8 +39,7 @@ public sealed class StandInMemoryTests
             new StandInMemory(TimelinesIds.Of)
                 .Scoped(
                     new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
-                )
-                .Memorizing()
+                ).Memorizing()
                 .NewBranch()
                 .Save(
                     new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")

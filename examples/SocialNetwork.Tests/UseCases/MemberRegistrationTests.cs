@@ -19,8 +19,7 @@ public sealed class MemberRegistrationTests
             new("grace"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["grace"],
             await memory.All<Member>()
@@ -40,8 +39,7 @@ public sealed class MemberRegistrationTests
                 new StandInMemory(SocialNetworkIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).AsT0.Username
         );
     }
@@ -54,16 +52,14 @@ public sealed class MemberRegistrationTests
             new("grace"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers username taken when a member holds it");
         Assert.True(
             (await new MemberRegistration(
                 new("grace"),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -76,16 +72,14 @@ public sealed class MemberRegistrationTests
             new("grace"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals");
         Assert.True(
             (await new MemberRegistration(
                 new("GRACE"),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -98,16 +92,14 @@ public sealed class MemberRegistrationTests
             new("ödön"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers username taken when a member holds it in other capitals of another alphabet");
         Assert.True(
             (await new MemberRegistration(
                 new("ÖDÖN"),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -120,16 +112,14 @@ public sealed class MemberRegistrationTests
             new("grace"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Answers username taken when a member holds it without the blanks around");
         Assert.True(
             (await new MemberRegistration(
                 new(" grace  "),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT2
         );
     }
@@ -142,15 +132,13 @@ public sealed class MemberRegistrationTests
             new("grace"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Keeps the member as they are when another asks for their username");
         await new MemberRegistration(
             new("GRACE"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["grace"],
             await memory.All<Member>()
@@ -167,16 +155,14 @@ public sealed class MemberRegistrationTests
             new("grace hopper"),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         using var picture = new Pictured("Tells usernames apart by the blanks within");
         Assert.True(
             (await new MemberRegistration(
                 new("gracehopper"),
                 memory.Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT0
         );
     }
@@ -191,8 +177,7 @@ public sealed class MemberRegistrationTests
                 new StandInMemory(SocialNetworkIds.Of)
                     .Memorizing()
                     .NewBranch()
-            )
-                .Yield()
+            ).Yield()
             ).IsT1
         );
     }
@@ -206,8 +191,7 @@ public sealed class MemberRegistrationTests
             new("   "),
             memory.Memorizing()
                 .NewBranch()
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Member>()
                 .ToListAsync()
@@ -224,10 +208,8 @@ public sealed class MemberRegistrationTests
                 new StaleAnsweringMemorizing(
                     new StandInMemory(SocialNetworkIds.Of)
                         .Memorizing()
-                )
-                    .NewBranch()
-            )
-                .Yield()
+                ).NewBranch()
+            ).Yield()
             ).IsT2
         );
     }

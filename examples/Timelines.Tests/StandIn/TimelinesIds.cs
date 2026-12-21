@@ -18,7 +18,6 @@ public static class TimelinesIds
             .With<AsBlob<Photo>>(photo =>
                 new PhotoIdentity()
                     .Of(photo.Details())
-            )
-            .With<PostPhoto>(new PostPhotoIdentity().Of)
+            ).With<PostPhoto>(new PostPhotoIdentity().Of)
             .Of(entity);
 }

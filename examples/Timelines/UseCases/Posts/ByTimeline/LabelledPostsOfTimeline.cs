@@ -15,7 +15,6 @@ public sealed class LabelledPostsOfTimeline(IRecall recall, Guid timelineId)
                 new PostsAndLabelsQuery(
                     new PostsByTimelineQuery(timelineId)
                 )
-            )
-                .ToListAsync()
+            ).ToListAsync()
         )
     );

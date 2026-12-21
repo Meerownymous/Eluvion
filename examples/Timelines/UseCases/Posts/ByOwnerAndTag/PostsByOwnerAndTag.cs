@@ -14,8 +14,7 @@ public sealed class PostsByOwnerAndTag(PostsByOwnerAndTag.Wish wish, IRecall rec
             new PostsAndLabelsQuery(
                 new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
             )
-        )
-            .Drained()
+        ).Drained()
             .Craft(new Listed<PostAndLabels>())
     )
 {

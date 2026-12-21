@@ -18,8 +18,7 @@ public sealed class StandInEntities<T>(
                 entries()
                     .Where(entry => entry.Key == (typeof(T), id))
                     .Select(entry => entry.Value)
-            )
-                .Select(OneOf<T, NotFound>.FromT0)
+            ).Select(OneOf<T, NotFound>.FromT0)
                 .DefaultIfEmpty(new NotFound(id))
                 .First()
         );
@@ -32,14 +31,12 @@ public sealed class StandInEntities<T>(
                 .Where(entry => entry.Key.Item1 == typeof(T))
                 .OrderBy(entry => entry.Key.Item2.ToString("N"))
                 .Select(entry => entry.Value)
-        )
-            .Where(entity =>
-                conditions.All(condition =>
-                    condition.Compile()
-                        .Invoke(entity)
-                )
+        ).Where(entity =>
+            conditions.All(condition =>
+                condition.Compile()
+                    .Invoke(entity)
             )
-            .ToList()
+        ).ToList()
             .ToAsyncEnumerable();
 
     /// <summary>The entities among the given values that every scope lets be read.</summary>
