@@ -8,12 +8,23 @@
         <RootNamespace>Eluvion.Pictures</RootNamespace>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup>
         <PackageId>Eluvion.Pictures</PackageId>
         <Authors>Meerownymous</Authors>
         <Description>Pictures of Eluvion use cases, drawn from the runs of their tests: wrap a use case in Pictured, run eluvion-pictures.</Description>
+        <PackageTags>usecase;elegant-objects;testing;visualization</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
     </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Eluvion\Eluvion.csproj" />

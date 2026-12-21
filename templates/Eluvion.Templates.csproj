@@ -7,6 +7,7 @@
         <Description>dotnet new eluvion-agents adds an AGENTS.md to a project, the advice for the agents that write its use cases with Eluvion.</Description>
         <PackageTags>dotnet-new;templates;usecase;agents</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
         <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
@@ -27,6 +28,7 @@
               Exclude="**/bin/**;**/obj/**;**/.DS_Store"
               Pack="true"
               PackagePath="content/%(Identity)" />
+        <None Include="README.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 
     <ItemGroup>

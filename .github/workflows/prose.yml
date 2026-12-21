@@ -22,7 +22,7 @@ jobs:
       # A glob that finds no file drops out of the list, so a folder still to come fails no run.
       - run: |
           shopt -s nullglob
-          scripts/prose-check readme README.md AGENTS.md examples/README.md src/Eluvion.Rules/README.md docs/*.md templates/*/AGENTS.md
+          scripts/prose-check readme README.md AGENTS.md examples/README.md src/*/README.md docs/*.md templates/README.md templates/*/AGENTS.md
       # The ADRs are checked too where a README failed, so one run names every fault.
       - if: ${{ !cancelled() }}
         run: |
