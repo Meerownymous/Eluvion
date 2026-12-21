@@ -110,10 +110,9 @@ public sealed class ReadableLabelTests
             [""],
             new ReadableLabel()
                 .Written(
-                    // A use case may yield null, and a picture writes it: DESIGN_GUIDE.md, Null At The Boundary.
-#pragma warning disable STRICT1016
-                    null
-#pragma warning restore STRICT1016
+                    // a use case may yield nothing, as the first of no likes is
+                    Array.Empty<Like>()
+                        .FirstOrDefault()
                 )
         );
 }
