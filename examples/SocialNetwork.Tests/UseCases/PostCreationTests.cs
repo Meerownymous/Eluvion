@@ -13,19 +13,18 @@ public sealed class PostCreationTests
     [Fact]
     public async Task PostsTheTextOfTheMemberAtThisMoment()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var author = Guid.NewGuid();
         using var picture = new Pictured("Posts the text of the member at this moment");
         await new PostCreation(
             new(author, "Hello"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         Assert.Equal(
             [
-                (author, "Hello", Noon.On(2))
+                (author, "Hello", 2.AtNoon())
             ],
             await memory.All<Post>()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
@@ -36,23 +35,21 @@ public sealed class PostCreationTests
     [Fact]
     public async Task PostsOneTextTwiceWhenTheMemberWishesItTwice()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Hello");
         await new PostCreation(
             wish,
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         using var picture = new Pictured("Posts one text twice when the member wishes it twice");
         await new PostCreation(
             wish,
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         Assert.Equal(
             2,
             await memory.All<Post>()
@@ -67,28 +64,30 @@ public sealed class PostCreationTests
         Assert.True(
             (await new PostCreation(
                 new(Guid.NewGuid(), " "),
-                new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
-                () => Noon.On(2)
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
     [Fact]
     public async Task LeavesNoPostWhenTheTextIsBlank()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no post when the text is blank");
         await new PostCreation(
             new(Guid.NewGuid(), " "),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         Assert.Empty(
             await memory.All<Post>()
                 .ToListAsync()
@@ -102,15 +101,17 @@ public sealed class PostCreationTests
         Assert.True(
             (await new PostCreation(
                 new(Guid.NewGuid(), "Hello"),
-                new StaleBranches(
-                    new StandInMemory(SocialNetworkIds.Of)
-                        .Branches()
-                )
-                    .Branch(),
-                () => Noon.On(2)
+                new StaleAnsweringMemorizing(
+                    new StandInMemory(new BlueprintIdentity())
+                        .Memorizing()
+                ).NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT2
         );
     }
 }

@@ -15,13 +15,10 @@ public interface IEntities<T>
     /// </summary>
     IAsyncEnumerable<T> All();
 
-    /// <summary>
-    /// Every entity satisfying all given conditions, ascending by id as <see cref="All"/> streams them; every one when
-    /// none is given. A condition is written in Apia's condition language (entity members, values, comparisons,
-    /// &amp;&amp;, || and !, string Contains/StartsWith/EndsWith with values, Contains over a collection of values),
-    /// and any other construct throws with a message naming it. See
-    /// docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md. A read of a <see cref="Blobs.AsBlob{T}"/>
-    /// throws as well.
-    /// </summary>
+    /// <summary>Every entity satisfying all given conditions, ascending by id; every one when none is given.</summary>
+    /// <remarks>
+    /// A construct outside Apia's condition language throws, naming it, unless the entity allows unwarped filtering
+    /// (docs/adr/0074); a read of a <see cref="Blobs.IBlob{T}"/> throws too.
+    /// </remarks>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

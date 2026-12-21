@@ -11,18 +11,18 @@ using Xunit;
 
 namespace Timelines.Tests.UseCases;
 
-public sealed class PostsByOwnerAndTagTests
+public sealed class PostsByTagTests
 {
     [Fact]
     public async Task FindsTheTaggedPostsAcrossTimelines()
     {
         var owner = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel"),
                 new BelongingPost(
-                    Noon.On(1),
+                    1.AtNoon(),
                     "Vienna",
                     new BelongingTags("austria")
                 )
@@ -30,25 +30,23 @@ public sealed class PostsByOwnerAndTagTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes"),
                 new BelongingPost(
-                    Noon.On(2),
+                    2.AtNoon(),
                     "Schnitzel",
                     new BelongingTags("austria")
                 ),
                 new BelongingPost(
-                    Noon.On(3),
+                    3.AtNoon(),
                     "Garden",
                     new BelongingTags("home")
                 )
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByOwnerAndTag(new(owner, "austria"), memory.Recall())
+            (await new PostsByTag(new(owner, "austria"), memory.Recall())
                 .Yield()
-            )
-                .Select(listed => listed.Post.Content)
+            ).Select(listed => listed.Post.Content)
         );
     }
 }

@@ -13,8 +13,7 @@ public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
             .VerifiedAgainst(
                 new UnknownPost(discussion, wish.PostId),
                 new LikedBefore(discussion, wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Like>(discussion)
             )
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.

@@ -7,15 +7,14 @@ using Timelines.UseCases.Posts.SharedQueries;
 namespace Timelines.UseCases.Posts.ByOwnerAndTag;
 
 /// <summary>Lists the posts of the person that carry a label across all their timelines, newest first.</summary>
-public sealed class PostsByOwnerAndTag(PostsByOwnerAndTag.Wish wish, IRecall recall)
+public sealed class PostsByTag(PostsByTag.Wish wish, IRecall recall)
     : SeedEnvelope<IReadOnlyList<PostAndLabels>>(
         new Answers<PostAndLabels>(
             recall,
             new PostsAndLabelsQuery(
-                new PostsByOwnerAndTagQuery(wish.OwnerId, wish.Label)
+                new PostsByTagQuery(wish.OwnerId, wish.Label)
             )
-        )
-            .Drained()
+        ).Drained()
             .Craft(new Listed<PostAndLabels>())
     )
 {

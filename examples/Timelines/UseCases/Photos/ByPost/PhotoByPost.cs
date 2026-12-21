@@ -9,12 +9,11 @@ namespace Timelines.UseCases.Photos.ByPost;
 
 /// <summary>Hands out a photo of a post of the person, which streams its picture.</summary>
 public sealed class PhotoByPost(PhotoByPost.Wish wish, IRecall recall)
-    : SeedEnvelope<OneOf<AsBlob<Photo>, NoSuchPhoto>>(
+    : SeedEnvelope<OneOf<IBlob<Photo>, NoSuchPhoto>>(
         new RecalledEntity<Post>(recall, wish.PostId)
             .VerifiedAgainst(
                 new UnknownPost(wish.PostId, wish.Position)
-            )
-            .Craft(
+            ).Craft(
                 new PhotoOfPost(recall, wish.PostId, wish.Position)
             )
     )

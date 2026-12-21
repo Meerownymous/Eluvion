@@ -18,30 +18,35 @@ public sealed class TimelinePhotoPostingTests
     public async Task KeepsThePictureUnderThePost()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var post = (await new TimelinePhotoPosting(
+        var postId = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Sunset"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(1),
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
             [
-                Jpeg.Of("sunset")
+                new JpegBlob("sunset")
             ]
-        )
-            .Yield()
-        ).AsT0;
+        ).Yield()
+        ).Match(
+            post => post.PostId,
+            _ => Guid.Empty,
+            _ => Guid.Empty,
+            _ => Guid.Empty
+        );
         using var picture = new Pictured("Keeps the picture under the post");
         Assert.Equal(
             "sunset",
             await new StreamReader(
-                await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 0), memory.Recall())
+                await (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
                     .Yield()
-                ).AsT0
-                    .Stream()
-            )
-                .ReadToEndAsync()
+                ).Match(
+                    photo => photo.Stream(),
+                    _ => Task.FromResult(Stream.Null)
+                )
+            ).ReadToEndAsync()
         );
     }
 
@@ -49,31 +54,36 @@ public sealed class TimelinePhotoPostingTests
     public async Task KeepsEveryPictureAtItsPosition()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var post = (await new TimelinePhotoPosting(
+        var postId = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Coast"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(1),
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
             [
-                Jpeg.Of("sunset"),
-                Jpeg.Of("beach")
+                new JpegBlob("sunset"),
+                new JpegBlob("beach")
             ]
-        )
-            .Yield()
-        ).AsT0;
+        ).Yield()
+        ).Match(
+            post => post.PostId,
+            _ => Guid.Empty,
+            _ => Guid.Empty,
+            _ => Guid.Empty
+        );
         using var picture = new Pictured("Keeps every picture at its position");
         Assert.Equal(
             "beach",
             await new StreamReader(
-                await (await new PhotoByPost(new(travel.OwnerId, post.PostId, 1), memory.Recall())
+                await (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())
                     .Yield()
-                ).AsT0
-                    .Stream()
-            )
-                .ReadToEndAsync()
+                ).Match(
+                    photo => photo.Stream(),
+                    _ => Task.FromResult(Stream.Null)
+                )
+            ).ReadToEndAsync()
         );
     }
 
@@ -81,25 +91,29 @@ public sealed class TimelinePhotoPostingTests
     public async Task PlacesEveryPictureInThePost()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Places every picture in the post");
-        var post = (await new TimelinePhotoPosting(
+        var postId = (await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Coast"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(1),
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
             [
-                Jpeg.Of("sunset"),
-                Jpeg.Of("beach"),
-                Jpeg.Of("dunes")
+                new JpegBlob("sunset"),
+                new JpegBlob("beach"),
+                new JpegBlob("dunes")
             ]
-        )
-            .Yield()
-        ).AsT0;
+        ).Yield()
+        ).Match(
+            post => post.PostId,
+            _ => Guid.Empty,
+            _ => Guid.Empty,
+            _ => Guid.Empty
+        );
         Assert.Equal(
-            [(post.PostId, 0), (post.PostId, 1), (post.PostId, 2)],
+            [(postId, 0), (postId, 1), (postId, 2)],
             await memory.All<PostPhoto>()
                 .Select(photo => (photo.PostId, photo.Position))
                 .OrderBy(place => place.Position)
@@ -111,20 +125,24 @@ public sealed class TimelinePhotoPostingTests
     public async Task IsUnacceptableWithoutAPicture()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable without a picture");
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Sunset"),
-                memory.Branches()
-                    .Branch(),
-                () => Noon.On(1),
+                memory.Memorizing()
+                    .NewBranch(),
+                () => 1.AtNoon(),
                 []
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT2
         );
     }
 
@@ -132,26 +150,30 @@ public sealed class TimelinePhotoPostingTests
     public async Task IsUnacceptableWhereOnePictureIsNoImage()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable where one picture is no image");
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Notes"),
-                memory.Branches()
-                    .Branch(),
-                () => Noon.On(1),
+                memory.Memorizing()
+                    .NewBranch(),
+                () => 1.AtNoon(),
                 [
-                    Jpeg.Of("sunset"),
+                    new JpegBlob("sunset"),
                     new AsBlob<string>(
                         "text/plain",
-                        new PictureOf("notes")
+                        new TextContent("notes")
                     )
                 ]
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT2
         );
     }
 
@@ -159,24 +181,23 @@ public sealed class TimelinePhotoPostingTests
     public async Task KeepsNoPhotoWhereOnePictureIsNoImage()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Keeps no photo where one picture is no image");
         await new TimelinePhotoPosting(
             new(travel.OwnerId, travel.TimelineId, "Notes"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(1),
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
             [
-                Jpeg.Of("sunset"),
+                new JpegBlob("sunset"),
                 new AsBlob<string>(
                     "text/plain",
-                    new PictureOf("notes")
+                    new TextContent("notes")
                 )
             ]
-        )
-            .Yield();
+        ).Yield();
         Assert.Empty(
             await memory.All<Timelines.UseCases.Posts.Post>()
                 .ToListAsync()
@@ -190,16 +211,20 @@ public sealed class TimelinePhotoPostingTests
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), "Sunset"),
-                new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch(),
-                () => Noon.On(1),
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch(),
+                () => 1.AtNoon(),
                 [
-                    Jpeg.Of("sunset")
+                    new JpegBlob("sunset")
                 ]
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -207,22 +232,26 @@ public sealed class TimelinePhotoPostingTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelinePhotoPosting(
                 new(travel.OwnerId, travel.TimelineId, "Sunset"),
-                new StaleBranches(memory.Branches())
-                    .Branch(),
-                () => Noon.On(1),
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch(),
+                () => 1.AtNoon(),
                 [
-                    Jpeg.Of("sunset")
+                    new JpegBlob("sunset")
                 ]
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT3
         );
     }
 }

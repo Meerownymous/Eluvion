@@ -13,11 +13,9 @@ public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Fun
         new WishedPost(wish, now)
             .VerifiedAgainst(
                 new BlankPost(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Post>(discussion)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Post, Unacceptable>(discussion)
             )
     )

@@ -14,11 +14,9 @@ public sealed class PostTagging(PostTagging.Wish wish, IBranch branch)
             .VerifiedAgainst(
                 new UnknownPost(branch, wish.PostId),
                 new UnlabelledTag(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Tag>(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
             )
     )

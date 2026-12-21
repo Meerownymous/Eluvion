@@ -9,7 +9,7 @@ public sealed class LikeCountByPost(LikeCountByPost.Wish wish, IRecall discussio
     : SeedEnvelope<int>(
         new Projected<int>(
             discussion,
-            new LikeCountByPostQuery(wish.PostId)
+            new LikeCountQuery(wish.PostId)
         )
     )
 {

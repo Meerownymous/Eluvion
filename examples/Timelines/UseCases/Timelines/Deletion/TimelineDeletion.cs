@@ -13,11 +13,9 @@ public sealed class TimelineDeletion(TimelineDeletion.Wish wish, IBranch branch)
             .AsSeed()
             .VerifiedAgainst(
                 new UnknownTimeline(branch, wish.TimelineId)
-            )
-            .Effect(
+            ).Effect(
                 new TimelineGone(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Deleted, NoSuchTimeline>(branch)
             )
     )

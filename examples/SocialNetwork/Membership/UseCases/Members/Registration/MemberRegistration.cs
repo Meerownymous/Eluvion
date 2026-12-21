@@ -13,8 +13,7 @@ public sealed class MemberRegistration(MemberRegistration.Wish wish, IBranch mem
             .VerifiedAgainst(
                 new BlankUsername(wish),
                 new HeldUsername(membership, wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Member>(membership)
             )
             // The branch read the username as free, so a stale commit met another registration of it.

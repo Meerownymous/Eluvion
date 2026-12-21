@@ -12,8 +12,7 @@ public sealed class CommentsByPost(CommentsByPost.Wish wish, IRecall discussion)
         new RecalledEntity<Post>(discussion, wish.PostId)
             .VerifiedAgainst(
                 new UnknownPost(wish.PostId)
-            )
-            .Craft(
+            ).Craft(
                 new CommentsOnPost(discussion, wish.PostId)
             )
     )

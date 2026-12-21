@@ -12,11 +12,9 @@ public sealed class TimelineCreation(TimelineCreation.Wish wish, IBranch branch)
         new WishedTimeline(wish)
             .VerifiedAgainst(
                 new UntitledTimeline(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Timeline>(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Timeline, Unacceptable>(branch)
             )
     )

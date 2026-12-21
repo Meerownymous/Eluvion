@@ -15,7 +15,7 @@ public sealed class TimelinesByOwnerTests
     public async Task ListsTheTimelinesOfThePersonByTitle()
     {
         var owner = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel")
@@ -26,15 +26,13 @@ public sealed class TimelinesByOwnerTests
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Lists the timelines of the person by title");
         Assert.Equal(
             ["Recipes", "Travel"],
             (await new TimelinesByOwner(new(owner), memory.Recall())
                 .Yield()
-            )
-                .Select(timeline => timeline.Title)
+            ).Select(timeline => timeline.Title)
         );
     }
 }

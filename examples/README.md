@@ -9,8 +9,9 @@ The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage
 use cases written as Eluvion chains: a person keeps timelines of places, links, texts and photos, and tags the posts in
 them.
 
-- `Apia/` holds Apia's memory interfaces, copied without any backend: `IMemory`, `IRecall`, `IEntities`, `IBranches`,
-  `IBranch`, the queries, blobs and identities, and the smarts that read through them. Nothing here keeps an entity.
+- `Apia/` holds Apia's memory interfaces, copied without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`,
+  `IBranch`, `IScopes`, `IScope`, the queries, blobs and identities, and the smarts that read through them. Nothing
+  here keeps an entity.
 - `Timelines/` holds the entities and queries as Apia's example has them, and the ten use cases rewritten. Each use
   case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes. A breach of `ELV1`, `ELV4`
   or `ELV14` fails its build, and [Strictify](https://github.com/Meerownymous/Strictify) warns.
@@ -37,13 +38,13 @@ The use case's `SeedEnvelope` is handed that section and settles it: the outcome
 what came of the commit.
 
 The branch is handed to the steps that read and write through it, so a value in the chain is the entity alone and a
-record never holds a branch. The caller opens one branch per run — `memory.Branches().Branch()` — because a branch
+record never holds a branch. The caller opens one branch per run — `memory.Memorizing().NewBranch()` — because a branch
 commits once. Each refusal is an object of its own beside the use case, named after the situation it answers, and they are
 asked in the order Apia's version asked its requirements.
 
-Apia's own version scoped every use case to the person who wished it, through a `ScopedMemory`. Scoping is a
-backend's work and lies outside the interfaces copied here, so the wishes still carry the owner but nothing narrows
-the memory by it.
+Apia's own version scoped every use case to the person who wished it, through `memory.Scoped(scopes)`. The stand-in
+memory narrows what it reads and changes by such scopes as well. The use cases here take their memory unscoped, so the
+wishes still carry the owner but nothing narrows the memory by it.
 
 A photo post holds any number of photos. Each picture is kept as a blob under an id of its own, and beside it a
 `PostPhoto` names the post it belongs to and its position there. A post's photos are found through those: Apia reads
@@ -68,6 +69,6 @@ new WishedLike(wish)
 ```
 
 Apia's version gives each bounded context — discussion, membership, social graph — a scope over one memory, which
-lets it write its own entities and read the others'. That is a backend's work as well; here each use case is handed
-the branch or recall of the context it belongs to, by name. The races Apia's tests run against its backends are left
-out, because the stand-in memory commits one run at a time; a stale commit is played by `StaleBranches`.
+lets it write its own entities and read the others'. Here each use case is handed the branch or recall of the context
+it belongs to, by name, unscoped. The races Apia's tests run against its backends are left
+out, because the stand-in memory commits one run at a time; a stale commit is played by `StaleAnsweringMemorizing`.

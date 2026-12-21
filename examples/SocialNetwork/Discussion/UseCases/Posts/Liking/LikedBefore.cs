@@ -14,7 +14,7 @@ public sealed class LikedBefore(IBranch branch, PostLiking.Wish wish)
             !new Missing<Like>()
                 .Holds(
                     await branch.Entity<Like>(
-                        new LikeIdFromMemberAndPost()
+                        new WishedLikeIdentity()
                             .Of(wish)
                     )
                 ),

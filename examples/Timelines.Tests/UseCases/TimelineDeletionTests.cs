@@ -22,7 +22,7 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var sunset = Guid.NewGuid();
         var beach = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
@@ -31,15 +31,13 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(sunset, 0, "sunset"),
                 new BelongingPhoto(beach, 1, "beach")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
@@ -51,9 +49,9 @@ public sealed class TimelineDeletionTests
                     .CountAsync(),
                 await memory.All<PostPhoto>()
                     .CountAsync(),
-                (await memory.Entity<AsBlob<Photo>>(sunset))
+                (await memory.Entity<IBlob<Photo>>(sunset))
                     .Match(_ => 1, _ => 0)
-                    + (await memory.Entity<AsBlob<Photo>>(beach))
+                    + (await memory.Entity<IBlob<Photo>>(beach))
                         .Match(_ => 1, _ => 0)
             )
         );
@@ -63,7 +61,7 @@ public sealed class TimelineDeletionTests
     public async Task KeepsThePostsOfOtherTimelines()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 travel,
@@ -73,15 +71,13 @@ public sealed class TimelineDeletionTests
                 new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"),
                 new BelongingPost("Two eggs")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Keeps the posts of other timelines");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Equal(
             ["Two eggs"],
             await memory.All<Post>()
@@ -97,12 +93,15 @@ public sealed class TimelineDeletionTests
         Assert.True(
             (await new TimelineDeletion(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -110,21 +109,23 @@ public sealed class TimelineDeletionTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost("Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelineDeletion(
                 new(travel.OwnerId, travel.TimelineId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT2
         );
     }
 }

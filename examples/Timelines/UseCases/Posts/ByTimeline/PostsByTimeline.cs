@@ -13,8 +13,7 @@ public sealed class PostsByTimeline(PostsByTimeline.Wish wish, IRecall recall)
         new RecalledEntity<Timeline>(recall, wish.TimelineId)
             .VerifiedAgainst(
                 new UnknownTimeline(wish.TimelineId)
-            )
-            .Craft(
+            ).Craft(
                 new LabelledPostsOfTimeline(recall, wish.TimelineId)
             )
     )
