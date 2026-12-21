@@ -87,6 +87,24 @@ public sealed class WatchedUseCaseTests
     }
 
     [Fact]
+    public async Task Outcome_LetsWhatAStepThrewCarryOnOutwardsUnchanged()
+    {
+        var cause = new SectionBroke("broken");
+        Assert.Same(
+            cause,
+            await Record.ExceptionAsync(() =>
+                new AsUseCase<int, int>(seed =>
+                    seed.Effect(
+                        new Broken<int>(cause)
+                    )
+                ).Watched(
+                    new ListRecording(new List<Passage>())
+                ).Yield(3)
+            )
+        );
+    }
+
+    [Fact]
     public async Task Outcome_RecordsWhatATriggerFired()
     {
         var passages = new List<Passage>();
