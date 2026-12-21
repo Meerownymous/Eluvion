@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-labelledby="title desc">
-<title id="title">BookedOrder taking its writes back</title>
+<title id="title">OrderPlacement taking its writes back</title>
 <desc id="desc">The order goes out through ReservedPieces to InOrders, whose save throws. It comes back through RemovedOrder and ReleasedPieces, and the exception goes on to the caller.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
@@ -35,7 +35,7 @@
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <rect class="in" x="0" y="0" width="330" height="420"/><rect class="out" x="330" y="0" width="390" height="420"/><text class="side" x="316" y="30" text-anchor="end">in</text><text class="side" x="344" y="30">out</text>
-<text class="title" x="24" y="34">BookedOrder</text>
+<text class="title" x="24" y="34">OrderPlacement</text>
 <line class="axis" x1="24" y1="225" x2="494" y2="225"/>
 <path class="ring effect" d="M 330 91.0 A 134.0 134.0 0 0 1 330 359.0" stroke-width="60"/>
 <path class="ring rev back1" d="M 330 359.0 A 134.0 134.0 0 0 1 330 91.0" stroke-width="60"/>
