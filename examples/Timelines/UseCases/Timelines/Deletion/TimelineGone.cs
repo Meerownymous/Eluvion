@@ -42,12 +42,12 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
             await branch.Delete<Tag>(tag.TagId);
         await foreach (var photo in
             branch.Aggregate(
-                new PostPhotosByPostsQuery(postIds)
+                new PostPhotosQuery(postIds)
             )
         )
         {
             await branch.Delete<PostPhoto>(photo.PhotoId);
-            await branch.Delete<AsBlob<Photo>>(photo.PhotoId);
+            await branch.Delete<IBlob<Photo>>(photo.PhotoId);
         }
     }
 }

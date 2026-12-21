@@ -16,22 +16,24 @@ public sealed class TimelinePostingTests
     public async Task RemembersAPlace()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(
             new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"),
             memory.Memorizing()
                 .NewBranch(),
-            () => Noon.On(1)
+            () => 1.AtNoon()
         ).Yield();
         using var picture = new Pictured("Remembers a place");
         Assert.Equal(
             ["Café Central, Vienna"],
             (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
                 .Yield()
-            ).AsT0
-                .Select(listed => listed.Post.Content)
+            ).Match(
+                posts => posts.Select(listed => listed.Post.Content),
+                _ => []
+            )
         );
     }
 
@@ -39,19 +41,24 @@ public sealed class TimelinePostingTests
     public async Task KeepsTheMomentOfPosting()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Keeps the moment of posting");
         Assert.Equal(
-            Noon.On(3),
+            3.AtNoon(),
             (await new TimelinePosting(
                 new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 memory.Memorizing()
                     .NewBranch(),
-                () => Noon.On(3)
+                () => 3.AtNoon()
             ).Yield()
-            ).AsT0.PostedAt
+            ).Match(
+                post => post.PostedAt,
+                _ => DateTime.MinValue,
+                _ => DateTime.MinValue,
+                _ => DateTime.MinValue
+            )
         );
     }
 
@@ -62,12 +69,17 @@ public sealed class TimelinePostingTests
         Assert.True(
             (await new TimelinePosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => Noon.On(1)
+                () => 1.AtNoon()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -75,7 +87,7 @@ public sealed class TimelinePostingTests
     public async Task IsUnacceptableForALinkThatIsNoWebAddress()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable for a link that is no web address");
@@ -85,9 +97,14 @@ public sealed class TimelinePostingTests
                 new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"),
                 memory.Memorizing()
                     .NewBranch(),
-                () => Noon.On(1)
+                () => 1.AtNoon()
             ).Yield()
-            ).AsT2.Reason
+            ).Match(
+                _ => "",
+                _ => "",
+                unacceptable => unacceptable.Reason,
+                _ => ""
+            )
         );
     }
 
@@ -95,7 +112,7 @@ public sealed class TimelinePostingTests
     public async Task IsUnacceptableForAPhotoWithoutItsPicture()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable for a photo without its picture");
@@ -105,9 +122,14 @@ public sealed class TimelinePostingTests
                 new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"),
                 memory.Memorizing()
                     .NewBranch(),
-                () => Noon.On(1)
+                () => 1.AtNoon()
             ).Yield()
-            ).AsT2.Reason
+            ).Match(
+                _ => "",
+                _ => "",
+                unacceptable => unacceptable.Reason,
+                _ => ""
+            )
         );
     }
 
@@ -118,12 +140,17 @@ public sealed class TimelinePostingTests
         Assert.True(
             (await new TimelinePosting(
                 new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => Noon.On(1)
+                () => 1.AtNoon()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -131,7 +158,7 @@ public sealed class TimelinePostingTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
@@ -140,9 +167,14 @@ public sealed class TimelinePostingTests
                 new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
-                () => Noon.On(1)
+                () => 1.AtNoon()
             ).Yield()
-            ).IsT3
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                stale => true
+            )
         );
     }
 }

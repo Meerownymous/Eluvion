@@ -6,7 +6,7 @@ using Timelines.UseCases.Tags;
 namespace Timelines.UseCases.Posts.ByOwnerAndTag;
 
 /// <summary>Every post of the person that carries the label, across all their timelines.</summary>
-public sealed class PostsByOwnerAndTagQuery(Guid ownerId, string label) : AggregateQueryEnvelope<Post>(
+public sealed class PostsByTagQuery(Guid ownerId, string label) : AggregateQueryEnvelope<Post>(
     recall => Tagged(ownerId, label, recall)
 )
 {

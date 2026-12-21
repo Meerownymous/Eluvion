@@ -13,18 +13,18 @@ public sealed class PostCreationTests
     [Fact]
     public async Task PostsTheTextOfTheMemberAtThisMoment()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var author = Guid.NewGuid();
         using var picture = new Pictured("Posts the text of the member at this moment");
         await new PostCreation(
             new(author, "Hello"),
             memory.Memorizing()
                 .NewBranch(),
-            () => Noon.On(2)
+            () => 2.AtNoon()
         ).Yield();
         Assert.Equal(
             [
-                (author, "Hello", Noon.On(2))
+                (author, "Hello", 2.AtNoon())
             ],
             await memory.All<Post>()
                 .Select(post => (post.AuthorId, post.Text, post.PostedAt))
@@ -35,20 +35,20 @@ public sealed class PostCreationTests
     [Fact]
     public async Task PostsOneTextTwiceWhenTheMemberWishesItTwice()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Hello");
         await new PostCreation(
             wish,
             memory.Memorizing()
                 .NewBranch(),
-            () => Noon.On(2)
+            () => 2.AtNoon()
         ).Yield();
         using var picture = new Pictured("Posts one text twice when the member wishes it twice");
         await new PostCreation(
             wish,
             memory.Memorizing()
                 .NewBranch(),
-            () => Noon.On(2)
+            () => 2.AtNoon()
         ).Yield();
         Assert.Equal(
             2,
@@ -64,25 +64,29 @@ public sealed class PostCreationTests
         Assert.True(
             (await new PostCreation(
                 new(Guid.NewGuid(), " "),
-                new StandInMemory(SocialNetworkIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => Noon.On(2)
+                () => 2.AtNoon()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                unacceptable => true,
+                _ => false
+            )
         );
     }
 
     [Fact]
     public async Task LeavesNoPostWhenTheTextIsBlank()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no post when the text is blank");
         await new PostCreation(
             new(Guid.NewGuid(), " "),
             memory.Memorizing()
                 .NewBranch(),
-            () => Noon.On(2)
+            () => 2.AtNoon()
         ).Yield();
         Assert.Empty(
             await memory.All<Post>()
@@ -98,12 +102,16 @@ public sealed class PostCreationTests
             (await new PostCreation(
                 new(Guid.NewGuid(), "Hello"),
                 new StaleAnsweringMemorizing(
-                    new StandInMemory(SocialNetworkIds.Of)
+                    new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch(),
-                () => Noon.On(2)
+                () => 2.AtNoon()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
+            )
         );
     }
 }

@@ -9,7 +9,7 @@ public sealed class FollowerCountByMember(FollowerCountByMember.Wish wish, IReca
     : SeedEnvelope<int>(
         new Projected<int>(
             socialGraph,
-            new FollowerCountByMemberQuery(wish.MemberId)
+            new FollowerCountQuery(wish.MemberId)
         )
     )
 {

@@ -21,11 +21,11 @@ public sealed class PostGone(IBranch branch) : EffectEnvelope<Deleted>(async gon
         await branch.Delete<Tag>(tag.TagId);
     await foreach (var photo in
         branch.Aggregate(
-            new PostPhotosByPostsQuery([gone.Id])
+            new PostPhotosQuery([gone.Id])
         )
     )
     {
         await branch.Delete<PostPhoto>(photo.PhotoId);
-        await branch.Delete<AsBlob<Photo>>(photo.PhotoId);
+        await branch.Delete<IBlob<Photo>>(photo.PhotoId);
     }
 });

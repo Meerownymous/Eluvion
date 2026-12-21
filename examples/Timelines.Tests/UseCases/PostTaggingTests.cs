@@ -19,7 +19,7 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
@@ -46,7 +46,7 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
@@ -58,7 +58,12 @@ public sealed class PostTaggingTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
+            )
         );
     }
 
@@ -69,11 +74,16 @@ public sealed class PostTaggingTests
         Assert.True(
             (await new PostTagging(
                 new(Guid.NewGuid(), Guid.NewGuid(), "travel"),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPost => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -82,7 +92,7 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
@@ -94,7 +104,12 @@ public sealed class PostTaggingTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Yield()
-            ).IsT3
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                stale => true
+            )
         );
     }
 }

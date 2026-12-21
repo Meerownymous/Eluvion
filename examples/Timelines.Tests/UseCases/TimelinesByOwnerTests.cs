@@ -15,7 +15,7 @@ public sealed class TimelinesByOwnerTests
     public async Task ListsTheTimelinesOfThePersonByTitle()
     {
         var owner = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel")

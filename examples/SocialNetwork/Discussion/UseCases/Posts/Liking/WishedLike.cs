@@ -7,7 +7,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 public sealed class WishedLike(PostLiking.Wish wish) : SeedEnvelope<Like>(() =>
     Task.FromResult(
         new Like(
-            new LikeIdFromMemberAndPost()
+            new WishedLikeIdentity()
                 .Of(wish),
             wish.MemberId,
             wish.PostId

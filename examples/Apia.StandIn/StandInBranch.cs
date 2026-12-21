@@ -1,3 +1,4 @@
+using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -10,7 +11,7 @@ namespace Apia.StandIn;
 /// <remarks>Its commit writes into the given entries and always succeeds.</remarks>
 public sealed class StandInBranch(
     Dictionary<(Type, Guid), object> kept,
-    Func<object, Guid> entityAsId,
+    IIdentity<object> identity,
     IReadOnlyList<IScopes> scopes
 ) : IBranch
 {
@@ -20,25 +21,44 @@ public sealed class StandInBranch(
 
     public Task Save<T>(T entity)
     {
-        if (!Permitted(KeptUnder<T>(Id(entity)).Append(entity), (scope, saved) => scope.CanWrite(saved)))
+        var id = Id(entity);
+        if (
+            !Permitted(
+                KeptUnder<T>(id)
+                    .Append(entity),
+                (scope, saved) => scope.CanWrite(saved)
+            )
+        )
             throw new UnauthorizedAccessException(
                 $"Cannot save {typeof(T).Name}: the scopes in force do not permit writing it."
             );
-        staged.Add(((typeof(T), Id(entity)), Present(entity)));
+        staged.Add(
+            ((typeof(T), id), Present(entity))
+        );
         return Task.CompletedTask;
     }
 
     public Task Delete<T>(Guid id)
     {
-        if (!Permitted(KeptUnder<T>(id), (scope, removed) => scope.CanDelete(removed)))
+        if (
+            !Permitted(
+                KeptUnder<T>(id),
+                (scope, removed) => scope.CanDelete(removed)
+            )
+        )
             throw new UnauthorizedAccessException(
                 $"Cannot delete {typeof(T).Name} {id}: the scopes in force do not permit removing it."
             );
-        staged.Add(((typeof(T), id), new None(typeof(T))));
+        staged.Add(
+            ((typeof(T), id), new None(typeof(T)))
+        );
         return Task.CompletedTask;
     }
 
-    public Guid Id<T>(T entity) => entityAsId(Present(entity));
+    public Guid Id<T>(T entity) =>
+        identity.Of(
+            Present(entity)
+        );
 
     public Task<OneOf<Committed, Stale>> Commit()
     {

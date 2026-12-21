@@ -19,7 +19,7 @@ public sealed class PhotoByPostTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
@@ -28,7 +28,10 @@ public sealed class PhotoByPostTests
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
                 .Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
+            )
         );
     }
 
@@ -39,10 +42,13 @@ public sealed class PhotoByPostTests
         Assert.True(
             (await new PhotoByPost(
                 new(Guid.NewGuid(), Guid.NewGuid(), 0),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Recall()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
+            )
         );
     }
 
@@ -51,7 +57,7 @@ public sealed class PhotoByPostTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
@@ -64,7 +70,10 @@ public sealed class PhotoByPostTests
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())
                 .Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
+            )
         );
     }
 }

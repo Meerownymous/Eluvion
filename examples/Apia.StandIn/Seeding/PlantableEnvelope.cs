@@ -5,15 +5,29 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>A plantable that stages and plants as the one the given function makes, once, when first asked.</summary>
-public abstract class PlantableEnvelope(Func<IPlantable> inner) : IPlantable
+/// <summary>A plantable that stages its entities as the given function does, and plants them in one commit.</summary>
+public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
 {
-    private readonly Lazy<IPlantable> inner = new(inner);
+    /// <summary>A plantable that answers as the given one.</summary>
+    public PlantableEnvelope(IPlantable inner) : this(inner.Stage) { }
 
-    /// <summary>The plantable that stages and plants as the one given.</summary>
-    public PlantableEnvelope(IPlantable inner) : this(() => inner) { }
+    /// <summary>A plantable that the given function composes on first use.</summary>
+    public PlantableEnvelope(Func<IPlantable> inner)
+        : this(
+            new Lazy<IPlantable>(inner)
+        )
+    {
+    }
 
-    public Task Stage(IBranch branch) => inner.Value.Stage(branch);
+    private PlantableEnvelope(Lazy<IPlantable> inner) : this(branch => inner.Value.Stage(branch)) { }
 
-    public Task<OneOf<Committed, Stale>> Plant(IMemory memory) => inner.Value.Plant(memory);
+    public Task Stage(IBranch branch) => stage(branch);
+
+    public async Task<OneOf<Committed, Stale>> Plant(IMemory memory)
+    {
+        var branch = memory.Memorizing()
+            .NewBranch();
+        await stage(branch);
+        return await branch.Commit();
+    }
 }

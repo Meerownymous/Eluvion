@@ -9,7 +9,7 @@ namespace Timelines.UseCases.Photos.ByPost;
 
 /// <summary>NoSuchPhoto, where the recall found no post under the id.</summary>
 public sealed class UnknownPost(Guid postId, int position)
-    : CaseEnvelope<OneOf<Post, NotFound>, OneOf<AsBlob<Photo>, NoSuchPhoto>>(
+    : CaseEnvelope<OneOf<Post, NotFound>, OneOf<IBlob<Photo>, NoSuchPhoto>>(
         new Missing<Post>(),
         new NoSuchPhoto(postId, position)
     );

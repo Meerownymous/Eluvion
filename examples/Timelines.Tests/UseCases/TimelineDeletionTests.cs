@@ -22,7 +22,7 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var sunset = Guid.NewGuid();
         var beach = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
@@ -49,9 +49,9 @@ public sealed class TimelineDeletionTests
                     .CountAsync(),
                 await memory.All<PostPhoto>()
                     .CountAsync(),
-                (await memory.Entity<AsBlob<Photo>>(sunset))
+                (await memory.Entity<IBlob<Photo>>(sunset))
                     .Match(_ => 1, _ => 0)
-                    + (await memory.Entity<AsBlob<Photo>>(beach))
+                    + (await memory.Entity<IBlob<Photo>>(beach))
                         .Match(_ => 1, _ => 0)
             )
         );
@@ -61,7 +61,7 @@ public sealed class TimelineDeletionTests
     public async Task KeepsThePostsOfOtherTimelines()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 travel,
@@ -93,11 +93,15 @@ public sealed class TimelineDeletionTests
         Assert.True(
             (await new TimelineDeletion(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false
+            )
         );
     }
 
@@ -105,7 +109,7 @@ public sealed class TimelineDeletionTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost("Arrived")
@@ -117,7 +121,11 @@ public sealed class TimelineDeletionTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
+            )
         );
     }
 }

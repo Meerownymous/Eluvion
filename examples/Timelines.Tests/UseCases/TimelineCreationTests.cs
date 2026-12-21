@@ -13,7 +13,7 @@ public sealed class TimelineCreationTests
     [Fact]
     public async Task KeepsTheTimelineUnderItsTitle()
     {
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var owner = Guid.NewGuid();
         using var picture = new Pictured("Keeps the timeline under its title");
         await new TimelineCreation(
@@ -36,11 +36,15 @@ public sealed class TimelineCreationTests
         Assert.True(
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "  "),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                unacceptable => true,
+                _ => false
+            )
         );
     }
 
@@ -52,18 +56,22 @@ public sealed class TimelineCreationTests
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "Travel"),
                 new StaleAnsweringMemorizing(
-                    new StandInMemory(TimelinesIds.Of)
+                    new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
+            )
         );
     }
 
     [Fact]
     public async Task WritesNothingWhenRefused()
     {
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Writes nothing when refused");
         await new TimelineCreation(
             new(Guid.NewGuid(), ""),

@@ -34,7 +34,7 @@ public sealed class BelongingPost : BelongingEnvelope<Timeline>
             belongings
         ) { }
 
-    /// <summary>A post under the given id, posted at the given moment.</summary>
+    /// <summary>A post with the given id and moment of posting.</summary>
     public BelongingPost(Guid postId, DateTime postedAt, string content, params IBelonging<Post>[] belongings)
         : this(
             new Lazy<Guid>(() => postId),

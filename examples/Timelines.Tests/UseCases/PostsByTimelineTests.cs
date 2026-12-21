@@ -17,16 +17,16 @@ public sealed class PostsByTimelineTests
     public async Task ListsThePostsNewestFirstWithTheirLabels()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
-                Noon.On(1),
+                1.AtNoon(),
                 "Arrived",
                 new BelongingTags("vienna", "austria")
             ),
             new BelongingPost(
-                Noon.On(5),
+                5.AtNoon(),
                 "Left"
             )
         ).Plant(memory);
@@ -35,8 +35,10 @@ public sealed class PostsByTimelineTests
             ["Left: ", "Arrived: austria, vienna"],
             (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
                 .Yield()
-            ).AsT0
-                .Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}")
+            ).Match(
+                posts => posts.Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}"),
+                _ => []
+            )
         );
     }
 
@@ -47,10 +49,13 @@ public sealed class PostsByTimelineTests
         Assert.True(
             (await new PostsByTimeline(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Recall()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchTimeline => true
+            )
         );
     }
 }

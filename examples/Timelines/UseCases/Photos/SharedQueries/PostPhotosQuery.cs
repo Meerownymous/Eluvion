@@ -5,7 +5,7 @@ using Apia.Query;
 namespace Timelines.UseCases.Photos.SharedQueries;
 
 /// <summary>The photos of the posts, as the posts hold them.</summary>
-public sealed class PostPhotosByPostsQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<PostPhoto>(
+public sealed class PostPhotosQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<PostPhoto>(
     recall => PostPhotos(recall, postIds.ToHashSet())
 )
 {

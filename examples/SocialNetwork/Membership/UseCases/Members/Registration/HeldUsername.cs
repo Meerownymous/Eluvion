@@ -14,7 +14,7 @@ public sealed class HeldUsername(IBranch branch, MemberRegistration.Wish wish)
             !new Missing<Member>()
                 .Holds(
                     await branch.Entity<Member>(
-                        new MemberIdFromUsername()
+                        new WishedMemberIdentity()
                             .Of(wish)
                     )
                 ),

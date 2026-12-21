@@ -10,8 +10,9 @@ public sealed class EntityScopes<TEntity>(Func<TEntity, bool> inScope) : IScopes
         new[] { new GivenScope(inScope) }
             .OfType<IScope<T>>()
             .Select(OneOf<IScope<T>, None>.FromT0)
-            .DefaultIfEmpty(new None(typeof(T)))
-            .First();
+            .DefaultIfEmpty(
+                new None(typeof(T))
+            ).First();
 
     /// <summary>The scope of one entity, which lets an entity be read, saved and removed where it is in scope.</summary>
     private sealed class GivenScope(Func<TEntity, bool> inScope) : IScope<TEntity>

@@ -19,8 +19,9 @@ public sealed class StandInEntities<T>(
                     .Where(entry => entry.Key == (typeof(T), id))
                     .Select(entry => entry.Value)
             ).Select(OneOf<T, NotFound>.FromT0)
-                .DefaultIfEmpty(new NotFound(id))
-                .First()
+                .DefaultIfEmpty(
+                    new NotFound(id)
+                ).First()
         );
 
     public IAsyncEnumerable<T> All() => Matching();

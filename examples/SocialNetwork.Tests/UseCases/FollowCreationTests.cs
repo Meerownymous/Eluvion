@@ -18,7 +18,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var follower = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         using var picture = new Pictured("Makes the member a follower of the other");
@@ -40,7 +40,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Member>(ada),
             new Seed<Member>(grace)
@@ -57,7 +57,12 @@ public sealed class FollowCreationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT0
+            ).Match(
+                follow => true,
+                _ => false,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -68,18 +73,23 @@ public sealed class FollowCreationTests
         Assert.True(
             (await new FollowCreation(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(SocialNetworkIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchMember => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
     [Fact]
     public async Task LeavesNoFollowWhenNobodyHasTheId()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no follow when nobody has the id");
         await new FollowCreation(
             new(Guid.NewGuid(), Guid.NewGuid()),
@@ -96,7 +106,7 @@ public sealed class FollowCreationTests
     public async Task IsUnacceptableWhenMembersFollowThemselves()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable when members follow themselves");
@@ -106,7 +116,12 @@ public sealed class FollowCreationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
+            )
         );
     }
 
@@ -114,7 +129,7 @@ public sealed class FollowCreationTests
     public async Task LeavesNoFollowWhenMembersFollowThemselves()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         using var picture = new Pictured("Leaves no follow when members follow themselves");
@@ -133,7 +148,7 @@ public sealed class FollowCreationTests
     public async Task AnswersAlreadyFollowedWhenTheMemberFollowsAgain()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
@@ -149,7 +164,12 @@ public sealed class FollowCreationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT3
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                alreadyFollowed => true
+            )
         );
     }
 
@@ -157,7 +177,7 @@ public sealed class FollowCreationTests
     public async Task KeepsOneFollowWhenTheMemberFollowsAgain()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
@@ -183,7 +203,7 @@ public sealed class FollowCreationTests
     public async Task AnswersAlreadyFollowedWhereAnotherRunCommittedTheFollowFirst()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
         using var picture = new Pictured("Answers already followed where another run committed the follow first");
@@ -193,7 +213,12 @@ public sealed class FollowCreationTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Yield()
-            ).IsT3
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                alreadyFollowed => true
+            )
         );
     }
 }

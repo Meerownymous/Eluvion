@@ -13,7 +13,7 @@ public sealed class MemberRegistrationTests
     [Fact]
     public async Task MakesThePersonAMember()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Makes the person a member");
         await new MemberRegistration(
             new("grace"),
@@ -36,18 +36,22 @@ public sealed class MemberRegistrationTests
             "Grace",
             (await new MemberRegistration(
                 new("  Grace "),
-                new StandInMemory(SocialNetworkIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).AsT0.Username
+            ).Match(
+                member => member.Username,
+                _ => "",
+                _ => ""
+            )
         );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsIt()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("grace"),
             memory.Memorizing()
@@ -60,14 +64,18 @@ public sealed class MemberRegistrationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                usernameTaken => true
+            )
         );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitals()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("grace"),
             memory.Memorizing()
@@ -80,14 +88,18 @@ public sealed class MemberRegistrationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                usernameTaken => true
+            )
         );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("ödön"),
             memory.Memorizing()
@@ -100,14 +112,18 @@ public sealed class MemberRegistrationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                usernameTaken => true
+            )
         );
     }
 
     [Fact]
     public async Task AnswersUsernameTakenWhenAMemberHoldsItWithoutTheBlanksAround()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("grace"),
             memory.Memorizing()
@@ -120,14 +136,18 @@ public sealed class MemberRegistrationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                usernameTaken => true
+            )
         );
     }
 
     [Fact]
     public async Task KeepsTheMemberAsTheyAreWhenAnotherAsksForTheirUsername()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("grace"),
             memory.Memorizing()
@@ -150,7 +170,7 @@ public sealed class MemberRegistrationTests
     [Fact]
     public async Task TellsUsernamesApartByTheBlanksWithin()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
             new("grace hopper"),
             memory.Memorizing()
@@ -163,7 +183,11 @@ public sealed class MemberRegistrationTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT0
+            ).Match(
+                member => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -174,18 +198,22 @@ public sealed class MemberRegistrationTests
         Assert.True(
             (await new MemberRegistration(
                 new("   "),
-                new StandInMemory(SocialNetworkIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                unacceptable => true,
+                _ => false
+            )
         );
     }
 
     [Fact]
     public async Task LeavesNoMemberWhenTheUsernameIsBlank()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no member when the username is blank");
         await new MemberRegistration(
             new("   "),
@@ -206,11 +234,15 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 new("grace"),
                 new StaleAnsweringMemorizing(
-                    new StandInMemory(SocialNetworkIds.Of)
+                    new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                usernameTaken => true
+            )
         );
     }
 }

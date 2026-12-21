@@ -15,7 +15,7 @@ public sealed class FollowedBefore(IBranch branch)
             !new Missing<Follow>()
                 .Holds(
                     await branch.Entity<Follow>(
-                        new FollowIdFromFollowerAndFollowed()
+                        new WishedFollowIdentity()
                             .Of(wish)
                     )
                 ),

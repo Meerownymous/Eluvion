@@ -2,12 +2,12 @@ using Apia.Memory.Blobs;
 
 namespace Timelines.Tests.StandIn;
 
-/// <summary>A picture handed in as an image, its raw data the given text.</summary>
-public static class Jpeg
+/// <summary>A picture handed in as a JPEG image, whose raw data is the given text.</summary>
+public sealed class JpegBlob(string raw) : IBlob<string>
 {
-    public static IBlob<string> Of(string raw) =>
-        new AsBlob<string>(
-            "image/jpeg",
-            new PictureOf(raw)
-        );
+    public string Details() => "image/jpeg";
+
+    public Task<Stream> Stream() =>
+        new TextContent(raw)
+            .Stream();
 }

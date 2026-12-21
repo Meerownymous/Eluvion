@@ -12,7 +12,7 @@ public sealed class StandInMemoryTests
     public async Task ReadsNoTimelineOutsideItsScopes()
     {
         var owner = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel")
@@ -36,7 +36,7 @@ public sealed class StandInMemoryTests
     {
         var owner = Guid.NewGuid();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            new StandInMemory(TimelinesIds.Of)
+            new StandInMemory(new BlueprintIdentity())
                 .Scoped(
                     new EntityScopes<Timeline>(timeline => timeline.OwnerId == owner)
                 ).Memorizing()
@@ -53,7 +53,7 @@ public sealed class StandInMemoryTests
         var timeline = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         Assert.Equal(
             timeline.TimelineId,
-            new StandInMemory(TimelinesIds.Of)
+            new StandInMemory(new BlueprintIdentity())
                 .Memorizing()
                 .NewBranch()
                 .Id(timeline)

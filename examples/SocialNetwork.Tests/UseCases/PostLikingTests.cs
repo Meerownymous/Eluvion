@@ -17,7 +17,7 @@ public sealed class PostLikingTests
     {
         var postId = Guid.NewGuid();
         var member = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         using var picture = new Pictured("Adds the like of the member to the post");
@@ -38,7 +38,7 @@ public sealed class PostLikingTests
     public async Task AnswersAlreadyLikedWhenTheMemberLikesThePostAgain()
     {
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
@@ -54,7 +54,11 @@ public sealed class PostLikingTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                alreadyLiked => true
+            )
         );
     }
 
@@ -62,7 +66,7 @@ public sealed class PostLikingTests
     public async Task KeepsOneLikeWhenTheMemberLikesThePostAgain()
     {
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         var wish = new PostLiking.Wish(Guid.NewGuid(), postId);
@@ -90,7 +94,7 @@ public sealed class PostLikingTests
         var first = Guid.NewGuid();
         var second = Guid.NewGuid();
         var member = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new GreetingPost(first),
             new GreetingPost(second)
@@ -107,7 +111,11 @@ public sealed class PostLikingTests
                 memory.Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT0
+            ).Match(
+                like => true,
+                _ => false,
+                _ => false
+            )
         );
     }
 
@@ -118,18 +126,22 @@ public sealed class PostLikingTests
         Assert.True(
             (await new PostLiking(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(SocialNetworkIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
             ).Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPost => true,
+                _ => false
+            )
         );
     }
 
     [Fact]
     public async Task LeavesNoLikeWhenThereIsNoPost()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no like when there is no post");
         await new PostLiking(
             new(Guid.NewGuid(), Guid.NewGuid()),
@@ -146,7 +158,7 @@ public sealed class PostLikingTests
     public async Task AnswersAlreadyLikedWhereAnotherRunCommittedTheLikeFirst()
     {
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         using var picture = new Pictured("Answers already liked where another run committed the like first");
@@ -156,7 +168,11 @@ public sealed class PostLikingTests
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
             ).Yield()
-            ).IsT2
+            ).Match(
+                _ => false,
+                _ => false,
+                alreadyLiked => true
+            )
         );
     }
 }
