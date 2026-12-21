@@ -1,5 +1,4 @@
 using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
@@ -8,41 +7,44 @@ namespace Eluvion.Pictures.Tests;
 
 public sealed class OutsideTests
 {
-    private const string STEPS = """
-        public sealed class UnknownPost(IBranch branch, Guid postId) : CaseEnvelope<Tag, NoSuchPost>(new AsCase<Tag, NoSuchPost>(_ => branch.Recall().Entities<Post>().Has(postId), _ => new NoSuchPost(postId)));
-        public sealed class InBranch<T>(IBranch branch) : EffectEnvelope<T>(entity => branch.Save(entity));
-        public sealed class CommittedBranch<T>(IBranch branch) : CraftEnvelope<T, T>(new Committed(branch));
-        public sealed class Committed(IBranch branch) : CraftEnvelope<object, object>(async value => { await branch.Commit(); return value; });
-        """;
-
-    private static readonly Dictionary<string, string> USE_CASE = new() { ["wish"] = "PostTagging.Wish", ["branch"] = "IBranch" };
-
     [Fact]
-    public void ReadsWhereAStepRecallsTheBranch() =>
+    public async Task ReadsWhereAStepRecallsTheBranch() =>
         Assert.Equal(
             ["branch reads", "wish takes"],
-            Touches("new UnknownPost(branch, wish.PostId)")
+            (
+                await new StepTouches("new UnknownPost(branch, wish.PostId)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
-    public void StagesWhereAStepSavesIntoTheBranch() =>
+    public async Task StagesWhereAStepSavesIntoTheBranch() =>
         Assert.Equal(
             ["branch stages"],
-            Touches("new InBranch<Tag>(branch)")
+            (
+                await new StepTouches("new InBranch<Tag>(branch)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
-    public void CommitsWhereAStepHandsTheBranchOnToACommit() =>
+    public async Task CommitsWhereAStepHandsTheBranchOnToACommit() =>
         Assert.Equal(
             ["branch commits"],
-            Touches("new CommittedBranch<Tag>(branch)")
+            (
+                await new StepTouches("new CommittedBranch<Tag>(branch)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
-    public void TakesTheWishOfTheOneWhoCalls() =>
+    public async Task TakesTheWishOfTheOneWhoCalls() =>
         Assert.Equal(
             ["wish takes"],
-            Touches("new WishedTag(wish)")
+            (
+                await new StepTouches("new WishedTag(wish)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
@@ -59,15 +61,13 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Of(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
-                    ],
-                    new Dictionary<string, string> { ["branch"] = "IBranch" },
-                    "App.Posting"
-                )
-                .Select(touch => $"{touch.Parameter} {touch.How}")
+            ).Of(
+                [
+                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
+                ],
+                new Dictionary<string, string> { ["branch"] = "IBranch" },
+                "App.Posting"
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
@@ -88,12 +88,10 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Built(
-                    SyntaxFactory.ParseExpression("new WishedTag(wish)"),
-                    "App"
-                )
-                .Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
+            ).Built(
+                SyntaxFactory.ParseExpression("new WishedTag(wish)"),
+                "App"
+            ).Select(part => $"{part.Parameter}: {part.Type} {{ {string.Join(", ", part.Fields)} }}")
                 .Single()
         );
 
@@ -116,46 +114,22 @@ public sealed class OutsideTests
                         """
                     )
                 ]
-            )
-                .Conditions(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)"),
-                        SyntaxFactory.ParseExpression("new BlankLabel(wish)")
-                    ],
-                    "App.Tagging"
-                )
-                .Select(condition => $"{condition.Name}: {condition.Answer}, {$"{condition.Txt}".Split(", ", 2)[1]}")
+            ).Conditions(
+                [
+                    SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)"),
+                    SyntaxFactory.ParseExpression("new BlankLabel(wish)")
+                ],
+                "App.Tagging"
+            ).Select(condition => $"{condition.Name}: {condition.Answer}, {$"{condition.Txt}".Split(", ", 2)[1]}")
         );
 
     [Fact]
-    public void TellsTheMemoryFromAValue() =>
+    public async Task TellsTheMemoryFromAValue() =>
         Assert.Equal(
             [true, false],
-            new Outside(
-                [
-                    CSharpSyntaxTree.ParseText(STEPS)
-                ]
-            )
-                .Of(
-                    [
-                        SyntaxFactory.ParseExpression("new UnknownPost(branch, wish.PostId)")
-                    ],
-                    USE_CASE
-                )
-                .Select(touch => touch.Memory)
+            (
+                await new StepTouches("new UnknownPost(branch, wish.PostId)")
+                    .Yield()
+            ).Select(touch => touch.Memory)
         );
-
-    private static IEnumerable<string> Touches(string made) =>
-        new Outside(
-            [
-                CSharpSyntaxTree.ParseText(STEPS)
-            ]
-        )
-            .Of(
-                [
-                    SyntaxFactory.ParseExpression(made)
-                ],
-                USE_CASE
-            )
-            .Select(touch => $"{touch.Parameter} {touch.How}");
 }

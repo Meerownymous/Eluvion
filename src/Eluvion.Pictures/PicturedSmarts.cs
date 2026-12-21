@@ -2,6 +2,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures;
 
+/// <summary>The smarts that picture a use case.</summary>
 public static class PicturedSmarts
 {
     /// <summary>The use case, pictured under the given title into the folder that ELUVION_PICTURES names.</summary>

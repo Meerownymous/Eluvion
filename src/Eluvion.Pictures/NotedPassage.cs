@@ -3,10 +3,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// The given passage of a run as a picture writes it: the step by the name of its class and by its full name, what it
-/// did, and the value it did it with, an exception by the name of its class and its message.
-/// </summary>
+/// <summary>A passage of a run as one object of a picture: the step, what it did, and the value it did it with.</summary>
 public sealed class NotedPassage(Passage passage)
 {
     /// <summary>The passage as one object of the picture.</summary>
@@ -21,8 +18,7 @@ public sealed class NotedPassage(Passage passage)
             ["value"] = new FirstLabel(
                 new ThrownLabel(),
                 new ValueLabel()
-            )
-                .Written(passage.Value)
+            ).Written(passage.Value)
                 .First()
         };
 }

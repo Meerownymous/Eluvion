@@ -1,5 +1,4 @@
 using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
@@ -7,60 +6,58 @@ namespace Eluvion.Pictures.Tests;
 
 public sealed class UseCaseChainsTests
 {
-    private const string USE_CASE = """
-        /// <summary>A post taken from the given body and stored.</summary>
-        public sealed class PostCreation(string body, Store repo) : SeedEnvelope<Post>(
-            new FromJson<Command>(body)
-                .Craft(new AsPost())
-                .Effect(new InRepo<Post>(repo), new OutOfRepo(repo))
-                .Trigger(new Published(bus))
-        );
-        /// <summary>An effect that adds the post it is given to the given repo.</summary>
-        public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });
-        """;
-
     [Fact]
-    public void ReadsTheRingsOfAUseCase() =>
+    public async Task ReadsTheRingsOfAUseCase() =>
         Assert.Equal(
             ["FromJson", "AsPost", "InRepo", "Published"],
-            Chain()
-                .Rings
+            (
+                await new PostCreationChain()
+                    .Yield()
+            ).Rings
                 .Select(ring => ring.Name)
         );
 
     [Fact]
-    public void ReadsTheReversalOfAnEffect() =>
+    public async Task ReadsTheReversalOfAnEffect() =>
         Assert.Equal(
             "OutOfRepo",
-            Chain()
-                .Rings[2]
+            (
+                await new PostCreationChain()
+                    .Yield()
+            ).Rings[2]
                 .Back
         );
 
     [Fact]
-    public void DescribesARingByItsDocComment() =>
+    public async Task DescribesARingByItsDocComment() =>
         Assert.Equal(
             "An effect that adds the post it is given to the given repo.",
-            Chain()
-                .Rings[2]
+            (
+                await new PostCreationChain()
+                    .Yield()
+            ).Rings[2]
                 .Doc?.Txt
         );
 
     [Fact]
-    public void KeepsTheLinesOfARing() =>
+    public async Task KeepsTheLinesOfARing() =>
         Assert.Equal(
             ".VerifiedAgainst(\n    new UnknownPost(branch, wish.PostId),\n    new UnlabelledTag(wish)\n)",
-            Laid()
-                .Rings[1]
+            (
+                await new LaidTaggingChain()
+                    .Yield()
+            ).Rings[1]
                 .Code
         );
 
     [Fact]
-    public void KeepsTheLinesOfTheSeed() =>
+    public async Task KeepsTheLinesOfTheSeed() =>
         Assert.Equal(
             "await new Tagged(wish.PostId)\n    .AsSeed()",
-            Laid()
-                .Rings[0]
+            (
+                await new LaidTaggingChain()
+                    .Yield()
+            ).Rings[0]
                 .Code
         );
 
@@ -73,8 +70,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Rings
                 .Select(ring => ring.Name)
         );
@@ -88,8 +84,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : SeedEnvelope<Follow>(new WishedFollow(wish).VerifiedAgainst(new SelfFollow(wish)).CraftOrElse(new Committed<Follow>(graph), new AlreadyFollowed(wish.FollowedId)));")
                 ],
                 new Docs([])
-            )
-                .All()["Following"]
+            ).All()["Following"]
                 .Rings
                 .Select(ring => ring.Name)
         );
@@ -103,8 +98,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Yields
         );
 
@@ -117,8 +111,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")
                 ],
                 new Docs([])
-            )
-                .All()["Comments"]
+            ).All()["Comments"]
                 .Yields
         );
 
@@ -131,8 +124,7 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
                 ],
                 new Docs([])
-            )
-                .All()["Posting"]
+            ).All()["Posting"]
                 .Uses
         );
 
@@ -145,45 +137,8 @@ public sealed class UseCaseChainsTests
                     CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")
                 ],
                 new Docs([])
-            )
-                .All()["Reading"]
+            ).All()["Reading"]
                 .Rings
                 .Select(ring => ring.Name)
         );
-
-    private static Chain Chain()
-    {
-        SyntaxTree[] trees = [
-            CSharpSyntaxTree.ParseText(USE_CASE)
-        ];
-        return new UseCaseChains(
-            trees,
-            new Docs(trees)
-        )
-            .All()["PostCreation"];
-    }
-
-    // a use case laid out by the layout rules, its chain broken at every call
-    private static Chain Laid() =>
-        new UseCaseChains(
-            [
-                CSharpSyntaxTree.ParseText(
-                    """
-                    public sealed class Tagging(Wish wish, IBranch branch) : SeedEnvelope<Tag>(
-                        new Tagged(wish.PostId)
-                            .AsSeed()
-                            .VerifiedAgainst(
-                                new UnknownPost(branch, wish.PostId),
-                                new UnlabelledTag(wish)
-                            )
-                            .Effect(
-                                new InBranch<Tag>(branch)
-                            )
-                    );
-                    """
-                )
-            ],
-            new Docs([])
-        )
-            .All()["Tagging"];
 }

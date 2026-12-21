@@ -2,10 +2,7 @@ using System.Collections;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// A collection, written as how many it holds and of what, as the text of its type names it: 2 Posts. A name that
-/// ends in s already reads as many, and is written as it is: 2 PostAndLabels.
-/// </summary>
+/// <summary>A collection, written as how many it holds and of what, with no second s behind a name that ends in one: 2 PostAndLabels.</summary>
 public sealed class CountLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
@@ -18,8 +15,7 @@ public sealed class CountLabel : ILabel
                     new TypeText(
                         new ClassName(items)
                             .Text()
-                    )
-                        .Held()
+                    ).Held()
                 )
             );
 
