@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;

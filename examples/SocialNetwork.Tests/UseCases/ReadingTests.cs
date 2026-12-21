@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;

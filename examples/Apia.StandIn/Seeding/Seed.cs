@@ -1,4 +1,4 @@
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.StandIn.Seeding;
 
 /// <summary>One entity together with what belongs to it, replacing whatever is stored under their ids.</summary>
 public sealed class Seed<T>(T entity, params IBelonging<T>[] belongings)

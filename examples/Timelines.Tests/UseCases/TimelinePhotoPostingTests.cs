@@ -1,5 +1,5 @@
 using Eluvion.Pictures;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia;
 using Apia.Memory.Blobs;
 using Apia.StandIn;

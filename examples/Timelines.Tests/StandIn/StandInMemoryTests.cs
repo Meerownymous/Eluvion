@@ -1,6 +1,6 @@
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Timelines.UseCases.Timelines;
 using Xunit;
 

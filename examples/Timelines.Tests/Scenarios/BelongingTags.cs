@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 
