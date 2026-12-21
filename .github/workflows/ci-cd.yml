@@ -96,6 +96,24 @@ jobs:
           name: nuget-package
           path: artifacts
 
+  template:
+    name: Start A Project From The Template
+    # A clean runner of its own, beside the build: the check packs, installs and builds in a temporary folder.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Check The Template
+        run: scripts/template-check
+        shell: bash
+
   publish:
     name: Publish to NuGet
     runs-on: windows-latest
