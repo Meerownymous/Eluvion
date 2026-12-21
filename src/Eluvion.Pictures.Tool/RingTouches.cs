@@ -1,25 +1,32 @@
+using System.Collections;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What reaches the rings of a use case from outside it, read from the classes in the given sources.</summary>
-public sealed class SourceUseCaseOutside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
+/// <summary>What the expressions a ring is made of do with the parameters of its use case, read from the given declarations.</summary>
+public sealed class RingTouches(
+    ILookup<string, TypeDeclarationSyntax> declarations,
+    IEnumerable<ExpressionSyntax> made,
+    IReadOnlyDictionary<string, string> parameters,
+    string home = ""
+) : IReadOnlyList<Touch>
 {
-    // several folders may hold a class of the same name, each with its own constructor
-    private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>> classes = new(() =>
-        trees.SelectMany(tree =>
-            tree.GetRoot()
-                .DescendantNodes()
-                .OfType<ClassDeclarationSyntax>()
-        ).SelectMany(declared =>
-            declared.ChildNodes()
-                .OfType<ParameterListSyntax>()
-                .Select(parameters => (Class: declared, Parameters: parameters))
-        ).ToLookup(declared => declared.Class.Identifier.Text)
-    );
+    public Touch this[int index] =>
+        Read()
+            .ElementAt(index);
 
-    public IReadOnlyList<Touch> Of(IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home = "") =>
+    public int Count =>
+        Read()
+            .Count();
+
+    public IEnumerator<Touch> GetEnumerator() =>
+        Read()
+            .GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private IEnumerable<Touch> Read() =>
         made.SelectMany(expression => Touched(expression, parameters, home))
             .GroupBy(touch => touch.Parameter)
             .Select(touch =>
@@ -29,7 +36,7 @@ public sealed class SourceUseCaseOutside(IEnumerable<SyntaxTree> trees) : IUseCa
                         .How,
                     Memory(parameters[touch.Key])
                 )
-            ).ToList();
+            );
 
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
@@ -91,118 +98,11 @@ public sealed class SourceUseCaseOutside(IEnumerable<SyntaxTree> trees) : IUseCa
             .Where(parameters.ContainsKey)
             .Distinct();
 
-    public IReadOnlyList<Part> Built(ExpressionSyntax seed, string home) =>
-        Creations(seed)
-            .SelectMany(creation =>
-                Class(
-                    new MadeClassAnswer()
-                        .Of(creation.Made.Type),
-                    creation.Arguments.Arguments.Count,
-                    home
-                )
-            ).SelectMany(declared => declared.Parameters.Parameters)
-            .Select(parameter =>
-                new Part(
-                    parameter.Identifier.Text,
-                    Bare($"{parameter.Type}"),
-                    Fields($"{parameter.Type}", home)
-                        .ToList()
-                )
-            ).ToList();
-
-    // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
-    private IEnumerable<string> Fields(string className, string home)
-    {
-        var parts = className.Split('<')[0]
-            .Split('.');
-        return trees.SelectMany(tree =>
-            tree.GetRoot()
-                .DescendantNodes()
-                .OfType<RecordDeclarationSyntax>()
-        ).Where(record => record.Identifier.Text == parts[^1])
-            .SelectMany(record =>
-                record.ChildNodes()
-                    .OfType<ParameterListSyntax>()
-                    .Select(fields => (Record: record, Fields: fields))
-            ).OrderByDescending(record =>
-                parts.Length > 1
-                && record.Record.Ancestors()
-                    .Take(1)
-                    .OfType<TypeDeclarationSyntax>()
-                    .Any(outer => outer.Identifier.Text == parts[^2])
-            ).ThenByDescending(record =>
-                Shared(
-                    new NamespaceText(record.Record)
-                        .Text(),
-                    home
-                )
-            ).Take(1)
-            .SelectMany(record => record.Fields.Parameters)
-            .Select(field => $"{field.Type} {field.Identifier}");
-    }
-
-    public IReadOnlyList<Condition> Conditions(IEnumerable<ExpressionSyntax> conditions, string home) =>
-        conditions.OfType<ObjectCreationExpressionSyntax>()
-            .Select(made =>
-                (
-                    Name: new MadeClassAnswer()
-                        .Of(made.Type),
-                    Classes: Class(
-                        new MadeClassAnswer()
-                            .Of(made.Type),
-                        made.ChildNodes()
-                            .OfType<ArgumentListSyntax>()
-                            .Sum(arguments => arguments.Arguments.Count),
-                        home
-                    ).Select(declared => declared.Class)
-                        .ToList()
-                )
-            ).Select(made =>
-                new Condition(
-                    made.Name,
-                    // a case answers with the value its envelope is handed last
-                    made.Classes
-                        .SelectMany(declared =>
-                            declared.ChildNodes()
-                                .OfType<BaseListSyntax>()
-                        ).SelectMany(list => list.Types)
-                        .OfType<PrimaryConstructorBaseTypeSyntax>()
-                        .Take(1)
-                        .SelectMany(envelope => envelope.ArgumentList.Arguments.TakeLast(1))
-                        .SelectMany(argument =>
-                            argument.ChildNodes()
-                                .OfType<ObjectCreationExpressionSyntax>()
-                        ).Select(answer =>
-                            answer.Type.ToString()
-                                .Split('<')[0]
-                                .Split('.')[^1]
-                        ).FirstOrDefault(""),
-                    made.Classes
-                        .SelectMany(declared => new SummaryWords(declared))
-                        .FirstOrDefault("")
-                )
-            ).ToList();
-
-    // the class of the given name made with the given number of arguments, the one nearest the given namespace
-    // first; none where the sources hold no such class
+    // the class of the given name made with the given number of arguments, the one nearest the given namespace;
+    // none where the sources hold no such class
     private IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> Class(string name, int arguments, string home) =>
-        classes.Value[name]
-            .Where(declared => declared.Parameters.Parameters.Count == arguments)
-            .OrderByDescending(declared =>
-                Shared(
-                    new NamespaceText(declared.Class)
-                        .Text(),
-                    home
-                )
-            ).Take(1);
-
-    // how many leading parts two namespaces share
-    private static int Shared(string one, string other) =>
-        one.Split('.')
-            .Zip(
-                other.Split('.')
-            ).TakeWhile(pair => pair.First == pair.Second)
-            .Count();
+        declarations.Nearest(name, arguments, home)
+            .Take(1);
 
     // what the given class does with the parameter at the given position, where its source tells
     private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes, int at, int depth) =>

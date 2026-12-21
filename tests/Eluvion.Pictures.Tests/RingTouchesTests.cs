@@ -1,0 +1,101 @@
+using Eluvion.Pictures.Tool;
+using Microsoft.CodeAnalysis.CSharp;
+using Xunit;
+
+namespace Eluvion.Pictures.Tests;
+
+public sealed class RingTouchesTests
+{
+    [Fact]
+    public async Task ReadsWhereAStepRecallsTheBranch() =>
+        Assert.Equal(
+            ["branch reads", "wish takes"],
+            (
+                await new StepTouches("new UnknownPost(branch, wish.PostId)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task StagesWhereAStepSavesIntoTheBranch() =>
+        Assert.Equal(
+            ["branch stages"],
+            (
+                await new StepTouches("new InBranch<Tag>(branch)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task CommitsWhereAStepHandsTheBranchOnToACommit() =>
+        Assert.Equal(
+            ["branch commits"],
+            (
+                await new StepTouches("new CommittedBranch<Tag>(branch)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task TakesTheWishOfTheOneWhoCalls() =>
+        Assert.Equal(
+            ["wish takes"],
+            (
+                await new StepTouches("new WishedTag(wish)")
+                    .Yield()
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public void TakesTheClassNearestTheUseCaseWhereSeveralShareAName() =>
+        Assert.Equal(
+            ["branch reads"],
+            new RingTouches(
+                new SourceDeclarations(
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            """
+                            namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Recall()); }
+                            namespace App.Posting { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Entity<Timeline>(id)); }
+                            namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
+                            """
+                        )
+                    ]
+                ),
+                [
+                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
+                ],
+                new Dictionary<string, string> { ["branch"] = "IBranch" },
+                "App.Posting"
+            ).Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task TellsTheMemoryFromAValue() =>
+        Assert.Equal(
+            [true, false],
+            (
+                await new StepTouches("new UnknownPost(branch, wish.PostId)")
+                    .Yield()
+            ).Select(touch => touch.Memory)
+        );
+
+    [Fact]
+    public void TellsTheMemorizingOfTheMemoryAsTheMemory() =>
+        Assert.Equal(
+            [true],
+            new RingTouches(
+                new SourceDeclarations(
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"
+                        )
+                    ]
+                ),
+                [
+                    SyntaxFactory.ParseExpression("new OpenedBranch(memorizing)")
+                ],
+                new Dictionary<string, string> { ["memorizing"] = "IMemorizing" }
+            ).Select(touch => touch.Memory)
+        );
+}

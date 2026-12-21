@@ -75,7 +75,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     var useCases = new UseCaseChains(
         trees,
         docs,
-        new SourceUseCaseOutside(
+        new SourceDeclarations(
             trees.Concat(steps)
         )
     ).ToDictionary();

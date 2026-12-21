@@ -5,13 +5,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>Every use case in the given sources, a class that hands its chain to SeedEnvelope, as the rings of that chain.</summary>
-public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IUseCaseOutside outside) : IReadOnlyDictionary<string, Chain>
+public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, ILookup<string, TypeDeclarationSyntax> declarations) : IReadOnlyDictionary<string, Chain>
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
     public UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : this(
         trees,
         docs,
-        new SourceUseCaseOutside(trees)
+        new SourceDeclarations(trees)
     )
     { }
 
@@ -202,7 +202,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                 home
             )
         };
-        var built = outside.Built(head, home);
+        var built = new SeedParts(declarations, head, home)
+            .ToList();
         if (built.Count > 0) rings[0] = rings[0] with { Parts = built };
         var section = new List<int>();
         foreach (var (name, call, dot, _) in Steps(chain))
@@ -244,7 +245,8 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
                     Ring(name, "craft", code) with
                     {
                         Step = "CraftSwitch",
-                        Conditions = outside.Conditions(args, home)
+                        Conditions = new VerifiedConditions(declarations, args, home)
+                            .ToList()
                     }
                 ],
                 "AtLeast" => [
@@ -294,7 +296,10 @@ public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictio
 
     // the ring, with what the given expressions it is made of take from outside the use case
     private Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home) =>
-        outside.Of(made, parameters, home) is { Count: > 0 } touches ? ring with { Touches = touches } : ring;
+        new RingTouches(declarations, made, parameters, home)
+            .ToList() is { Count: > 0 } touches
+                ? ring with { Touches = touches }
+                : ring;
 
     private Ring Ring(string name, string kind, string code) => Ring(name, kind, code, name);
 
