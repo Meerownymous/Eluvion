@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="title desc">
 <title id="title">Every outcome of Orders with its test</title>
-<desc id="desc">OrderById ends in Order or NoSuchOrder, OrderPlacement in Placed, Unacceptable, OutOfStock or a thrown run. Each outcome gets a mark for every test that reaches it.</desc>
+<desc id="desc">OrderById ends in Order or NoSuchOrder, OrderPlacement in Placed, Unacceptable, OutOfStock or the IOException of a store that is down. Each outcome gets a mark for every test that reaches it.</desc>
 <style>
   .in{fill:#b9e4d3}.out{fill:#ffd9a3}
   text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -71,7 +71,7 @@
 <g class="t6"><circle class="mark" cx="478" cy="370" r="8"/><path class="tick" d="M 474 370 l 3 3 l 6 -6"/><text class="test" x="494" y="374">Writes nothing when refused</text></g>
 <g class=""><rect class="box" x="330" y="407" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="424" text-anchor="middle">OutOfStock</text></g>
 <g class="t7"><circle class="mark" cx="478" cy="420" r="8"/><path class="tick" d="M 474 420 l 3 3 l 6 -6"/><text class="test" x="494" y="424">Refuses more than the shelf holds</text></g>
-<g class=""><rect class="box" x="330" y="467" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="484" text-anchor="middle">thrown</text></g>
+<g class=""><rect class="box" x="330" y="467" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="484" text-anchor="middle">IOException</text></g>
 <g class="t8"><circle class="mark" cx="478" cy="470" r="8"/><path class="tick" d="M 474 470 l 3 3 l 6 -6"/><text class="test" x="494" y="474">Releases the goods where saving fails</text></g>
 <g class="t9"><circle class="mark" cx="478" cy="490" r="8"/><path class="tick" d="M 474 490 l 3 3 l 6 -6"/><text class="test" x="494" y="494">Hands a failed withdrawal to the failures</text></g>
 <line class="axis" x1="300" y1="250" x2="740" y2="250"/>

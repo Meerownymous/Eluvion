@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Orders.Tests;
 
-public sealed class ReadmeCodeTests
+public sealed class ReadmeCodeBlocksTests
 {
     [Theory]
     [ClassData(typeof(ReadmeCodeBlocks))]

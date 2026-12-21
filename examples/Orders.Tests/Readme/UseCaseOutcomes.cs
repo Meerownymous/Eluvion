@@ -1,0 +1,21 @@
+using Eluvion;
+using Orders.UseCases;
+using Tonga.Enumerable;
+
+namespace Orders.Tests.Readme;
+
+/// <summary>The names of the cases each use case of Orders yields.</summary>
+public sealed class UseCaseOutcomes() : EnumerableEnvelope<string>(() =>
+    typeof(OrderById).Assembly
+        .GetTypes()
+        .Where(declared =>
+            declared.Namespace == typeof(OrderById).Namespace
+        ).SelectMany(useCase => useCase.GetInterfaces())
+        .Where(contract =>
+            contract.IsGenericType
+            && contract.GetGenericTypeDefinition() == typeof(ISeed<>)
+        ).SelectMany(seed =>
+            seed.GetGenericArguments()[0]
+                .GetGenericArguments()
+        ).Select(outcome => outcome.Name)
+);
