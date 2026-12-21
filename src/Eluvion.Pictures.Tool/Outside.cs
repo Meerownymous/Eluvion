@@ -178,7 +178,7 @@ public sealed class Outside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
                                 .Split('.')[^1]
                         ).FirstOrDefault(""),
                     made.Classes
-                        .SelectMany(Docs.Summary)
+                        .SelectMany(declared => new SummaryWords(declared))
                         .FirstOrDefault("")
                 )
             ).ToList();
