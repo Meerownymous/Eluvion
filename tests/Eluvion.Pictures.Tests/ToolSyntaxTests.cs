@@ -56,12 +56,12 @@ public sealed class SummaryWordsTests
     [Fact]
     public void ReadsTheWordsOfTheSummary() =>
         Assert.Equal(
-            "A seed of a Post.",
+            "A seed of an Order.",
             new SummaryWords(
                 CSharpSyntaxTree.ParseText(
                     """
-                    /// <summary>A seed of a <see cref="Blog.Post"/>.</summary>
-                    public sealed class Posted;
+                    /// <summary>A seed of an <see cref="Orders.Order"/>.</summary>
+                    public sealed class Ordered;
                     """
                 ).GetRoot()
                     .DescendantNodes()
@@ -77,13 +77,13 @@ public sealed class DocWordsAnswerTests
     [Fact]
     public void WritesAReferenceByTheLastPartOfItsName() =>
         Assert.Equal(
-            "Post",
+            "Order",
             new DocWordsAnswer()
                 .Of(
                     CSharpSyntaxTree.ParseText(
                         """
-                        /// <see cref="Blog.Post"/>
-                        public sealed class Posted;
+                        /// <see cref="Orders.Order"/>
+                        public sealed class Ordered;
                         """
                     ).GetRoot()
                         .DescendantNodes(descendIntoTrivia: true)
