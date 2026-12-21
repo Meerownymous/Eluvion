@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs Eluvion, its rules and its templates, starts a project with the AGENTS.md of the template and builds it.
+# Packs Eluvion, its rules, its pictures and its templates, starts a project with the AGENTS.md of the template and builds it.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,9 +20,10 @@ export NUGET_PACKAGES="$work/cache"
 
 # A copy of the sources keeps the restore and the build of this check out of the folders of the repo.
 mkdir "$work/sources"
-tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig README.md src/Eluvion src/Eluvion.Rules templates |
+tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig README.md src/Eluvion src/Eluvion.Rules \
+    src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates |
     tar -C "$work/sources" -xf -
-for project in src/Eluvion src/Eluvion.Rules templates/Eluvion.Templates.csproj; do
+for project in src/Eluvion src/Eluvion.Rules src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates/Eluvion.Templates.csproj; do
     dotnet pack "$work/sources/$project" --configuration Release --output "$work/packages" -p:Version="$version"
 done
 
@@ -31,6 +32,11 @@ cat > "$work/nuget.config" <<CONFIG
     <packageSources><add key="check" value="$work/packages" /></packageSources>
 </configuration>
 CONFIG
+
+# Every package the AGENTS.md tells a project to add or install comes from a pack of this check.
+for package in $(grep -oE 'dotnet (add package|tool install) [A-Za-z.]+' "$advice" | awk '{ print $NF }' | sort -u); do
+    [ -f "$work/packages/$package.$version.nupkg" ] || failed "the AGENTS.md names $package, which this check does not pack"
+done
 
 dotnet new install "$work/packages/Eluvion.Templates.$version.nupkg" --debug:custom-hive "$hive"
 cd "$work"
@@ -53,6 +59,27 @@ grep -qx "ours" Existing/AGENTS.md || failed "eluvion-agents changed an AGENTS.m
 
 dotnet add Shop package Eluvion --version "$version"
 dotnet build Shop -warnaserror
+
+# The project pictures its runs with Pictured, in the namespace the AGENTS.md names.
+dotnet add Shop package Eluvion.Pictures --version "$version"
+cat > Shop/Picture.cs <<'SOURCE'
+using Eluvion.Pictures;
+
+namespace Shop;
+
+public static class Picture
+{
+    public static IDisposable Of(string title) => new Pictured(title);
+}
+SOURCE
+dotnet build Shop -warnaserror
+
+# The tool installs from its pack and answers a call without arguments with its usage.
+dotnet tool install Eluvion.Pictures.Tool --version "$version" --tool-path "$work/tools"
+answer=0
+"$work/tools/eluvion-pictures" 2> usage.txt || answer=$?
+[ "$answer" = 2 ] || failed "eluvion-pictures without arguments ended with $answer, where its usage ends with 2"
+grep -q "^usage: eluvion-pictures" usage.txt || failed "eluvion-pictures without arguments printed no usage"
 
 # An agent whose user says yes to Eluvion.Rules adds the package and the lines the AGENTS.md gives.
 dotnet add Shop package Eluvion.Rules --version "$version"

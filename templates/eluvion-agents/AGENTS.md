@@ -94,9 +94,30 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` |
 | `Eluvion.Misc` | `ArrivedScalar`, `NullArrivedException` |
 | `Eluvion.Watch` | `Watched`, `Passage` |
+| `Eluvion.Pictures`, from the package Eluvion.Pictures | `Pictured` around a run, `Pictured<T>`, and `Pictured(…)` on a seed |
 
 An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
 
 ## Before you finish
 
 Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
+
+A picture shows which outcome still lacks a test. Each test names its run with `Pictured`, from the package Eluvion.Pictures:
+
+```csharp
+using var picture =
+    new Pictured("Refuses more pieces than the stock has");
+```
+
+The tool `eluvion-pictures` runs the tests and draws each use case they reached:
+
+```bash
+# In the test project, we add Pictured.
+dotnet add package Eluvion.Pictures
+# In the project root, we install the tool once.
+dotnet tool install Eluvion.Pictures.Tool --create-manifest-if-needed
+dotnet eluvion-pictures --app <app folder> \
+    --tests <test project> --out pictures
+```
+
+The page `pictures/index.html` marks each outcome a test reached. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) walks through the tests of `OrderPlacement`.
