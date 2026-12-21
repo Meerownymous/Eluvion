@@ -288,6 +288,8 @@ dotnet new install packages/Eluvion.Templates.*.nupkg
 dotnet new eluvion-agents
 ```
 
+Eluvion 0.3.0 brings the template to NuGet as Eluvion.Templates, and the pictures as Eluvion.Pictures and Eluvion.Pictures.Tool.
+
 If our project has an `AGENTS.md` already, we keep ours. `dotnet new eluvion-agents --output docs/eluvion` writes the page there, and our own file links it.
 
 [ADR 0004](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0004-a-projects-agents-learn-eluvion-from-a-template.md) says why the agent learns Eluvion from a template.
