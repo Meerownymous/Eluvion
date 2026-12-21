@@ -16,6 +16,8 @@ These rules hold for a use case and its steps, in this repository and in every a
 | ELV14 | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
 | ELV19 | An exception type ends in `Exception` | [A fact is asked](#a-fact-is-asked) |
 
+The missing ids moved to Strictify, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
+
 A rule about a chain reaches the chain alone. Inside the method of one step, an `if`, a `bool` and a loop are ordinary C#.
 
 ## A step is one of five kinds
@@ -367,7 +369,7 @@ public static ISeed<Invoice> Invoiced(
     origin.Craft(new AsInvoice());
 ```
 
-One smart is excepted, and ELV14 is off around it alone: `.Yield(…)` with one answer for each case of a `OneOf` outcome. It is `.Answered(…).Yield()` at once, for the edge that turns an outcome into its reply, and a chain handed on says `.Answered(…)`.
+One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
 ## A use case is a seed
 

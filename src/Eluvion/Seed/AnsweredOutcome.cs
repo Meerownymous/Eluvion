@@ -215,7 +215,7 @@ public static partial class SeedSmarts
 
     // The one place a smart runs what it wraps, and ELV14 is switched off around it alone: .Yield with an
     // answer for each case is .Answered(...).Yield() said at once, for the edge that turns an outcome into
-    // its reply. See "A smart only wraps" in docs/design-rules.md.
+    // its reply. ADR 0002, docs/adr/0002-the-rules-ship-as-their-own-package.md, records why.
 #pragma warning disable ELV14
 
     /// <summary>This seed yielded, its outcome of 2 cases answered by the function of the case that matches it.</summary>

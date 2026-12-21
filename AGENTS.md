@@ -22,7 +22,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `Stretch` in `Watching` | `STRICT1003` around the class | a `using` ends a watched stretch, so it is an `IDisposable` alone |
 | `CraftLink`, `Effected`, `Triggered`, `Unchanged` and `TriggerLink` | `STRICT1020` in their files | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a link joins two steps, and an envelope would note it as a step of its own |
 | `Pictured` and its private `Unwatched` | `STRICT1003` around each class | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): a test sees its run through the watch of `Watching`, and a `using` ends that stretch |
-| `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [a smart only wraps](docs/design-rules.md#a-smart-only-wraps) |
+| `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `ArrivedScalar` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` around one comparison | Roslyn answers null where a lambda has no type or `nameof` no method; the rule then stays silent, for an analyzer must not throw |
 | `PicturesFolderScalar`, `NodeAnswer` and `PageJson` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
