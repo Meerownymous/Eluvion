@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- A memory kept in the process, for the examples' tests: no backend of Apia's. No analyzer here: it plays
-         Apia's backend, which is not use case code and keeps its entities as objects of any type. -->
+    <!-- A memory kept in the process, for the examples' tests: no backend of Apia's. It plays Apia's backend and
+         keeps its entities as objects of any type. The analyzers below check it as they check the use cases. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
