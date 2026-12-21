@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Packs Eluvion, its rules and its templates, starts a project with the AGENTS.md of the template and builds it.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+version="0.0.0-check"
+hive="$work/hive"
+advice="$repo/templates/eluvion-agents/AGENTS.md"
+
+failed() {
+    echo "template-check: $1" >&2
+    exit 1
+}
+
+# A cache of its own keeps the packages of this check out of the cache of the machine.
+export NUGET_PACKAGES="$work/cache"
+
+# A copy of the sources keeps the restore and the build of this check out of the folders of the repo.
+mkdir "$work/sources"
+tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig README.md src/Eluvion src/Eluvion.Rules templates |
+    tar -C "$work/sources" -xf -
+for project in src/Eluvion src/Eluvion.Rules templates/Eluvion.Templates.csproj; do
+    dotnet pack "$work/sources/$project" --configuration Release --output "$work/packages" -p:Version="$version"
+done
+
+cat > "$work/nuget.config" <<CONFIG
+<configuration>
+    <packageSources><add key="check" value="$work/packages" /></packageSources>
+</configuration>
+CONFIG
+
+dotnet new install "$work/packages/Eluvion.Templates.$version.nupkg" --debug:custom-hive "$hive"
+cd "$work"
+dotnet new classlib --name Shop --output Shop --debug:custom-hive "$hive"
+before="$(ls -A Shop)"
+dotnet new eluvion-agents --output Shop --debug:custom-hive "$hive"
+
+# The template writes the AGENTS.md of this repo, and nothing beside it.
+[ "$(comm -13 <(echo "$before") <(ls -A Shop))" = "AGENTS.md" ] || failed "eluvion-agents wrote more than AGENTS.md"
+cmp "$advice" Shop/AGENTS.md || failed "the AGENTS.md written differs from $advice"
+grep -qx "Status: not asked yet." Shop/AGENTS.md || failed "the AGENTS.md written lacks the line 'Status: not asked yet.'"
+
+# The advice a project already has stays as it is.
+mkdir Existing
+echo "ours" > Existing/AGENTS.md
+if dotnet new eluvion-agents --output Existing --debug:custom-hive "$hive"; then
+    failed "eluvion-agents wrote over an AGENTS.md"
+fi
+grep -qx "ours" Existing/AGENTS.md || failed "eluvion-agents changed an AGENTS.md it refused"
+
+dotnet add Shop package Eluvion --version "$version"
+dotnet build Shop -warnaserror
+
+# An agent whose user says yes to Eluvion.Rules adds the package and the lines the AGENTS.md gives.
+dotnet add Shop package Eluvion.Rules --version "$version"
+{
+    echo "root = true"
+    echo
+    echo "[*.cs]"
+    grep -xE 'dotnet_diagnostic\.ELV[0-9]+\.severity = error' Shop/AGENTS.md || true
+} > Shop/.editorconfig
+[ "$(grep -c '^dotnet_diagnostic' Shop/.editorconfig)" = 3 ] || failed "the AGENTS.md lacks the three lines that raise ELV1, ELV4 and ELV14"
+dotnet build Shop -warnaserror
