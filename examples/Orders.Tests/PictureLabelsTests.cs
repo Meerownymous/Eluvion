@@ -22,7 +22,7 @@ public sealed class PictureLabelsTests
         Assert.Contains(
             title,
             new PicturedTitles(
-                new ResourceTexts("Orders.Tests")
+                new ResourceTexts("Tests", typeof(PictureLabelsTests))
             )
         );
 
@@ -34,7 +34,7 @@ public sealed class PictureLabelsTests
             new UseCaseOutcomes()
                 .Concat(
                     new TestExceptions(
-                        new ResourceTexts("Orders.Tests")
+                        new ResourceTexts("Tests", typeof(PictureLabelsTests))
                     )
                 )
         );

@@ -25,7 +25,7 @@ public sealed class ParsedSources(IEnumerable<string> texts) : EnumerableEnvelop
     { }
 
     /// <summary>The sources of Eluvion itself.</summary>
-    public ParsedSources() : this(new ResourceTexts("Eluvion"))
+    public ParsedSources() : this(new ResourceTexts("Eluvion", typeof(ParsedSources)))
     { }
 
     // whether the file lies in a folder that a build writes

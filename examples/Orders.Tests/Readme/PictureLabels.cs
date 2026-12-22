@@ -21,7 +21,7 @@ public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) :
     public PictureLabels(string kind) : this(
         kind,
         new XmlElements(
-            new ResourceTexts("Images")
+            new ResourceTexts("Images", typeof(PictureLabels))
         )
     )
     { }

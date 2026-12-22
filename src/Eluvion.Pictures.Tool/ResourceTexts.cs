@@ -4,14 +4,14 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The text of each resource that travels in the given folder of the assembly this class is compiled into.</summary>
-public sealed class ResourceTexts(string folder) : EnumerableEnvelope<string>(() =>
-    typeof(ResourceTexts).Assembly
+/// <summary>The text of each resource that travels in the given folder of the assembly that a class is compiled into.</summary>
+public sealed class ResourceTexts(string folder, Type assemblyClass) : EnumerableEnvelope<string>(() =>
+    assemblyClass.Assembly
         .GetManifestResourceNames()
-        .Select(name => name[$"{typeof(ResourceTexts).Assembly.GetName().Name}.".Length..])
+        .Select(name => name[$"{assemblyClass.Assembly.GetName().Name}.".Length..])
         .Where(name => name.StartsWith($"{folder}."))
         .Select(name =>
-            new Resource(name, typeof(ResourceTexts))
+            new Resource(name, assemblyClass)
                 .AsText()
                 .Str()
         )
