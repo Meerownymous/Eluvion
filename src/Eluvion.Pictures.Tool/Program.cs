@@ -70,13 +70,11 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         "Eluvion",
         new ParsedSources()
     ).Value();
-    // compiled once against Eluvion, so a name in the app means the class that C# takes it for
-    var sources = new SourceCompilation(
-        "App",
-        trees.Concat(steps),
-        eluvion
-    ).Value();
-    var classes = new ClassPartsAnswer(sources);
+    // compiled once, so a name in the app means the class that C# takes it for
+    var classes = new ClassPartsAnswer(
+        new AppCompilation(trees, steps, eluvion)
+            .Value()
+    );
     var docs = new ClassDocs(eluvion);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(

@@ -84,4 +84,24 @@ public sealed class ClassPartsAnswerTests
             await new PartsOfKept(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
                 .Yield()
         );
+
+    [Fact]
+    public async Task FindsAnInternalClassOfALibrary() =>
+        Assert.Equal(
+            ["internal sealed class Kept(Store repo);"],
+            (
+                await new PartsOfKept("", "namespace Steps { internal sealed class Kept(Store repo); }")
+                    .Yield()
+            ).AsMapped(part => $"{part}")
+        );
+
+    [Fact]
+    public async Task TakesAClassThatIsReadTwiceOnce() =>
+        Assert.Equal(
+            ["public sealed class Kept(Store repo);"],
+            (
+                await new PartsOfKept("", "namespace Steps { public sealed class Kept(Store repo); } namespace Steps { public sealed class Kept(Store repo); }")
+                    .Yield()
+            ).AsMapped(part => $"{part}")
+        );
 }

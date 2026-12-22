@@ -42,8 +42,16 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
     private IReadOnlyList<TypeDeclarationSyntax> Named(NameSyntax name) =>
         Parts(
             Models(name.SyntaxTree)
-                .AsMapped(model => model.GetSymbolInfo(name).Symbol)
+                .AsMapped(model => model.GetSymbolInfo(name))
+                .SelectMany(Meant)
         );
+
+    // the symbol that a name means, one that is internal to a library too
+    private static IEnumerable<ISymbol?> Meant(SymbolInfo named) =>
+        new[] { named.Symbol }
+            .Concat(
+                named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible)
+            );
 
     // the model of the given source, which the sources hold or a library they are compiled against
     private IEnumerable<SemanticModel> Models(SyntaxTree source) =>
@@ -59,6 +67,8 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
             .SelectMany(declared => declared.DeclaringSyntaxReferences)
             .AsMapped(part => part.GetSyntax())
             .OfType<TypeDeclarationSyntax>()
+            // a source that is read twice declares its class once
+            .DistinctBy(part => part.ToFullString())
             .ToList();
 
     // whether the head of the class takes the given arguments: each has a parameter, and each parameter that needs one
