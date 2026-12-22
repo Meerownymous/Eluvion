@@ -187,6 +187,51 @@ A craft case sees the value and may ask the world outside about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a step that may turn out otherwise on its own, such as a write that another run beat, and puts the answer to the value it took into the outcome for its other case |
 
+## A chain meets a failing step
+
+A database or a service fails now and then. The chain names its answer to that failure beside the step, where a `try` around the `Yield()` would hide it:
+
+| The failure | Step | What it does |
+| --- | --- | --- |
+| passes by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again at once, and the last attempt throws on |
+| leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft of the same input |
+| is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | makes a case of the outcome from the one exception that the function names |
+| is a fault nobody expects | none of them | the exception ends the run |
+
+```csharp
+seed
+    .CraftOrRetry(new FoundOrder(orders), attempts: 3)
+    .CraftOrFallback(new OrderPrice(shop), new KnownPrice(cache))
+    .CraftOrElse(
+        new PaidPrice(bank),
+        (HttpRequestException failure) => new BankUnreachable()
+    )
+```
+
+| Before we take it | What it means |
+| --- | --- |
+| a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
+| a fallback | it swallows the exception, so nobody learns of the failure |
+| a retry or a fallback | an `OperationCanceledException` passes through, the timeout of an `HttpClient` included |
+
+A seed and a section have these calls. Elsewhere, such as in a reversible section or on a flow, the decorator takes the step, and one decorator takes another:
+
+```csharp
+.Effect(
+    new Retrying<Order>(new InOrders(orders), 3),
+    new RemovedOrder(orders)
+)
+
+.Craft(
+    new BackFalling<Order, Price>(
+        new Retrying<Order, Price>(new OrderPrice(shop), 3),
+        new KnownPrice(cache)
+    )
+)
+```
+
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run keeps a passage for each attempt.
+
 ## A reversible section takes its writes back
 
 `.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, up to the `.Settled()` that closes it:
@@ -422,6 +467,7 @@ A review looks for these signals, and each links the section that answers it.
 | an `if` that asks whether anything was found | [A count makes the decision](#a-count-makes-the-decision) |
 | a `bool` as the value of a chain | [A count makes the decision](#a-count-makes-the-decision) |
 | an effect that throws for an outcome the domain knows | [A refusal is a case](#a-refusal-is-a-case) |
+| a `try` around a `Yield(…)` | [A chain meets a failing step](#a-chain-meets-a-failing-step) |
 | a `null` as a result | [Null stops at the boundary](#null-stops-at-the-boundary) |
 | a name in -er or -or, or the name of an activity | [A step is named for its result](#a-step-is-named-for-its-result) |
 | a craft that writes and gives back its input | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |

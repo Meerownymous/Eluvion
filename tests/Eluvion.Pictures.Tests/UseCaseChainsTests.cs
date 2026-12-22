@@ -130,6 +130,19 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public async Task ReadsAStepThatMeetsItsFailureAsARingOfTheStep() =>
+        Assert.Equal(
+            ["wish", "FoundPost", "InRepo", "LikeCount"],
+            (
+                await new ReadChain(
+                    "Counting",
+                    "public sealed class Counting(Wish wish) : UseCaseEnvelope<int>(wish.AsSeed().CraftOrRetry(new FoundPost(repo), attempts: 3).EffectOrRetry(new InRepo<Post>(repo), attempts: 3).CraftOrFallback(new LikeCount(repo), () => 0));"
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
     public async Task ReadsEveryValueTheUseCaseCanYield() =>
         Assert.Equal(
             ["Post", "NoSuchTimeline", "Stale"],
