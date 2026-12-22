@@ -9,21 +9,21 @@ namespace Eluvion.Pictures.Tool;
 public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations)
     : MapEnvelope<string, Func<MemberCall, Ring>>(
         new AsMap<string, Func<MemberCall, Ring>>(
-            ("Craft", call => Stepped(call, "craft", docs)),
+            ("Craft", call => StepRing(call, "craft", docs)),
             // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
-            ("CraftOrElse", call => Stepped(call, "craft", docs)),
-            ("Effect", call => Reversible(call, docs)),
-            ("Trigger", call => Stepped(call, "trigger", docs)),
-            ("Spread", call => Named(call, "flow", docs)),
-            ("Drained", call => Named(call, "flow", docs)),
-            ("Matching", call => Named(call, "flow", docs)),
-            ("VerifiedAgainst", call => Verified(call, docs, declarations)),
-            ("AtLeast", call => Branched(call, docs))
+            ("CraftOrElse", call => StepRing(call, "craft", docs)),
+            ("Effect", call => EffectRing(call, docs)),
+            ("Trigger", call => StepRing(call, "trigger", docs)),
+            ("Spread", call => NamedRing(call, "flow", docs)),
+            ("Drained", call => NamedRing(call, "flow", docs)),
+            ("Matching", call => NamedRing(call, "flow", docs)),
+            ("VerifiedAgainst", call => VerifiedRing(call, docs, declarations)),
+            ("AtLeast", call => GateRing(call, docs))
         )
     )
 {
     // the ring of the step that the call is handed
-    private static Ring Stepped(MemberCall call, string kind, IMap<string, Doc> docs) =>
+    private static Ring StepRing(MemberCall call, string kind, IMap<string, Doc> docs) =>
         new MadeRing(
             new HandedExpressions(call)
                 .First(),
@@ -33,7 +33,7 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
         ).Value();
 
     // the ring that goes by the name of the call itself
-    private static Ring Named(MemberCall call, string kind, IMap<string, Doc> docs) =>
+    private static Ring NamedRing(MemberCall call, string kind, IMap<string, Doc> docs) =>
         new(
             call.Name,
             kind,
@@ -44,9 +44,9 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
         };
 
     // the ring of the effect that the call is handed, with the reversal behind it where there is one
-    private static Ring Reversible(MemberCall call, IMap<string, Doc> docs)
+    private static Ring EffectRing(MemberCall call, IMap<string, Doc> docs)
     {
-        var effect = Stepped(call, "effect", docs);
+        var effect = StepRing(call, "effect", docs);
         return new HandedExpressions(call)
             .Skip(1)
             .AsMapped(reversal =>
@@ -62,12 +62,12 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
     }
 
     // the refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that
-    private static Ring Verified(
+    private static Ring VerifiedRing(
         MemberCall call,
         IMap<string, Doc> docs,
         IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
     ) =>
-        Named(call, "craft", docs) with
+        NamedRing(call, "craft", docs) with
         {
             Step = "CraftSwitch",
             Conditions = new VerifiedConditions(
@@ -77,8 +77,8 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
         };
 
     // the ring with the reactions that the call is handed behind its bound
-    private static Ring Branched(MemberCall call, IMap<string, Doc> docs) =>
-        Named(call, "effect", docs) with
+    private static Ring GateRing(MemberCall call, IMap<string, Doc> docs) =>
+        NamedRing(call, "effect", docs) with
         {
             Branches = new HandedExpressions(call)
                 .Skip(1)
