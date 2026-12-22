@@ -1,60 +1,76 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
+using Tonga.Enumerable;
 using Tonga.Map;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The doc of every class and record in the given sources, by name, and an empty doc for a name that has none.</summary>
-public sealed class ClassDocMap(IEnumerable<SyntaxTree> trees) : MapEnvelope<string, Doc>(
+/// <summary>The doc of the class that a name means, plain or with its arguments, and an empty doc for a class that has none.</summary>
+public sealed class ClassDocMap(IEnumerable<SyntaxTree> trees, IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
-        new AsMap<string, Doc>(() =>
-            // the map keeps the last doc of a name, and the first one counts
-            Documented(trees)
-                .DistinctBy(doc => doc.Key())
+        new FirstPairMap<string, Doc>(() =>
+            Classes(declarations)
+                .Concat(
+                    Smarts(trees)
+                )
         ),
-        _ => new Doc()
+        written =>
+            new DocScalar(
+                new NearestClassAnswer(declarations)
+                    .Of(
+                        SyntaxFactory.ParseTypeName(written)
+                    )
+            ).Value()
     )
 )
 {
-    // the docs of the declarations that carry one, in the order of the sources
-    private static IEnumerable<IPair<string, Doc>> Documented(IEnumerable<SyntaxTree> trees)
-    {
-        var nodes = trees.SelectMany(tree =>
-            tree.GetRoot()
-                .DescendantNodes()
-        ).ToList();
-        return nodes.OfType<TypeDeclarationSyntax>()
-            .SelectMany(declaration => Documented(declaration.Identifier.Text, declaration, () => Head(declaration)))
-            // the smart that makes a seed of a value stands for the seed it makes
-            .Concat(
-                nodes.OfType<MethodDeclarationSyntax>()
-                    .Where(method => method.Identifier.Text == "AsSeed" && method.ParameterList.Parameters.Count == 1)
-                    .SelectMany(method =>
-                        Documented(".AsSeed()", method, () => $"{method.Identifier}{method.TypeParameterList}{new LaidText(method.ParameterList).Str()}")
-                    )
-            );
-    }
+    /// <summary>The docs of the given sources as code in a namespace means them, the nearest class first.</summary>
+    public ClassDocMap(IEnumerable<SyntaxTree> trees, string codeNamespace) : this(
+        trees,
+        new NearestDeclarationMap(
+            new SourceDeclarationMap(trees),
+            codeNamespace
+        )
+    )
+    { }
 
-    // the doc of the declaration under the given name, read when it is asked for; none where it has no summary
-    private static IEnumerable<IPair<string, Doc>> Documented(string name, SyntaxNode declaration, Func<string> head) =>
-        new SummaryWords(declaration)
-            .Select(words =>
-                new AsPair<string, Doc>(
-                    name,
-                    () => new Doc(head(), words.Str())
+    /// <summary>The docs of the given sources as code outside of every namespace means them.</summary>
+    public ClassDocMap(IEnumerable<SyntaxTree> trees) : this(trees, "")
+    { }
+
+    // the class of each name that carries a doc, which is read when it is asked for
+    private static IEnumerable<IPair<string, Doc>> Classes(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations) =>
+        declarations.Keys()
+            .AsMapped(name =>
+                (
+                    Name: name,
+                    Class: new NearestClassAnswer(declarations)
+                        .Of(
+                            SyntaxFactory.IdentifierName(name)
+                        )
                 )
-            );
+            ).AsFiltered(named =>
+                new SummaryWords(named.Class)
+                    .Any()
+            ).AsMapped(named => new AsPair<string, Doc>(named.Name, new DocScalar(named.Class).Value));
 
-    private static string Head(TypeDeclarationSyntax declared) =>
-        $"{declared.Identifier}{declared.TypeParameterList}{string.Concat(Laid(declared))}";
-
-    // the parameter lists of the declaration as its source lays them out
-    private static IEnumerable<string> Laid(TypeDeclarationSyntax declared) =>
-        declared.ChildNodes()
-            .OfType<ParameterListSyntax>()
-            .Select(parameters =>
-                new LaidText(parameters)
-                    .Str()
+    // the smart that makes a seed of a value stands for the seed it makes
+    private static IEnumerable<IPair<string, Doc>> Smarts(IEnumerable<SyntaxTree> trees) =>
+        new SourceNodes<MethodDeclarationSyntax>(trees)
+            .AsFiltered(method => method.Identifier.Text == "AsSeed" && method.ParameterList.Parameters.Count == 1)
+            .AsFiltered(method =>
+                new SummaryWords(method)
+                    .Any()
+            ).AsMapped(method =>
+                new AsPair<string, Doc>(
+                    ".AsSeed()",
+                    new DocScalar(
+                        method,
+                        new AsText(() => $"{method.Identifier}{method.TypeParameterList}{new LaidText(method.ParameterList).Str()}")
+                    ).Value
+                )
             );
 }

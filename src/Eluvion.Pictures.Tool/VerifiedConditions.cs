@@ -1,38 +1,40 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
 using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The conditions a use case is verified against, in their order, as the given declarations describe them.</summary>
-public sealed class VerifiedConditions(ILookup<string, TypeDeclarationSyntax> declarations, IEnumerable<ExpressionSyntax> conditions, string home)
+public sealed class VerifiedConditions(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, IEnumerable<ExpressionSyntax> conditions)
     : EnumerableEnvelope<Condition>(
         conditions.OfType<ObjectCreationExpressionSyntax>()
-            .Select(made =>
+            .AsMapped(made =>
                 Read(
                     made,
-                    new NearestClass(declarations, made, home)
+                    new NearestClassAnswer(declarations)
+                        .Of(made.Type)
                 )
             )
     )
 {
-    private static Condition Read(ObjectCreationExpressionSyntax made, IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes) =>
+    private static Condition Read(ObjectCreationExpressionSyntax made, TypeDeclarationSyntax declared) =>
         new(
             new MadeClassAnswer()
                 .Of(made),
             // a case answers with the value its envelope is handed last
-            classes.SelectMany(declared => new ClassBases(declared.Class))
+            new ClassBases(declared)
                 .OfType<PrimaryConstructorBaseTypeSyntax>()
                 .Take(1)
                 .SelectMany(envelope => envelope.ArgumentList.Arguments.TakeLast(1))
                 .SelectMany(argument =>
                     argument.ChildNodes()
                         .OfType<ObjectCreationExpressionSyntax>()
-                ).Select(answer =>
+                ).AsMapped(answer =>
                     new MadeClassAnswer()
                         .Of(answer)
                 ).FirstOrDefault(""),
-            classes.SelectMany(declared => new SummaryWords(declared.Class))
-                .Select(words => words.Str())
-                .FirstOrDefault("")
+            new DocScalar(declared)
+                .Value()
+                .Txt
         );
 }

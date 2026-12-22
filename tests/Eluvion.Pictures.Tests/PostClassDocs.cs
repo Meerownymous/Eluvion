@@ -1,6 +1,5 @@
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
-using Microsoft.CodeAnalysis.CSharp;
 using Tonga;
 
 namespace Eluvion.Pictures.Tests;
@@ -9,9 +8,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class PostClassDocs() : SeedEnvelope<IMap<string, Doc>>(
     new AsSeed<IMap<string, Doc>>(() =>
         new ClassDocMap(
-            [
-                CSharpSyntaxTree.ParseText(SOURCES)
-            ]
+            new ParsedSources([SOURCES])
         )
     )
 )

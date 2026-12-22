@@ -2,12 +2,13 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A use case as its class makes it: its rings from the seed outwards, the classes it makes, its reversible section and its outcomes.</summary>
+/// <summary>A use case as its class makes it: its namespace, its rings from the seed outwards, the classes it makes, its reversible section and outcomes.</summary>
 public sealed record Chain(
     IReadOnlyList<Ring> Rings,
     IReadOnlyList<string> Uses,
     IReadOnlyList<int> Section,
-    IReadOnlyList<string> Yields
+    IReadOnlyList<string> Yields,
+    string Namespace = ""
 );
 
 /// <summary>A ring of a use case as the pages read it: its name, kind, code and docs, what else it has, and its step.</summary>

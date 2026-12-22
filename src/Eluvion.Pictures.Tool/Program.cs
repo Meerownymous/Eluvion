@@ -3,12 +3,15 @@ using System.Text.Json.Nodes;
 using Eluvion.Misc;
 using Eluvion.Pictures;
 using Eluvion.Pictures.Tool;
+using Tonga.Enumerable;
+using Tonga.IO;
 using Tonga.Map;
+using Tonga.Text;
 
 // eluvion-pictures --app <folder> --tests <project> --out <folder> [--passages <folder>] [--with <folder>,…]
 // Runs the tests with a folder for their pictures, then draws every use case of the app that a test pictured.
-var options = args.Select((arg, at) => (arg, at))
-    .Where(pair => pair.arg.StartsWith("--") && pair.at + 1 < args.Length)
+var options = args.AsMapped((arg, at) => (arg, at))
+    .AsFiltered(pair => pair.arg.StartsWith("--") && pair.at + 1 < args.Length)
     .ToDictionary(pair => pair.arg[2..], pair => args[pair.at + 1]);
 return options.ContainsKey("app") && options.ContainsKey("out") && (options.ContainsKey("tests") || options.ContainsKey("passages"))
     ? await Drawn(options)
@@ -26,11 +29,12 @@ static async Task<int> Drawn(Dictionary<string, string> options)
 {
     var app = Path.GetFullPath(options["app"]);
     var output = Directory.CreateDirectory(options["out"]).FullName;
+    // made where the options name no folder for the passages, and gone once they are drawn
+    using var temporary = new TempDirectory();
     var passages = options.TryGetValue("passages", out var given)
         ? Path.GetFullPath(given)
-        : Directory.CreateDirectory(
-            Path.Combine(Path.GetTempPath(), "eluvion-pictures-" + Guid.NewGuid())
-        ).FullName;
+        : temporary.Value()
+            .FullName;
 
     if (!options.ContainsKey("passages"))
     {
@@ -55,26 +59,23 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         .ToList();
     // folders whose steps the app's use cases make, such as shared steps: read for their classes, not for use cases
     var steps = options.TryGetValue("with", out var with)
-        ? with.Split(',')
+        ? new Split(with, ",")
             .SelectMany(folder =>
                 new ParsedSources(
                     Path.GetFullPath(folder)
                 )
             ).ToList()
         : [];
-    var docs = new ClassDocMap(
+    var declarations = new SourceDeclarationMap(
         trees.Concat(steps)
-            .Concat(new ParsedSources())
     );
+    // the sources of the app ahead of those of Eluvion, for a use case that is as far from both
+    var documentedTrees = trees.Concat(steps)
+        .Concat(new ParsedSources())
+        .ToList();
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChainMap(
-            trees,
-            docs,
-            new SourceDeclarations(
-                trees.Concat(steps)
-            )
-        )
+        new UseCaseChainMap(trees, documentedTrees, declarations)
     );
     // the tests, for every run to show the test it comes from
     var tests = new PicturingTestMap(
@@ -104,21 +105,23 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             ).ToList()
         : [];
     var appName = Path.GetFileName(
-        app.TrimEnd(Path.DirectorySeparatorChar)
+        new TrimmedRight(app, [Path.DirectorySeparatorChar])
+            .Str()
     );
     var drawn = new List<string>();
-    var places = new Dictionary<string, string>();
     // every drawn use case as the overview shows it
     var cards = new JsonArray();
-    foreach (var (name, chain) in useCases.OrderBy(useCase => useCase.Key))
+    foreach (var (name, chain) in useCases.AsSortedBy(useCase => useCase.Key))
     {
         // the runs that went as planned first, each side in the order the tests ran
         var runs = pictures
-            .Where(picture => Named(picture) == name)
+            .AsFiltered(picture => Named(picture) == name)
             .OrderBy(picture => picture.Escaped.Length > 0)
             .DistinctBy(picture => picture.Title)
             .ToList();
         if (runs.Count == 0) continue;
+        // each class by the declaration nearest to the use case
+        var docs = new ClassDocMap(documentedTrees, chain.Namespace);
         var cases = new JsonObject();
         foreach (var picture in runs)
         {
@@ -142,17 +145,12 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         }
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
-            trees.Concat(steps),
+            new NearestDeclarationMap(declarations, chain.Namespace),
             docs,
             chain.Uses,
-            chain.Rings.Select(ring => ring.Code),
-            name
+            chain.Rings.AsMapped(ring => ring.Code)
         ).Json()
             .AsArray();
-        places[name] = Place(
-            pictures.First(picture => Named(picture) == name),
-            appName
-        );
         File.WriteAllText(
             Path.Combine(output, $"{name}.shapes.html"),
             new UseCasePage(
@@ -193,7 +191,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         cards.Add(
             new CardDrawing(
                 name,
-                places[name],
+                Place(chain, appName),
                 docs[name].Txt,
                 chain,
                 runs
@@ -215,25 +213,28 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                     ["cards"] = cards,
                     ["unpictured"] = new JsonArray(
                         unpictured
-                            .Select(name => (JsonNode)name)
+                            .AsMapped(name => (JsonNode)name)
                             .ToArray()
                     )
                 }
             )
         ).Html()
     );
-    Console.WriteLine($"{drawn.Count} use cases drawn into {output}" + (unpictured.Count > 0 ? $"; no test pictures {string.Join(", ", unpictured)}" : ""));
+    Console.WriteLine($"{drawn.Count} use cases drawn into {output}" + (unpictured.Count > 0 ? $"; no test pictures {new Joined(", ", unpictured).Str()}" : ""));
     return 0;
 }
 
 // the namespace a use case sits in, the app's own name left off: its folders, by the convention C# keeps
-static string Place(Picture picture, string app)
-{
-    var parts = picture.UseCase.Split('+')[0]
-        .Split('.')[..^1];
-    return string.Join('.', parts.Length > 0 && parts[0] == app ? parts[1..] : parts);
-}
+static string Place(Chain chain, string app) =>
+    new Joined(
+        ".",
+        new Split(chain.Namespace, @"\.")
+            .AsMapped((part, at) => (part, at))
+            .AsFiltered(folder => folder.at > 0 || folder.part != app)
+            .AsMapped(folder => folder.part)
+    ).Str();
 
 // the name of the class of the use case a picture shows
 static string Named(Picture picture) =>
-    picture.UseCase.Split('.', '+')[^1];
+    new Split(picture.UseCase, "[.+]", false)
+        .Last();

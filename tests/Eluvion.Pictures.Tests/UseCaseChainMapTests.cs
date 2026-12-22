@@ -1,5 +1,5 @@
 using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis.CSharp;
+using Tonga.Text;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -37,6 +37,76 @@ public sealed class UseCaseChainMapTests
                     .Yield()
             ).Rings[2]
                 .Doc?.Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassNearestTheUseCase() =>
+        Assert.Equal(
+            "The post gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App.Photos
+                    {
+                        /// <summary>The photo gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                    }
+                    namespace App.Posts
+                    {
+                        /// <summary>The post gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task LeavesARingWithoutADocWhereTheNearestClassHasNone() =>
+        Assert.Equal(
+            new Doc(),
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App.Photos
+                    {
+                        /// <summary>The photo gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                    }
+                    namespace App.Posts
+                    {
+                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfAsManyArguments() =>
+        Assert.Equal(
+            "Committed<T, TRefusal>(IBranch branch)",
+            (
+                await new ReadChain(
+                    "Tagging",
+                    """
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed<T>(IBranch branch) : CraftEnvelope<T, T>(_ => default);
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                    public sealed class Tagging(Tag tag, IBranch branch) : UseCaseEnvelope<Tag>(tag.AsSeed().Craft(new Committed<Tag, NoSuchPost>(branch)));
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Sig
         );
 
     [Fact]
@@ -160,7 +230,7 @@ public sealed class UseCaseChainMapTests
                 ).Yield()
             ).Rings[0]
                 .Parts
-                .Select(part => $"{part.Parameter} {part.ClassName} {string.Join(", ", part.Fields)}")
+                .Select(part => $"{part.Parameter} {part.ClassName} {new Joined(", ", part.Fields).Str()}")
         );
 
     [Fact]
@@ -226,12 +296,13 @@ public sealed class UseCaseChainMapTests
         Assert.Equal(
             ["Deletion", "Posting"],
             new UseCaseChainMap(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));"),
-                    CSharpSyntaxTree.ParseText("public sealed class Deletion(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new OutOfRepo(repo)));"),
-                    CSharpSyntaxTree.ParseText("public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });")
-                ],
-                new ClassDocMap([])
+                new ParsedSources(
+                    [
+                        "public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));",
+                        "public sealed class Deletion(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new OutOfRepo(repo)));",
+                        "public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });"
+                    ]
+                )
             ).Keys()
                 .Order()
         );
@@ -240,10 +311,11 @@ public sealed class UseCaseChainMapTests
     public void HoldsNoClassThatIsNoUseCase() =>
         Assert.False(
             new UseCaseChainMap(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });")
-                ],
-                new ClassDocMap([])
+                new ParsedSources(
+                    [
+                        "public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });"
+                    ]
+                )
             ).Keys()
                 .Contains("InRepo")
         );
@@ -284,10 +356,11 @@ public sealed class UseCaseChainMapTests
     public void HoldsNoSeedThatStartsAChain() =>
         Assert.False(
             new UseCaseChainMap(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class FoundPost(IRepo repo, Guid id) : SeedEnvelope<Post>(id.AsSeed().Craft(new PostFromRepo(repo)));")
-                ],
-                new ClassDocMap([])
+                new ParsedSources(
+                    [
+                        "public sealed class FoundPost(IRepo repo, Guid id) : SeedEnvelope<Post>(id.AsSeed().Craft(new PostFromRepo(repo)));"
+                    ]
+                )
             ).Keys()
                 .Contains("FoundPost")
         );

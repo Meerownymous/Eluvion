@@ -7,10 +7,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class ReadChain(string useCase, string source) : SeedEnvelope<Chain>(
     new AsSeed<Chain>(() =>
         new UseCaseChainMap(
-            new ParsedSources([source]),
-            new ClassDocMap(
-                new ParsedSources([source])
-            )
+            new ParsedSources([source])
         )[useCase]
     )
 );

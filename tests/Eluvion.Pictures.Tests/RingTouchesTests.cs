@@ -51,22 +51,24 @@ public sealed class RingTouchesTests
         Assert.Equal(
             ["branch reads"],
             new RingTouches(
-                new SourceDeclarations(
-                    [
-                        CSharpSyntaxTree.ParseText(
-                            """
-                            namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Recall()); }
-                            namespace App.Posting { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Entity<Timeline>(id)); }
-                            namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
-                            """
+                new NearestDeclarationMap(
+                    new SourceDeclarationMap(
+                        new ParsedSources(
+                            [
+                                """
+                                namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Recall()); }
+                                namespace App.Posting { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Entity<Timeline>(id)); }
+                                namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
+                                """
+                            ]
                         )
-                    ]
+                    ),
+                    "App.Posting"
                 ),
                 [
                     SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
                 ],
-                new Dictionary<string, string> { ["branch"] = "IBranch" },
-                "App.Posting"
+                new Dictionary<string, string> { ["branch"] = "IBranch" }
             ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
@@ -85,10 +87,12 @@ public sealed class RingTouchesTests
         Assert.Equal(
             [true],
             new RingTouches(
-                new SourceDeclarations(
-                    [
-                        CSharpSyntaxTree.ParseText("public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());")
-                    ]
+                new SourceDeclarationMap(
+                    new ParsedSources(
+                        [
+                            "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"
+                        ]
+                    )
                 ),
                 [
                     SyntaxFactory.ParseExpression("new OpenedBranch(memorizing)")

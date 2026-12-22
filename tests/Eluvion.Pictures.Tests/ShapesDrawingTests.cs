@@ -1,5 +1,4 @@
 using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -41,9 +40,9 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "Committed<T, TRefusal>",
             (string?)new ShapesDrawing(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
-                ],
+                new SourceDeclarationMap(
+                    new ParsedSources(["public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);"])
+                ),
                 new ClassDocMap([]),
                 ["Committed"]
             ).Json()[0]?[7]
@@ -54,14 +53,16 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
             new ShapesDrawing(
-                [
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
-                        public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
-                        """
+                new SourceDeclarationMap(
+                    new ParsedSources(
+                        [
+                            """
+                            public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                            public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
+                            """
+                        ]
                     )
-                ],
+                ),
                 new ClassDocMap([]),
                 ["Committed"],
                 ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"]
@@ -105,26 +106,27 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "ISeed<OneOf<Like, NoSuchPost>>",
             (string?)new ShapesDrawing(
-                [
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        namespace Discussion.Comments;
-                        public sealed class UnknownPost(Guid id) : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Comment, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
-                        """
-                    ),
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        namespace Discussion.Liking;
-                        public sealed class UnknownPost(IBranch branch, Guid id) : CaseEnvelope<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost());
-                        public sealed class PostLiking(Wish wish) : UseCaseEnvelope<OneOf<Like, NoSuchPost>>(wish.AsSeed().Craft(new WishAsLike()));
-                        """
-                    )
-                ],
+                new NearestDeclarationMap(
+                    new SourceDeclarationMap(new LikingSources()),
+                    "Discussion.Liking"
+                ),
                 new ClassDocMap([]),
-                ["UnknownPost"],
-                [],
-                "PostLiking"
+                ["UnknownPost"]
             ).Json()[0]?[8]
+        );
+
+    [Fact]
+    public void DescribesOfClassesOfOneNameTheOneNearestTheUseCase() =>
+        Assert.Equal(
+            "NoSuchPost, where no post is there to like.",
+            (string?)new ShapesDrawing(
+                new NearestDeclarationMap(
+                    new SourceDeclarationMap(new LikingSources()),
+                    "Discussion.Liking"
+                ),
+                new ClassDocMap([]),
+                ["UnknownPost"]
+            ).Json()[0]?[4]
         );
 
     [Fact]

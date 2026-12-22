@@ -1,6 +1,5 @@
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
-using Microsoft.CodeAnalysis.CSharp;
 using Tonga;
 
 namespace Eluvion.Pictures.Tests;
@@ -9,9 +8,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class StaleCommitTestSources() : SeedEnvelope<IMap<TitledRun, PicturingTest>>(
     new AsSeed<IMap<TitledRun, PicturingTest>>(() =>
         new PicturingTestMap(
-            [
-                CSharpSyntaxTree.ParseText(TESTS)
-            ]
+            new ParsedSources([TESTS])
         )
     )
 )

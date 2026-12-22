@@ -1,5 +1,6 @@
 using Eluvion.Pictures.Tool;
 using Microsoft.CodeAnalysis.CSharp;
+using Tonga.Text;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -11,9 +12,9 @@ public sealed class SeedPartsTests
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
             new SeedParts(
-                new SourceDeclarations(
-                    [
-                        CSharpSyntaxTree.ParseText(
+                new SourceDeclarationMap(
+                    new ParsedSources(
+                        [
                             """
                             namespace App;
                             public sealed class TagOfWish(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
@@ -23,12 +24,11 @@ public sealed class SeedPartsTests
                             }
                             public sealed record Wish(int Other);
                             """
-                        )
-                    ]
+                        ]
+                    )
                 ),
-                SyntaxFactory.ParseExpression("new TagOfWish(wish)"),
-                "App"
-            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {string.Join(", ", part.Fields)} }}")
+                SyntaxFactory.ParseExpression("new TagOfWish(wish)")
+            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
                 .Single()
         );
 
@@ -37,9 +37,9 @@ public sealed class SeedPartsTests
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
             new SeedParts(
-                new SourceDeclarations(
-                    [
-                        CSharpSyntaxTree.ParseText(
+                new SourceDeclarationMap(
+                    new ParsedSources(
+                        [
                             """
                             namespace App;
                             public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()))
@@ -48,13 +48,12 @@ public sealed class SeedPartsTests
                             }
                             public sealed record Wish(int Other);
                             """
-                        )
-                    ]
+                        ]
+                    )
                 ),
                 SyntaxFactory.ParseExpression("wish.AsSeed()"),
-                "App",
                 new Dictionary<string, string> { ["wish"] = "PostTagging.Wish", ["branch"] = "IBranch" }
-            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {string.Join(", ", part.Fields)} }}")
+            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
                 .Single()
         );
 }

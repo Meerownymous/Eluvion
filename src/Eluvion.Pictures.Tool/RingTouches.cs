@@ -1,19 +1,19 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
 using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>What the expressions a ring is made of do with the parameters of its use case, read from the given declarations.</summary>
 public sealed class RingTouches(
-    ILookup<string, TypeDeclarationSyntax> declarations,
+    IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
     IEnumerable<ExpressionSyntax> made,
-    IReadOnlyDictionary<string, string> parameters,
-    string home = ""
+    IReadOnlyDictionary<string, string> parameters
 ) : EnumerableEnvelope<Touch>(
-    made.SelectMany(expression => Touched(declarations, expression, parameters, home))
+    made.SelectMany(expression => Touched(declarations, expression, parameters))
         .GroupBy(touch => touch.Parameter)
-        .Select(touch =>
+        .AsMapped(touch =>
             new Touch(
                 touch.Key,
                 touch.MaxBy(each => Strength(each.How))
@@ -26,37 +26,36 @@ public sealed class RingTouches(
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
     private static IEnumerable<(string Parameter, string How)> Touched(
-        ILookup<string, TypeDeclarationSyntax> declarations,
+        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
         ExpressionSyntax expression,
-        IReadOnlyDictionary<string, string> parameters,
-        string home
+        IReadOnlyDictionary<string, string> parameters
     ) =>
         Creations(expression)
-            .Select(creation => Handed(declarations, creation.Made, creation.Arguments, parameters, home))
+            .AsMapped(creation => Handed(declarations, creation.Made, creation.Arguments, parameters))
             .DefaultIfEmpty(
                 Used(expression, parameters)
-                    .Select(name => (name, Plain(parameters[name])))
+                    .AsMapped(name => (name, Plain(parameters[name])))
             ).First();
 
     private static IEnumerable<(string Parameter, string How)> Handed(
-        ILookup<string, TypeDeclarationSyntax> declarations,
+        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
         ObjectCreationExpressionSyntax made,
         ArgumentListSyntax list,
-        IReadOnlyDictionary<string, string> parameters,
-        string home
+        IReadOnlyDictionary<string, string> parameters
     ) =>
         list.Arguments.SelectMany((argument, at) =>
             argument.ChildNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .Select(inner => Touched(declarations, inner, parameters, home))
+                .AsMapped(inner => Touched(declarations, inner, parameters))
                 .DefaultIfEmpty(
                     Used(argument.Expression, parameters)
-                        .Select(name =>
+                        .AsMapped(name =>
                             (
                                 name,
                                 How(
                                     declarations,
-                                    new NearestClass(declarations, made, home),
+                                    new NearestClassAnswer(declarations)
+                                        .Of(made),
                                     at,
                                     0
                                 ).Append(
@@ -74,37 +73,42 @@ public sealed class RingTouches(
             .SelectMany(made =>
                 made.ChildNodes()
                     .OfType<ArgumentListSyntax>()
-                    .Select(arguments => (made, arguments))
+                    .AsMapped(arguments => (made, arguments))
             );
 
     // the parameters of the use case an expression names
     private static IEnumerable<string> Used(ExpressionSyntax expression, IReadOnlyDictionary<string, string> parameters) =>
         expression.DescendantNodesAndSelf()
             .OfType<IdentifierNameSyntax>()
-            .Select(identifier => identifier.Identifier.Text)
-            .Where(parameters.ContainsKey)
-            .Distinct();
+            .AsMapped(identifier => identifier.Identifier.Text)
+            .AsFiltered(parameters.ContainsKey)
+            .AsDistinct();
 
     // what the class does with the parameter at the given position, where its source tells
     private static IEnumerable<string> How(
-        ILookup<string, TypeDeclarationSyntax> declarations,
-        IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes,
+        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
+        TypeDeclarationSyntax declared,
         int at,
         int depth
     ) =>
-        classes.Where(_ => depth <= 4)
-            .Where(each => at < each.Parameters.Parameters.Count)
-            .SelectMany(each => Deeds(declarations, each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
+        new ClassParameters(declared)
+            .Skip(at)
+            .Take(depth <= 4 ? 1 : 0)
+            .SelectMany(parameter => Deeds(declarations, declared, parameter.Identifier.Text, depth))
             .OrderByDescending(Strength)
             .Take(1);
 
     // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
-    private static IEnumerable<string> Deeds(ILookup<string, TypeDeclarationSyntax> declarations, ClassDeclarationSyntax declared, string parameter, int depth) =>
-        declared.DescendantNodes()
-            .OfType<InvocationExpressionSyntax>()
-            .SelectMany(call => new MemberCalls(call))
-            .Where(call => call.On.ToString() == parameter)
-            .Select(call => Deed(call.Name))
+    private static IEnumerable<string> Deeds(
+        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
+        TypeDeclarationSyntax declared,
+        string parameter,
+        int depth
+    ) =>
+        new MemberCalls(
+            declared.DescendantNodes()
+        ).AsFiltered(call => call.On.ToString() == parameter)
+            .AsMapped(call => Deed(call.Name))
             .Concat(
                 declared.DescendantNodes()
                     .SelectMany(Creations)
@@ -112,16 +116,11 @@ public sealed class RingTouches(
                         creation.Arguments.Arguments.SelectMany((argument, position) =>
                             argument.ChildNodes()
                                 .OfType<IdentifierNameSyntax>()
-                                .Where(handed => handed.Identifier.Text == parameter)
+                                .AsFiltered(handed => handed.Identifier.Text == parameter)
                                 .SelectMany(_ =>
                                     How(
                                         declarations,
-                                        new NearestClass(
-                                            declarations,
-                                            creation.Made,
-                                            new NamespaceText(declared)
-                                                .Str()
-                                        ),
+                                        Meant(declarations, declared, creation.Made),
                                         position,
                                         depth + 1
                                     )
@@ -129,6 +128,20 @@ public sealed class RingTouches(
                         )
                     )
             );
+
+    // the class that a creation inside of the given class means
+    private static TypeDeclarationSyntax Meant(
+        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
+        TypeDeclarationSyntax declared,
+        ObjectCreationExpressionSyntax made
+    ) =>
+        new NearestClassAnswer(
+            new NearestDeclarationMap(
+                declarations,
+                new NamespaceText(declared)
+                    .Str()
+            )
+        ).Of(made);
 
     // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
     private static string Plain(string className) =>

@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.Enumerable;
 using Tonga.Map;
 using Tonga.Text;
 
@@ -8,25 +9,25 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
 public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
-    new AsMap<TitledRun, PicturingTest>(() =>
-        trees.SelectMany(tree =>
-            tree.GetRoot()
-                .DescendantNodes()
-        ).SelectMany(node =>
-            Picturing(node)
-                .SelectMany(picturing =>
-                    node.AncestorsAndSelf()
-                        .OfType<MethodDeclarationSyntax>()
-                        .Take(1)
-                        .Select(test =>
-                            new AsPair<TitledRun, PicturingTest>(
-                                picturing,
-                                () => Read(node, test)
+    new FirstPairMap<TitledRun, PicturingTest>(() =>
+        // new TimelinePosting(…).Pictured("Keeps the moment of posting")
+        new MemberCalls(
+            new SourceNodes<SyntaxNode>(trees)
+        ).AsFiltered(call => call.Name == "Pictured")
+            .SelectMany(call =>
+                Pictures(call)
+                    .SelectMany(picturing =>
+                        call.Call.Ancestors()
+                            .OfType<MethodDeclarationSyntax>()
+                            .Take(1)
+                            .AsMapped(test =>
+                                new AsPair<TitledRun, PicturingTest>(
+                                    picturing,
+                                    () => Read(call.Call, test)
+                                )
                             )
-                        )
-                )
-            // the map keeps the last test of a run, and the first one counts
-        ).DistinctBy(test => test.Key())
+                    )
+            )
     )
 )
 {
@@ -55,19 +56,12 @@ public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelop
         );
     }
 
-    // the use case and the title the given node pictures, where it pictures one
-    private static IEnumerable<TitledRun> Picturing(SyntaxNode node) =>
-        // new TimelinePosting(…).Pictured("Keeps the moment of posting")
-        new[] { node }
-            .OfType<InvocationExpressionSyntax>()
-            .SelectMany(call => new MemberCalls(call))
-            .Where(call => call.Name == "Pictured")
-            .SelectMany(call =>
-                Named(call.On)
-                    .SelectMany(useCase =>
-                        Titled(call.Call.ArgumentList)
-                            .Select(title => new TitledRun(useCase, title))
-                    )
+    // the use case and the title that the given call pictures, where it names both in place
+    private static IEnumerable<TitledRun> Pictures(MemberCall call) =>
+        Named(call.On)
+            .SelectMany(useCase =>
+                Titled(call.Call.ArgumentList)
+                    .AsMapped(title => new TitledRun(useCase, title))
             );
 
     // the statement that pictures, or the expression of a test that is one
@@ -75,11 +69,11 @@ public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelop
         picture.AncestorsAndSelf()
             .OfType<StatementSyntax>()
             .Take(1)
-            .Select<StatementSyntax, (SyntaxNode First, SyntaxNode Last)>(statement => (statement, statement))
+            .AsMapped<StatementSyntax, (SyntaxNode First, SyntaxNode Last)>(statement => (statement, statement))
             .DefaultIfEmpty(
                 picture.AncestorsAndSelf()
                     .OfType<ArrowExpressionClauseSyntax>()
-                    .Select<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
+                    .AsMapped<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
                     .DefaultIfEmpty((picture, picture))
                     .First()
             ).First();
@@ -88,7 +82,7 @@ public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelop
     private static IEnumerable<string> Named(ExpressionSyntax expression) =>
         new[] { expression }
             .OfType<ObjectCreationExpressionSyntax>()
-            .Select(made =>
+            .AsMapped(made =>
                 new MadeClassAnswer()
                     .Of(made)
             );
@@ -99,8 +93,8 @@ public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelop
             .SelectMany(argument =>
                 argument.ChildNodes()
                     .OfType<LiteralExpressionSyntax>()
-            ).Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
-            .Select(literal => literal.Token.ValueText);
+            ).AsFiltered(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
+            .AsMapped(literal => literal.Token.ValueText);
 
     // the test as it stands in its file, its attributes included, moved to the left edge
     private static string Unindented(MethodDeclarationSyntax test) =>

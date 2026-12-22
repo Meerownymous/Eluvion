@@ -69,19 +69,19 @@ public sealed class SummaryWordsTests
         Assert.Equal(
             "A seed of an Order.",
             new SummaryWords(
-                CSharpSyntaxTree.ParseText(
-                    """
-                    /// <summary>A seed of an <see cref="Orders.Order"/>.</summary>
-                    public sealed class Ordered;
-                    """
-                ).GetRoot()
-                    .DescendantNodes()
-                    .OfType<ClassDeclarationSyntax>()
-                    .Single()
+                new SourceNodes<ClassDeclarationSyntax>(
+                    new ParsedSources(
+                        [
+                            """
+                            /// <summary>A seed of an <see cref="Orders.Order"/>.</summary>
+                            public sealed class Ordered;
+                            """
+                        ]
+                    )
+                ).Single()
             ).Single()
                 .Str()
         );
-
 }
 
 public sealed class DocWordsAnswerTests
@@ -92,12 +92,15 @@ public sealed class DocWordsAnswerTests
             "Order",
             new DocWordsAnswer()
                 .Of(
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        /// <see cref="Orders.Order"/>
-                        public sealed class Ordered;
-                        """
-                    ).GetRoot()
+                    new ParsedSources(
+                        [
+                            """
+                            /// <see cref="Orders.Order"/>
+                            public sealed class Ordered;
+                            """
+                        ]
+                    ).Single()
+                        .GetRoot()
                         .DescendantNodes(descendIntoTrivia: true)
                         .OfType<XmlEmptyElementSyntax>()
                         .Single()
@@ -142,12 +145,9 @@ public sealed class ParsedSourcesTests
     public void ListsATreeForEverySourceItIsGiven() =>
         Assert.Equal(
             ["Ordered", "Paid"],
-            new ParsedSources(["public sealed class Ordered;", "public sealed class Paid;"])
-                .SelectMany(tree =>
-                    tree.GetRoot()
-                        .DescendantNodes()
-                        .OfType<ClassDeclarationSyntax>()
-                ).Select(declared => declared.Identifier.Text)
+            new SourceNodes<ClassDeclarationSyntax>(
+                new ParsedSources(["public sealed class Ordered;", "public sealed class Paid;"])
+            ).Select(declared => declared.Identifier.Text)
         );
 
     [Fact]
@@ -165,6 +165,46 @@ public sealed class ParsedSourcesTests
         Assert.Equal(
             ["// Ordered", "// Paid"],
             new ParsedSources(folder.Value().FullName)
+                .Select(tree => $"{tree}")
+        );
+    }
+
+    [Fact]
+    public void ReadsAFileInAFolderBelow()
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(
+                folder.Value()
+                    .CreateSubdirectory("Orders")
+                    .FullName,
+                "Ordered.cs"
+            ),
+            "// Ordered"
+        );
+        Assert.Equal(
+            ["// Ordered"],
+            new ParsedSources(folder.Value().FullName)
+                .Select(tree => $"{tree}")
+        );
+    }
+
+    [Theory]
+    [InlineData("bin")]
+    [InlineData("obj")]
+    public void ReadsAFolderThatItselfLiesWhereABuildWrites(string built)
+    {
+        using var folder = new TempDirectory();
+        var given = folder.Value()
+            .CreateSubdirectory(built)
+            .CreateSubdirectory("Orders");
+        File.WriteAllText(
+            Path.Combine(given.FullName, "Ordered.cs"),
+            "// Ordered"
+        );
+        Assert.Equal(
+            ["// Ordered"],
+            new ParsedSources(given.FullName)
                 .Select(tree => $"{tree}")
         );
     }
