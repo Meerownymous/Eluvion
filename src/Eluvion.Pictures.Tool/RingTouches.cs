@@ -23,6 +23,9 @@ public sealed class RingTouches(
         )
 )
 {
+    // how many classes deep a parameter is followed that each one hands on to the next
+    private const int DEEPEST_CLASS = 4;
+
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
     private static IEnumerable<(string Parameter, string How)> Touched(
@@ -93,7 +96,7 @@ public sealed class RingTouches(
     ) =>
         new ClassParameters(declared)
             .Skip(at)
-            .Take(depth <= 4 ? 1 : 0)
+            .Take(depth <= DEEPEST_CLASS ? 1 : 0)
             .SelectMany(parameter => Deeds(declarations, declared, parameter.Identifier.Text, depth))
             .OrderByDescending(Strength)
             .Take(1);

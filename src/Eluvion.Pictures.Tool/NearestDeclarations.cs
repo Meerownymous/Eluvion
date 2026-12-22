@@ -6,7 +6,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given declarations by name, those of one name in the order of their distance from a namespace, the nearest first.</summary>
+/// <summary>The given declarations by name, those of one name ordered by their distance from a namespace.</summary>
 public sealed class NearestDeclarations(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, string codeNamespace)
     : MapEnvelope<string, IEnumerable<TypeDeclarationSyntax>>(
         new BackFalling<string, IEnumerable<TypeDeclarationSyntax>>(

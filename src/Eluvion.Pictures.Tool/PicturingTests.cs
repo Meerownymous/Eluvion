@@ -23,7 +23,7 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
                             .AsMapped(test =>
                                 new AsPair<TitledRun, PicturingTest>(
                                     picturing,
-                                    () => Read(call.Call, test)
+                                    () => TestWithLines(call.Call, test)
                                 )
                             )
                     )
@@ -31,7 +31,7 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
     )
 )
 {
-    private static PicturingTest Read(SyntaxNode node, MethodDeclarationSyntax test)
+    private static PicturingTest TestWithLines(SyntaxNode node, MethodDeclarationSyntax test)
     {
         var (first, last) = Pictured(node);
         int Line(FileLinePositionSpan span, bool end) =>

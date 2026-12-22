@@ -9,7 +9,7 @@ public sealed class VerifiedConditions(IMap<string, IEnumerable<TypeDeclarationS
     : EnumerableEnvelope<Condition>(
         conditions.OfType<ObjectCreationExpressionSyntax>()
             .AsMapped(made =>
-                Read(
+                DescribedCondition(
                     made,
                     new NearestClassAnswer(declarations)
                         .Of(made.Type)
@@ -17,7 +17,7 @@ public sealed class VerifiedConditions(IMap<string, IEnumerable<TypeDeclarationS
             )
     )
 {
-    private static Condition Read(ObjectCreationExpressionSyntax made, TypeDeclarationSyntax declared) =>
+    private static Condition DescribedCondition(ObjectCreationExpressionSyntax made, TypeDeclarationSyntax declared) =>
         new(
             new MadeClassAnswer()
                 .Of(made),

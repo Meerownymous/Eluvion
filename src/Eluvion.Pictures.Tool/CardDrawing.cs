@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Tonga.Enumerable;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -8,36 +10,40 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
 {
     public JsonNode Json()
     {
-        var folders = place.Length == 0 ? [] : place.Split('.');
-        var at = Array.IndexOf(folders, "UseCases");
-        var reached = runs.Select(run =>
+        var folders = new Split(place, @"\.")
+            .ToList();
+        var at = folders.IndexOf("UseCases");
+        var reached = runs.AsMapped(run =>
             Brief(
                 new RunEnd(run)
                     .Str()
             )
         ).ToList();
         var plain = chain.Yields
-            .Where(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
+            .AsFiltered(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
             .ToList();
         // a run that ends in none of the plain outcomes ends in one that holds many: 2 Comments
         var many = reached.Any(end => !plain.Contains(end));
         return new JsonObject
         {
             ["n"] = name,
-            ["ctx"] = at > 0 ? string.Join('.', folders[..at]) : "",
+            ["ctx"] = new Joined(
+                ".",
+                folders.Take(at)
+            ).Str(),
             ["ent"] = at >= 0
-                ? (at + 1 < folders.Length ? folders[at + 1] : "")
+                ? (at + 1 < folders.Count ? folders[at + 1] : "")
                 : folders.FirstOrDefault(""),
             ["doc"] = doc,
             ["writes"] = chain.Rings.Any(ring => ring.Kind == "effect"),
             ["rings"] = new JsonArray(
                 chain.Rings
-                    .Select(ring => new JsonObject { ["n"] = ring.Name, ["k"] = ring.Kind })
+                    .AsMapped(ring => new JsonObject { ["n"] = ring.Name, ["k"] = ring.Kind })
                     .ToArray<JsonNode>()
             ),
             ["outs"] = new JsonArray(
                 chain.Yields
-                    .Select(outcome =>
+                    .AsMapped(outcome =>
                         new JsonObject
                         {
                             ["y"] = outcome,
