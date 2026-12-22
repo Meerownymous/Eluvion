@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
 
 namespace Eluvion.Pictures.Tool;
@@ -22,28 +21,6 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             ).Where(j => Name(j) == "Drained")
                 .DefaultIfEmpty(i)
                 .First();
-        // the fact that a Matching is handed: the PostedIn of .Matching(new PostedIn(…))
-        ExpressionSyntax Fact(int i) =>
-            SyntaxFactory.ParseExpression($"x{rings[i].Code}")
-                .DescendantNodes()
-                .OfType<ArgumentSyntax>()
-                .First()
-                .Expression;
-        string FactName(int i) =>
-            new MadeClassAnswer()
-                .Of(
-                    Fact(i)
-                );
-        string FactDescription(int i) =>
-            new StepDescription(
-                docs[
-                    new WrittenClassAnswer()
-                        .Of(
-                            Fact(i)
-                        )
-                ].Txt,
-                FactName(i)
-            ).Str();
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
@@ -128,8 +105,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                 }
                 if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{FactName(i)} does not hold ({FactDescription(i)}), {value} stays here";
-                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactName(i)} holds ({FactDescription(i)}), {value} travels on";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{FactAnswer(ring, "does not hold", docs)}, {value} stays here";
+                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactAnswer(ring, "holds", docs)}, {value} travels on";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
@@ -232,6 +209,21 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
         )
             drawn["heap"] = gathered;
         return drawn;
+    }
+
+    // what the fact that a Matching is handed answers, the PostedIn of .Matching(new PostedIn(…)), with what the fact is
+    private static string FactAnswer(Ring matching, string answer, IMap<string, Doc> docs)
+    {
+        var fact = new MemberCalls(
+            [
+                SyntaxFactory.ParseExpression($"x{matching.Code}")
+            ]
+        ).SelectMany(call => new HandedExpressions(call))
+            .Select(handed =>
+                new MadeRing(handed, matching.Kind, matching.Code, docs)
+                    .Value()
+            ).First();
+        return $"{fact.Name} {answer} ({new StepDescription(fact.Doc.Txt, fact.Name).Str()})";
     }
 
     // the ring as the page reads it, with the branch the run picked where it picked one
