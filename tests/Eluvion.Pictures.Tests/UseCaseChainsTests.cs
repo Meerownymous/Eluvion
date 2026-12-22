@@ -1,4 +1,5 @@
 using Eluvion.Pictures.Tool;
+using Tonga.IO;
 using Tonga.Text;
 using Xunit;
 
@@ -504,4 +505,42 @@ public sealed class UseCaseChainsTests
             ).Rings[1]
                 .Doc
         );
+
+    [Theory]
+    [InlineData("App.csproj")]
+    [InlineData("Directory.Build.props")]
+    public async Task DescribesARingByTheClassOfAUsingOfTheProject(string file)
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, file),
+            """<Project><ItemGroup><Using Include="Media.Photos" /></ItemGroup></Project>"""
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "Gone.cs"),
+            """
+            namespace Media.Photos;
+            /// <summary>The photo gone.</summary>
+            public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+            """
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "PostDeletion.cs"),
+            """
+            namespace App.Posts;
+            public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+            """
+        );
+        Assert.Equal(
+            "The photo gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    new ParsedSources(folder.Value().FullName)
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+    }
 }
