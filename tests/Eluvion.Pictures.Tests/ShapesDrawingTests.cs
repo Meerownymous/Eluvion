@@ -40,21 +40,17 @@ public sealed class ShapesDrawingTests
     public async Task WritesTheClassOfWhatTheUseCaseMakesItOf() =>
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
-            (
-                await new DrawnShapes(
+            await new WrittenShape(
+                "Committed",
+                new DrawnShapes(
                     "Posting",
                     """
                     public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
                     public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
                     public sealed class Posting(Wish wish, IBranch branch) : UseCaseEnvelope<Post>(new Wished(wish).Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch)));
                     """
-                ).Yield()
-            ).AsArray()
-                .Take(1)
-                .SelectMany(shape =>
-                    Enumerable.Range(7, 2)
-                        .AsMapped(at => (string?)shape?[at])
                 )
+            ).Yield()
         );
 
     [Theory]
