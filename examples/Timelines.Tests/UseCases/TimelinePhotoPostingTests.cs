@@ -5,8 +5,8 @@ using Apia;
 using Apia.Memory.Blobs;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
-using Timelines.UseCases.Photos;
-using Timelines.UseCases.Photos.ByPost;
+using Timelines.UseCases.Attachments;
+using Timelines.UseCases.Attachments.ByPost;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.PhotoPosting;
 using Tonga.Text;
@@ -35,7 +35,7 @@ public sealed class TimelinePhotoPostingTests
         Assert.Equal(
             "sunset",
             new AsText(
-                await (await new PhotoByPost(memory.Recall())
+                await (await new AttachmentByPost(memory.Recall())
                     .Pictured("Keeps the picture under the post")
                     .Yield(new(travel.OwnerId, postId, 0))
                 ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
@@ -63,7 +63,7 @@ public sealed class TimelinePhotoPostingTests
         Assert.Equal(
             "beach",
             new AsText(
-                await (await new PhotoByPost(memory.Recall())
+                await (await new AttachmentByPost(memory.Recall())
                     .Pictured("Keeps every picture at its position")
                     .Yield(new(travel.OwnerId, postId, 1))
                 ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
@@ -92,7 +92,7 @@ public sealed class TimelinePhotoPostingTests
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             [(postId, 0), (postId, 1), (postId, 2)],
-            await memory.Entities<PostPhoto>()
+            await memory.Entities<PostAttachment>()
                 .All()
                 .Select(photo => (photo.PostId, photo.Position))
                 .OrderBy(place => place.Position)

@@ -6,16 +6,16 @@ using Eluvion.Craft;
 using OneOf;
 using Timelines.UseCases.Posts;
 
-namespace Timelines.UseCases.Photos.ByPost;
+namespace Timelines.UseCases.Attachments.ByPost;
 
-/// <summary>NoSuchPhoto, where the recall holds no post under the id wished for.</summary>
+/// <summary>NoSuchAttachment, where the recall holds no post under the id wished for.</summary>
 public sealed class UnknownPost(IRecall recall)
-    : CaseEnvelope<PhotoByPost.Wish, OneOf<IBlob<Photo>, NoSuchPhoto>>(
+    : CaseEnvelope<AttachmentByPost.Wish, OneOf<IBlob<Attachment>, NoSuchAttachment>>(
         async wish =>
             new Missing<Post>()
                 .Holds(
                     await recall.Entities<Post>()
                         .Entity(wish.PostId)
                 ),
-        wish => new NoSuchPhoto(wish.PostId, wish.Position)
+        wish => new NoSuchAttachment(wish.PostId, wish.Position)
     );

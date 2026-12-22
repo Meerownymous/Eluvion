@@ -1,7 +1,7 @@
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.StandIn;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
@@ -14,9 +14,9 @@ public sealed class BlueprintIdentity() : IdentityEnvelope<object>(
         .With<Timeline>(new TimelineIdentity().Of)
         .With<Post>(new PostIdentity().Of)
         .With<Tag>(new TagIdentity().Of)
-        .With<PostPhoto>(new PostPhotoIdentity().Of)
-        .With<IBlob<Photo>>(photo =>
-            new PhotoIdentity()
-                .Of(photo.Details())
+        .With<PostAttachment>(new PostAttachmentIdentity().Of)
+        .With<IBlob<Attachment>>(attachment =>
+            new AttachmentIdentity()
+                .Of(attachment.Details())
         )
 );

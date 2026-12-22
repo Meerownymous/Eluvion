@@ -6,7 +6,7 @@ using Apia.StandIn;
 using Apia;
 using Apia.Memory.Blobs;
 using Timelines.Tests.StandIn;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines;
@@ -18,7 +18,7 @@ namespace Timelines.Tests.UseCases;
 public sealed class TimelineDeletionTests
 {
     [Fact]
-    public async Task ForgetsThePostsTagsAndPhotosWithTheTimeline()
+    public async Task ForgetsThePostsTagsAndAttachmentsWithTheTimeline()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var sunset = Guid.NewGuid();
@@ -26,12 +26,12 @@ public sealed class TimelineDeletionTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost("Coast", new BelongingTags("sea"), new BelongingPhoto(sunset, 0, "sunset"), new BelongingPhoto(beach, 1, "beach"))
+            new BelongingPost("Coast", new BelongingTags("sea"), new BelongingAttachment(sunset, 0, "sunset"), new BelongingAttachment(beach, 1, "beach"))
         ).Plant(memory);
         await new TimelineDeletion(
             memory.Memorizing()
                 .NewBranch()
-        ).Pictured("Forgets the posts tags and photos with the timeline")
+        ).Pictured("Forgets the posts tags and attachments with the timeline")
             .Yield(new(travel.OwnerId, travel.TimelineId));
         Assert.Equal(
             (0, 0, 0, 0, 0),
@@ -45,15 +45,15 @@ public sealed class TimelineDeletionTests
                 await memory.Entities<Tag>()
                     .All()
                     .CountAsync(),
-                await memory.Entities<PostPhoto>()
+                await memory.Entities<PostAttachment>()
                     .All()
                     .CountAsync(),
                 (
-                    await memory.Entities<IBlob<Photo>>()
+                    await memory.Entities<IBlob<Attachment>>()
                         .Entity(sunset)
                 ).Match(_ => 1, _ => 0)
                     + (
-                        await memory.Entities<IBlob<Photo>>()
+                        await memory.Entities<IBlob<Attachment>>()
                             .Entity(beach)
                     ).Match(_ => 1, _ => 0)
             )

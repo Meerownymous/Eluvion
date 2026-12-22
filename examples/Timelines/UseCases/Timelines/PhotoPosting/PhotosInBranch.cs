@@ -1,7 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Eluvion.Effect;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Attachments;
 
 namespace Timelines.UseCases.Timelines.PhotoPosting;
 
@@ -9,8 +9,8 @@ namespace Timelines.UseCases.Timelines.PhotoPosting;
 public sealed class PhotosInBranch(IBranch branch, IReadOnlyList<IBlob<string>> pictures)
     : EffectEnvelope<PicturedPost>(async post =>
     {
-        foreach (var (picture, photoId) in pictures.Zip(post.PhotoIds))
-            await branch.Save<IBlob<Photo>>(
-                new AsBlob<Photo>(new Photo(photoId, picture.Details()), new PictureContent(picture))
+        foreach (var (picture, attachmentId) in pictures.Zip(post.AttachmentIds))
+            await branch.Save<IBlob<Attachment>>(
+                new AsBlob<Attachment>(new Attachment(attachmentId, picture.Details()), new PictureContent(picture))
             );
     });
