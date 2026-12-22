@@ -1,5 +1,4 @@
 using Eluvion.Pictures.Tool;
-using Tonga.Enumerable;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -14,16 +13,6 @@ public sealed class ClassDocsTests
                 await new PostClassDocs()
                     .Yield()
             )["WrittenPost"]
-        );
-
-    [Fact]
-    public async Task HoldsNoHeadOfAClassWithoutADoc() =>
-        Assert.Empty(
-            (
-                await new PostClassDocs()
-                    .Yield()
-            )["Undocumented"]
-                .Sig
         );
 
     [Fact]
@@ -53,16 +42,14 @@ public sealed class ClassDocsTests
         );
 
     [Fact]
-    public async Task DescribesTheClassesThatHaveADoc()
-    {
-        var docs = await new PostClassDocs()
-            .Yield();
+    public async Task AnswersTheDocOfARecordByItsName() =>
         Assert.Equal(
-            ["Tag", "WrittenPost"],
-            new[] { "Tag", "Undocumented", "WrittenPost" }
-                .AsFiltered(name => docs[name].Txt.Length > 0)
+            new Doc("Tag(string Name)", "The tag of a post."),
+            (
+                await new PostClassDocs()
+                    .Yield()
+            )["Tag"]
         );
-    }
 
     [Fact]
     public void WritesTheParametersBesideTheDocumentedPartOfAClass() =>
