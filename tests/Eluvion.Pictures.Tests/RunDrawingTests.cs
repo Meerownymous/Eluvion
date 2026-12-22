@@ -118,32 +118,28 @@ public sealed class RunDrawingTests
         );
 
     [Fact]
-    public void DescribesTheFactOfAMatchingByTheClassOfAsManyArguments() =>
+    public async Task DescribesTheFactOfAMatchingByTheClassOfAsManyArguments() =>
         Assert.Equal(
             "Held holds (yields a post of the timeline), Post travels on",
-            (string?)new RunDrawing(
-                new Chain(
-                    [
-                        new Ring("posts", "seed", "await posts.AsSeed()"),
-                        new Ring("Matching", "flow", ".Matching(\n    new Held<Post>(timeline)\n)")
-                    ],
-                    [],
-                    [],
-                    []
-                ),
-                new Picture("reads", [new PicturedPassage("Matching", "Yielded", "Post")], "Reading", "Post"),
-                new ClassDocs(
-                    new ParsedSources(
-                        [
-                            """
-                            /// <summary>Any value.</summary>
-                            public sealed class Held(Timeline timeline);
-                            /// <summary>A post of the timeline.</summary>
-                            public sealed class Held<T>(Timeline timeline);
-                            """
-                        ]
-                    )
-                )
-            ).Json()["runs"]?[0]?["out"]?["1"]
+            (string?)(
+                await new DrawnRun(
+                    "Reading",
+                    """[{"step":"Matching","deed":"Yielded","value":"Post"}]""",
+                    new ClassDocs(
+                        new ParsedSources(
+                            [
+                                """
+                                /// <summary>Any value.</summary>
+                                public sealed class Held(Timeline timeline);
+                                /// <summary>A post of the timeline.</summary>
+                                public sealed class Held<T>(Timeline timeline);
+                                """
+                            ]
+                        )
+                    ),
+                    new Ring("posts", "seed", "await posts.AsSeed()"),
+                    new Ring("Matching", "flow", ".Matching(\n    new Held<Post>(timeline)\n)")
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
         );
 }
