@@ -23,8 +23,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                 .First();
         // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
         string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
-        string FactDeed(string fact) =>
-            new StepDeed(
+        string FactDescription(string fact) =>
+            new StepDescription(
                 docs[fact].Txt,
                 fact
             ).Str();
@@ -100,7 +100,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             {
                 var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
-                var does = new StepDeed(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
+                var does = new StepDescription(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
                     .Str();
                 if (e.Kind == "end")
                 {
@@ -117,8 +117,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                 }
                 if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{note} does not hold ({FactDeed(note)}), {value} stays here";
-                else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDeed(Fact(i))}), {value} travels on";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{note} does not hold ({FactDescription(note)}), {value} stays here";
+                else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDescription(Fact(i))}), {value} travels on";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
@@ -183,7 +183,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepDeed(rings[e.Ring].BackDoc.Txt, "takes it back").Str()}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepDescription(rings[e.Ring].BackDoc.Txt, "takes it back").Str()}";
             outs.Add(
                 new JsonObject
                 {

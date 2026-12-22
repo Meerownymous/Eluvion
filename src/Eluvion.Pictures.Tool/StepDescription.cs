@@ -4,7 +4,7 @@ using Tonga.Text;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>What a step does, read from the given doc comment as a verb phrase, or the fallback where the comment tells nothing.</summary>
-public sealed class StepDeed(string doc, string fallback) : TextEnvelope(() =>
+public sealed class StepDescription(string doc, string fallback) : TextEnvelope(() =>
     Phrase(
         Shortened(
             Beginning(

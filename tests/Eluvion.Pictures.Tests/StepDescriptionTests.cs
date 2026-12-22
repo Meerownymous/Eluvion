@@ -3,13 +3,13 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class StepDeedTests
+public sealed class StepDescriptionTests
 {
     [Fact]
     public void TurnsAnEffectIntoWhatItDoes() =>
         Assert.Equal(
             "adds the post it is given to the given index",
-            new StepDeed("An effect that adds the post it is given to the given index.", "acts")
+            new StepDescription("An effect that adds the post it is given to the given index.", "acts")
                 .Str()
         );
 
@@ -17,7 +17,7 @@ public sealed class StepDeedTests
     public void TurnsAValueIntoWhatIsYielded() =>
         Assert.Equal(
             "yields a post written from an authored command",
-            new StepDeed("A post written from an authored command.", "yields")
+            new StepDescription("A post written from an authored command.", "yields")
                 .Str()
         );
 
@@ -25,7 +25,7 @@ public sealed class StepDeedTests
     public void TurnsAFlowIntoWhatItDoes() =>
         Assert.Equal(
             "spawns every item a seed yielded, one after another",
-            new StepDeed("A flow spawning every item a seed yielded, one after another.", "yields")
+            new StepDescription("A flow spawning every item a seed yielded, one after another.", "yields")
                 .Str()
         );
 
@@ -33,7 +33,7 @@ public sealed class StepDeedTests
     public void TakesTheFallbackWithoutADocComment() =>
         Assert.Equal(
             "acts",
-            new StepDeed("", "acts")
+            new StepDescription("", "acts")
                 .Str()
         );
 }
