@@ -55,6 +55,22 @@ public sealed class AppCompilationTests
         );
 
     [Fact]
+    public void FindsAStepThatStandsInTheStepsAlone() =>
+        Assert.Equal(
+            new Doc("Gone(Store repo)", "The post gone."),
+            new UseCaseChains(
+                new AppCompilation(
+                    new ParsedSources(["using Steps; namespace App; public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));"]),
+                    new ParsedSources(["namespace Steps; /// <summary>The post gone.</summary>\npublic sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });"]),
+                    new SourceCompilation("Eluvion", [])
+                        .Value()
+                ).Value()
+            )["PostDeletion"]
+                .Rings[1]
+                .Doc
+        );
+
+    [Fact]
     public void FindsAStepWhoseSourceTheAppHoldsToo() =>
         Assert.Equal(
             new Doc("Gone(Store repo)", "The post gone."),
