@@ -90,7 +90,7 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstOf`, `LastOf`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` and `CraftOrElse(…)` on a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `CraftBranch`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered` |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |

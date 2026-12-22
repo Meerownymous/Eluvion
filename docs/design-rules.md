@@ -105,7 +105,7 @@ A named step crosses between them:
 | Step | Crossing |
 | --- | --- |
 | `Spread` | `ISeed<IEnumerable<T>>` or `ISeed<IAsyncEnumerable<T>>` → `IFlow<T>` |
-| `FirstOf`, `LastOf` | `IFlow<T>` → `ISeed<IOptional<T>>` |
+| `FirstSpawned`, `LastSpawned` | `IFlow<T>` → `ISeed<IOptional<T>>` |
 | `Drained` | `IFlow<T>` → `ISeed<IEnumerable<T>>` |
 
 An empty flow is a normal outcome: nothing matched, so nothing runs. Where a use case reacts to it, the reaction is one more step, which breaks the run or yields something else.

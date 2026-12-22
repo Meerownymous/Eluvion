@@ -118,46 +118,46 @@ public sealed class FlowTests
     }
 
     [Fact]
-    public async Task LastOf_HoldsTheLastValue()
+    public async Task LastSpawned_HoldsTheLastValue()
     {
-        var last = await new LastOf<int>(new OneToThree())
+        var last = await new LastSpawned<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 3), (last.Has(), last.Value()));
     }
 
     [Fact]
-    public async Task LastOf_IsEmptyOnAnEmptyFlow() =>
+    public async Task LastSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new LastOf<int>(
+                await new LastSpawned<int>(
                     new AsFlow<int>(new AsAsync<int>([]))
                 ).Yield()
             ).Has()
         );
 
     [Fact]
-    public async Task FirstOf_HoldsTheFirstValue()
+    public async Task FirstSpawned_HoldsTheFirstValue()
     {
-        var first = await new FirstOf<int>(new OneToThree())
+        var first = await new FirstSpawned<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 1), (first.Has(), first.Value()));
     }
 
     [Fact]
-    public async Task FirstOf_IsEmptyOnAnEmptyFlow() =>
+    public async Task FirstSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new FirstOf<int>(
+                await new FirstSpawned<int>(
                     new AsFlow<int>(new AsAsync<int>([]))
                 ).Yield()
             ).Has()
         );
 
     [Fact]
-    public async Task FirstOf_StopsAfterTheFirstValue()
+    public async Task FirstSpawned_StopsAfterTheFirstValue()
     {
         var seen = 0;
-        await new FirstOf<int>(
+        await new FirstSpawned<int>(
             new OneToThree()
                 .Effect(new AsEffect<int>(_ => seen++))
         ).Yield();

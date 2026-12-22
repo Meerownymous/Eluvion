@@ -42,7 +42,7 @@ public sealed class MatchingTests
     public async Task AsksNoFactBeyondTheValueTheChainTookFirst()
     {
         var asked = new List<int>();
-        await new FirstOf<int>(
+        await new FirstSpawned<int>(
             new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
                 .Matching(new AsFact<int>(number => { asked.Add(number); return true; }))
         ).Yield();

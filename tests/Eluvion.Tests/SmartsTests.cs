@@ -125,23 +125,23 @@ public sealed class SmartsTests
     // ---- exits ----
 
     [Fact]
-    public async Task LastOf_OnAFlow() =>
+    public async Task LastSpawned_OnAFlow() =>
         Assert.Equal(
             3,
             (await new AsAsync<int>([1, 2, 3])
                 .AsFlow()
-                .LastOf()
+                .LastSpawned()
                 .Yield()
             ).Value()
         );
 
     [Fact]
-    public async Task FirstOf_OnAFlow() =>
+    public async Task FirstSpawned_OnAFlow() =>
         Assert.Equal(
             1,
             (await new AsAsync<int>([1, 2, 3])
                 .AsFlow()
-                .FirstOf()
+                .FirstSpawned()
                 .Yield()
             ).Value()
         );
@@ -157,7 +157,7 @@ public sealed class SmartsTests
                 .Craft(x => $"item-{x}")
                 .Effect(_ => { })
                 .Trigger(() => { })
-                .LastOf()
+                .LastSpawned()
                 .Yield()
             ).Value()
         );
@@ -171,7 +171,7 @@ public sealed class SmartsTests
             .Craft(x => $"item-{x}")
             .Effect(seen.Add)
             .Trigger(() => { })
-            .LastOf()
+            .LastSpawned()
             .Yield();
         Assert.Equal(["item-1", "item-2", "item-3"], seen);
     }
@@ -185,7 +185,7 @@ public sealed class SmartsTests
             .Craft(x => $"item-{x}")
             .Effect(_ => { })
             .Trigger(() => fired++)
-            .LastOf()
+            .LastSpawned()
             .Yield();
         Assert.Equal(3, fired);
     }

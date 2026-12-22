@@ -248,7 +248,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
             seed.Spread()
-                .FirstOf()
+                .FirstSpawned()
                 .Effect(new InList<IOptional<int>>(new List<IOptional<int>>()))
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
@@ -262,7 +262,7 @@ public sealed class ExtendedUseCaseTests
         var passages = new List<Passage>();
         await new AsUseCase<IEnumerable<int>, IOptional<int>>(seed =>
             seed.Spread()
-                .LastOf()
+                .LastSpawned()
                 .Trigger(new WrittenLine(new List<string>(), "written"))
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
