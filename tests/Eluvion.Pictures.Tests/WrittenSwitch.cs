@@ -6,16 +6,15 @@ namespace Eluvion.Pictures.Tests;
 
 /// <summary>The CraftSwitch that the given code runs against its refusals, as its class and its interface, written with what each is of.</summary>
 public sealed class WrittenSwitch(string sources, string[] code) : SeedEnvelope<IEnumerable<string?>>(
-    new AsSeed<IEnumerable<string?>>(() =>
-        new ShapesDrawing(
-            new SourceDeclarations(
-                new ParsedSources([sources])
-            ),
-            new ClassDocs([]),
-            [],
-            code
-        ).Json()
-            .AsArray()
+    new AsSeed<IEnumerable<string?>>(async () =>
+        (
+            await new DrawnShapes(
+                new ParsedSources([sources]),
+                "",
+                [],
+                code
+            ).Yield()
+        ).AsArray()
             .AsFiltered(shape => (string?)shape?[0] == "CraftSwitch")
             .SelectMany(shape =>
                 Enumerable.Range(7, 2)

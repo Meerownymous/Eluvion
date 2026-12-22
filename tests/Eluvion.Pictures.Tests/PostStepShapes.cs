@@ -6,14 +6,10 @@ namespace Eluvion.Pictures.Tests;
 
 /// <summary>The shapes of the named classes among an effect on a post, a case of a blank post and its refusal.</summary>
 public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonNode>(
-    new AsSeed<JsonNode>(() =>
-        new ShapesDrawing(
-            new SourceDeclarations(
-                new ParsedSources([SOURCES])
-            ),
-            new ClassDocs([]),
-            names
-        ).Json()
+    new DrawnShapes(
+        new ParsedSources([SOURCES]),
+        "",
+        names
     )
 )
 {

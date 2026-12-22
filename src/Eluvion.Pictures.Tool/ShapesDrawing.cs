@@ -9,19 +9,14 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The named classes that wear an envelope of Eluvion, as the shapes page draws them for the code that makes them.</summary>
+/// <summary>The shapes of the named classes as the given code makes them, a class without an envelope of Eluvion left out.</summary>
 public sealed class ShapesDrawing(
     IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
-    IMap<string, Doc> docs,
+    Doc switchDoc,
     IEnumerable<string> names,
     IEnumerable<string> code
 ) : IDrawing
 {
-    /// <summary>The named classes that wear an envelope of Eluvion, as the shapes page draws them.</summary>
-    public ShapesDrawing(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, IMap<string, Doc> docs, IEnumerable<string> names)
-        : this(declarations, docs, names, [])
-    { }
-
     public JsonNode Json() =>
         new JsonArray(
             Shapes(names, code.ToList())
@@ -78,6 +73,7 @@ public sealed class ShapesDrawing(
     {
         var declared = new NearestClassAnswer(declarations)
             .Of(written);
+        var arguments = Arguments(declared, written);
         return Interface(declared)
             .AsMapped(iface =>
                 new Shape(
@@ -90,20 +86,28 @@ public sealed class ShapesDrawing(
                     new DeclarationDoc(declared)
                         .Value()
                         .Txt,
-                    Closed($"{written.Identifier}{declared.TypeParameterList}", declared, written),
+                    Closed($"{written.Identifier}{declared.TypeParameterList}", arguments),
                     Closed(
                         Typed(declared, iface),
-                        declared,
-                        written
+                        arguments
                     )
                 )
             );
     }
 
-    // the text with each type parameter of the class as the argument that the name has for it
-    private static string Closed(string text, TypeDeclarationSyntax declared, SimpleNameSyntax written)
-    {
-        var arguments = declared.ChildNodes()
+    // the text with each type parameter as its argument
+    private static string Closed(string text, Dictionary<string, string> arguments) =>
+        arguments.Count == 0
+            ? text
+            : Regex.Replace(
+                text,
+                $@"\b(?:{new Joined("|", arguments.Keys).Str()})\b",
+                parameter => arguments[parameter.Value]
+            );
+
+    // the arguments that the name has for the type parameters of the class; none where it has another number of them
+    private static Dictionary<string, string> Arguments(TypeDeclarationSyntax declared, SimpleNameSyntax written) =>
+        declared.ChildNodes()
             .OfType<TypeParameterListSyntax>()
             .AsFiltered(_ => declared.Arity == written.Arity)
             .SelectMany(list => list.Parameters)
@@ -113,14 +117,6 @@ public sealed class ShapesDrawing(
                     .SelectMany(list => list.Arguments),
                 (parameter, argument) => (parameter.Identifier.Text, $"{argument}")
             ).ToDictionary();
-        return arguments.Count == 0
-            ? text
-            : Regex.Replace(
-                text,
-                $@"\b(?:{new Joined("|", arguments.Keys).Str()})\b",
-                parameter => arguments[parameter.Value]
-            );
-    }
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
     // of the outcome a refusal answers with, as its CaseEnvelope names them; none where the code verifies nothing
@@ -170,19 +166,18 @@ public sealed class ShapesDrawing(
     // the CraftSwitch of the given outcome and value
     private Shape Switch(string outcome, string value)
     {
-        string Closed(string text) =>
-            Regex.Replace(text, @"\b(?:TIn|TOut)\b", parameter => parameter.Value == "TOut" ? outcome : value);
+        var arguments = new Dictionary<string, string> { ["TIn"] = value, ["TOut"] = outcome };
         return new Shape(
             "CraftSwitch",
             "ICraft",
             "1000",
             [
-                Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
-                Closed("ICraft<TIn, TOut> otherwise")
+                Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases", arguments),
+                Closed("ICraft<TIn, TOut> otherwise", arguments)
             ],
-            docs["CraftSwitch"].Txt,
-            Closed("CraftSwitch<TIn, TOut>"),
-            Closed("ICraft<TIn, TOut>")
+            switchDoc.Txt,
+            Closed("CraftSwitch<TIn, TOut>", arguments),
+            Closed("ICraft<TIn, TOut>", arguments)
         );
     }
 

@@ -1,4 +1,5 @@
 using Eluvion.Pictures.Tool;
+using Tonga.Enumerable;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -36,24 +37,24 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
-    public void WritesTheClassWithItsParameters() =>
+    public async Task WritesTheClassWithItsParameters() =>
         Assert.Equal(
             "Committed<T, TRefusal>",
-            (string?)new ShapesDrawing(
-                new SourceDeclarations(
-                    new ParsedSources(["public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);"])
-                ),
-                new ClassDocs([]),
-                ["Committed"]
-            ).Json()[0]?[7]
+            (string?)(
+                await new DrawnShapes(
+                    new ParsedSources(["public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);"]),
+                    "",
+                    ["Committed"]
+                ).Yield()
+            )[0]?[7]
         );
 
     [Fact]
-    public void WritesTheClassOfWhatTheUseCaseMakesItOf() =>
+    public async Task WritesTheClassOfWhatTheUseCaseMakesItOf() =>
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
-            new ShapesDrawing(
-                new SourceDeclarations(
+            (
+                await new DrawnShapes(
                     new ParsedSources(
                         [
                             """
@@ -61,17 +62,17 @@ public sealed class ShapesDrawingTests
                             public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
                             """
                         ]
-                    )
-                ),
-                new ClassDocs([]),
-                ["Committed"],
-                ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"]
-            ).Json()
-                .AsArray()
+                    ),
+                    "",
+                    ["Committed"],
+                    "await new Wished(wish)",
+                    ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"
+                ).Yield()
+            ).AsArray()
                 .Take(1)
                 .SelectMany(shape =>
                     Enumerable.Range(7, 2)
-                        .Select(at => (string?)shape?[at])
+                        .AsMapped(at => (string?)shape?[at])
                 )
         );
 
@@ -102,31 +103,29 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
-    public void TakesOfClassesOfOneNameTheOneBesideTheUseCase() =>
+    public async Task TakesOfClassesOfOneNameTheOneBesideTheUseCase() =>
         Assert.Equal(
             "ISeed<OneOf<Like, NoSuchPost>>",
-            (string?)new ShapesDrawing(
-                new NearestDeclarations(
-                    new SourceDeclarations(new LikingSources()),
-                    "Discussion.Liking"
-                ),
-                new ClassDocs([]),
-                ["UnknownPost"]
-            ).Json()[0]?[8]
+            (string?)(
+                await new DrawnShapes(
+                    new PostLikingSources(),
+                    "Discussion.Liking",
+                    ["UnknownPost"]
+                ).Yield()
+            )[0]?[8]
         );
 
     [Fact]
-    public void DescribesOfClassesOfOneNameTheOneNearestTheUseCase() =>
+    public async Task DescribesOfClassesOfOneNameTheOneNearestTheUseCase() =>
         Assert.Equal(
             "NoSuchPost, where no post is there to like.",
-            (string?)new ShapesDrawing(
-                new NearestDeclarations(
-                    new SourceDeclarations(new LikingSources()),
-                    "Discussion.Liking"
-                ),
-                new ClassDocs([]),
-                ["UnknownPost"]
-            ).Json()[0]?[4]
+            (string?)(
+                await new DrawnShapes(
+                    new PostLikingSources(),
+                    "Discussion.Liking",
+                    ["UnknownPost"]
+                ).Yield()
+            )[0]?[4]
         );
 
     [Fact]
@@ -152,28 +151,24 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
-    public void ShapesAClassWhoseDocumentedPartNamesNoEnvelope() =>
+    public async Task ShapesAClassWhoseDocumentedPartNamesNoEnvelope() =>
         Assert.Equal(
             ["IEffect"],
-            new ShapesDrawing(
-                new NearestDeclarations(
-                    new SourceDeclarations(
-                        new ParsedSources(
-                            [
-                                """
-                                public sealed partial class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
-                                /// <summary>The post kept in the repo.</summary>
-                                public sealed partial class InRepo;
-                                """
-                            ]
-                        )
+            (
+                await new DrawnShapes(
+                    new ParsedSources(
+                        [
+                            """
+                            public sealed partial class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
+                            /// <summary>The post kept in the repo.</summary>
+                            public sealed partial class InRepo;
+                            """
+                        ]
                     ),
-                    ""
-                ),
-                new ClassDocs([]),
-                ["InRepo"]
-            ).Json()
-                .AsArray()
-                .Select(shape => (string?)shape?[1])
+                    "",
+                    ["InRepo"]
+                ).Yield()
+            ).AsArray()
+                .AsMapped(shape => (string?)shape?[1])
         );
 }

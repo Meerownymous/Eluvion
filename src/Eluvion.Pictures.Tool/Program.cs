@@ -154,7 +154,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
             new NearestDeclarations(declarations, chain.Namespace),
-            docs,
+            docs["CraftSwitch"],
             chain.Uses,
             chain.Rings.AsMapped(ring => ring.Code)
         ).Json()
@@ -199,7 +199,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         cards.Add(
             new CardDrawing(
                 name,
-                Place(chain, appName),
+                Place(chain.Namespace, appName),
                 docs[name].Txt,
                 chain,
                 runs
@@ -232,11 +232,11 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     return 0;
 }
 
-// the namespace a use case sits in, the app's own name left off: its folders, by the convention C# keeps
-static string Place(Chain chain, string app) =>
+// the given namespace, the app's own name left off: its folders, by the convention C# keeps
+static string Place(string codeNamespace, string app) =>
     new Joined(
         ".",
-        new Split(chain.Namespace, @"\.")
+        new Split(codeNamespace, @"\.")
             .AsMapped((part, at) => (part, at))
             .AsFiltered(folder => folder.at > 0 || folder.part != app)
             .AsMapped(folder => folder.part)
