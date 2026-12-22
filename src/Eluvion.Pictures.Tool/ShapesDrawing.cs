@@ -145,7 +145,7 @@ public sealed class ShapesDrawing(
                     cases.AsFiltered(arguments => arguments.Count == 2)
                         .AsMapped(arguments => arguments[0])
                         .Concat(
-                            SwitchInput()
+                            NamedValue()
                         ).Append("TIn")
                         .First()
                 )
@@ -183,35 +183,28 @@ public sealed class ShapesDrawing(
         );
     }
 
-    // the value that VerifiedAgainst sees: what the last ring ahead of it yields, the seed being the first; it travels
-    // on through an effect or a trigger that names none, and any other ring that names none leaves it open
-    private IEnumerable<string> SwitchInput()
-    {
-        var rings = new StepRings(docs, classes);
-        return calls.Take(1)
-            .AsMapped(call => Seeded(call.On))
+    // the value ahead of VerifiedAgainst by the steps that the chain makes in place; none where they leave it open
+    private IEnumerable<string> NamedValue() =>
+        calls.Take(1)
+            .AsMapped(call => Yielded([call.On]))
             .Concat(
-                new RingCalls(
-                    calls.TakeWhile(call => call.Name != "VerifiedAgainst"),
-                    rings
-                ).AsMapped(call =>
-                    (
-                        rings[call.Name](call).Kind,
-                        Value: Yielded(new HandedExpressions(call))
-                    )
-                ).AsFiltered(ring => ring.Kind is not ("effect" or "trigger") || ring.Value.Any())
-                    .AsMapped(ring => ring.Value)
+                calls.TakeWhile(call => call.Name != "VerifiedAgainst")
+                    .SelectMany(Left)
             ).Last();
-    }
 
-    // the value that the given seed holds: new Deleted(wish.PostId).AsSeed() makes a seed of a value
-    private IEnumerable<string> Seeded(ExpressionSyntax seed) =>
-        new SeededValues(seed)
-            .OfType<ObjectCreationExpressionSyntax>()
-            .AsMapped(new MadeClassAnswer().Of)
-            .Concat(
-                Yielded([seed])
-            );
+    // the value that the call leaves behind it, open where it may be another one; none where the value travels on
+    private IEnumerable<IEnumerable<string>> Left(MemberCall call) =>
+        call.Name switch
+        {
+            "Craft" =>
+            [
+                Yielded(
+                    new HandedExpressions(call)
+                )
+            ],
+            "Effect" or "Trigger" or "AtLeast" or "Reversible" or "Settled" => [],
+            _ => [[]]
+        };
 
     // what the first step that is made among the given expressions yields: what a craft turns its value into
     private IEnumerable<string> Yielded(IEnumerable<ExpressionSyntax> steps) =>

@@ -221,6 +221,17 @@ public sealed class ShapesDrawingTests
     [InlineData(".Effect(effect).Trigger(trigger)")]
     [InlineData(".Craft(craft)", "TIn")]
     [InlineData(".Craft(craft).Trigger(new Noticed())", "TIn")]
+    [InlineData(".AtLeast(1, new Noticed(), new Noticed())")]
+    [InlineData(".Switch([new HeldPost()], new WishAsPost())", "TIn")]
+    [InlineData(".Branch(() => true, new WishAsPost(), new WishAsPost())", "TIn")]
+    [InlineData(".Answered(post => post, stale => stale)", "TIn")]
+    [InlineData(".Spread()", "TIn")]
+    [InlineData(".FirstSpawned()", "TIn")]
+    [InlineData(".LastSpawned()", "TIn")]
+    [InlineData(".Drained()", "TIn")]
+    [InlineData(".Liked()", "TIn")]
+    [InlineData(".Drained().Effect(effect).Trigger(trigger)", "TIn")]
+    [InlineData(".Liked().Craft(new WishAsPost())")]
     public async Task WritesTheSwitchOfTheLastValueNamedAheadOfIt(string between, string value = "Post") =>
         Assert.Equal(
             [$"CraftSwitch<{value}, OneOf<Post, Refusal>>", $"ICraft<{value}, OneOf<Post, Refusal>>"],
