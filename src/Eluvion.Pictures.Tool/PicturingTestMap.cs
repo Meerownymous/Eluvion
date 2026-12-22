@@ -1,24 +1,14 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.Map;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
-public sealed class TestSources : ReadOnlyDictionaryEnvelope<TitledRun, PicturingTest>
-{
-    /// <summary>The tests among the given sources that picture a use case, by the run each pictures.</summary>
-    public TestSources(IEnumerable<SyntaxTree> trees) : this(new Lazy<ILookup<TitledRun, PicturingTest>>(() => Read(trees)))
-    { }
-
-    private TestSources(Lazy<ILookup<TitledRun, PicturingTest>> tests) : base(
-        () => tests.Value.Select(pictured => pictured.Key),
-        run => tests.Value[run]
-    )
-    { }
-
-    private static ILookup<TitledRun, PicturingTest> Read(IEnumerable<SyntaxTree> trees) =>
+public sealed class PicturingTestMap(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
+    new AsMap<TitledRun, PicturingTest>(() =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
@@ -28,10 +18,18 @@ public sealed class TestSources : ReadOnlyDictionaryEnvelope<TitledRun, Picturin
                     node.AncestorsAndSelf()
                         .OfType<MethodDeclarationSyntax>()
                         .Take(1)
-                        .Select(test => (Run: picturing, Test: Read(node, test)))
+                        .Select(test =>
+                            new AsPair<TitledRun, PicturingTest>(
+                                picturing,
+                                () => Read(node, test)
+                            )
+                        )
                 )
-        ).ToLookup(pictured => pictured.Run, pictured => pictured.Test);
-
+            // the map keeps the last test of a run, and the first one counts
+        ).DistinctBy(test => test.Key())
+    )
+)
+{
     private static PicturingTest Read(SyntaxNode node, MethodDeclarationSyntax test)
     {
         var (first, last) = Pictured(node);
@@ -62,16 +60,13 @@ public sealed class TestSources : ReadOnlyDictionaryEnvelope<TitledRun, Picturin
         // new TimelinePosting(…).Pictured("Keeps the moment of posting")
         new[] { node }
             .OfType<InvocationExpressionSyntax>()
+            .SelectMany(call => new MemberCalls(call))
+            .Where(call => call.Name == "Pictured")
             .SelectMany(call =>
-                call.ChildNodes()
-                    .OfType<MemberAccessExpressionSyntax>()
-                    .Where(access => access.Name.Identifier.Text == "Pictured")
-                    .SelectMany(access =>
-                        Named(access)
-                            .SelectMany(useCase =>
-                                Titled(call.ArgumentList)
-                                    .Select(title => new TitledRun(useCase, title))
-                            )
+                Named(call.On)
+                    .SelectMany(useCase =>
+                        Titled(call.Call.ArgumentList)
+                            .Select(title => new TitledRun(useCase, title))
                     )
             );
 
@@ -89,13 +84,13 @@ public sealed class TestSources : ReadOnlyDictionaryEnvelope<TitledRun, Picturin
                     .First()
             ).First();
 
-    // the use case the given node holds, where a class is made in place there
-    private static IEnumerable<string> Named(SyntaxNode holding) =>
-        holding.ChildNodes()
+    // the use case the given expression makes in place, where it makes one
+    private static IEnumerable<string> Named(ExpressionSyntax expression) =>
+        new[] { expression }
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
                 new MadeClassAnswer()
-                    .Of(made.Type)
+                    .Of(made)
             );
 
     private static IEnumerable<string> Titled(ArgumentListSyntax arguments) =>

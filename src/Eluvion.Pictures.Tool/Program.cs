@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Eluvion.Misc;
 using Eluvion.Pictures;
 using Eluvion.Pictures.Tool;
+using Tonga.Map;
 
 // eluvion-pictures --app <folder> --tests <project> --out <folder> [--passages <folder>] [--with <folder>,…]
 // Runs the tests with a folder for their pictures, then draws every use case of the app that a test pictured.
@@ -61,20 +62,22 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 )
             ).ToList()
         : [];
-    var docs = new SourceClassDocs(
+    var docs = new ClassDocMap(
         trees.Concat(steps)
             .Concat(new ParsedSources())
     );
     // every use case of the app, each read once, for each is drawn
-    var useCases = new UseCaseChains(
-        trees,
-        docs,
-        new SourceDeclarations(
-            trees.Concat(steps)
+    var useCases = new AsDictionary<string, Chain>(
+        new UseCaseChainMap(
+            trees,
+            docs,
+            new SourceDeclarations(
+                trees.Concat(steps)
+            )
         )
-    ).ToDictionary();
+    );
     // the tests, for every run to show the test it comes from
-    var tests = new TestSources(
+    var tests = new PicturingTestMap(
         options.TryGetValue("tests", out var testProject)
             ? new ParsedSources(
                 Directory.Exists(testProject)
@@ -122,10 +125,13 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             var drawnCase = new RunDrawing(chain, picture, docs)
                 .Json()
                 .AsObject();
+            var titled = new TitledRun(name, picture.Title);
             if (
-                tests.TryGetValue(new TitledRun(name, picture.Title), out var test)
+                tests.Keys()
+                    .Contains(titled)
             )
             {
+                var test = tests[titled];
                 drawnCase["test"] = test.Source;
                 drawnCase["lit"] = new JsonArray(test.Lines.From, test.Lines.To);
             }
@@ -156,7 +162,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs.GetValueOrDefault(name, new Doc()).Txt
+                docs[name].Txt
             ).Html()
         );
         File.WriteAllText(
@@ -168,7 +174,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs.GetValueOrDefault(name, new Doc()).Txt
+                docs[name].Txt
             ).Html()
         );
         File.WriteAllText(
@@ -180,7 +186,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs.GetValueOrDefault(name, new Doc()).Txt
+                docs[name].Txt
             ).Html()
         );
         drawn.Add(name);
@@ -188,7 +194,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             new CardDrawing(
                 name,
                 places[name],
-                docs.GetValueOrDefault(name, new Doc()).Txt,
+                docs[name].Txt,
                 chain,
                 runs
             ).Json()

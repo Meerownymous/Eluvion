@@ -6,6 +6,17 @@ namespace Eluvion.Pictures.Tests;
 
 public sealed class UseCasePageTests
 {
+    [Theory]
+    [InlineData("shapes")]
+    [InlineData("depth")]
+    [InlineData("flow")]
+    public void FillsTheTemplateThatTravelsInsideTheTool(string template) =>
+        Assert.Contains(
+            "<title>PostTagging in Pictures</title>",
+            new UseCasePage(template, "PostTagging in Pictures", "", new JsonObject(), [])
+                .Html()
+        );
+
     [Fact]
     public void HeadsTheTableWithTheUseCase() =>
         Assert.Contains(

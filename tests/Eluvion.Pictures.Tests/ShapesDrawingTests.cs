@@ -44,7 +44,7 @@ public sealed class ShapesDrawingTests
                 [
                     CSharpSyntaxTree.ParseText("public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);")
                 ],
-                new SourceClassDocs([]),
+                new ClassDocMap([]),
                 ["Committed"]
             ).Json()[0]?[7]
         );
@@ -62,7 +62,7 @@ public sealed class ShapesDrawingTests
                         """
                     )
                 ],
-                new SourceClassDocs([]),
+                new ClassDocMap([]),
                 ["Committed"],
                 ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"]
             ).Json()
@@ -120,7 +120,7 @@ public sealed class ShapesDrawingTests
                         """
                     )
                 ],
-                new SourceClassDocs([]),
+                new ClassDocMap([]),
                 ["UnknownPost"],
                 [],
                 "PostLiking"

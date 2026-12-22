@@ -2,7 +2,6 @@ using Eluvion.Pictures.Tool;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga.IO;
-using Tonga.Text;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -16,6 +15,16 @@ public sealed class MadeClassAnswerTests
             new MadeClassAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("Apia.CommittedBranch<Post>")
+                )
+        );
+
+    [Fact]
+    public void NamesTheClassAnExpressionMakes() =>
+        Assert.Equal(
+            "CommittedBranch",
+            new MadeClassAnswer()
+                .Of(
+                    SyntaxFactory.ParseExpression("new Apia.CommittedBranch<Post>(branch)")
                 )
         );
 
@@ -70,6 +79,7 @@ public sealed class SummaryWordsTests
                     .OfType<ClassDeclarationSyntax>()
                     .Single()
             ).Single()
+                .Str()
         );
 
 }
@@ -126,28 +136,6 @@ public sealed class AsDrawingTests
         );
 }
 
-public sealed class ToolTemplatesTests
-{
-    [Fact]
-    public void ReadsATemplateThatTravelsInsideTheTool() =>
-        Assert.Contains(
-            "{{TITLE}}",
-            new Resource("Templates/overview.html", typeof(OverviewPage))
-                .AsText()
-                .Str()
-        );
-
-    [Fact]
-    public void FailsWhereNoSuchResourceTravels() =>
-        Assert.NotNull(
-            Record.Exception(() =>
-                new Resource("Templates/none.html", typeof(OverviewPage))
-                    .AsText()
-                    .Str()
-            )
-        );
-}
-
 public sealed class ParsedSourcesTests
 {
     [Fact]
@@ -161,4 +149,43 @@ public sealed class ParsedSourcesTests
                         .OfType<ClassDeclarationSyntax>()
                 ).Select(declared => declared.Identifier.Text)
         );
+
+    [Fact]
+    public void ReadsTheFilesOfAFolderByTheirNames()
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "Paid.cs"),
+            "// Paid"
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "Ordered.cs"),
+            "// Ordered"
+        );
+        Assert.Equal(
+            ["// Ordered", "// Paid"],
+            new ParsedSources(folder.Value().FullName)
+                .Select(tree => $"{tree}")
+        );
+    }
+
+    [Theory]
+    [InlineData("bin")]
+    [InlineData("obj")]
+    public void LeavesOutWhatABuildWrites(string built)
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(
+                folder.Value()
+                    .CreateSubdirectory(built)
+                    .FullName,
+                "Ordered.cs"
+            ),
+            "// Ordered"
+        );
+        Assert.Empty(
+            new ParsedSources(folder.Value().FullName)
+        );
+    }
 }

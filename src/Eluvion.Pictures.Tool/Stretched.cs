@@ -1,26 +1,22 @@
-using System.Collections;
+using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The picture as the run of a use case, cut where one of the given use cases yielded or threw.</summary>
-public sealed class Stretched(Picture picture, IEnumerable<string> useCases) : IEnumerable<Picture>
+public sealed class Stretched(Picture picture, IEnumerable<string> useCases) : EnumerableEnvelope<Picture>(
+    picture.Passages
+        .Select((passage, at) => (passage, at))
+        .Where(end => Ends(end.passage, useCases))
+        .Take(1)
+        .Select(end => Ran(picture, end.at))
+)
 {
-    public IEnumerator<Picture> GetEnumerator() =>
-        picture.Passages
-            .Select((passage, at) => (passage, at))
-            .Where(end => Ends(end.passage))
-            .Take(1)
-            .Select(end => Ran(end.at))
-            .GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
     // whether the passage ends one of the use cases
-    private bool Ends(PicturedPassage passage) =>
+    private static bool Ends(PicturedPassage passage, IEnumerable<string> useCases) =>
         useCases.Contains(passage.Step) && passage.Deed is "Yielded" or "Threw";
 
     // the run up to the passage it ends in; a step that threw is written as the name of what it threw and its message
-    private Picture Ran(int end)
+    private static Picture Ran(Picture picture, int end)
     {
         var last = picture.Passages[end];
         var run = picture with

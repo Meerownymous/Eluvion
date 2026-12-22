@@ -3,20 +3,21 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The named classes that wear an envelope of Eluvion in the given sources, as the shapes page draws them for a use case.</summary>
 public sealed class ShapesDrawing(
     IEnumerable<SyntaxTree> trees,
-    IReadOnlyDictionary<string, Doc> docs,
+    IMap<string, Doc> docs,
     IEnumerable<string> names,
     IEnumerable<string> code,
     string useCase = ""
 ) : IDrawing
 {
     /// <summary>The named classes that wear an envelope of Eluvion in the given sources, as the shapes page draws them.</summary>
-    public ShapesDrawing(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, IEnumerable<string> names) : this(trees, docs, names, [])
+    public ShapesDrawing(IEnumerable<SyntaxTree> trees, IMap<string, Doc> docs, IEnumerable<string> names) : this(trees, docs, names, [])
     { }
 
     public JsonNode Json() =>
@@ -120,7 +121,7 @@ public sealed class ShapesDrawing(
                             .SelectMany(parameters => parameters.Parameters)
                             .Select(parameter => $"{parameter.Type} {parameter.Identifier}")
                             .ToList(),
-                        docs.GetValueOrDefault(name, new Doc()).Txt,
+                        docs[name].Txt,
                         Closed($"{name}{chosen.TypeParameterList}"),
                         Closed(
                             Typed(chosen, iface)
@@ -153,7 +154,8 @@ public sealed class ShapesDrawing(
             .SelectMany(made =>
                 classes.GetValueOrDefault(made, [])
                     .Take(1)
-            ).SelectMany(Bases)
+            ).SelectMany(declared => new ClassBases(declared))
+            .Select(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .Where(generic => generic.Identifier.Text == "CaseEnvelope")
             .Select(envelope =>
@@ -187,7 +189,7 @@ public sealed class ShapesDrawing(
                 Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases"),
                 Closed("ICraft<TIn, TOut> otherwise")
             ],
-            docs.GetValueOrDefault("CraftSwitch", new Doc()).Txt,
+            docs["CraftSwitch"].Txt,
             Closed("CraftSwitch<TIn, TOut>"),
             Closed("ICraft<TIn, TOut>")
         );
@@ -216,7 +218,7 @@ public sealed class ShapesDrawing(
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(creation =>
                 new MadeClassAnswer()
-                    .Of(creation.Type)
+                    .Of(creation)
             );
 
     // the type arguments of a list of them, the commas inside a type argument left alone
@@ -236,16 +238,10 @@ public sealed class ShapesDrawing(
         return parts;
     }
 
-    // the types the class is built on
-    private static IEnumerable<TypeSyntax> Bases(ClassDeclarationSyntax declared) =>
-        declared.ChildNodes()
-            .OfType<BaseListSyntax>()
-            .SelectMany(list => list.Types)
-            .Select(listed => listed.Type);
-
     // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
     private static string Typed(ClassDeclarationSyntax declared, string iface) =>
-        Bases(declared)
+        new ClassBases(declared)
+            .Select(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .Where(generic =>
                 Enveloped(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
@@ -256,7 +252,8 @@ public sealed class ShapesDrawing(
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
     // where it wears no envelope
     private static IEnumerable<string> Interface(ClassDeclarationSyntax declared) =>
-        Bases(declared)
+        new ClassBases(declared)
+            .Select(listed => listed.Type)
             .OfType<SimpleNameSyntax>()
             .SelectMany(envelope => Enveloped(envelope.Identifier.Text, envelope.Arity))
             .Take(1);

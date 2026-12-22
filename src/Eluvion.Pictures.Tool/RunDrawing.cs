@@ -1,10 +1,11 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Tonga;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
-public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary<string, Doc> docs) : IDrawing
+public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> docs) : IDrawing
 {
     private sealed record PlacedPassage(int Ring, string Kind, string Value = "", string Note = "");
 
@@ -24,7 +25,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
         string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
         string FactDeed(string fact) =>
             new StepText(
-                docs.GetValueOrDefault(fact, new Doc()).Txt,
+                docs[fact].Txt,
                 fact
             ).Str();
         var result = picture.Result;

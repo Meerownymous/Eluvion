@@ -1,13 +1,14 @@
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
 using Microsoft.CodeAnalysis.CSharp;
+using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The tests of two use cases that picture a stale commit under one title, by the run each pictures.</summary>
-public sealed class StaleCommitTestSources() : SeedEnvelope<IReadOnlyDictionary<TitledRun, PicturingTest>>(
-    new AsSeed<IReadOnlyDictionary<TitledRun, PicturingTest>>(() =>
-        new TestSources(
+public sealed class StaleCommitTestSources() : SeedEnvelope<IMap<TitledRun, PicturingTest>>(
+    new AsSeed<IMap<TitledRun, PicturingTest>>(() =>
+        new PicturingTestMap(
             [
                 CSharpSyntaxTree.ParseText(TESTS)
             ]

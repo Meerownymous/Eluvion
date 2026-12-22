@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>What the step that the given code makes does with the wish and the branch of a tagging, among four steps.</summary>
-public sealed class StepTouches(string made) : SeedEnvelope<IList<Touch>>(
-    new AsSeed<IList<Touch>>(() =>
+public sealed class StepTouches(string made) : SeedEnvelope<IEnumerable<Touch>>(
+    new AsSeed<IEnumerable<Touch>>(() =>
         new RingTouches(
             new SourceDeclarations(
                 [

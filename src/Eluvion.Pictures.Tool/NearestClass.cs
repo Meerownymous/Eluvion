@@ -3,24 +3,23 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The classes that a creation can mean by name and number of arguments, each with its parameters, the nearest to the given namespace first.</summary>
-public sealed class NearestClasses(ILookup<string, TypeDeclarationSyntax> declarations, ObjectCreationExpressionSyntax made, string home)
+/// <summary>The class nearest to the given namespace that a creation means by name and number of arguments, with its parameters, where a source declares one.</summary>
+public sealed class NearestClass(ILookup<string, TypeDeclarationSyntax> declarations, ObjectCreationExpressionSyntax made, string home)
     : EnumerableEnvelope<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>(() =>
         new NearestDeclarations<ClassDeclarationSyntax>(
-            declarations[Named(made)]
-                .OfType<ClassDeclarationSyntax>(),
+            declarations[
+                new MadeClassAnswer()
+                    .Of(made)
+            ].OfType<ClassDeclarationSyntax>(),
             home
         ).SelectMany(declared =>
             declared.ChildNodes()
                 .OfType<ParameterListSyntax>()
                 .Select(parameters => (Class: declared, Parameters: parameters))
         ).Where(declared => declared.Parameters.Parameters.Count == Arguments(made))
+            .Take(1)
     )
 {
-    private static string Named(ObjectCreationExpressionSyntax made) =>
-        new MadeClassAnswer()
-            .Of(made.Type);
-
     private static int Arguments(ObjectCreationExpressionSyntax made) =>
         made.ChildNodes()
             .OfType<ArgumentListSyntax>()

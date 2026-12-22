@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class TestSourcesTests
+public sealed class PicturingTestMapTests
 {
     [Fact]
     public async Task ReadsTheTestThatPicturesTheUseCase() =>
@@ -34,7 +34,23 @@ public sealed class TestSourcesTests
             (
                 await new StaleCommitTestSources()
                     .Yield()
-            ).ContainsKey(new TitledRun("PostTagging", "Keeps the tag"))
+            ).Keys()
+                .Contains(new TitledRun("PostTagging", "Keeps the tag"))
+        );
+
+    [Fact]
+    public void ReadsTheFirstTestWhereSeveralPictureOneRun() =>
+        Assert.StartsWith(
+            "void KeepsTheTag()",
+            new PicturingTestMap(
+                new ParsedSources(
+                    [
+                        "class PostTaggingTests { void KeepsTheTag() => new PostTagging(branch).Pictured(\"Keeps the tag\"); }",
+                        "class LabelTests { void KeepsTheLabel() => new PostTagging(branch).Pictured(\"Keeps the tag\"); }"
+                    ]
+                )
+            )[new TitledRun("PostTagging", "Keeps the tag")]
+                .Source
         );
 
     [Fact]
@@ -47,7 +63,7 @@ public sealed class TestSourcesTests
             (
                 await new StaleCommitTestSources()
                     .Yield()
-            ).Keys
+            ).Keys()
                 .OrderBy(run => run.UseCase)
         );
 }

@@ -1,4 +1,5 @@
 using Tonga;
+using Tonga.Enumerable;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
@@ -8,14 +9,12 @@ public sealed class OutdentedText(IText text, IText margin) : TextEnvelope(() =>
     new Joined(
         "\n",
         Outdented(
-            new Split(text, LINE_END, false),
+            new Lines(text),
             Margin(margin)
         )
     ).Str()
 )
 {
-    private const string LINE_END = "\r?\n";
-
     /// <summary>The given text moved to the left edge as a whole.</summary>
     public OutdentedText(IText text) : this(text, text)
     { }
@@ -30,10 +29,13 @@ public sealed class OutdentedText(IText text, IText margin) : TextEnvelope(() =>
             ]
         );
 
-    // the least indentation of the lines that hold words
+    // the least indentation of the lines that hold words; none where no line does
     private static int Margin(IText text) =>
-        new Split(text, LINE_END)
-            .Min(Indentation);
+        new Lines(text)
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Select(Indentation)
+            .DefaultIfEmpty(0)
+            .Min();
 
     private static int Indentation(string line) =>
         line.Length - line.TrimStart().Length;

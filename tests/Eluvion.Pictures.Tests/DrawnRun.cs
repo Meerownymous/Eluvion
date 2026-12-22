@@ -14,7 +14,7 @@ public sealed class DrawnRun(string useCase, string passages, params Ring[] ring
         return new RunDrawing(
             new Chain(rings, [], [], []),
             new Picture("runs", passed, useCase, passed[^1].Value),
-            new SourceClassDocs([])
+            new ClassDocMap([])
         ).Json()
             .AsObject();
     })

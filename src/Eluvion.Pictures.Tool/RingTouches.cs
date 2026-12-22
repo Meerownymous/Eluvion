@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Tonga.List;
+using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -10,19 +10,17 @@ public sealed class RingTouches(
     IEnumerable<ExpressionSyntax> made,
     IReadOnlyDictionary<string, string> parameters,
     string home = ""
-) : ListEnvelope<Touch>(
-    new AsList<Touch>(
-        made.SelectMany(expression => Touched(declarations, expression, parameters, home))
-            .GroupBy(touch => touch.Parameter)
-            .Select(touch =>
-                new Touch(
-                    touch.Key,
-                    touch.MaxBy(each => Strength(each.How))
-                        .How,
-                    Memory(parameters[touch.Key])
-                )
+) : EnumerableEnvelope<Touch>(
+    made.SelectMany(expression => Touched(declarations, expression, parameters, home))
+        .GroupBy(touch => touch.Parameter)
+        .Select(touch =>
+            new Touch(
+                touch.Key,
+                touch.MaxBy(each => Strength(each.How))
+                    .How,
+                Memory(parameters[touch.Key])
             )
-    )
+        )
 )
 {
     // what an expression does with the parameters it names: a class made in place by what the class does with what
@@ -58,7 +56,7 @@ public sealed class RingTouches(
                                 name,
                                 How(
                                     declarations,
-                                    new NearestClasses(declarations, made, home),
+                                    new NearestClass(declarations, made, home),
                                     at,
                                     0
                                 ).Append(
@@ -87,15 +85,14 @@ public sealed class RingTouches(
             .Where(parameters.ContainsKey)
             .Distinct();
 
-    // what the first of the classes does with the parameter at the given position, where its source tells
+    // what the class does with the parameter at the given position, where its source tells
     private static IEnumerable<string> How(
         ILookup<string, TypeDeclarationSyntax> declarations,
         IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes,
         int at,
         int depth
     ) =>
-        classes.Take(1)
-            .Where(_ => depth <= 4)
+        classes.Where(_ => depth <= 4)
             .Where(each => at < each.Parameters.Parameters.Count)
             .SelectMany(each => Deeds(declarations, each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
             .OrderByDescending(Strength)
@@ -105,15 +102,9 @@ public sealed class RingTouches(
     private static IEnumerable<string> Deeds(ILookup<string, TypeDeclarationSyntax> declarations, ClassDeclarationSyntax declared, string parameter, int depth) =>
         declared.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .SelectMany(call =>
-                call.ChildNodes()
-                    .OfType<MemberAccessExpressionSyntax>()
-            ).Where(access =>
-                access.ChildNodes()
-                    .Take(1)
-                    .OfType<IdentifierNameSyntax>()
-                    .Any(target => target.Identifier.Text == parameter)
-            ).Select(access => Deed(access.Name.Identifier.Text))
+            .SelectMany(call => new MemberCalls(call))
+            .Where(call => call.On.ToString() == parameter)
+            .Select(call => Deed(call.Name))
             .Concat(
                 declared.DescendantNodes()
                     .SelectMany(Creations)
@@ -125,7 +116,7 @@ public sealed class RingTouches(
                                 .SelectMany(_ =>
                                     How(
                                         declarations,
-                                        new NearestClasses(
+                                        new NearestClass(
                                             declarations,
                                             creation.Made,
                                             new NamespaceText(declared)

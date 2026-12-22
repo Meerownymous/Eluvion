@@ -55,7 +55,7 @@ public sealed class VerifiedConditionsTests
                     SyntaxFactory.ParseExpression("new BlankLabel(wish)")
                 ],
                 ""
-            )[1]
+            ).ElementAt(1)
                 .Name
         );
 }
