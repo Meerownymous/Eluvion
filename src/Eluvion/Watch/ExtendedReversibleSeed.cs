@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>
 /// A reversible section opened on a seed, whose further steps and reversals are each handed through the given extending.

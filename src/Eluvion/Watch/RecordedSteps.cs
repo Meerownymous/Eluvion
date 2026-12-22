@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>An extending that gives back every step recorded, so that the given recording keeps a passage for each deed of it.</summary>
 public sealed class RecordedSteps(IRecording recording) : IExtending

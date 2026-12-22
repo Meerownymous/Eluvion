@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A flow whose further steps are each handed through the given extending before they join the chain.</summary>
 public sealed class ExtendedFlow<T>(IFlow<T> origin, IExtending extending) : IFlow<T>

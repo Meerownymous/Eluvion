@@ -1,8 +1,8 @@
-using Eluvion.Extend;
+using Eluvion.Watch;
 using Eluvion.Tests.Examples;
 using Xunit;
 
-namespace Eluvion.Tests.Extend;
+namespace Eluvion.Tests.Watch;
 
 public sealed class UnextendingTests
 {

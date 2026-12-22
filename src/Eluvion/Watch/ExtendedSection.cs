@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A section whose further steps are each handed through the given extending before they join the chain.</summary>
 public sealed class ExtendedSection<T, TOutcome>(ISection<T, TOutcome> origin, IExtending extending) : ISection<T, TOutcome>

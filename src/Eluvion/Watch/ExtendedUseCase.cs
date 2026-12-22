@@ -1,7 +1,7 @@
 using Eluvion.Seed;
 using Eluvion.UseCase;
 
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A use case whose chain hands each of its steps through the given extending.</summary>
 public sealed class ExtendedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> origin, IExtending extending)

@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A seed whose further steps are each handed through the given extending before they join the chain.</summary>
 public sealed class ExtendedSeed<T>(ISeed<T> origin, IExtending extending) : ISeed<T>

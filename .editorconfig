@@ -14,7 +14,7 @@ strictify.echoing_methods = Craft, Effect, Trigger
 strictify.interfaces_with_remarks = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, ISection
 
 # A recorded step is kept by its class, which the object alone knows; the passage names it and decides nothing by it.
-[src/Eluvion/Extend/Recorded{Craft,Effect,Trigger,Flow}.cs]
+[src/Eluvion/Watch/Recorded{Craft,Effect,Trigger,Flow}.cs]
 dotnet_diagnostic.STRICT1022.severity = none
 # A pictured use case is kept by its class, which the object alone knows; the picture names it and decides nothing by it.
 [src/Eluvion.Pictures/PicturedUseCase.cs]

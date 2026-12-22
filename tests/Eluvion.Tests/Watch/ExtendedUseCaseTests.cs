@@ -1,5 +1,5 @@
 using Eluvion.Craft;
-using Eluvion.Extend;
+using Eluvion.Watch;
 using Eluvion.Flow;
 using Eluvion.Reversible;
 using Eluvion.Seed;
@@ -9,7 +9,7 @@ using Eluvion.UseCase;
 using Tonga;
 using Xunit;
 
-namespace Eluvion.Tests.Extend;
+namespace Eluvion.Tests.Watch;
 
 public sealed class ExtendedUseCaseTests
 {

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Eluvion.Flow;
 
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A flow spawning what the given flow spawns, each value kept by a recording as it is handed on.</summary>
 public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)

@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A record of the passages of a recorded run, kept wherever its form keeps them.</summary>
 public interface IRecording

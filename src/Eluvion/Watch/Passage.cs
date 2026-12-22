@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>
 /// One deed of a step in a recorded run, with its value: an exception where the step threw, an empty text for a trigger.

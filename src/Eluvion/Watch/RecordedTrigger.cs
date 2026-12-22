@@ -1,6 +1,6 @@
 using Eluvion.Trigger;
 
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>A trigger whose passages the given recording keeps: that it fired, or what it threw.</summary>
 public sealed class RecordedTrigger(ITrigger origin, IRecording recording)

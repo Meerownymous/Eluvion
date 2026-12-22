@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>An extending that hands every step to the chain as it is, for a run that nothing extends.</summary>
 public sealed class Unextending : IExtending

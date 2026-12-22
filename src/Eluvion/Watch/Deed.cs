@@ -1,4 +1,4 @@
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>What a step did in a recorded run.</summary>
 public enum Deed

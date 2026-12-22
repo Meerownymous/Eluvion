@@ -1,6 +1,6 @@
 using Eluvion.Effect;
 
-namespace Eluvion.Extend;
+namespace Eluvion.Watch;
 
 /// <summary>An effect whose passages the given recording keeps: the value it acted on, or what it threw.</summary>
 public sealed class RecordedEffect<T>(IEffect<T> origin, IRecording recording)
