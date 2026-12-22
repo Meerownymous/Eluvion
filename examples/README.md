@@ -6,13 +6,13 @@
 ## Timelines
 
 The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage abstraction for .NET, has its use
-cases written here as Eluvion chains. A person keeps timelines of places, links, texts and photos, and tags the posts
-in them.
+cases written here as Eluvion chains. A person keeps timelines of places, links and texts, each with attachments if
+they like, and tags the posts.
 
 | Folder | What it holds |
 | --- | --- |
 | `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing here keeps an entity. |
-| `Timelines/` | The entities and queries of Apia's example, and its ten use cases rewritten. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
+| `Timelines/` | The use cases of Apia's example rewritten, but for `TimelineReposting`, with the entities and queries they need. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
 | `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`, `DeletedEntities`. |
 | `Timelines.Tests/` | The tests, which run the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process. |
 
@@ -31,10 +31,13 @@ seed
     ).VerifiedAgainst(
         // read by id, so the commit protects it
         new UnknownTimeline(branch),
-        new UnpostableContent()
+        new UnpostableContent(attachments)
     ).Effect(
         // staged
         new InBranch<Post>(branch)
+    ).Effect(
+        // staged under the post, each at its position
+        new AttachmentsInBranch(branch, attachments)
     ).Craft(
         new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
     )
@@ -53,24 +56,46 @@ var branch = memory.Memorizing().NewBranch();
 The caller opens the branch and hands it to the steps that read and write through it. A value in the chain is then
 the entity alone, and a record never holds a branch.
 
-A photo post holds any number of photos, each a blob under an id of its own. A `PostPhoto` under the same id names
-the post and the photo's position there:
+A post of any kind may have attachments. The use case takes them behind the clock, and a post without them names none:
 
 ```csharp
-// the picture
-await branch.Save<IBlob<Photo>>(
-    new AsBlob<Photo>(
-        new Photo(photoId, picture.Details()),
-        new PictureContent(picture)
-    )
-);
-// where it belongs
-await branch.Save(new PostPhoto(photoId, post.PostId, position));
+new TimelinePosting(branch, now)
+new TimelinePosting(branch, now, sunset, itinerary)
 ```
 
-`PhotoByPost` finds the `PostPhoto` by post and position, then reads the blob under its id. A deletion removes the
-`PostPhoto` and the blob of each photo. We want a post's photos found by a condition, and Apia's `Matching` throws for
-a blob.
+An attachment says itself what kind it is. Raw data in a media type of `image/` becomes a `Photo`, and all else, a video
+too, a `File`:
+
+```csharp
+public enum AttachmentKind { Photo, File }
+
+// the details of the raw data, which is an IBlob<Attachment>
+public sealed record Attachment(
+    Guid AttachmentId,
+    AttachmentKind Kind,
+    string MediaType
+);
+
+// the post it belongs to, and where
+public sealed record PostAttachment(
+    Guid AttachmentId,
+    Guid PostId,
+    int Position
+);
+```
+
+`AttachmentByPost` finds the `PostAttachment` by post and position, then reads the blob under its id. A deletion removes
+the `PostAttachment` and the blob of each attachment. We want a post's attachments found by a condition, and Apia's
+`Matching` throws for a blob.
+
+Apia's version differs here:
+
+| | Apia's version | Here |
+| --- | --- | --- |
+| Posting | An image and a video each have a posting of their own, and a post with one is a text. | One posting takes attachments for a place, a link and a text. |
+| Media types | It refuses all but a few types of images and videos. | It takes every type. |
+| Where an attachment belongs | The post lists the ids of its images and videos, and posts can share one. | A `PostAttachment` names the post and the position, and each attachment has one post. |
+| Reading one | It gives the first image or video of a post. | It gives the attachment at a position. |
 
 ## SocialNetwork
 

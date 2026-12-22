@@ -7,7 +7,7 @@ using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
 using Apia.Memory.Blobs;
-using Timelines.UseCases.Photos;
+using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Tags;
@@ -40,7 +40,7 @@ public sealed class PostDeletionTests
     }
 
     [Fact]
-    public async Task ForgetsEveryPhotoWithThePost()
+    public async Task ForgetsEveryAttachmentWithThePost()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
@@ -49,24 +49,24 @@ public sealed class PostDeletionTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(postId, "Coast", new BelongingPhoto(sunset, 0, "sunset"), new BelongingPhoto(beach, 1, "beach"))
+            new BelongingPost(postId, "Coast", new BelongingAttachment(sunset, 0, "sunset"), new BelongingAttachment(beach, 1, "beach"))
         ).Plant(memory);
         await new PostDeletion(
             memory.Memorizing()
                 .NewBranch()
-        ).Pictured("Forgets every photo with the post")
+        ).Pictured("Forgets every attachment with the post")
             .Yield(new(travel.OwnerId, postId));
         Assert.Equal(
             0,
-            await memory.Entities<PostPhoto>()
+            await memory.Entities<PostAttachment>()
                 .All()
                 .CountAsync()
                 + (
-                    await memory.Entities<IBlob<Photo>>()
+                    await memory.Entities<IBlob<Attachment>>()
                         .Entity(sunset)
                 ).Match(_ => 1, _ => 0)
                 + (
-                    await memory.Entities<IBlob<Photo>>()
+                    await memory.Entities<IBlob<Attachment>>()
                         .Entity(beach)
                 ).Match(_ => 1, _ => 0)
         );

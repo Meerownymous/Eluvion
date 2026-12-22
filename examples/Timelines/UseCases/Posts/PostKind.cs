@@ -9,9 +9,6 @@ public enum PostKind
     /// <summary>A link, whose content is an absolute web address.</summary>
     Link,
 
-    /// <summary>A text, whose content is the text itself.</summary>
-    Text,
-
-    /// <summary>Photos, whose content is their caption and whose pictures are the post's photos.</summary>
-    Photo
+    /// <summary>A text, whose content is the text itself, and may be empty where the post has attachments.</summary>
+    Text
 }
