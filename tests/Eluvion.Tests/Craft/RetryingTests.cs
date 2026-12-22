@@ -42,7 +42,16 @@ public sealed class RetryingTests
     }
 
     [Fact]
-    public async Task LeavesACancellationAlone()
+    public async Task ThrowsACancellationOn() => await
+        Assert.ThrowsAsync<OperationCanceledException>(() =>
+            new Retrying<int, int>(
+                new AfterFailures(1, new OperationCanceledException()),
+                3
+            ).Yield(7)
+        );
+
+    [Fact]
+    public async Task TriesNoMoreAfterACancellation()
     {
         var taken = new List<int>();
         await Record.ExceptionAsync(() =>

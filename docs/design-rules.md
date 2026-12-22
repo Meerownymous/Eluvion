@@ -193,9 +193,9 @@ A database or a service fails now and then. The chain names its answer to that f
 
 | The failure | Step | What it does |
 | --- | --- | --- |
-| passes by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again at once, and the last attempt throws on |
+| passes by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again at once, the first run counted as an attempt, and the last attempt throws on |
 | leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft of the same input |
-| is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | makes a case of the outcome from the one exception that the function names |
+| is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | makes a case of the outcome from the exception that the function names, its subclasses included, and lets every other one pass |
 | is a fault nobody expects | none of them | the exception ends the run |
 
 ```csharp
@@ -204,14 +204,15 @@ seed
     .CraftOrFallback(new OrderPrice(shop), new KnownPrice(cache))
     .CraftOrElse(
         new PaidPrice(bank),
-        (HttpRequestException failure) => new BankUnreachable()
+        (HttpRequestException failure) =>
+            new BankUnreachable(failure.Message)
     )
 ```
 
 | Before we take it | What it means |
 | --- | --- |
 | a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
-| a fallback | it swallows the exception, so nobody learns of the failure |
+| a fallback | it swallows the exception, so no caller learns of the failure |
 | a retry or a fallback | an `OperationCanceledException` passes through, the timeout of an `HttpClient` included |
 
 A seed and a section have these calls. Elsewhere, such as in a reversible section or on a flow, the decorator takes the step, and one decorator takes another:
@@ -230,7 +231,7 @@ A seed and a section have these calls. Elsewhere, such as in a reversible sectio
 )
 ```
 
-`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run keeps a passage for each attempt.
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run shows each attempt of a step that such a call takes. A decorator handed in as a step shows as one step.
 
 ## A reversible section takes its writes back
 
@@ -318,6 +319,7 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `XFromY` | X, taken from Y |
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
+| `Retrying`, `BackFalling` | a decorator: the step it takes, with an answer to its failure |
 
 A class of an interface in the table below needs no noun of its interface, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of others: `CountLabel` is an `ILabel`.
 

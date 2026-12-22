@@ -203,6 +203,292 @@ public sealed class CraftedOrElseTests
         );
 
     [Fact]
+    public async Task MakesCaseOneOfFiveOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseTwoOfFiveOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseThreeOfFiveOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFourOfFiveOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFiveOfFiveOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseOneOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseTwoOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseThreeOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFourOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFiveOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseSixOfSixOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseOneOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseTwoOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseThreeOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFourOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFiveOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseSixOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseSevenOfSevenOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseOneOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseTwoOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseThreeOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFourOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseFiveOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseSixOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseSevenOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string, long>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string, long>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task MakesCaseEightOfEightOfTheFailureInASection() =>
+        Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long, string>>(
+            "down",
+            await new AsSeed<int>(7)
+                .VerifiedAgainst(new AsCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long, string>>(number => number < 0, _ => "negative"))
+                .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
+                .Settled()
+                .Yield()
+        );
+
+    [Fact]
     public async Task RecordsTheCraftThatFailsInARecordedRun()
     {
         var passages = new List<Passage>();

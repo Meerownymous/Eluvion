@@ -953,4 +953,550 @@ public static partial class SeedSmarts
                 )
             )
         );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T1> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT1(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T2> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT2(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T3> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT3(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T4> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT4(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T5> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT5(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T1> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT1(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T2> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT2(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T3> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT3(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T4> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT4(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T5> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT5(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T6> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT6(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T1> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT1(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T2> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT2(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T3> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT3(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T4> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT4(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T5> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT5(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T6> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT6(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 7 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T7> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT7(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T1> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T2> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T3> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T4> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T5> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T6> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 7 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T7> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
+
+    /// <summary>
+    /// This section with its value crafted, or with case 8 of its outcome made from the exception where the craft throws it.
+    /// </summary>
+    public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
+        this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
+        ICraft<T, TCrafted> craft,
+        Func<TException, T8> failureAsCase
+    ) where TException : Exception =>
+        section.Opened(
+            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
+                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                    extending.Extended(craft),
+                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                    failure =>
+                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8(
+                            failureAsCase(failure)
+                        )
+                )
+            )
+        );
 }

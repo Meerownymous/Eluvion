@@ -44,6 +44,117 @@ public sealed class RunDrawingTests
         );
 
     [Fact]
+    public async Task DrawsAStepThatPassesOnALaterAttemptAsOneRun() =>
+        Assert.DoesNotContain(
+            "pulls again",
+            $"{
+                await new DrawnCreation(
+                    """
+                    [
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"InRepo","deed":"Acted","value":"Post"},
+                        {"step":"Creation","deed":"Yielded","value":"Post"}
+                    ]
+                    """
+                ).Yield()
+            }"
+        );
+
+    [Fact]
+    public async Task LeavesTheEscapeOutWhereALaterAttemptPassed() =>
+        Assert.Equal(
+            "adds the post it is given to the given repo",
+            (string?)(
+                await new DrawnCreation(
+                    """
+                    [
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"InRepo","deed":"Acted","value":"Post"},
+                        {"step":"Creation","deed":"Yielded","value":"Post"}
+                    ]
+                    """
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
+    public async Task ShowsTheValueThatTookThePlaceOfAFailure() =>
+        Assert.Equal(
+            "throws IOException: down, and Draft takes its place",
+            (string?)(
+                await new DrawnCreation(
+                    """
+                    [
+                        {"step":"InRepo","deed":"Took","value":"Post"},
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"Fallback","deed":"Yielded","value":"Draft"},
+                        {"step":"BackFalling","deed":"Yielded","value":"Draft"},
+                        {"step":"Creation","deed":"Yielded","value":"Draft"}
+                    ]
+                    """
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
+    public async Task ShowsTheCaseMadeOfAFailure() =>
+        Assert.Equal(
+            "throws IOException: down, and Unreachable takes its place",
+            (string?)(
+                await new DrawnCreation(
+                    """
+                    [
+                        {"step":"InRepo","deed":"Took","value":"Post"},
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"FailureAsCase","deed":"Yielded","value":"Unreachable"},
+                        {"step":"Creation","deed":"Yielded","value":"Unreachable"}
+                    ]
+                    """
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
+    public async Task LetsTheLastAttemptEscape() =>
+        Assert.Equal(
+            1,
+            (int?)(
+                await new DrawnCreation(
+                    """
+                    [
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"Retrying","deed":"Threw","value":"IOException: down"},
+                        {"step":"Creation","deed":"Threw","value":"IOException"}
+                    ]
+                    """
+                ).Yield()
+            )["runs"]?[0]?["esc"]
+        );
+
+    [Fact]
+    public async Task ShowsTheStepThatThrewBehindAFailureThatWasMet() =>
+        Assert.Equal(
+            "throws TimeoutException: late",
+            (string?)(
+                await new DrawnRun(
+                    "Creation",
+                    """
+                    [
+                        {"step":"PostText","deed":"Threw","value":"IOException: down"},
+                        {"step":"BackFalling","deed":"Yielded","value":"Draft"},
+                        {"step":"InRepo","deed":"Threw","value":"TimeoutException: late"},
+                        {"step":"Creation","deed":"Threw","value":"TimeoutException"}
+                    ]
+                    """,
+                    new Ring("post", "seed", "await post.AsSeed()"),
+                    new Ring("PostText", "craft", ".CraftOrFallback(new PostText(), new Draft())"),
+                    new Ring("InRepo", "effect", ".Effect(new InRepo(repo))")
+                ).Yield()
+            )["runs"]?[0]?["out"]?["2"]
+        );
+
+    [Fact]
     public async Task LetsTheSeedHandOutWhatTheFirstStepTook() =>
         Assert.Equal(
             "Post",
