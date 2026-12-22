@@ -274,7 +274,7 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
 
-A class of these interfaces needs no noun of its interface, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of others: `CountLabel` is an `ILabel`.
+A class of an interface in the table below needs no noun of its interface, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of others: `CountLabel` is an `ILabel`.
 
 | Interface | A class is named for | Example |
 | --- | --- | --- |
