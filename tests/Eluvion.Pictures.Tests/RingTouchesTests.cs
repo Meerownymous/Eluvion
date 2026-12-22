@@ -144,4 +144,19 @@ public sealed class RingTouchesTests
                 ).Yield()
             ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
         );
+
+    [Theory]
+    [InlineData("new Kept(wish.PostId, branch: branch)")]
+    [InlineData("new Kept(branch: branch, id: wish.PostId)")]
+    public async Task ReadsWhatAStepDoesWithAnArgumentThatNamesItsParameter(string made) =>
+        Assert.Contains(
+            "branch commits",
+            (
+                await new StepTouches(
+                    "namespace App { public sealed class Kept(Guid id, IRecall recall = default, IBranch branch = default) : TriggerEnvelope(() => { recall.Post(id); branch.Commit(); }); }",
+                    "App",
+                    made
+                ).Yield()
+            ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
+        );
 }

@@ -59,4 +59,29 @@ public sealed class ClassPartsAnswerTests
             await new PartsOfKept("namespace Steps { public sealed class Lost; }", "namespace Other { public sealed class Kept(Store repo); }")
                 .Yield()
         );
+
+    [Theory]
+    [InlineData("Store repo, int tries = 3", "new Kept(repo)")]
+    [InlineData("Store repo, int tries = 3, int waits = 5", "new Kept(repo, waits: 9)")]
+    [InlineData("Store repo, params Tag[] tags", "new Kept(repo)")]
+    [InlineData("Store repo, params Tag[] tags", "new Kept(repo, first, second)")]
+    public async Task FindsTheClassWhoseHeadTakesTheArguments(string head, string made) =>
+        Assert.Equal(
+            [$"public sealed class Kept({head});"],
+            (
+                await new PartsOfKept(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
+                    .Yield()
+            ).AsMapped(part => $"{part}")
+        );
+
+    [Theory]
+    [InlineData("Store repo", "new Kept()")]
+    [InlineData("Store repo", "new Kept(repo, tag)")]
+    [InlineData("Store repo", "new Kept(tag: tag)")]
+    [InlineData("Store repo, Tag tag, int tries = 3", "new Kept(repo)")]
+    public async Task HasNoPartWhereTheHeadTakesOtherArguments(string head, string made) =>
+        Assert.Empty(
+            await new PartsOfKept(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
+                .Yield()
+        );
 }

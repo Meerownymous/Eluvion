@@ -4,8 +4,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The parts of the class that new Kept(repo) means in code using Steps, among the given source and a library.</summary>
-public sealed class PartsOfKept(string source, string library) : SeedEnvelope<IReadOnlyList<TypeDeclarationSyntax>>(
+/// <summary>The parts of the class that a creation of a Kept means in code using Steps, among the given source and a library.</summary>
+public sealed class PartsOfKept(string made, string source, string library) : SeedEnvelope<IReadOnlyList<TypeDeclarationSyntax>>(
     new AsSeed<IReadOnlyList<TypeDeclarationSyntax>>(() =>
     {
         var compiled = new SourceCompilation(
@@ -13,7 +13,7 @@ public sealed class PartsOfKept(string source, string library) : SeedEnvelope<IR
             new ParsedSources(
                 [
                     source,
-                    "using Steps; namespace App; public sealed class Keeping(Store repo) : UseCaseEnvelope<Post>(new Kept(repo));"
+                    $"using Steps; namespace App; public sealed class Keeping(Store repo) : UseCaseEnvelope<Post>({made});"
                 ]
             ),
             new SourceCompilation(
@@ -27,4 +27,9 @@ public sealed class PartsOfKept(string source, string library) : SeedEnvelope<IR
                     .Single()
             );
     })
-);
+)
+{
+    /// <summary>The parts of the class that new Kept(repo) means in code using Steps, among the given source and a library.</summary>
+    public PartsOfKept(string source, string library) : this("new Kept(repo)", source, library)
+    { }
+}

@@ -45,7 +45,7 @@ public sealed class RingTouches(
         ArgumentListSyntax list,
         IReadOnlyDictionary<string, TypeSyntax> parameters
     ) =>
-        list.Arguments.SelectMany((argument, at) =>
+        list.Arguments.SelectMany(argument =>
             argument.ChildNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
                 .AsMapped(inner => Touched(classes, inner, parameters))
@@ -57,7 +57,7 @@ public sealed class RingTouches(
                                 How(
                                     classes,
                                     classes.Of(made),
-                                    at,
+                                    argument,
                                     0
                                 ).Append(
                                     Plain(parameters[name])
@@ -85,15 +85,14 @@ public sealed class RingTouches(
             .AsFiltered(parameters.ContainsKey)
             .AsDistinct();
 
-    // what the class does with the parameter at the given position, where its source tells
+    // what the class does with the parameter that the given argument fills, where its source tells
     private static IEnumerable<string> How(
         IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         IReadOnlyList<TypeDeclarationSyntax> parts,
-        int at,
+        ArgumentSyntax argument,
         int depth
     ) =>
-        new ClassParameters(parts)
-            .Skip(at)
+        new FilledParameter(parts, argument)
             .Take(depth <= DEEPEST_CLASS ? 1 : 0)
             .SelectMany(parameter => Deeds(classes, parts, parameter.Identifier.Text, depth))
             .OrderByDescending(Strength)
@@ -114,7 +113,7 @@ public sealed class RingTouches(
                 parts.SelectMany(part => part.DescendantNodes())
                     .SelectMany(Creations)
                     .SelectMany(creation =>
-                        creation.Arguments.Arguments.SelectMany((argument, position) =>
+                        creation.Arguments.Arguments.SelectMany(argument =>
                             argument.ChildNodes()
                                 .OfType<IdentifierNameSyntax>()
                                 .AsFiltered(handed => handed.Identifier.Text == parameter)
@@ -122,7 +121,7 @@ public sealed class RingTouches(
                                     How(
                                         classes,
                                         classes.Of(creation.Made),
-                                        position,
+                                        argument,
                                         depth + 1
                                     )
                                 )

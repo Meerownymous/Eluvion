@@ -5,14 +5,15 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The parts that declare the class which a node of the given sources means by the rules of C#; none where no source declares it.</summary>
+/// <summary>The parts of the class a node means; none where no source declares it or a creation hands other arguments than its head takes.</summary>
 public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnlyList<TypeDeclarationSyntax>>
 {
-    // where the head of the class takes another number of arguments, the creation calls a constructor the head tells nothing of
+    // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
-        new ClassParameters(
-            Of(node.Type)
-        ).Count() == Arguments(node)
+        Takes(
+            Of(node.Type),
+            Arguments(node)
+        )
             ? Of(node.Type)
             : DefaultVisit(node);
 
@@ -60,8 +61,28 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
             .OfType<TypeDeclarationSyntax>()
             .ToList();
 
-    private static int Arguments(ObjectCreationExpressionSyntax made) =>
+    // whether the head of the class takes the given arguments: each has a parameter, and each parameter that needs one
+    private static bool Takes(IReadOnlyList<TypeDeclarationSyntax> parts, IReadOnlyList<ArgumentSyntax> arguments) =>
+        arguments.All(argument =>
+            new FilledParameter(parts, argument)
+                .Any()
+        )
+        && new ClassParameters(parts)
+            .AsFiltered(parameter => !MayStayEmpty(parameter))
+            .Except(
+                arguments.SelectMany(argument => new FilledParameter(parts, argument))
+            ).Any() is false;
+
+    // whether a creation may leave the parameter out: it has a default, or it is a params one
+    private static bool MayStayEmpty(ParameterSyntax parameter) =>
+        parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
+        || parameter.ChildNodes()
+            .OfType<EqualsValueClauseSyntax>()
+            .Any();
+
+    private static IReadOnlyList<ArgumentSyntax> Arguments(ObjectCreationExpressionSyntax made) =>
         made.ChildNodes()
             .OfType<ArgumentListSyntax>()
-            .Sum(arguments => arguments.Arguments.Count);
+            .SelectMany(list => list.Arguments)
+            .ToList();
 }
