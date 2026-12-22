@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Tonga.Enumerable;
+using Tonga.IO;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -9,11 +10,15 @@ public sealed class ParsedSources(IEnumerable<string> texts) : EnumerableEnvelop
     texts.Select(text => CSharpSyntaxTree.ParseText(text))
 )
 {
-    /// <summary>The C# files below the given folder, bin and obj left out.</summary>
+    /// <summary>The C# files below the given folder by their names, bin and obj left out.</summary>
     public ParsedSources(string folder) : this(
-        new AsEnumerable<string>(() =>
-            Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
-        ).Where(path => !Built(path))
+        new DirectoryContent(folder, true)
+            .Where(path => path.EndsWith(".cs"))
+            .Where(path =>
+                !Built(
+                    Path.GetRelativePath(folder, path)
+                )
+            )
             // the conduit of Tonga opens a file for writing too, and leaves it open
             .Select(File.ReadAllText)
     )
