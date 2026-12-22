@@ -19,6 +19,6 @@ dotnet eluvion-pictures --app <app folder> \
     --tests <test project> --out pictures
 ```
 
-It writes three pages for each use case into `pictures`: its shapes, its depth and its flow. The page `pictures/index.html` lists the use cases and marks each outcome a test reached.
+It writes three pages for each use case into `pictures`: its shapes, its depth and its flow. The page `pictures/index.html` lists the use cases and marks each outcome a test reached. Where a use case makes two classes of one name, its shapes show the first alone.
 
-[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) walks through its tests.
+[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop, and [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) walks through its tests.
