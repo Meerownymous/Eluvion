@@ -17,12 +17,12 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
             .AsFiltered(made => made.Name is "ISeed" or "ISection")
             .Take(1)
             .AsMapped(made => made.TypeArguments[^1])
-            .AsMapped(value => value.ToDisplayParts(Written()))
-            .AsFiltered(parts => !parts.Any(IsOpen))
+            .AsMapped(value => value.ToDisplayParts(WithoutNamespaces()))
+            .AsFiltered(parts => !parts.Any(IsUnresolved))
             .AsMapped(parts => parts.ToDisplayString());
 
     // Post, OneOf<Post, Stale>, Posting.Wish, string
-    private static SymbolDisplayFormat Written() =>
+    private static SymbolDisplayFormat WithoutNamespaces() =>
         new(
             typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
             genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
@@ -32,7 +32,7 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
 
     // whether the compiler found nothing for this part of the value: it then leaves the part without a name, or as
     // the type parameter of the method that is called
-    private static bool IsOpen(SymbolDisplayPart part) =>
+    private static bool IsUnresolved(SymbolDisplayPart part) =>
         part.Kind switch
         {
             SymbolDisplayPartKind.ErrorTypeName => $"{part}".Length == 0,

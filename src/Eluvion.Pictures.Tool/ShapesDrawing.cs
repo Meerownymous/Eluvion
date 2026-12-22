@@ -185,11 +185,11 @@ public sealed class ShapesDrawing(
             .AsMapped(call => Yielded([call.On]))
             .Concat(
                 calls.TakeWhile(call => call.Name != "VerifiedAgainst")
-                    .SelectMany(Left)
+                    .SelectMany(ValueBehind)
             ).Last();
 
-    // the value that the call leaves behind it, open where it may be another one; none where the value travels on
-    private IEnumerable<IEnumerable<string>> Left(MemberCall call) =>
+    // the value behind the call, open where the call may change it; none where the value travels on
+    private IEnumerable<IEnumerable<string>> ValueBehind(MemberCall call) =>
         call.Name switch
         {
             "Craft" =>

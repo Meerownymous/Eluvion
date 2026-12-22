@@ -272,7 +272,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
         Assert.Equal(
             Enumerable.Repeat(new[] { $"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>" }, 3)
                 .SelectMany(written => written),
-            await new ChangedValueSwitches(ahead, changing, eluvion)
+            await new CraftSwitchesBehindChange(ahead, changing, eluvion)
                 .Yield()
         );
 
@@ -287,7 +287,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new PostingSwitch(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, eluvion)
                 .Yield()
         );
 
@@ -303,7 +303,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task LeavesTheValueOpenWhereItComesFromAPackageOutOfReach(string ahead) =>
         Assert.Equal(
             ["CraftSwitch<TIn, Stale>", "ICraft<TIn, Stale>"],
-            await new PostingSwitch(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, eluvion)
                 .Yield()
         );
 
@@ -317,7 +317,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfAValueKnownBesideAPackageOutOfReach(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new PostingSwitch(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, eluvion)
                 .Yield()
         );
 
@@ -331,7 +331,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheOutcomeThatItsRefusalsAnswerWith(string refusals) =>
         Assert.Equal(
             ["CraftSwitch<Post, Stale>", "ICraft<Post, Stale>"],
-            await new PostingSwitch(".Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".Craft(new WishAsPost())", refusals, eluvion)
                 .Yield()
         );
 
@@ -347,7 +347,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheOutcomeBehindAPackageOutOfReachWhereARefusalNamesIt(string refusals, string outcome) =>
         Assert.Equal(
             [$"CraftSwitch<Post, {outcome}>", $"ICraft<Post, {outcome}>"],
-            await new PostingSwitch(".FromPackage().Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".FromPackage().Craft(new WishAsPost())", refusals, eluvion)
                 .Yield()
         );
 

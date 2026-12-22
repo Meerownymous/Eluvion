@@ -6,7 +6,7 @@ using Tonga;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The CraftSwitch that a posting runs some refusals in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
-public sealed class PostingSwitch(string ahead, string refusals, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string?>>(
+public sealed class CraftSwitchBehind(string ahead, string refusals, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string?>>(
     new WrittenSwitch(
         "Posting",
         new ParsedSources(
@@ -62,6 +62,6 @@ public sealed class PostingSwitch(string ahead, string refusals, IScalar<Compila
 )
 {
     /// <summary>The CraftSwitch that a posting runs one refusal in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
-    public PostingSwitch(string ahead, IScalar<Compilation> eluvion) : this(ahead, "new Refused()", eluvion)
+    public CraftSwitchBehind(string ahead, IScalar<Compilation> eluvion) : this(ahead, "new Refused()", eluvion)
     { }
 }
