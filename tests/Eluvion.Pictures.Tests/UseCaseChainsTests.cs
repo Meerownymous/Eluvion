@@ -364,4 +364,21 @@ public sealed class UseCaseChainsTests
             ).Keys()
                 .Contains("FoundPost")
         );
+
+    [Fact]
+    public async Task LeavesARingWithoutADocWhereItsStepIsNotMadeInPlace() =>
+        Assert.Equal(
+            new Doc(),
+            (
+                await new ReadChain(
+                    "Tagging",
+                    """
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed(IBranch branch) : CraftEnvelope<Tag, Tag>(_ => default);
+                    public sealed class Tagging(Tag tag, Steps steps, IBranch branch) : UseCaseEnvelope<Tag>(tag.AsSeed().Craft(steps.Committed(branch)));
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
 }

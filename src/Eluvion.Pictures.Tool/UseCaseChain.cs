@@ -18,8 +18,8 @@ public sealed class UseCaseChain(
         Rings(useCase, chain, docs, declarations),
         Made(chain),
         Section(
-            new ChainCalls(chain)
-                .ToList()
+            new ChainCalls(chain),
+            new StepRings(docs, declarations)
         ),
         Yields(useCase),
         new DeclaredNamespace(useCase)
@@ -105,6 +105,7 @@ public sealed class UseCaseChain(
         var (seed, code) = Head(useCase, chain);
         var calls = new ChainCalls(chain)
             .ToList();
+        var rings = new StepRings(docs, declarations);
         // the ring, with what the given expressions it is made of do with the parameters
         Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made) =>
             ring with
@@ -113,14 +114,14 @@ public sealed class UseCaseChain(
                     .ToList()
             };
         return calls.Index()
-            .AsFiltered(call => IsRing(call.Item))
+            .AsFiltered(call => IsRing(call.Item, rings))
             .AsMapped(call =>
                 Touching(
-                    new StepRing(call.Item, docs, declarations)
-                        .Value() with
+                    rings[call.Item.Name](call.Item) with
                     {
                         After = Bracket(
-                            calls.Skip(call.Index + 1)
+                            calls.Skip(call.Index + 1),
+                            rings
                         )
                     },
                     call.Item.Call.ArgumentList.Arguments.AsMapped(argument => argument.Expression)
@@ -131,7 +132,7 @@ public sealed class UseCaseChain(
                     {
                         Parts = new SeedParts(declarations, seed, parameters)
                             .ToList(),
-                        After = Bracket(calls)
+                        After = Bracket(calls, rings)
                     },
                     [seed]
                 )
@@ -143,27 +144,18 @@ public sealed class UseCaseChain(
         new MemberCalls([seed])
             .AsMapped(call => new Ring($"{call.On}", "seed", code) { Doc = docs[".AsSeed()"] })
             .FirstOrDefault(
-                new Ring(
-                    new MadeClassAnswer()
-                        .Of(seed),
-                    "seed",
-                    code
-                )
-                {
-                    Doc = docs[
-                        new WrittenClassAnswer()
-                            .Of(seed)
-                    ]
-                }
+                new MadeRing(seed, "seed", code, docs)
+                    .Value()
             );
 
     // whether the call adds a ring; Reversible and Settled are brackets around rings, and any other call adds none
-    private static bool IsRing(MemberCall call) =>
-        call.Name is "Craft" or "CraftOrElse" or "Effect" or "Trigger" or "Spread" or "Drained" or "Matching" or "VerifiedAgainst" or "AtLeast";
+    private static bool IsRing(MemberCall call, IMap<string, Func<MemberCall, Ring>> rings) =>
+        rings.Keys()
+            .Contains(call.Name);
 
     // the code of the last bracket among the given calls ahead of the next ring; an empty text where none stands there
-    private static string Bracket(IEnumerable<MemberCall> calls) =>
-        calls.TakeWhile(call => !IsRing(call))
+    private static string Bracket(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings) =>
+        calls.TakeWhile(call => !IsRing(call, rings))
             .AsFiltered(call => call.Name is "Reversible" or "Settled")
             .AsMapped(call =>
                 new UnindentedCode(call.Call, call.Dot)
@@ -171,17 +163,17 @@ public sealed class UseCaseChain(
             ).LastOrDefault("");
 
     // each reversible section as its first and its last ring: the one behind its Reversible, the one ahead of its Settled
-    private static IReadOnlyList<int> Section(IReadOnlyList<MemberCall> calls)
+    private static IReadOnlyList<int> Section(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings)
     {
         var section = new List<int>();
         // the rings so far, the seed being the first
-        var rings = 1;
+        var count = 1;
         foreach (var call in calls)
         {
-            if (IsRing(call)) rings++;
-            if (call.Name == "Reversible") section.Add(rings);
+            if (IsRing(call, rings)) count++;
+            if (call.Name == "Reversible") section.Add(count);
             // a Settled without an open Reversible finishes a verified section, which is no reversible one
-            if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(rings - 1);
+            if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(count - 1);
         }
         return section;
     }
