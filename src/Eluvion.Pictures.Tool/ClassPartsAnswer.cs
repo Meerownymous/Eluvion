@@ -12,7 +12,9 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         Takes(
             Of(node.Type),
-            Arguments(node)
+            new ClassCreations([node])
+                .SelectMany(creation => creation.Arguments.Arguments)
+                .ToList()
         )
             ? Of(node.Type)
             : DefaultVisit(node);
@@ -87,10 +89,4 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
         || parameter.ChildNodes()
             .OfType<EqualsValueClauseSyntax>()
             .Any();
-
-    private static IReadOnlyList<ArgumentSyntax> Arguments(ObjectCreationExpressionSyntax made) =>
-        made.ChildNodes()
-            .OfType<ArgumentListSyntax>()
-            .SelectMany(list => list.Arguments)
-            .ToList();
 }

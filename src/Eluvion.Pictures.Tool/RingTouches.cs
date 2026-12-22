@@ -32,7 +32,7 @@ public sealed class RingTouches(
         ExpressionSyntax expression,
         IReadOnlyDictionary<string, TypeSyntax> parameters
     ) =>
-        Creations(expression)
+        new ClassCreations([expression])
             .AsMapped(creation => Handed(classes, creation.Made, creation.Arguments, parameters))
             .DefaultIfEmpty(
                 Used(expression, parameters)
@@ -67,16 +67,6 @@ public sealed class RingTouches(
                 ).First()
         );
 
-    // the given expression where it makes a class in place and hands it arguments, with those arguments
-    private static IEnumerable<(ObjectCreationExpressionSyntax Made, ArgumentListSyntax Arguments)> Creations(SyntaxNode expression) =>
-        new[] { expression }
-            .OfType<ObjectCreationExpressionSyntax>()
-            .SelectMany(made =>
-                made.ChildNodes()
-                    .OfType<ArgumentListSyntax>()
-                    .AsMapped(arguments => (made, arguments))
-            );
-
     // the parameters of the use case an expression names
     private static IEnumerable<string> Used(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
         expression.DescendantNodesAndSelf()
@@ -110,23 +100,23 @@ public sealed class RingTouches(
         ).AsFiltered(call => call.On.ToString() == parameter)
             .AsMapped(call => Deed(call.Name))
             .Concat(
-                parts.SelectMany(part => part.DescendantNodes())
-                    .SelectMany(Creations)
-                    .SelectMany(creation =>
-                        creation.Arguments.Arguments.SelectMany(argument =>
-                            argument.ChildNodes()
-                                .OfType<IdentifierNameSyntax>()
-                                .AsFiltered(handed => handed.Identifier.Text == parameter)
-                                .SelectMany(_ =>
-                                    How(
-                                        classes,
-                                        classes.Of(creation.Made),
-                                        argument,
-                                        depth + 1
-                                    )
+                new ClassCreations(
+                    parts.SelectMany(part => part.DescendantNodes())
+                ).SelectMany(creation =>
+                    creation.Arguments.Arguments.SelectMany(argument =>
+                        argument.ChildNodes()
+                            .OfType<IdentifierNameSyntax>()
+                            .AsFiltered(handed => handed.Identifier.Text == parameter)
+                            .SelectMany(_ =>
+                                How(
+                                    classes,
+                                    classes.Of(creation.Made),
+                                    argument,
+                                    depth + 1
                                 )
-                        )
+                            )
                     )
+                )
             );
 
     // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
