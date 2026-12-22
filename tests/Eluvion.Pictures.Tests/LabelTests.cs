@@ -179,6 +179,14 @@ public sealed class ValueLabelTests
         );
 
     [Fact]
+    public void WritesGuidsAsTheyCome() =>
+        Assert.Equal(
+            ["Guids, as they come"],
+            new ValueLabel()
+                .Written(new AsAsync<Guid>([Guid.Empty, Guid.Empty]))
+        );
+
+    [Fact]
     public void WritesATextAsItself() =>
         Assert.Equal(
             ["Hi"],

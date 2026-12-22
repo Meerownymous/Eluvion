@@ -4,17 +4,22 @@ namespace Eluvion.Pictures;
 public sealed class ArrivalLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<IAsyncEnumerable<object>>()
+        new ClassLabel(AsyncSequence)
+            .Written(value)
+            .Where(sequence => sequence.Length > 0)
             .SelectMany(
                 new PluralLabel(
-                    new HeldLabel(new ClassLabel(AsyncSequence))
+                    new HeldLabel(new VerbatimTextLabel())
                 ).Written
             ).Select(items => $"{items}, as they come");
 
-    // the async sequence that the class is, which names its item where the class itself does not: IAsyncEnumerable`1[Post]
+    // the async sequence that the class is, which names its item where the class itself does not, a struct as well as a
+    // class: IAsyncEnumerable`1[Post]; nothing where the class is no async sequence
     private static string AsyncSequence(Type made) =>
-        made.GetInterfaces()
-            .First(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IAsyncEnumerable<>))
-            .ToString();
+        string.Concat(
+            made.GetInterfaces()
+                .Where(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IAsyncEnumerable<>))
+                .Select(contract => contract.ToString())
+                .Take(1)
+        );
 }
