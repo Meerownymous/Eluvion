@@ -241,6 +241,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Wish>>(_ => default);
                 public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => default);
                 public sealed class Noticed() : TriggerEnvelope(() => default);
+                public sealed class HeldPost() : CaseEnvelope<Post, Post>(_ => true, post => post);
                 public sealed class BlankPost(Wish wish) : CaseEnvelope<OneOf<Post, Refusal>>(() => true, () => new Refusal());
                 public sealed class Posting(Wish wish, Store repo, ICraft<Post, Post> craft, IEffect<Post> effect, ITrigger trigger) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
                 """

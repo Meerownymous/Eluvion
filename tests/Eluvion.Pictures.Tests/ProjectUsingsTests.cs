@@ -26,6 +26,7 @@ public sealed class ProjectUsingsTests
     [InlineData("""<Using Include="App.Posts; App.Photos" /><Using Remove="App.Photos; App.Posts" />""")]
     [InlineData("""<Using Remove="App.Posts" /><Using Include="App.Posts" />""", "using App.Posts;")]
     [InlineData("""<Using Include="App.Posts" /><Using Include="App.Posts" />""", "using App.Posts;")]
+    [InlineData("""<Using Include="App.Posts" /><Using Remove="App.Posts" Condition="'$(OS)' == 'Unix'" />""", "using App.Posts;")]
     public async Task RemovesTheUsingsAheadByTheirName(string items, params string[] written) =>
         Assert.Equal(
             written,
@@ -64,6 +65,8 @@ public sealed class ProjectUsingsTests
     [InlineData("<ImplicitUsings>enable</ImplicitUsings>", "", "using System.Collections.Generic;")]
     [InlineData("<ImplicitUsings>true</ImplicitUsings>", "", "using System.Collections.Generic;")]
     [InlineData("<ImplicitUsings>disable</ImplicitUsings>", "")]
+    [InlineData("<ImplicitUsings>enable</ImplicitUsings><ImplicitUsings Condition=\"'$(OS)' == 'Unix'\">disable</ImplicitUsings>", "", "using System.Collections.Generic;")]
+    [InlineData("<ImplicitUsings Condition=\"'$(OS)' == 'Unix'\">enable</ImplicitUsings>", "", "using System.Collections.Generic;")]
     [InlineData("", "<ImplicitUsings>enable</ImplicitUsings>", "using System.Collections.Generic;")]
     [InlineData("<ImplicitUsings>disable</ImplicitUsings>", "<ImplicitUsings>enable</ImplicitUsings>")]
     [InlineData("<ImplicitUsings>enable</ImplicitUsings>", "<ImplicitUsings>disable</ImplicitUsings>", "using System.Collections.Generic;")]

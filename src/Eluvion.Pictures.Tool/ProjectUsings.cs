@@ -28,7 +28,7 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
             Enumerable.Empty<(string Name, string Code)>(),
             (ahead, item) =>
                 ahead.AsFiltered(each =>
-                    !Names(item, "Remove")
+                    !Removed(item)
                         .Contains(each.Name, StringComparer.OrdinalIgnoreCase)
                 ).Concat(
                     Names(item, "Include")
@@ -36,6 +36,15 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
                 )
         ).AsMapped(each => each.Code)
             .AsDistinct();
+
+    // the names that the item removes; none where a condition decides about it, which only a build can tell
+    private static IEnumerable<string> Removed(XElement item) =>
+        IsConditioned(item) ? [] : Names(item, "Remove");
+
+    private static bool IsConditioned(XElement element) =>
+        element.AncestorsAndSelf()
+            .Attributes("Condition")
+            .Any();
 
     // the items in the order that MSBuild reads them: those of the props, those that the SDK adds, those of the project
     private static IEnumerable<XElement> InOrder(IReadOnlyList<XElement> props, IReadOnlyList<XElement> project) =>
@@ -48,9 +57,11 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
                 Named(project, "Using")
             );
 
-    // the items that the SDK adds, none where the ImplicitUsings that is read last does not ask for them
+    // the items that the SDK adds, none where the ImplicitUsings that is read last does not ask for them; one under a
+    // condition counts only where no other is stated
     private static IEnumerable<XElement> SdkUsings(IEnumerable<XElement> stated) =>
         Named(stated, "ImplicitUsings")
+            .OrderByDescending(IsConditioned)
             .TakeLast(1)
             .AsFiltered(last =>
                 new[] { "enable", "true" }
