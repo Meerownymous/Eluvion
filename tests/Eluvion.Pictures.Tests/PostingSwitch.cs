@@ -1,10 +1,12 @@
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
+using Microsoft.CodeAnalysis;
+using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The CraftSwitch that a posting runs its refusals in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
-public sealed class PostingSwitch(string ahead) : SeedEnvelope<IEnumerable<string?>>(
+public sealed class PostingSwitch(string ahead, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string?>>(
     new WrittenSwitch(
         "Posting",
         new ParsedSources(
@@ -52,6 +54,6 @@ public sealed class PostingSwitch(string ahead) : SeedEnvelope<IEnumerable<strin
                 """
             ]
         ),
-        new ParsedSources()
+        eluvion
     )
 );

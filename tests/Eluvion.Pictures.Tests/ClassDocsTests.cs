@@ -91,10 +91,8 @@ public sealed class ClassDocsTests
         Assert.NotEqual(
             new Doc(),
             new ClassDocs(
-                new SourceCompilation(
-                    "Eluvion",
-                    new ParsedSources()
-                ).Value()
+                new EluvionCompilation()
+                    .Value()
             )[name]
         );
 }

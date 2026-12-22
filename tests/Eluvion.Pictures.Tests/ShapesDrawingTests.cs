@@ -4,7 +4,10 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class ShapesDrawingTests
+// xunit hands a fixture to a constructor alone and knows it by its class, and Eluvion is compiled once for all cases.
+#pragma warning disable STRICT1019, STRICT5001
+public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixture<EluvionCompilation>
+#pragma warning restore STRICT1019, STRICT5001
 {
     [Fact]
     public async Task ShapesAClassByTheEnvelopeItWears() =>
@@ -269,7 +272,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             Enumerable.Repeat(new[] { $"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>" }, 3)
                 .SelectMany(written => written),
-            await new ChangedValueSwitches(ahead, changing)
+            await new ChangedValueSwitches(ahead, changing, eluvion)
                 .Yield()
         );
 
@@ -284,7 +287,7 @@ public sealed class ShapesDrawingTests
     public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new PostingSwitch(ahead)
+            await new PostingSwitch(ahead, eluvion)
                 .Yield()
         );
 
@@ -300,7 +303,7 @@ public sealed class ShapesDrawingTests
     public async Task LeavesTheValueOpenWhereItComesFromAPackageOutOfReach(string ahead) =>
         Assert.Equal(
             ["CraftSwitch<TIn, Stale>", "ICraft<TIn, Stale>"],
-            await new PostingSwitch(ahead)
+            await new PostingSwitch(ahead, eluvion)
                 .Yield()
         );
 
@@ -313,7 +316,7 @@ public sealed class ShapesDrawingTests
     public async Task WritesTheSwitchOfAValueKnownBesideAPackageOutOfReach(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new PostingSwitch(ahead)
+            await new PostingSwitch(ahead, eluvion)
                 .Yield()
         );
 
@@ -334,7 +337,7 @@ public sealed class ShapesDrawingTests
                         """
                     ]
                 ),
-                new ParsedSources()
+                eluvion
             ).Yield()
         );
 
@@ -355,7 +358,7 @@ public sealed class ShapesDrawingTests
                         """
                     ]
                 ),
-                new ParsedSources()
+                eluvion
             ).Yield()
         );
 
@@ -389,7 +392,7 @@ public sealed class ShapesDrawingTests
                             """
                         ]
                     ),
-                    new ParsedSources()
+                    eluvion
                 ).Yield()
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[0])

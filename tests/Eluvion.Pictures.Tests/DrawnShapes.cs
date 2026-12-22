@@ -2,15 +2,15 @@ using System.Text.Json.Nodes;
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
 using Microsoft.CodeAnalysis;
+using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The shapes of the classes that the named use case of the given sources makes, compiled against those of Eluvion.</summary>
-public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources, IEnumerable<SyntaxTree> eluvion) : SeedEnvelope<JsonNode>(
+/// <summary>The shapes of the classes that the named use case of the given sources makes, compiled against Eluvion.</summary>
+public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources, IScalar<Compilation> eluvion) : SeedEnvelope<JsonNode>(
     new AsSeed<JsonNode>(() =>
     {
-        var library = new SourceCompilation("Eluvion", eluvion, new RuntimeLibraries())
-            .Value();
+        var library = eluvion.Value();
         var compiled = new SourceCompilation("App", sources, library)
             .Value();
         var models = new SourceModels(compiled);
@@ -26,7 +26,11 @@ public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources,
 )
 {
     /// <summary>The shapes of the classes that the named use case of the given sources makes.</summary>
-    public DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources) : this(useCase, sources, [])
+    public DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources) : this(
+        useCase,
+        sources,
+        new SourceCompilation("Eluvion", [], new RuntimeLibraries())
+    )
     { }
 
     /// <summary>The shapes of the classes that the named use case of the given source makes.</summary>
