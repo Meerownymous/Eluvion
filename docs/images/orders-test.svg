@@ -39,33 +39,33 @@ text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,
 <text class="h3" x="24" y="114">OrderById</text>
 <rect class="card" x="24" y="130" width="214" height="36" rx="11"/><path class="seed" d="M30 132A11 11 0 0 0 24 141V155A11 11 0 0 0 30 164Z"/><text class="mini" x="42" y="153">orderId</text>
 <path class="line" style="opacity:.4" d="M48 166V176"/>
-<rect class="card" x="24" y="176" width="214" height="36" rx="11"/><path class="craft" d="M30 178A11 11 0 0 0 24 187V201A11 11 0 0 0 30 210Z"/><text class="mini" x="42" y="199">FoundOrder</text>
-<path class="dash" d="M238 194H264V194H300"/><rect class="ink" x="300" y="182" width="132" height="24" rx="12"/><text class="o on" x="366" y="198.5">Order</text>
-<circle class="mk" cx="456" cy="194" r="9"/><g class="k1"><circle class="ok" cx="456" cy="194" r="9"/><path class="tick" d="M452 194l3 3l5-6"/></g><text class="if" x="472" y="199">Finds the saved order</text>
-<path class="dash" d="M238 194H264V228H300"/><rect class="ink" x="300" y="216" width="132" height="24" rx="12"/><text class="o on" x="366" y="232.5">NoSuchOrder</text>
-<circle class="mk" cx="456" cy="228" r="9"/><g class="k2"><circle class="ok" cx="456" cy="228" r="9"/><path class="tick" d="M452 228l3 3l5-6"/></g><text class="if" x="472" y="233">Answers NoSuchOrder for an unknown id</text>
+<rect class="card" x="24" y="176" width="214" height="36" rx="11"/><path class="craft" d="M30 178A11 11 0 0 0 24 187V201A11 11 0 0 0 30 210Z"/><text class="mini step" x="42" y="199">FoundOrder</text>
+<path class="dash" d="M238 194H264V194H300"/><rect class="ink" x="300" y="182" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="198.5">Order</text>
+<circle class="mk" cx="456" cy="194" r="9"/><g class="k1"><circle class="ok" cx="456" cy="194" r="9"/><path class="tick" d="M452 194l3 3l5-6"/></g><text class="if test" x="472" y="199">Finds the saved order</text>
+<path class="dash" d="M238 194H264V228H300"/><rect class="ink" x="300" y="216" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="232.5">NoSuchOrder</text>
+<circle class="mk" cx="456" cy="228" r="9"/><g class="k2"><circle class="ok" cx="456" cy="228" r="9"/><path class="tick" d="M452 228l3 3l5-6"/></g><text class="if test" x="472" y="233">Answers NoSuchOrder for an unknown id</text>
 <text class="h3" x="24" y="288">OrderPlacement</text>
 <rect class="card" x="24" y="304" width="214" height="36" rx="11"/><path class="seed" d="M30 306A11 11 0 0 0 24 315V329A11 11 0 0 0 30 338Z"/><text class="mini" x="42" y="327">wish</text>
 <path class="line" style="opacity:.4" d="M48 340V350"/>
-<rect class="card" x="24" y="350" width="214" height="36" rx="11"/><path class="craft" d="M30 352A11 11 0 0 0 24 361V375A11 11 0 0 0 30 384Z"/><text class="mini" x="42" y="373">WishAsOrder</text>
+<rect class="card" x="24" y="350" width="214" height="36" rx="11"/><path class="craft" d="M30 352A11 11 0 0 0 24 361V375A11 11 0 0 0 30 384Z"/><text class="mini step" x="42" y="373">WishAsOrder</text>
 <path class="line" style="opacity:.4" d="M48 386V396"/>
 <rect class="card" x="24" y="396" width="214" height="36" rx="11"/><path class="craft" d="M30 398A11 11 0 0 0 24 407V421A11 11 0 0 0 30 430Z"/><text class="mini" x="42" y="419">VerifiedAgainst</text>
 <path class="line" style="opacity:.4" d="M48 432V518"/>
-<path class="dash" d="M238 414H264V414H300"/><rect class="ink" x="300" y="402" width="132" height="24" rx="12"/><text class="o on" x="366" y="418.5">Unacceptable</text>
-<circle class="mk" cx="456" cy="414" r="9"/><g class="k3"><circle class="ok" cx="456" cy="414" r="9"/><path class="tick" d="M452 414l3 3l5-6"/></g><text class="if" x="472" y="419">Refuses an order of no piece</text>
-<circle class="mk" cx="456" cy="436" r="9"/><g class="k4"><circle class="ok" cx="456" cy="436" r="9"/><path class="tick" d="M452 436l3 3l5-6"/></g><text class="if" x="472" y="441">Writes nothing when unacceptable</text>
-<path class="dash" d="M238 414H264V470H300"/><rect class="ink" x="300" y="458" width="132" height="24" rx="12"/><text class="o on" x="366" y="474.5">OutOfStock</text>
-<circle class="mk" cx="456" cy="470" r="9"/><g class="k5"><circle class="ok" cx="456" cy="470" r="9"/><path class="tick" d="M452 470l3 3l5-6"/></g><text class="if" x="472" y="475">Refuses more pieces than the stock has</text>
-<circle class="mk" cx="456" cy="492" r="9"/><g class="k6"><circle class="ok" cx="456" cy="492" r="9"/><path class="tick" d="M452 492l3 3l5-6"/></g><text class="if" x="472" y="497">Writes nothing when out of stock</text>
-<rect class="card" x="24" y="518" width="214" height="36" rx="11"/><path class="effect" d="M30 520A11 11 0 0 0 24 529V543A11 11 0 0 0 30 552Z"/><text class="mini" x="42" y="541">ReservedPieces</text>
+<path class="dash" d="M238 414H264V414H300"/><rect class="ink" x="300" y="402" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="418.5">Unacceptable</text>
+<circle class="mk" cx="456" cy="414" r="9"/><g class="k3"><circle class="ok" cx="456" cy="414" r="9"/><path class="tick" d="M452 414l3 3l5-6"/></g><text class="if test" x="472" y="419">Refuses an order of no piece</text>
+<circle class="mk" cx="456" cy="436" r="9"/><g class="k4"><circle class="ok" cx="456" cy="436" r="9"/><path class="tick" d="M452 436l3 3l5-6"/></g><text class="if test" x="472" y="441">Writes nothing when unacceptable</text>
+<path class="dash" d="M238 414H264V470H300"/><rect class="ink" x="300" y="458" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="474.5">OutOfStock</text>
+<circle class="mk" cx="456" cy="470" r="9"/><g class="k5"><circle class="ok" cx="456" cy="470" r="9"/><path class="tick" d="M452 470l3 3l5-6"/></g><text class="if test" x="472" y="475">Refuses more pieces than the stock has</text>
+<circle class="mk" cx="456" cy="492" r="9"/><g class="k6"><circle class="ok" cx="456" cy="492" r="9"/><path class="tick" d="M452 492l3 3l5-6"/></g><text class="if test" x="472" y="497">Writes nothing when out of stock</text>
+<rect class="card" x="24" y="518" width="214" height="36" rx="11"/><path class="effect" d="M30 520A11 11 0 0 0 24 529V543A11 11 0 0 0 30 552Z"/><text class="mini step" x="42" y="541">ReservedPieces</text>
 <path class="line" style="opacity:.4" d="M48 554V564"/>
-<rect class="card" x="24" y="564" width="214" height="36" rx="11"/><path class="effect" d="M30 566A11 11 0 0 0 24 575V589A11 11 0 0 0 30 598Z"/><text class="mini" x="42" y="587">InOrders</text>
+<rect class="card" x="24" y="564" width="214" height="36" rx="11"/><path class="effect" d="M30 566A11 11 0 0 0 24 575V589A11 11 0 0 0 30 598Z"/><text class="mini step" x="42" y="587">InOrders</text>
 <path class="line" style="opacity:.4" d="M48 600V630"/>
-<path class="dash" d="M238 582H264V582H300"/><rect class="ink" x="300" y="570" width="132" height="24" rx="12"/><text class="o on" x="366" y="586.5">IOException</text>
-<circle class="mk" cx="456" cy="582" r="9"/><g class="k7"><circle class="ok" cx="456" cy="582" r="9"/><path class="tick" d="M452 582l3 3l5-6"/></g><text class="if" x="472" y="587">Releases the pieces where saving fails</text>
-<circle class="mk" cx="456" cy="604" r="9"/><g class="k8"><circle class="ok" cx="456" cy="604" r="9"/><path class="tick" d="M452 604l3 3l5-6"/></g><text class="if" x="472" y="609">Hands a failed removal to the failures</text>
-<rect class="card" x="24" y="630" width="214" height="36" rx="11"/><path class="craft" d="M30 632A11 11 0 0 0 24 641V655A11 11 0 0 0 30 664Z"/><text class="mini" x="42" y="653">OrderAsPlaced</text>
-<path class="dash" d="M238 648H264V648H300"/><rect class="ink" x="300" y="636" width="132" height="24" rx="12"/><text class="o on" x="366" y="652.5">Placed</text>
-<circle class="mk" cx="456" cy="648" r="9"/><g class="k9"><circle class="ok" cx="456" cy="648" r="9"/><path class="tick" d="M452 648l3 3l5-6"/></g><text class="if" x="472" y="653">Saves the placed order</text>
-<circle class="mk" cx="456" cy="670" r="9"/><g class="k10"><circle class="ok" cx="456" cy="670" r="9"/><path class="tick" d="M452 670l3 3l5-6"/></g><text class="if" x="472" y="675">Reserves the pieces of the order</text>
+<path class="dash" d="M238 582H264V582H300"/><rect class="ink" x="300" y="570" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="586.5">IOException</text>
+<circle class="mk" cx="456" cy="582" r="9"/><g class="k7"><circle class="ok" cx="456" cy="582" r="9"/><path class="tick" d="M452 582l3 3l5-6"/></g><text class="if test" x="472" y="587">Releases the pieces where saving fails</text>
+<circle class="mk" cx="456" cy="604" r="9"/><g class="k8"><circle class="ok" cx="456" cy="604" r="9"/><path class="tick" d="M452 604l3 3l5-6"/></g><text class="if test" x="472" y="609">Hands a failed removal to the failures</text>
+<rect class="card" x="24" y="630" width="214" height="36" rx="11"/><path class="craft" d="M30 632A11 11 0 0 0 24 641V655A11 11 0 0 0 30 664Z"/><text class="mini step" x="42" y="653">OrderAsPlaced</text>
+<path class="dash" d="M238 648H264V648H300"/><rect class="ink" x="300" y="636" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="652.5">Placed</text>
+<circle class="mk" cx="456" cy="648" r="9"/><g class="k9"><circle class="ok" cx="456" cy="648" r="9"/><path class="tick" d="M452 648l3 3l5-6"/></g><text class="if test" x="472" y="653">Saves the placed order</text>
+<circle class="mk" cx="456" cy="670" r="9"/><g class="k10"><circle class="ok" cx="456" cy="670" r="9"/><path class="tick" d="M452 670l3 3l5-6"/></g><text class="if test" x="472" y="675">Reserves the pieces of the order</text>
 </svg>
