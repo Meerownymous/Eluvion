@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The sources of an UnknownPost among the likings and of another one among the comments, each with a doc.</summary>
+/// <summary>The sources of a post liking with an UnknownPost of its own and of another UnknownPost among the comments, each with a doc.</summary>
 public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(
     new ParsedSources([COMMENTS, LIKING])
 )
@@ -19,5 +19,6 @@ public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(
         namespace Discussion.Liking;
         /// <summary>NoSuchPost, where no post is there to like.</summary>
         public sealed class UnknownPost(IBranch branch, Guid id) : CaseEnvelope<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost());
+        public sealed class PostLiking(IBranch branch, Guid id) : UseCaseEnvelope<OneOf<Like, NoSuchPost>>(new UnknownPost(branch, id).Craft(new WishAsLike()));
         """;
 }

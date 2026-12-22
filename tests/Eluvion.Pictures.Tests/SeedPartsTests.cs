@@ -1,5 +1,3 @@
-using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis.CSharp;
 using Tonga.Text;
 using Xunit;
 
@@ -8,86 +6,92 @@ namespace Eluvion.Pictures.Tests;
 public sealed class SeedPartsTests
 {
     [Fact]
-    public void BuildsTheSeedFromTheFieldsOfItsWish() =>
+    public async Task BuildsTheSeedFromTheFieldsOfItsWish() =>
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
-            new SeedParts(
-                new SourceDeclarations(
-                    new ParsedSources(
-                        [
-                            """
-                            namespace App;
-                            public sealed class TagOfWish(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
-                            public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(new TagOfWish(wish))
-                            {
-                                public sealed record Wish(Guid PostId, string Label);
-                            }
-                            public sealed record Wish(int Other);
-                            """
-                        ]
-                    )
-                ),
-                SyntaxFactory.ParseExpression("new TagOfWish(wish)")
-            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
+            (
+                await new ReadChain(
+                    "PostTagging",
+                    """
+                    namespace App;
+                    public sealed class TagOfWish(PostTagging.Wish wish) : SeedEnvelope<Tag>(new Tag(wish.PostId, wish.Label));
+                    public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(new TagOfWish(wish).Effect(new InBranch<Tag>(branch)))
+                    {
+                        public sealed record Wish(Guid PostId, string Label);
+                    }
+                    public sealed record Wish(int Other);
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Parts
+                .Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
                 .Single()
         );
 
     [Fact]
-    public void BuildsAWishMadeASeedFromTheFieldsOfTheWish() =>
+    public async Task BuildsAWishMadeASeedFromTheFieldsOfTheWish() =>
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
-            new SeedParts(
-                new SourceDeclarations(
-                    new ParsedSources(
-                        [
-                            """
-                            namespace App;
-                            public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()))
-                            {
-                                public sealed record Wish(Guid PostId, string Label);
-                            }
-                            public sealed record Wish(int Other);
-                            """
-                        ]
-                    )
-                ),
-                SyntaxFactory.ParseExpression("wish.AsSeed()"),
-                new Dictionary<string, string> { ["wish"] = "PostTagging.Wish", ["branch"] = "IBranch" }
-            ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
+            (
+                await new ReadChain(
+                    "PostTagging",
+                    """
+                    namespace App;
+                    public sealed class PostTagging(PostTagging.Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()))
+                    {
+                        public sealed record Wish(Guid PostId, string Label);
+                    }
+                    public sealed record Wish(int Other);
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Parts
+                .Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
                 .Single()
         );
 
     [Fact]
-    public void ReadsTheFieldsOfAWishThatMayBeMissing() =>
+    public async Task ReadsTheFieldsOfAWishThatMayBeMissing() =>
         Assert.Equal(
             ["string Label"],
-            new SeedParts(
-                new SourceDeclarations(new WishSources()),
-                SyntaxFactory.ParseExpression("wish.AsSeed()"),
-                new Dictionary<string, string> { ["wish"] = "PostTagging.Wish?" }
-            ).Single()
+            (
+                await new ReadChain(
+                    "PostTagging",
+                    """
+                    namespace App;
+                    public sealed class PostDeletion
+                    {
+                        public sealed record Wish(Guid PostId);
+                    }
+                    public sealed class PostTagging(PostTagging.Wish? wish) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()))
+                    {
+                        public sealed record Wish(string Label);
+                    }
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Parts
+                .Single()
                 .Fields
         );
 
     [Fact]
-    public void ReadsTheFieldsBesideTheDocumentedPartOfAWish() =>
+    public async Task ReadsTheFieldsBesideTheDocumentedPartOfAWish() =>
         Assert.Equal(
             ["string Label"],
-            new SeedParts(
-                new SourceDeclarations(
-                    new ParsedSources(
-                        [
-                            """
-                            /// <summary>The tag wished for.</summary>
-                            public sealed partial record Wish;
-                            public sealed partial record Wish(string Label);
-                            """
-                        ]
-                    )
-                ),
-                SyntaxFactory.ParseExpression("wish.AsSeed()"),
-                new Dictionary<string, string> { ["wish"] = "Wish" }
-            ).Single()
+            (
+                await new ReadChain(
+                    "PostTagging",
+                    """
+                    /// <summary>The tag wished for.</summary>
+                    public sealed partial record Wish;
+                    public sealed partial record Wish(string Label);
+                    public sealed class PostTagging(Wish wish) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()));
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Parts
+                .Single()
                 .Fields
         );
 }

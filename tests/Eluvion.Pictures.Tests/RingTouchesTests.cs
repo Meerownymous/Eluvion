@@ -1,5 +1,3 @@
-using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis.CSharp;
 using Tonga.Enumerable;
 using Xunit;
 
@@ -42,9 +40,13 @@ public sealed class RingTouchesTests
         Assert.Equal(
             ["wish takes"],
             (
-                await new StepTouches("wish.AsSeed()")
-                    .Yield()
-            ).Select(touch => $"{touch.Parameter} {touch.How}")
+                await new ReadChain(
+                    "Tagging",
+                    "public sealed class Tagging(Wish wish) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()));"
+                ).Yield()
+            ).Rings[0]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
@@ -59,7 +61,7 @@ public sealed class RingTouchesTests
                     namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Commit()); }
                     """,
                     "App.Posting",
-                    "new UnknownTimeline(branch, id)"
+                    "new UnknownTimeline(branch, Guid.Empty)"
                 ).Yield()
             ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
@@ -75,22 +77,20 @@ public sealed class RingTouchesTests
         );
 
     [Fact]
-    public void TellsTheMemorizingOfTheMemoryAsTheMemory() =>
+    public async Task TellsTheMemorizingOfTheMemoryAsTheMemory() =>
         Assert.Equal(
             [true],
-            new RingTouches(
-                new SourceDeclarations(
-                    new ParsedSources(
-                        [
-                            "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"
-                        ]
-                    )
-                ),
-                [
-                    SyntaxFactory.ParseExpression("new OpenedBranch(memorizing)")
-                ],
-                new Dictionary<string, string> { ["memorizing"] = "IMemorizing" }
-            ).Select(touch => touch.Memory)
+            (
+                await new ReadChain(
+                    "Opening",
+                    """
+                    public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());
+                    public sealed class Opening(IMemorizing memorizing) : UseCaseEnvelope<IBranch>(new OpenedBranch(memorizing).Trigger(new Logged()));
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Touches
+                .Select(touch => touch.Memory)
         );
 
     [Fact]
@@ -101,22 +101,22 @@ public sealed class RingTouchesTests
                 await new StepTouches(
                     """
                     namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
-                    namespace App.Posting { public sealed class UnknownTimeline(IBranch branch) : SeedEnvelope<int>(branch.Recall()); }
+                    namespace App.Posting { public sealed class UnknownTimeline(IBranch branch) : SeedEnvelope<int>(branch.Recall()) { public UnknownTimeline(IBranch branch, Guid id) : this(branch) { } } }
                     """,
                     "App.Posting",
-                    "new UnknownTimeline(branch, id)"
+                    "new UnknownTimeline(branch, Guid.Empty)"
                 ).Yield()
             ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
-    public async Task TakesInsideOfAStepTheClassNearerTheUseCaseOfTwoAsFarFromTheStep() =>
+    public async Task TakesInsideOfAStepTheClassThatTheStepIsUsing() =>
         Assert.Equal(
             ["branch commits"],
             (
                 await new StepTouches(
                     """
-                    namespace Steps { public sealed class Kept(IBranch branch) : TriggerEnvelope(new Written(branch)); }
+                    namespace Steps { using App.Posting; public sealed class Kept(IBranch branch) : TriggerEnvelope(new Written(branch)); }
                     namespace App.Listing { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Save()); }
                     namespace App.Posting { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Commit()); }
                     """,

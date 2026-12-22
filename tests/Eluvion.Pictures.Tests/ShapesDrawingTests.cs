@@ -1,4 +1,3 @@
-using Eluvion.Pictures.Tool;
 using Tonga.Enumerable;
 using Xunit;
 
@@ -11,7 +10,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "IEffect",
             (string?)(
-                await new PostStepShapes("InRepo")
+                await new PostStepShapes("new InRepo(repo, log)")
                     .Yield()
             )[0]?[1]
         );
@@ -21,7 +20,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "ICraft",
             (string?)(
-                await new PostStepShapes("BlankPost")
+                await new PostStepShapes("new BlankPost(wish)")
                     .Yield()
             )[0]?[1]
         );
@@ -31,7 +30,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "ICraft<Post, Refusal>",
             (string?)(
-                await new PostStepShapes("BlankPost")
+                await new PostStepShapes("new BlankPost(wish)")
                     .Yield()
             )[0]?[8]
         );
@@ -42,9 +41,11 @@ public sealed class ShapesDrawingTests
             "Committed<T, TRefusal>",
             (string?)(
                 await new DrawnShapes(
-                    new ParsedSources(["public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);"]),
-                    "",
-                    ["Committed"]
+                    "Keeping",
+                    """
+                    public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                    public sealed class Keeping<T, TRefusal>(T value, IBranch branch) : UseCaseEnvelope<OneOf<T, TRefusal>>(value.AsSeed().Craft(new Committed<T, TRefusal>(branch)));
+                    """
                 ).Yield()
             )[0]?[7]
         );
@@ -55,18 +56,12 @@ public sealed class ShapesDrawingTests
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
             (
                 await new DrawnShapes(
-                    new ParsedSources(
-                        [
-                            """
-                            public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
-                            public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
-                            """
-                        ]
-                    ),
-                    "",
-                    ["Committed"],
-                    "await new Wished(wish)",
-                    ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"
+                    "Posting",
+                    """
+                    public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                    public sealed class Committed<T, TRefusal1, TRefusal2>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal1, TRefusal2>>(_ => default);
+                    public sealed class Posting(Wish wish, IBranch branch) : UseCaseEnvelope<Post>(new Wished(wish).Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch)));
+                    """
                 ).Yield()
             ).AsArray()
                 .Take(1)
@@ -81,11 +76,12 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["CraftSwitch<Tag, OneOf<Tag, Unacceptable>>", "ICraft<Tag, OneOf<Tag, Unacceptable>>"],
             await new WrittenSwitch(
+                "Tagging",
                 """
                 public sealed class TagOfWish(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
                 public sealed class UnlabelledTag(Wish wish) : CaseEnvelope<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable());
-                """,
-                ["await new TagOfWish(wish)", ".VerifiedAgainst(new UnlabelledTag(wish))"]
+                public sealed class Tagging(Wish wish) : UseCaseEnvelope<OneOf<Tag, Unacceptable>>(new TagOfWish(wish).VerifiedAgainst(new UnlabelledTag(wish)));
+                """
             ).Yield()
         );
 
@@ -94,11 +90,12 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["CraftSwitch<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>", "ICraft<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>"],
             await new WrittenSwitch(
+                "Showing",
                 """
                 public sealed class WishAsPost(IRecall recall) : CraftEnvelope<Wish, OneOf<Post, NotFound>>(wish => recall.Post(wish.PostId));
                 public sealed class UnknownPost() : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
-                """,
-                ["seed", ".Craft(new WishAsPost(recall))", ".VerifiedAgainst(new UnknownPost())"]
+                public sealed class Showing(IRecall recall) : UseCaseEnvelope<Wish, OneOf<Photo, NoSuchPost>>(seed => seed.Craft(new WishAsPost(recall)).VerifiedAgainst(new UnknownPost()));
+                """
             ).Yield()
         );
 
@@ -108,9 +105,8 @@ public sealed class ShapesDrawingTests
             "ISeed<OneOf<Like, NoSuchPost>>",
             (string?)(
                 await new DrawnShapes(
-                    new UnknownPostSources(),
-                    "Discussion.Liking",
-                    ["UnknownPost"]
+                    "PostLiking",
+                    new UnknownPostSources()
                 ).Yield()
             )[0]?[8]
         );
@@ -121,9 +117,8 @@ public sealed class ShapesDrawingTests
             "NoSuchPost, where no post is there to like.",
             (string?)(
                 await new DrawnShapes(
-                    new UnknownPostSources(),
-                    "Discussion.Liking",
-                    ["UnknownPost"]
+                    "PostLiking",
+                    new UnknownPostSources()
                 ).Yield()
             )[0]?[4]
         );
@@ -133,7 +128,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             """["Store repo","Log log"]""",
             (
-                await new PostStepShapes("InRepo")
+                await new PostStepShapes("new InRepo(repo, log)")
                     .Yield()
             )[0]?[3]
                 ?.ToJsonString()
@@ -144,7 +139,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["BlankPost"],
             (
-                await new PostStepShapes("Refusal", "BlankPost", "Unknown")
+                await new PostStepShapes("new Refusal()", "new BlankPost(wish)", "new Unknown()")
                     .Yield()
             ).AsArray()
                 .Select(shape => (string?)shape?[0])
@@ -156,9 +151,8 @@ public sealed class ShapesDrawingTests
             ["IEffect"],
             (
                 await new DrawnShapes(
-                    new PartialInRepoSources(),
-                    "",
-                    ["InRepo"]
+                    "Posting",
+                    new PartialInRepoSources()
                 ).Yield()
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[1])

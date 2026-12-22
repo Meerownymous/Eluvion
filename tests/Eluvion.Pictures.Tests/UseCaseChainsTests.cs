@@ -356,4 +356,75 @@ public sealed class UseCaseChainsTests
                 ).Yield()
             ).Namespace
         );
+
+    [Fact]
+    public async Task DescribesARingByTheClassThatAQualifiedNameMeans() =>
+        Assert.Equal(
+            "The photo gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App.Posts
+                    {
+                        /// <summary>The post gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Photos.Gone(repo)));
+                    }
+                    namespace App.Photos
+                    {
+                        /// <summary>The photo gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfANamespaceAroundTheUseCase() =>
+        Assert.Equal(
+            "The post gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App
+                    {
+                        namespace Posts
+                        {
+                            namespace Tags
+                            {
+                                /// <summary>The tag gone.</summary>
+                                public sealed class Gone(Store repo) : EffectEnvelope<Tag>(_ => { });
+                            }
+                            /// <summary>The post gone.</summary>
+                            public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                            namespace Deletion
+                            {
+                                public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                            }
+                        }
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheDocumentedPartOfItsClass() =>
+        Assert.Equal(
+            new Doc("InRepo(Store repo)", "The post kept in the repo."),
+            (
+                await new ReadChain(
+                    "Posting",
+                    new PartialInRepoSources()
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
 }

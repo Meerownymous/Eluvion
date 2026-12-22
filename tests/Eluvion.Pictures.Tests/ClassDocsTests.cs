@@ -32,9 +32,9 @@ public sealed class ClassDocsTests
             new ClassDocs(
                 new ParsedSources(
                     [
-                        "public sealed record Tag(string Name);",
-                        "/// <summary>The tag of a post.</summary>\npublic sealed record Tag(string Name);",
-                        "/// <summary>The tag of a photo.</summary>\npublic sealed record Tag(string Name);"
+                        "namespace Posts;\npublic sealed partial record Tag(string Name);",
+                        "namespace Posts;\n/// <summary>The tag of a post.</summary>\npublic sealed partial record Tag;",
+                        "namespace Photos;\n/// <summary>The tag of a photo.</summary>\npublic sealed record Tag(string Name);"
                     ]
                 )
             )["Tag"]
