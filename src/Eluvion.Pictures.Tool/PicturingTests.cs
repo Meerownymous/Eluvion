@@ -60,7 +60,7 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
     private static IEnumerable<TitledRun> Pictures(MemberCall call) =>
         Named(call.On)
             .SelectMany(useCase =>
-                Titled(call.Call.ArgumentList)
+                Titled(call)
                     .AsMapped(title => new TitledRun(useCase, title))
             );
 
@@ -87,13 +87,11 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
                     .Of(made)
             );
 
-    private static IEnumerable<string> Titled(ArgumentListSyntax arguments) =>
-        arguments.Arguments
+    private static IEnumerable<string> Titled(MemberCall call) =>
+        new HandedExpressions(call)
             .Take(1)
-            .SelectMany(argument =>
-                argument.ChildNodes()
-                    .OfType<LiteralExpressionSyntax>()
-            ).AsFiltered(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
+            .OfType<LiteralExpressionSyntax>()
+            .AsFiltered(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
             .AsMapped(literal => literal.Token.ValueText);
 
     // the test as it stands in its file, its attributes included, moved to the left edge

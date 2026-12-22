@@ -124,7 +124,7 @@ public sealed class UseCaseChain(
                             rings
                         )
                     },
-                    call.Item.Call.ArgumentList.Arguments.AsMapped(argument => argument.Expression)
+                    new HandedExpressions(call.Item)
                 )
             ).Prepend(
                 Touching(

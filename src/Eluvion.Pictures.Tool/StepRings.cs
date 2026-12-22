@@ -25,7 +25,7 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
     // the ring of the step that the call is handed
     private static Ring Stepped(MemberCall call, string kind, IMap<string, Doc> docs) =>
         new MadeRing(
-            Handed(call)
+            new HandedExpressions(call)
                 .First(),
             kind,
             Code(call),
@@ -47,7 +47,7 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
     private static Ring Reversible(MemberCall call, IMap<string, Doc> docs)
     {
         var effect = Stepped(call, "effect", docs);
-        return Handed(call)
+        return new HandedExpressions(call)
             .Skip(1)
             .AsMapped(reversal =>
                 new MadeRing(reversal, effect.Kind, effect.Code, docs)
@@ -72,7 +72,7 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
             Step = "CraftSwitch",
             Conditions = new VerifiedConditions(
                 declarations,
-                Handed(call)
+                new HandedExpressions(call)
             ).ToList()
         };
 
@@ -80,14 +80,11 @@ public sealed class StepRings(IMap<string, Doc> docs, IMap<string, IEnumerable<T
     private static Ring Branched(MemberCall call, IMap<string, Doc> docs) =>
         Named(call, "effect", docs) with
         {
-            Branches = Handed(call)
+            Branches = new HandedExpressions(call)
                 .Skip(1)
                 .AsMapped(new MadeClassAnswer().Of)
                 .ToList()
         };
-
-    private static IEnumerable<ExpressionSyntax> Handed(MemberCall call) =>
-        call.Call.ArgumentList.Arguments.AsMapped(argument => argument.Expression);
 
     // the call as the source lays it out, from its "." on
     private static string Code(MemberCall call) =>
