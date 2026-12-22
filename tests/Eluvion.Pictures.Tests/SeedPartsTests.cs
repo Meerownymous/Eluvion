@@ -78,9 +78,9 @@ public sealed class SeedPartsTests
                     new ParsedSources(
                         [
                             """
-                            public sealed partial record Wish(string Label);
                             /// <summary>The tag wished for.</summary>
                             public sealed partial record Wish;
+                            public sealed partial record Wish(string Label);
                             """
                         ]
                     )
