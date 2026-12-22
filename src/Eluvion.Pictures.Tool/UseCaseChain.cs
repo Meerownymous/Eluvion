@@ -167,13 +167,13 @@ public sealed class UseCaseChain(
     {
         var section = new List<int>();
         // the rings so far, the seed being the first
-        var count = 1;
+        var ringCount = 1;
         foreach (var call in calls)
         {
-            if (IsRing(call, rings)) count++;
-            if (call.Name == "Reversible") section.Add(count);
+            if (IsRing(call, rings)) ringCount++;
+            if (call.Name == "Reversible") section.Add(ringCount);
             // a Settled without an open Reversible finishes a verified section, which is no reversible one
-            if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(count - 1);
+            if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(ringCount - 1);
         }
         return section;
     }
