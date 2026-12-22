@@ -16,17 +16,9 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
             ? Of(node.Type)
             : DefaultVisit(node);
 
-    public override IReadOnlyList<TypeDeclarationSyntax> VisitClassDeclaration(ClassDeclarationSyntax node) =>
-        Parts(
-            Models(node.SyntaxTree)
-                .AsMapped(model => model.GetDeclaredSymbol(node))
-        );
+    public override IReadOnlyList<TypeDeclarationSyntax> VisitClassDeclaration(ClassDeclarationSyntax node) => Declared(node);
 
-    public override IReadOnlyList<TypeDeclarationSyntax> VisitRecordDeclaration(RecordDeclarationSyntax node) =>
-        Parts(
-            Models(node.SyntaxTree)
-                .AsMapped(model => model.GetDeclaredSymbol(node))
-        );
+    public override IReadOnlyList<TypeDeclarationSyntax> VisitRecordDeclaration(RecordDeclarationSyntax node) => Declared(node);
 
     public override IReadOnlyList<TypeDeclarationSyntax> VisitIdentifierName(IdentifierNameSyntax node) => Named(node);
 
@@ -39,6 +31,12 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
     public override IReadOnlyList<TypeDeclarationSyntax> VisitNullableType(NullableTypeSyntax node) => Of(node.ElementType);
 
     public override IReadOnlyList<TypeDeclarationSyntax> DefaultVisit(SyntaxNode node) => [];
+
+    private IReadOnlyList<TypeDeclarationSyntax> Declared(TypeDeclarationSyntax declared) =>
+        Parts(
+            Models(declared.SyntaxTree)
+                .AsMapped(model => model.GetDeclaredSymbol(declared))
+        );
 
     private IReadOnlyList<TypeDeclarationSyntax> Named(NameSyntax name) =>
         Parts(
