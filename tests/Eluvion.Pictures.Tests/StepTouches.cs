@@ -4,12 +4,15 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>What the step that the given code makes does with the wish and the branch of a tagging, among four steps.</summary>
-public sealed class StepTouches(string made) : SeedEnvelope<IEnumerable<Touch>>(
+/// <summary>What a step of the given sources, made by code in a namespace, does with the wish and the branch of a tagging.</summary>
+public sealed class StepTouches(string sources, string codeNamespace, string made) : SeedEnvelope<IEnumerable<Touch>>(
     new AsSeed<IEnumerable<Touch>>(() =>
         new RingTouches(
-            new SourceDeclarations(
-                new ParsedSources([STEPS])
+            new NearestDeclarations(
+                new SourceDeclarations(
+                    new ParsedSources([sources])
+                ),
+                codeNamespace
             ),
             [
                 SyntaxFactory.ParseExpression(made)
@@ -25,4 +28,8 @@ public sealed class StepTouches(string made) : SeedEnvelope<IEnumerable<Touch>>(
         public sealed class CommittedBranch<T>(IBranch branch) : CraftEnvelope<T, T>(new Committed(branch));
         public sealed class Committed(IBranch branch) : CraftEnvelope<object, object>(async value => { await branch.Commit(); return value; });
         """;
+
+    /// <summary>What the step that the given code makes does with the wish and the branch of a tagging, among four steps.</summary>
+    public StepTouches(string made) : this(STEPS, "", made)
+    { }
 }

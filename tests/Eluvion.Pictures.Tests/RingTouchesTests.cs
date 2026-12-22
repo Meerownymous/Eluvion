@@ -48,28 +48,19 @@ public sealed class RingTouchesTests
         );
 
     [Fact]
-    public void TakesTheClassNearestTheUseCaseWhereSeveralShareAName() =>
+    public async Task TakesTheClassNearestTheUseCaseWhereSeveralShareAName() =>
         Assert.Equal(
             ["branch reads"],
-            new RingTouches(
-                new NearestDeclarations(
-                    new SourceDeclarations(
-                        new ParsedSources(
-                            [
-                                """
-                                namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Recall()); }
-                                namespace App.Posting { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Entity<Timeline>(id)); }
-                                namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
-                                """
-                            ]
-                        )
-                    ),
-                    "App.Posting"
-                ),
-                [
-                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
-                ],
-                new Dictionary<string, string> { ["branch"] = "IBranch" }
+            (
+                await new StepTouches(
+                    """
+                    namespace App.Reading { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Recall()); }
+                    namespace App.Posting { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Entity<Timeline>(id)); }
+                    namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
+                    """,
+                    "App.Posting",
+                    "new UnknownTimeline(branch, id)"
+                ).Yield()
             ).Select(touch => $"{touch.Parameter} {touch.How}")
         );
 
@@ -103,53 +94,35 @@ public sealed class RingTouchesTests
         );
 
     [Fact]
-    public void TakesTheNearestClassWhateverItsNumberOfParameters() =>
+    public async Task TakesTheNearestClassWhateverItsNumberOfParameters() =>
         Assert.Equal(
             ["branch uses"],
-            new RingTouches(
-                new NearestDeclarations(
-                    new SourceDeclarations(
-                        new ParsedSources(
-                            [
-                                """
-                                namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
-                                namespace App.Posting { public sealed class UnknownTimeline(IBranch branch) : SeedEnvelope<int>(branch.Recall()); }
-                                """
-                            ]
-                        )
-                    ),
-                    "App.Posting"
-                ),
-                [
-                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
-                ],
-                new Dictionary<string, string> { ["branch"] = "IBranch" }
+            (
+                await new StepTouches(
+                    """
+                    namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
+                    namespace App.Posting { public sealed class UnknownTimeline(IBranch branch) : SeedEnvelope<int>(branch.Recall()); }
+                    """,
+                    "App.Posting",
+                    "new UnknownTimeline(branch, id)"
+                ).Yield()
             ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
         );
 
     [Fact]
-    public void TakesInsideOfAStepTheClassNearerTheUseCaseOfTwoAsFarFromTheStep() =>
+    public async Task TakesInsideOfAStepTheClassNearerTheUseCaseOfTwoAsFarFromTheStep() =>
         Assert.Equal(
             ["branch commits"],
-            new RingTouches(
-                new NearestDeclarations(
-                    new SourceDeclarations(
-                        new ParsedSources(
-                            [
-                                """
-                                namespace Steps { public sealed class Kept(IBranch branch) : TriggerEnvelope(new Written(branch)); }
-                                namespace App.Listing { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Save()); }
-                                namespace App.Posting { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Commit()); }
-                                """
-                            ]
-                        )
-                    ),
-                    "App.Posting"
-                ),
-                [
-                    SyntaxFactory.ParseExpression("new Kept(branch)")
-                ],
-                new Dictionary<string, string> { ["branch"] = "IBranch" }
+            (
+                await new StepTouches(
+                    """
+                    namespace Steps { public sealed class Kept(IBranch branch) : TriggerEnvelope(new Written(branch)); }
+                    namespace App.Listing { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Save()); }
+                    namespace App.Posting { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Commit()); }
+                    """,
+                    "App.Posting",
+                    "new Kept(branch)"
+                ).Yield()
             ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
         );
 }
