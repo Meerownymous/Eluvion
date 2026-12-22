@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>The ids the given analyzer reports for the given piece of C#, in the order it reports them.</summary>
+/// <summary>The ids that the given rule reports for a piece of C#, in the order it reports them.</summary>
 public sealed class Diagnosed(DiagnosticAnalyzer rule, string code) : SeedEnvelope<IEnumerable<string>>(
     async () =>
         (
@@ -23,12 +23,9 @@ public sealed class Diagnosed(DiagnosticAnalyzer rule, string code) : SeedEnvelo
                     OutputKind.DynamicallyLinkedLibrary,
                     nullableContextOptions: NullableContextOptions.Enable
                 )
-            )
-                .WithAnalyzers(
-                    ImmutableArray.Create(rule)
-                )
-                .GetAnalyzerDiagnosticsAsync()
-        )
-            .Select(diagnostic => diagnostic.Id)
+            ).WithAnalyzers(
+                ImmutableArray.Create(rule)
+            ).GetAnalyzerDiagnosticsAsync()
+        ).Select(diagnostic => diagnostic.Id)
 )
 { }

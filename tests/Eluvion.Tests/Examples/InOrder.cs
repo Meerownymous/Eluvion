@@ -2,14 +2,11 @@ using Eluvion.Effect;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>
-/// An effect that writes a note into the given list, so that a test can read back what ran
-/// and in which order.
-/// </summary>
-public sealed class InOrder<T>(IList<string> order, Func<T, string> note)
-    : EffectEnvelope<T>(ipt =>
+/// <summary>An effect that writes a note on each value into the given list.</summary>
+public sealed class InOrder<T>(IList<string> order, Func<T, string> valueAsNote)
+    : EffectEnvelope<T>(value =>
         order.Add(
-            note(ipt)
+            valueAsNote(value)
         )
     )
 {

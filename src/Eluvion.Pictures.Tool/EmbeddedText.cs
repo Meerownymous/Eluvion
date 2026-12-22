@@ -8,7 +8,7 @@ public sealed class EmbeddedText(string name)
     /// <summary>The text, read to its end.</summary>
     public string Text() =>
         new StreamReader(
-            new Arrived<Stream>(() =>
+            new ArrivedScalar<Stream>(() =>
                 typeof(EmbeddedText).Assembly.GetManifestResourceStream(name)
             )
                 .Value()

@@ -6,18 +6,17 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerMorphTests
 {
     [Fact]
-    public async Task Act_DelegatesToWrappedTrigger()
+    public async Task Fire_DelegatesToTheInnerTrigger()
     {
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
     [Fact]
-    public async Task ImplicitFromAction_ExecutesOnAct()
+    public async Task ImplicitFromAction_RunsOnFire()
     {
         var called = false;
         TriggerMorph triggerMorph = (Action)(() => called = true);
@@ -31,11 +30,9 @@ public sealed class TriggerMorphTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => { })
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Fire();
         Assert.True(called);
     }
 }

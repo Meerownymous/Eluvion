@@ -88,14 +88,15 @@ public sealed class SmartsTests
     [Fact]
     public async Task AsFlow_OnAnObservable()
     {
-        var obs = new TestObservable<int>();
-        var task = obs.AsFlow()
+        var subscribers = new List<IObserver<int>>();
+        var task = new ListedObservable<int>(subscribers)
+            .AsFlow()
             .Drained()
             .Yield();
 
-        obs.Emit(1);
-        obs.Emit(2);
-        obs.Complete();
+        subscribers[0].OnNext(1);
+        subscribers[0].OnNext(2);
+        subscribers[0].OnCompleted();
 
         Assert.Equal([1, 2], await task);
     }
@@ -120,8 +121,7 @@ public sealed class SmartsTests
                 .AsFlow()
                 .LastOf()
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     [Fact]
@@ -132,29 +132,50 @@ public sealed class SmartsTests
                 .AsFlow()
                 .FirstOf()
                 .Yield()
-            )
-                .Value()
+            ).Value()
         );
 
     // ---- the whole chain, without a single new ----
 
     [Fact]
-    public async Task AChainOfSmartsOnly()
-    {
-        var seen = new List<string>();
-        var fired = 0;
-
-        var last =
-            await new AsAsync<int>([1, 2, 3])
+    public async Task AChainOfSmartsOnly_EndsInItsLastValue() =>
+        Assert.Equal(
+            "item-3",
+            (await new AsAsync<int>([1, 2, 3])
                 .AsFlow()
                 .Craft(x => $"item-{x}")
-                .Effect(seen.Add)
-                .Trigger(() => fired++)
+                .Effect(_ => { })
+                .Trigger(() => { })
                 .LastOf()
-                .Yield();
+                .Yield()
+            ).Value()
+        );
 
+    [Fact]
+    public async Task AChainOfSmartsOnly_ActsOnEveryValue()
+    {
+        var seen = new List<string>();
+        await new AsAsync<int>([1, 2, 3])
+            .AsFlow()
+            .Craft(x => $"item-{x}")
+            .Effect(seen.Add)
+            .Trigger(() => { })
+            .LastOf()
+            .Yield();
         Assert.Equal(["item-1", "item-2", "item-3"], seen);
+    }
+
+    [Fact]
+    public async Task AChainOfSmartsOnly_FiresForEveryValue()
+    {
+        var fired = 0;
+        await new AsAsync<int>([1, 2, 3])
+            .AsFlow()
+            .Craft(x => $"item-{x}")
+            .Effect(_ => { })
+            .Trigger(() => fired++)
+            .LastOf()
+            .Yield();
         Assert.Equal(3, fired);
-        Assert.Equal("item-3", last.Value());
     }
 }

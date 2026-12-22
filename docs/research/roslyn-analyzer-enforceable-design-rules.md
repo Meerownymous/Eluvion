@@ -9,6 +9,9 @@ Every factual claim below is tied to the source that owns it: Microsoft Learn, t
 this worktree. Measurements are marked **[probe]** and the environment is stated in
 [Probe environment](#probe-environment).
 
+The note describes the code as it was when we wrote it. A link to a file that has changed its name or
+its content since, or is gone, leads to the commit of this note.
+
 ---
 
 ## 1. The mechanics of "the build fails"
@@ -311,7 +314,7 @@ Counts: **17 Full, 21 Partial, 15 None** across 53 rules.
 
 | # | Rule | Class | Note |
 | --- | --- | --- | --- |
-| 1 | No bool | **Partial** | A ban on `bool`/`System.Boolean` in the signatures of types implementing a primitive is deterministic. False positives today: `Rechecked : IFact` returns `bool` twice and the five `SeedSwitch` constructors take `Func<bool>` ([src/Eluvion/Fact/Rechecked.cs](../../src/Eluvion/Fact/Rechecked.cs), [src/Eluvion/Seed/SeedSwitch.cs](../../src/Eluvion/Seed/SeedSwitch.cs)); also `IEquatable<T>.Equals`, `operator ==`, `TryX` patterns. False negative: a `bool` smuggled inside a record field or a tuple element. |
+| 1 | No bool | **Partial** | A ban on `bool`/`System.Boolean` in the signatures of types implementing a primitive is deterministic. False positives today: `Rechecked : IFact` returns `bool` twice and the five `SeedSwitch` constructors take `Func<bool>` ([src/Eluvion/Fact/Rechecked.cs](https://github.com/Meerownymous/Eluvion/blob/561277a1492bbc2bea28d155d6680a551fef1479/src/Eluvion/Fact/Rechecked.cs), [src/Eluvion/Seed/SeedSwitch.cs](../../src/Eluvion/Seed/SeedSwitch.cs)); also `IEquatable<T>.Equals`, `operator ==`, `TryX` patterns. False negative: a `bool` smuggled inside a record field or a tuple element. |
 | 2 | No null | **Partial** | The literal ban (`null`, `default` for a reference type, `?.`, `??`, `!`) is deterministic. "No null" in the sense of *no null ever reaching a step* is what nullable reference types give, and only as far as the annotations of third-party APIs are honest. See §4.1 — most of this needs no custom analyzer. |
 | 3 | No hidden logic | **None** | "Hidden" is the judgement. Nothing distinguishes a legitimate private helper from logic that should have been a named step. |
 | 4 | No control flow | **Full** | A ban on a fixed set of `SyntaxKind`s. One scope conflict: the guide's own cardinality example (`static IEnumerable<Post> DeletableBy(…) { if (…) yield return p; }`) uses `if`, so a literal ban flags the sanctioned pattern. Scope the rule to types implementing a primitive and exempt iterator methods, or decide the rule means "no control flow in a step's own body". `src/` contains no `if`/`switch` today. |
@@ -414,15 +417,15 @@ Pitfalls, all of them live in this repository:
   for one role. Compare `OriginalDefinition`, or the rule reports `CraftLink`-shaped types falsely.
 - **Interfaces from Tonga.** `TextMorph : TextEnvelope`
   ([src/Eluvion/Misc/TextMorph.cs](../../src/Eluvion/Misc/TextMorph.cs)) and
-  `DeserializedJson<T> : ScalarEnvelope<T>` ([src/Eluvion/Misc/DeserializedJson.cs](../../src/Eluvion/Misc/DeserializedJson.cs))
+  `DeserializedJson<T> : ScalarEnvelope<T>` ([src/Eluvion/Misc/DeserializedJson.cs](https://github.com/Meerownymous/Eluvion/blob/561277a1492bbc2bea28d155d6680a551fef1479/src/Eluvion/Misc/DeserializedJson.cs))
   pick up `IText` and `IScalar<T>` from the Tonga package, and `Rechecked : IFact`
-  ([src/Eluvion/Fact/Rechecked.cs](../../src/Eluvion/Fact/Rechecked.cs)) implements a Tonga interface
+  ([src/Eluvion/Fact/Rechecked.cs](https://github.com/Meerownymous/Eluvion/blob/561277a1492bbc2bea28d155d6680a551fef1479/src/Eluvion/Fact/Rechecked.cs)) implements a Tonga interface
   even though the guide lists `IFact` among "the library's interfaces". The allowlist must therefore
   be *two* lists — the counted set (Eluvion's `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`,
   `IReversible`, plus Tonga's `IFact`) and the ignored set.
-- **.NET contracts.** The guide's exemptions, plus `IObserver<T>`, which
-  `Observed<T> : IObserver<T>` ([src/Eluvion/Flow/Observed.cs](../../src/Eluvion/Flow/Observed.cs))
-  needs and which the guide's list does not mention. Resolve interface identity by full metadata
+- **.NET contracts.** The guide's exemptions, plus `IObserver<T>`, which the guide's list does not
+  mention. At the commit of this note, `Observed<T>` is an `IObserver<T>`
+  ([src/Eluvion/Flow/Observed.cs](https://github.com/Meerownymous/Eluvion/blob/561277a1492bbc2bea28d155d6680a551fef1479/src/Eluvion/Flow/Observed.cs)). Resolve interface identity by full metadata
   name (`System.IDisposable`), never by simple name.
 - **`IEnumerable` + `IEnumerable<T>`** must count as one, as the guide says.
 - Resolve the counted interfaces once per compilation with

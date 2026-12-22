@@ -8,20 +8,23 @@ namespace Eluvion.Tests.Craft;
 public sealed class EffectedTests
 {
     [Fact]
-    public async Task Yield_FiresEffectOnInputBeforeCrafting()
+    public async Task Yield_LetsTheEffectActOnTheInputBeforeCrafting()
     {
         var seen = 0;
-        var result =
-            await new Effected<int, string>(
-                new AsEffect<int>(ipt => seen = ipt),
-                new AsCraft<int, string>(x => x.ToString())
+        Assert.Equal(
+            ("42", 42),
+            (
+                await new Effected<int, string>(
+                    new AsEffect<int>(value => seen = value),
+                    new AsCraft<int, string>(x => x.ToString())
+                ).Yield(42),
+                seen
             )
-                .Yield(42);
-        Assert.Equal((42, "42"), (seen, result));
+        );
     }
 
     [Fact]
-    public async Task Yield_FiresEffectBeforeCraft()
+    public async Task Yield_LetsTheEffectActBeforeTheCraft()
     {
         var order = new List<string>();
         await new Effected<int, int>(
@@ -31,8 +34,7 @@ public sealed class EffectedTests
                 order.Add("craft");
                 return x;
             })
-        )
-            .Yield(42);
+        ).Yield(42);
         Assert.Equal(new[] { "effect", "craft" }, order);
     }
 
@@ -43,11 +45,9 @@ public sealed class EffectedTests
         await new Effected<int, int>(
             new AsEffect<int>(_ => { }),
             new AsCraft<int, int>(x => x + 1)
-        )
-            .Effect(
-                new AsEffect<int>(ipt => seen = ipt)
-            )
-            .Yield(42);
+        ).Effect(
+            new AsEffect<int>(value => seen = value)
+        ).Yield(42);
         Assert.Equal(43, seen);
     }
 
@@ -55,15 +55,17 @@ public sealed class EffectedTests
     public async Task Trigger_FiresAfterCrafting()
     {
         var called = false;
-        var result =
-            await new Effected<int, int>(
-                new AsEffect<int>(_ => { }),
-                new AsCraft<int, int>(x => x + 1)
-            )
-                .Trigger(
+        Assert.Equal(
+            (43, true),
+            (
+                await new Effected<int, int>(
+                    new AsEffect<int>(_ => { }),
+                    new AsCraft<int, int>(x => x + 1)
+                ).Trigger(
                     new AsTrigger(() => called = true)
-                )
-                .Yield(42);
-        Assert.Equal((true, 43), (called, result));
+                ).Yield(42),
+                called
+            )
+        );
     }
 }

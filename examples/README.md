@@ -12,8 +12,8 @@ them.
 - `Apia/` holds Apia's memory interfaces, copied without any backend: `IMemory`, `IRecall`, `IEntities`, `IBranches`,
   `IBranch`, the queries, blobs and identities, and the smarts that read through them. Nothing here keeps an entity.
 - `Timelines/` holds the entities and queries as Apia's example has them, and the ten use cases rewritten. Each use
-  case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes, and the design rules
-  fail its build as they fail the library's.
+  case is an `ISeed` of its outcome, built from the wish and the memory it reads or writes. A breach of `ELV1`, `ELV4`
+  or `ELV14` fails its build, and [Strictify](https://github.com/Meerownymous/Strictify) warns.
 - `Apia.Steps/` holds the Eluvion steps both examples share over Apia's memory: `RecalledEntity`, `Missing`,
   `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`.
 - `Timelines.Tests/` runs the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process

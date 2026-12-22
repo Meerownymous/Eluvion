@@ -49,25 +49,15 @@ jobs:
             cat canary.log
             exit 1
           fi
-          for rule in ELV1 ELV4 ELV14 ELV15 ELV16 ELV17 ELV18 ELV20; do
+          for rule in ELV1 ELV4 ELV14; do
             # The colon is what the compiler prints after the id, and it keeps a look for
-            # ELV1 from being answered by ELV15.
+            # ELV1 from being answered by ELV14.
             if ! grep -q "error $rule:" canary.log; then
               echo "FAILED: the canary build failed, but $rule was not among the errors."
               cat canary.log
               exit 1
             fi
             echo "$rule failed the canary build, as it should"
-          done
-          # The layout rules that warn: they do not fail the build, so it is their warnings
-          # that prove they ran.
-          for rule in ELV21 ELV22 ELV23 ELV24; do
-            if ! grep -q "warning $rule:" canary.log; then
-              echo "FAILED: the canary build did not warn $rule."
-              cat canary.log
-              exit 1
-            fi
-            echo "$rule warned in the canary build, as it should"
           done
         shell: bash
         env:

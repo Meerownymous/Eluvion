@@ -22,9 +22,8 @@ public sealed class SeedEnvelopeTests
         var received = 0;
         await new SeedSwitch<int>((() => true, () => 42))
             .Effect(
-                new AsEffect<int>(ipt => received = ipt)
-            )
-            .Yield();
+                new AsEffect<int>(value => received = value)
+            ).Yield();
         Assert.Equal(42, received);
     }
 
@@ -35,8 +34,7 @@ public sealed class SeedEnvelopeTests
         await new SeedSwitch<int>((() => true, () => 0))
             .Trigger(
                 new AsTrigger(() => called = true)
-            )
-            .Yield();
+            ).Yield();
         Assert.True(called);
     }
 
@@ -47,7 +45,6 @@ public sealed class SeedEnvelopeTests
             await new SeedSwitch<int>((() => true, () => 42))
                 .Craft(
                     new AsCraft<int, string>(x => x.ToString())
-                )
-                .Yield()
+                ).Yield()
         );
 }

@@ -8,7 +8,7 @@ namespace Eluvion.Tests.Trigger;
 public sealed class AsTriggerTests
 {
     [Fact]
-    public async Task Act_WithSyncAction_Executes()
+    public async Task Fire_WithSyncAction_RunsIt()
     {
         var called = false;
         await new AsTrigger(() => called = true)
@@ -17,7 +17,7 @@ public sealed class AsTriggerTests
     }
 
     [Fact]
-    public async Task Act_WithAsyncFunc_Executes()
+    public async Task Fire_WithAsyncFunc_RunsIt()
     {
         var called = false;
         await new AsTrigger(async () => { await Task.CompletedTask; called = true; })
@@ -32,20 +32,18 @@ public sealed class AsTriggerTests
         await new AsTrigger(() => count++)
             .Trigger(
                 new AsTrigger(() => count++)
-            )
-            .Fire();
+            ).Fire();
         Assert.Equal(2, count);
     }
 
     [Fact]
-    public async Task Effect_TriggerExecutesOnAct()
+    public async Task Effect_TriggerFiresWhereTheEffectActs()
     {
         var called = false;
         await new AsTrigger(() => called = true)
             .Effect(
                 new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+            ).Act(0);
         Assert.True(called);
     }
 
@@ -56,22 +54,19 @@ public sealed class AsTriggerTests
             await new AsTrigger(() => { })
                 .Effect(
                     new AsEffect<int>(_ => { })
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+                ).Yield(42)
         );
 
     [Fact]
-    public async Task TriggerExecutesDuringAct()
+    public async Task TriggerFiresWhereTheCraftYields()
     {
         var called = false;
         await new AsTrigger(() => called = true)
             .Craft<int, int>(
                 new AsCraft<int, int>(x => x)
-            )
-            .Yield(0);
+            ).Yield(0);
         Assert.True(called);
     }
 
@@ -82,7 +77,6 @@ public sealed class AsTriggerTests
             await new AsTrigger(() => { })
                 .Craft<int, int>(
                     new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+                ).Yield(42)
         );
 }

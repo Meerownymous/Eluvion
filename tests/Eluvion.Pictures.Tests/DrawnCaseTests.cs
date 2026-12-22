@@ -108,7 +108,7 @@ public sealed class DrawnCaseTests
         );
 
     private static IReadOnlyList<PicturedPassage> Passages(string passages) =>
-        new DeserializedJson<List<PicturedPassage>>(passages)
+        new DeserializedScalar<List<PicturedPassage>>(passages)
             .Value();
 
     private static JsonObject Verified(string passages) =>

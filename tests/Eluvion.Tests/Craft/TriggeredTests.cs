@@ -10,13 +10,16 @@ public sealed class TriggeredTests
     public async Task Yield_FiresTriggerAndCrafts()
     {
         var called = false;
-        var result =
-            await new Triggered<int, string>(
-                new AsTrigger(() => called = true),
-                new AsCraft<int, string>(x => x.ToString())
+        Assert.Equal(
+            ("42", true),
+            (
+                await new Triggered<int, string>(
+                    new AsTrigger(() => called = true),
+                    new AsCraft<int, string>(x => x.ToString())
+                ).Yield(42),
+                called
             )
-                .Yield(42);
-        Assert.Equal((true, "42"), (called, result));
+        );
     }
 
     [Fact]
@@ -30,8 +33,7 @@ public sealed class TriggeredTests
                 order.Add("craft");
                 return x;
             })
-        )
-            .Yield(42);
+        ).Yield(42);
         Assert.Equal(new[] { "trigger", "craft" }, order);
     }
 
@@ -42,10 +44,8 @@ public sealed class TriggeredTests
             await new Triggered<int, int>(
                 new AsTrigger(() => { }),
                 new AsCraft<int, int>(x => x + 1)
-            )
-                .Craft(
-                    new AsCraft<int, int>(x => x + 1)
-                )
-                .Yield(42)
+            ).Craft(
+                new AsCraft<int, int>(x => x + 1)
+            ).Yield(42)
         );
 }

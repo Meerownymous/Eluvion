@@ -14,8 +14,7 @@ public sealed class CraftExtensionTests
             .Trigger(async () =>
             {
                 await Task.FromResult(triggered = true);
-            })
-            .Yield(1);
+            }).Yield(1);
         Assert.True(triggered);
     }
     
@@ -40,8 +39,7 @@ public sealed class CraftExtensionTests
             .Effect(async number =>
             {
                 await Task.FromResult(triggered = true);
-            })
-            .Yield(1);
+            }).Yield(1);
         Assert.True(triggered);
     }
     

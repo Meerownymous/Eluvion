@@ -14,8 +14,7 @@ public sealed class AnsweredTests
             await new Answered<int, string, string>(
                 number => $"counted {number}",
                 reason => $"refused: {reason}"
-            )
-                .Yield("too small")
+            ).Yield("too small")
         );
 
     [Fact]
@@ -26,8 +25,7 @@ public sealed class AnsweredTests
                 .Answered(
                     number => $"counted {number}",
                     reason => $"refused: {reason}"
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -37,15 +35,12 @@ public sealed class AnsweredTests
             await new AsSeed<int>(-3)
                 .VerifiedAgainst(
                     new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, OneOf<int, string>>(number => number * 2)
-                )
-                .Answered(
+                ).Answered(
                     number => $"counted {number}",
                     reason => $"refused: {reason}"
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -62,7 +57,6 @@ public sealed class AnsweredTests
                 _ => "seventh",
                 _ => "eighth",
                 _ => "ninth"
-            )
-                .Yield((byte)9)
+            ).Yield((byte)9)
         );
 }

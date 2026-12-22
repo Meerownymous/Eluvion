@@ -5,48 +5,57 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Seed;
 
+/// <summary>
+/// Extension methods on a seed: steps written as functions, a branch, a switch, a section and the answers to an outcome.
+/// </summary>
 public static partial class SeedSmarts
 {
+    /// <summary>This seed with an action fired after yielding.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
-        this ISeed<TSeed> origin, Action trigger
+        this ISeed<TSeed> origin, Action act
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(act)
         );
 
+    /// <summary>This seed with an async action fired after yielding.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
-        this ISeed<TSeed> origin, Func<Task> trigger
+        this ISeed<TSeed> origin, Func<Task> act
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(act)
         );
 
+    /// <summary>This seed with an action applied to its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
-        this ISeed<TSeed> origin, Action<TSeed> effect
+        this ISeed<TSeed> origin, Action<TSeed> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<TSeed>(effect)
+            new AsEffect<TSeed>(valueAsAct)
         );
 
+    /// <summary>This seed with an async function applied to its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
-        this ISeed<TSeed> origin, Func<TSeed, Task> effect
+        this ISeed<TSeed> origin, Func<TSeed, Task> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<TSeed>(effect)
+            new AsEffect<TSeed>(valueAsAct)
         );
 
+    /// <summary>This seed with its value crafted by a function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
-        this ISeed<TSeed> origin, Func<TSeed, TCrafted> craft
+        this ISeed<TSeed> origin, Func<TSeed, TCrafted> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TSeed, TCrafted>(craft)
+            new AsCraft<TSeed, TCrafted>(valueAsCrafted)
         );
 
+    /// <summary>This seed with its value crafted by an async function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
-        this ISeed<TSeed> origin, Func<TSeed, Task<TCrafted>> craft
+        this ISeed<TSeed> origin, Func<TSeed, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<TSeed, TCrafted>(craft)
+            new AsCraft<TSeed, TCrafted>(valueAsCrafted)
         );
 
     /// <summary>This seed with one of two reactions acting on its value, the one the condition picks at every yield.</summary>
@@ -76,9 +85,9 @@ public static partial class SeedSmarts
             new TriggerBranch(condition, onTrue, onFalse)
         );
 
-    /// <summary>This seed with one of two reactions acting on its values — the met one where the values
-    /// are at least as many as the bound, the short one where they are fewer. The values are counted at
-    /// every yield, and they travel on unchanged whichever reaction ran.</summary>
+    /// <summary>
+    /// This seed with the met reaction acting where it holds at least as many values as the bound, and the short one otherwise.
+    /// </summary>
     public static ISeed<IEnumerable<T>> AtLeast<T>(
         this ISeed<IEnumerable<T>> origin,
         int bound,
@@ -90,8 +99,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This seed with its value crafted through the first of the cases that answers for it, and through
-    /// the given craft where none does. The cases are asked at every yield.
+    /// This seed with its value crafted by the first case that answers for it, and by another craft where none does.
     /// </summary>
     public static ISeed<TCrafted> Switch<TSeed, TCrafted>(
         this ISeed<TSeed> origin,

@@ -14,8 +14,7 @@ public sealed class TriggerBranchTests
             () => true,
             new AsTrigger(() => fired.Add("true")),
             new AsTrigger(() => fired.Add("false"))
-        )
-            .Fire();
+        ).Fire();
         Assert.Equal(["true"], fired);
     }
 
@@ -27,8 +26,7 @@ public sealed class TriggerBranchTests
             () => false,
             new AsTrigger(() => fired.Add("true")),
             new AsTrigger(() => fired.Add("false"))
-        )
-            .Fire();
+        ).Fire();
         Assert.Equal(["false"], fired);
     }
 
@@ -59,8 +57,7 @@ public sealed class TriggerBranchTests
                     new AsTrigger(() => fired.Add("true")),
                     new AsTrigger(() => fired.Add("false"))
                 )
-            )
-            .Yield();
+            ).Yield();
         Assert.Equal(["false"], fired);
     }
 }

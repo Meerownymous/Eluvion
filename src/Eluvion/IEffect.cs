@@ -1,20 +1,14 @@
 namespace Eluvion;
 
-/// <summary>
-/// A step that acts on the world outside — stores, indexes, writes — and lets the value
-/// travel on unchanged. It is a command of the chain: it returns nothing.
-/// </summary>
+/// <summary>A step that acts on the world outside and lets the value travel on unchanged.</summary>
 /// <remarks>
-/// Name an implementation after the state it establishes — <c>InRepo</c>,
-/// <c>ReservedStock</c>, <c>InSearchIndex</c> — never after an activity. If the write
-/// produces a new value, such as an assigned id, it is an <see cref="ICraft{TIn,TOut}"/>
-/// instead. A failed check throws; it does not return a <c>bool</c>.
-/// Design rules: https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md
+/// Name it for the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A write that makes a new value, such as an id, is
+/// an <see cref="ICraft{TIn,TOut}"/>. A check that fails throws.
 /// </remarks>
 public interface IEffect<TIn>
 {
     /// <summary>Acts on the world outside with the given input.</summary>
-    Task Act(TIn ipt);
+    Task Act(TIn value);
 
     /// <summary>This effect with the given trigger appended to fire after acting.</summary>
     IEffect<TIn> Trigger(ITrigger trigger);

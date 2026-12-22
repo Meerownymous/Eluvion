@@ -17,8 +17,7 @@ public sealed class CraftSwitchTests
                     new AsCase<int, string>(number => number < 100, _ => "medium")
                 ],
                 new AsCraft<int, string>(_ => "large")
-            )
-                .Yield(5)
+            ).Yield(5)
         );
 
     [Fact]
@@ -31,8 +30,7 @@ public sealed class CraftSwitchTests
                     new AsCase<int, string>(number => number < 100, _ => "medium")
                 ],
                 new AsCraft<int, string>(_ => "large")
-            )
-                .Yield(50)
+            ).Yield(50)
         );
 
     [Fact]
@@ -44,8 +42,7 @@ public sealed class CraftSwitchTests
                     new AsCase<int, string>(number => number < 10, _ => "small")
                 ],
                 new AsCraft<int, string>(_ => "large")
-            )
-                .Yield(500)
+            ).Yield(500)
         );
 
     [Fact]
@@ -58,8 +55,7 @@ public sealed class CraftSwitchTests
                 new AsCase<int, int>(_ => { asked.Add("second"); return true; }, number => number)
             ],
             new AsCraft<int, int>(number => number)
-        )
-            .Yield(1);
+        ).Yield(1);
         Assert.Equal(["first"], asked);
     }
 
@@ -71,8 +67,7 @@ public sealed class CraftSwitchTests
                 .Switch(
                     [new Negative()],
                     otherwise: new AsCraft<int, string>(_ => "positive")
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -83,8 +78,7 @@ public sealed class CraftSwitchTests
                 .Switch(
                     [new Negative()],
                     otherwise: new AsCraft<int, string>(_ => "positive")
-                )
-                .Yield(3)
+                ).Yield(3)
         );
 
     [Fact]

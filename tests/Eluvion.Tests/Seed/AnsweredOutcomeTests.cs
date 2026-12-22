@@ -25,11 +25,9 @@ public sealed class AnsweredOutcomeTests
             await new AsSeed<int>(-3)
                 .VerifiedAgainst(
                     new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, OneOf<int, string>>(number => number * 2)
-                )
-                .Yield(
+                ).Yield(
                     number => $"counted {number}",
                     reason => $"refused: {reason}"
                 )
@@ -42,11 +40,9 @@ public sealed class AnsweredOutcomeTests
             await new AsSeed<int>(3)
                 .VerifiedAgainst(
                     new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, OneOf<int, string>>(number => number * 2)
-                )
-                .Yield(
+                ).Yield(
                     number => $"counted {number}",
                     reason => $"refused: {reason}"
                 )
@@ -58,12 +54,11 @@ public sealed class AnsweredOutcomeTests
             "late",
             await new AsSeed<OneOf<int, string, DateTime, TimeSpan>>(
                 TimeSpan.FromHours(1)
+            ).Yield(
+                _ => "number",
+                _ => "text",
+                _ => "moment",
+                _ => "late"
             )
-                .Yield(
-                    _ => "number",
-                    _ => "text",
-                    _ => "moment",
-                    _ => "late"
-                )
         );
 }

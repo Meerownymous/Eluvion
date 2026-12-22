@@ -16,8 +16,7 @@ public sealed class WatchedTests
             await new Watched<int>(
                 21.AsSeed().Craft(new Doubled()),
                 new AsEffect<Passage>(_ => { })
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -27,8 +26,7 @@ public sealed class WatchedTests
         await new Watched<int>(
             21.AsSeed().Craft(new Doubled()),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["Took 21", "Yielded 42"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")
@@ -69,8 +67,7 @@ public sealed class WatchedTests
         await new Watched<int>(
             21.AsSeed().Craft(doubled),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.All(passages, passage => Assert.Same(doubled, passage.Step));
     }
 
@@ -83,8 +80,7 @@ public sealed class WatchedTests
                 new InList<int>(new List<int>())
             ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["Acted 7"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")
@@ -97,11 +93,10 @@ public sealed class WatchedTests
         var passages = new List<Passage>();
         await new Watched<int>(
             7.AsSeed().Trigger(
-                new Rung(new List<string>(), "rung")
+                new WrittenLine(new List<string>(), "written")
             ),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             [Deed.Fired],
             passages.Select(passage => passage.Deed)
@@ -118,8 +113,7 @@ public sealed class WatchedTests
                 .Matching(new Positive())
                 .Drained(),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(
             ["1", "1", "2", "2", "3", "3", "4", "4"],
             passages.Where(passage => passage.Deed == Deed.Spawned)
@@ -139,8 +133,7 @@ public sealed class WatchedTests
                         new Broken<int>(cause)
                     ),
                     new InList<Passage>(passages)
-                )
-                    .Yield()
+                ).Yield()
         );
         Assert.Same(
             cause,
@@ -160,8 +153,7 @@ public sealed class WatchedTests
                             )
                         ),
                         new AsEffect<Passage>(_ => { })
-                    )
-                        .Yield()
+                    ).Yield()
             )
         );
 
@@ -173,8 +165,7 @@ public sealed class WatchedTests
         await new Watched<int>(
             chain,
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         await chain.Yield();
         Assert.Equal(2, passages.Count);
     }
@@ -187,8 +178,7 @@ public sealed class WatchedTests
             () =>
                 21.AsSeed().Craft(new Doubled()).Yield(),
             new InList<Passage>(passages)
-        )
-            .Yield();
+        ).Yield();
         Assert.Equal(2, passages.Count);
     }
 }

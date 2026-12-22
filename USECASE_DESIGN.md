@@ -94,7 +94,7 @@ Many values come into being            → Flow
 | `InOrderRepo` over `SaveOrder` | Where the value lives afterwards |
 | `WarehouseNotification` over `NotifyWarehouse` | The thing, rather than the act |
 
-Naming patterns: `WithX` (enriched) · `AsX` / `ToX` (converted) · `InX` (state
+Naming patterns: `WithX` (enriched) · `AsX` (converted) · `InX` (state
 after an effect) · `XFromY` (origin) · `Xing` / plural (a set) ·
 `XNotification` (a trigger).
 
@@ -107,7 +107,7 @@ ApproveOrder → Order → Order → Order → ApprovedOrder → ApprovedOrder �
 
 ```csharp
 var approved =
-    await new SeedFromJson<ApproveOrder>(body)
+    await new FromJson<ApproveOrder>(body)
         .Craft(new OrderFromRepo(orders))
         .Effect(new WithinCreditLimit(credit))
         .Effect(new ReservedStock(ledger))
@@ -268,8 +268,8 @@ The same shape for a transformation — a cache around any `ICraft`:
 
 ```csharp
 public sealed class Cached<TIn, TOut>(ICache cache, ICraft<TIn, TOut> origin)
-    : CraftEnvelope<TIn, TOut>(async ipt =>
-        await cache.Get(ipt, () => origin.Yield(ipt)));
+    : CraftEnvelope<TIn, TOut>(async value =>
+        await cache.Get(value, () => origin.Yield(value)));
 ```
 
 ```csharp
@@ -312,7 +312,7 @@ A step whose result is sometimes absent states that in its type:
 // the postcondition: a customer, or an empty optional saying so
 public sealed class CustomerOfOrder(ICustomers customers)
     : CraftEnvelope<Order, IOptional<Customer>>(async o =>
-        await customers.Find(o.CustomerId) is Customer found
+        await customers.Find(o.CustomerId) is { } found
             ? new OptFull<Customer>(found)
             : new OptEmpty<Customer>());
 ```
@@ -322,7 +322,9 @@ When the use case requires a customer, the step says so by throwing:
 ```csharp
 public sealed class CustomerOfOrder(ICustomers customers)
     : CraftEnvelope<Order, Customer>(async o =>
-        await customers.Find(o.CustomerId) ?? throw new UnknownCustomer(o.CustomerId));
+        await customers.Find(o.CustomerId) is { } found
+            ? found
+            : throw new UnknownCustomer(o.CustomerId));
 ```
 
 Both shapes are honest about what the caller receives.
@@ -376,7 +378,7 @@ public sealed class SqlStockLedger(NpgsqlConnection db) : IStockLedger { /* … 
 
 // composition root
 app.MapPost("/orders/{id}/approval", async (string id, string body, ApproverId approver) =>
-    await new SeedFromJson<ApproveOrder>(body)
+    await new FromJson<ApproveOrder>(body)
         .Craft(new OrderFromRepo(orders))
         .Effect(new ReservedStock(new SqlStockLedger(db)))
         .Craft(new AsApproved(approver))
@@ -437,7 +439,7 @@ await body.AsSeed()
 
 ```csharp
 // one height: each technique sits behind a name
-await new SeedFromJson<ApproveOrder>(body)
+await new FromJson<ApproveOrder>(body)
     .Craft(new OrderFromRepo(orders))
     .Craft(new WithoutEmptyLines())
     .Effect(new ReservedStock(ledger))
@@ -498,7 +500,7 @@ public sealed class ApprovalOutcome(ICreditLine credit)
             ? new Approvable(order)
             : new Declined(order, "credit limit"));
 
-await new SeedFromJson<ApproveOrder>(body)
+await new FromJson<ApproveOrder>(body)
     .Craft(new OrderFromRepo(orders))
     .Craft(new ApprovalOutcome(credit))
     .Effect(new Cases<Approvable, Declined>(
@@ -543,11 +545,11 @@ public sealed class ReservedStock(IStockLedger ledger)
 // an earlier step supplies what the later one uses
 public sealed class WithWarehouse(ITenants tenants)
     : CraftEnvelope<(Order order, TenantId tenant), (Order order, WarehouseId warehouse)>(
-        async ipt => (ipt.order, await tenants.Warehouse(ipt.tenant)));
+        async value => (value.order, await tenants.Warehouse(value.tenant)));
 
 public sealed class ReservedStock(IStockLedger ledger)
     : EffectEnvelope<(Order order, WarehouseId warehouse)>(
-        ipt => ledger.Reserve(ipt.warehouse, ipt.order.Lines));
+        value => ledger.Reserve(value.warehouse, value.order.Lines));
 ```
 
 The tuple in the chain is deliberate: it shows what the next step requires.
@@ -595,7 +597,7 @@ public sealed class OrderFromRequest(HttpRequest req)
     : SeedEnvelope<Order>(async () => await req.ReadFromJsonAsync<Order>());
 
 // the edge hands over text, and the use case reads text
-new SeedFromJson<ApproveOrder>(body)      // body: string
+new FromJson<ApproveOrder>(body)      // body: string
 ```
 
 ### 4.2 The use case is the interactor, the chain is its control flow
@@ -608,7 +610,7 @@ itself an object, which makes it readable, decomposable and replaceable.
 public sealed class ApprovedOrderUseCase(
     string body, IOrders orders, IStockLedger ledger, ICreditLine credit, ApproverId approver
 ) : SeedEnvelope<ApprovedOrder>(
-    new SeedFromJson<ApproveOrder>(body)
+    new FromJson<ApproveOrder>(body)
         .Craft(new OrderFromRepo(orders))
         .Effect(new WithinCreditLimit(credit))
         .Effect(new ReservedStock(ledger))
@@ -648,7 +650,7 @@ public sealed class AsApprovalResponse(TimeProvider clock) // domain → HTTP DT
 ```
 
 ```csharp
-var response = await new SeedFromJson<ApproveOrderRequest>(body)
+var response = await new FromJson<ApproveOrderRequest>(body)
     .Craft(new AsApproveOrder())        // edge → inside
     .Craft(new OrderFromRepo(orders))
     .Craft(new AsApproved(approver))
@@ -773,13 +775,15 @@ At the edges of a flow absence is an `IOptional<T>`; inside it is cardinality.
 // (a) absence as a value the caller can inspect
 public sealed class CustomerOfOrder(ICustomers c)
     : CraftEnvelope<Order, IOptional<Customer>>(async o =>
-        await c.Find(o.CustomerId) is Customer found
+        await c.Find(o.CustomerId) is { } found
             ? new OptFull<Customer>(found) : new OptEmpty<Customer>());
 
 // (b) absence as the end of the use case
 public sealed class CustomerOfOrder(ICustomers c)
     : CraftEnvelope<Order, Customer>(async o =>
-        await c.Find(o.CustomerId) ?? throw new UnknownCustomer(o.CustomerId));
+        await c.Find(o.CustomerId) is { } found
+            ? found
+            : throw new UnknownCustomer(o.CustomerId));
 ```
 
 An optional constructor parameter is the same question in another place: a
@@ -813,8 +817,8 @@ that because their body is exactly one `new`:
 
 ```csharp
 public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
-    this ISeed<TSeed> origin, Func<TSeed, TCrafted> craft
-) => origin.Craft(new AsCraft<TSeed, TCrafted>(craft));
+    this ISeed<TSeed> origin, Func<TSeed, TCrafted> valueAsCrafted
+) => origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
 ```
 
 The behaviour sits in `AsCraft`, which is decorable, replaceable and testable.
@@ -878,14 +882,14 @@ public sealed class InOutcomeStore(IStore store) : EffectEnvelope<object>(o =>
 ```
 
 ```csharp
-// the union lists the cases, and the compiler checks that each has a handler
+// the union lists the cases, and the compiler checks that each has its effect
 .Effect(new Cases<Approvable, Declined>(
     approvable => new InApprovalQueue(queue),
     declined   => new InDeclineLog(log)
 ))
 ```
 
-`Cases` hands each handler the concrete type, so a handler is an ordinary
+`Cases` hands each case its concrete type, so the effect of a case is an ordinary
 `IEffect<Approvable>` and testable on its own.
 
 ### 5.9 Few dependencies per step
@@ -903,7 +907,7 @@ public sealed class ApprovedOrder(
 
 ```csharp
 // six dependencies, six steps, one chain
-new SeedFromJson<ApproveOrder>(body)
+new FromJson<ApproveOrder>(body)
     .Craft(new OrderFromRepo(orders))
     .Effect(new WithinCreditLimit(credit))
     .Effect(new ReservedStock(ledger))
@@ -951,7 +955,7 @@ The chain now states that this step is allowed to fail.
 ### 6.1 Cancel a subscription — a union carries the two outcomes
 
 ```csharp
-var outcome = await new SeedFromJson<CancelSubscription>(body)
+var outcome = await new FromJson<CancelSubscription>(body)
     .Craft(new SubscriptionFromRepo(subscriptions))
     .Craft(new CancellationOutcome(clock))          // OneOf<Immediate, AtPeriodEnd>
     .Effect(new Cases<Immediate, AtPeriodEnd>(

@@ -12,8 +12,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => true, () => 1),
                     (() => true, () => 2)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -23,8 +22,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => false, () => 1),
                     (() => true,  () => 2)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -33,8 +31,7 @@ namespace Eluvion.Tests.Seed
                 42,
                 await new SeedSwitch<int>(
                     (() => true, new AsSeed<int>(42))
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -50,8 +47,7 @@ namespace Eluvion.Tests.Seed
                 await new SeedSwitch<int>(
                     (() => false, 1),
                     (() => true,  7)
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -59,13 +55,12 @@ namespace Eluvion.Tests.Seed
             Assert.Equal(
                 9,
                 await new SeedSwitch<int>(
-                    new List<(Func<bool> condition, ISeed<int> seed)>
+                    new List<(Func<bool> holds, ISeed<int> seed)>
                     {
                         (() => false, new AsSeed<int>(8)),
                         (() => true,  new AsSeed<int>(9))
                     }
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]
@@ -73,13 +68,12 @@ namespace Eluvion.Tests.Seed
             Assert.Equal(
                 5,
                 await new SeedSwitch<int>(
-                    new List<(Func<bool> condition, AsSeed<int> seed)>
+                    new List<(Func<bool> holds, AsSeed<int> seed)>
                     {
                         (() => false, new AsSeed<int>(4)),
                         (() => true,  new AsSeed<int>(5))
                     }
-                )
-                    .Yield()
+                ).Yield()
             );
 
         [Fact]

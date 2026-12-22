@@ -2,6 +2,7 @@ using Eluvion.Effect;
 
 namespace Eluvion.Reversible;
 
+/// <summary>Extension methods that open a reversible section on a seed, or give one a trigger.</summary>
 public static partial class ReversibleSmarts
 {
     /// <summary>This section with the given trigger as its next step, which has nothing to take back.</summary>

@@ -8,10 +8,10 @@ public sealed class EffectLink<TIn>(
     IEffect<TIn> second
 ) : IEffect<TIn>
 {
-    public async Task Act(TIn ipt)
+    public async Task Act(TIn value)
     {
-        await first.Act(ipt);
-        await second.Act(ipt);
+        await first.Act(value);
+        await second.Act(value);
     }
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>

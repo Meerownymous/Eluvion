@@ -11,7 +11,7 @@ Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Obje
 ## What it looks like
 
 ```csharp
-var post = await new SeedFromJson<CreatePostCommand>(body)
+var post = await new FromJson<CreatePostCommand>(body)
     .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
     .Craft(new WithAuthor(userId, userRepo))
     .Craft(new AsPost())
@@ -54,7 +54,7 @@ Everything here is reachable only through `CreatePost`. Storing a post and index
 | **Effect** | `T → T` | Acts on the world, passes the value on |
 | **Trigger** | `() → ()` | Fires without caring about the value |
 
-Objects are named after their result, never after an activity. `WithAuthor` is a value that has an author. `InRepo` is the state after storing. There is no `HandlePost`, no `StorePost`, no `IsValid`.
+Objects are named after their result, never after an activity. `WithAuthor` is a value that has an author. `InRepo` is the state after storing. There is no `HandlePost` and no `StorePost`.
 
 Nothing runs while you build the chain. The work starts at `Yield()`.
 
@@ -180,10 +180,10 @@ chain is a seed of the answer. `.Yield(…)` with the same answers is that and t
 the edge — a route, a consumer — turns every outcome into its own reply in one call. A seed of a
 `OneOf` takes both the same way.
 
-A step of the section that can fail on its own — a commit that another run beat — makes its value or
-its failure. `.CraftOrElse(craft, answer)` passes the value on and answers the failure by the given
-answer, in its case of the outcome; the outcome's other cases come from the section and are not
-named again.
+A step of the section that can turn out otherwise on its own — a commit that another run beat — makes
+its value or its other case. `.CraftOrElse(craft, answer)` passes the value on and answers the other
+case by the given answer, in its case of the outcome; the outcome's other cases come from the
+section and are not named again.
 
 It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
 section whose steps never reach the outcome is no seed, so it does not compile. Underneath is

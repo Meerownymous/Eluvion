@@ -4,8 +4,7 @@ using Tonga;
 namespace Eluvion.Seed;
 
 /// <summary>
-/// A section verified against refusals, under construction on the seed it was opened on: the outcome of
-/// the first refusal that answers, and where none does, what its steps make.
+/// A section on a seed whose outcome is that of the first refusal that answers, and of its steps where none does.
 /// </summary>
 public sealed class VerifiedSection<TOrigin, T, TOutcome>(
     ISeed<TOrigin> origin,
@@ -46,8 +45,7 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
 public static partial class SeedSmarts
 {
     /// <summary>
-    /// A section opened on this seed, verified against the refusals in their order, which see its value:
-    /// the first one that answers is the outcome, and the steps that follow run only where none does.
+    /// A section on this seed whose outcome is what the first refusal answers, and whose steps run where none does.
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
@@ -59,9 +57,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// A section opened on this seed, verified against the refusals in their order, which ask the wish or
-    /// the memory they were built with: the first one that answers is the outcome, and the steps that
-    /// follow run only where none does.
+    /// A section whose outcome is what the first refusal answers, asked without this seed's value, and whose steps run
+    /// where none does.
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ISeed<IOptional<TOutcome>>[] refusals
@@ -72,10 +69,7 @@ public static partial class SeedSmarts
                 .ToArray<ICraft<TSeed, IOptional<TOutcome>>>()
         );
 
-    /// <summary>
-    /// This section finished, its value being the outcome already: the outcome of the refusal that
-    /// answers, and the value where none does.
-    /// </summary>
+    /// <summary>This section finished, where its value is the outcome already.</summary>
     public static ISeed<TOutcome> Settled<TOutcome>(this ISection<TOutcome, TOutcome> section) =>
         section.Settled(
             new AsCraft<TOutcome, TOutcome>(outcome => outcome)

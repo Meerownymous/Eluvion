@@ -4,6 +4,10 @@ The design rules that a compiler can decide live in `src/Eluvion.Rules` and are 
 **`Eluvion.Rules`**, a package of its own. A project that writes use cases installs it and gets
 the rules; a project that installs `Eluvion` gets the library and nothing else.
 
+`Eluvion.Rules` holds the rules about a chain alone: `ELV1`, `ELV4` and `ELV14`. The general C#
+rules come from [Strictify](https://github.com/Meerownymous/Strictify), a package of its own. Other
+projects of ours follow them too, and we want one place to change a rule.
+
 The point of the rules is the hurdle, and the hurdle is wanted where use cases are written —
 which is mostly not this repository. A rule that only holds here would miss its reader. The
 reader is an agent, and an agent routes around prose; a diagnostic it cannot route around is
@@ -15,11 +19,11 @@ that installs the package.
 
 ## Considered Options
 
-- **Shipping the rules inside the `Eluvion` package.** Rejected. `ELV17` and `ELV18` are
-  syntax, with no semantic model and no reference to Eluvion, so they report on every file
-  they see — including the code a codebase had before it ever heard of this library.
-  `dotnet add package Eluvion` would then start talking about an existing `??` bestand that
-  has nothing to do with a chain. The per-reference way out does not work either:
+- **Shipping the rules inside the `Eluvion` package.** Rejected. At the time of this
+  decision the rules also banned `??` and `!`, today `STRICT1023` and `STRICT1024`. Both read the
+  syntax alone, so they report on every file they see, including code older than the reference to
+  Eluvion. `dotnet add package Eluvion` would then report an existing `??` that has nothing to do
+  with a chain. The per-reference way out does not work either:
   `ExcludeAssets="analyzers"` is ignored by the .NET 9 SDK, so declining would mean a severity
   override in the consumer's own repository rather than one word in their project file.
 - **Shipping them inside `Eluvion` and setting `error` from a `.globalconfig` in the package.**
@@ -41,10 +45,10 @@ that installs the package.
   taken back once it is out.
 - The package is a `DevelopmentDependency`, so installing it does not pass the rules on to
   the consumers of whoever installed it. Each repository opts in for itself.
-- This repository references the project rather than the package, keeps both ids at `error`
-  in its own `.editorconfig`, and is at zero violations.
-- The rules run over `src/Eluvion` and `tests/Eluvion.Tests`. They do not run over
-  `src/Eluvion.Rules`: a project cannot analyze itself, so they hold there by hand.
+- This repository references the project `src/Eluvion.Rules`. The project reference replaces the
+  package here. It keeps the three ids at `error` in its own `.editorconfig` and has no violation.
+- The rules run over every project but `src/Eluvion.Rules`. A project cannot analyze itself, so
+  they hold there by hand.
 - Because an analyzer fails silently — a `Microsoft.CodeAnalysis.CSharp` above the compiler in
   the SDK runs no analysis at all and only warns `CS9057` — a pin is not enough on its own.
   `tests/Eluvion.Canary` breaks every enforced rule on purpose, stays out of `Eluvion.sln`, and
@@ -55,17 +59,16 @@ that installs the package.
 
 ## Addendum, December 2026
 
-The decision stands; where the rules run has grown.
+The decision stands, and the general rules have moved out of the package.
 
-- The rules run over every project of this repository but `src/Eluvion.Rules`: `src/Eluvion`,
-  `src/Eluvion.Pictures`, `src/Eluvion.Pictures.Tool`, every example, and the tests of each.
-  Each project references `src/Eluvion.Rules` as an analyzer, as the library does.
-- The package carries the layout rules of Apia as `ELV20` to `ELV24`. They read the syntax alone,
-  like `ELV15` to `ELV18`, so they speak in every file of a project that installs the package.
-  This repository keeps `ELV20` at `error` and `ELV21` to `ELV24` at `warning`, as Apia does.
-- One line is excepted: `ClassName` in `src/Eluvion.Pictures` asks an object for its type, with
-  `ELV16` switched off around that call alone. The design guide says why, under
-  "Null At The Boundary".
-- `ELV14`, smarts only wrap, is an analyzer now, at `error`. One smart is excepted: `.Yield(…)`
-  with one answer for each case of a `OneOf` outcome, which is `.Answered(…).Yield()` said at
-  once, with `ELV14` switched off around it alone. The design guide says why, under "Smarts".
+- `ELV15` to `ELV18` and `ELV20` to `ELV24` left `Eluvion.Rules`. Strictify holds them as
+  `STRICT1021` to `STRICT1024` and `STRICT2001` to `STRICT2005`.
+- `src/Eluvion` and `tests/Eluvion.Tests` reference `Strictify.Harsh`. A breach fails their build,
+  save for the few rules that only warn. The other projects of the solution reference
+  `Strictify.Tolerant`, which warns.
+- The Strictify package serves this repository alone. `PrivateAssets="all"` keeps it out of the
+  packages we publish.
+- The design guide lists every exception with its reason, under "The rules of Strictify".
+- `ELV14`, smarts only wrap, has one exception: `.Yield(…)` with one answer for each case of a
+  `OneOf` outcome. It is `.Answered(…).Yield()` said at once. The design guide says why, under
+  "Smarts".

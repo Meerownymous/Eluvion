@@ -4,48 +4,55 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Flow;
 
+/// <summary>Extension methods on a flow: steps written as functions, a branch and a selection.</summary>
 public static partial class FlowSmarts
 {
+    /// <summary>This flow with an action fired after every spawned value.</summary>
     public static IFlow<T> Trigger<T>(
-        this IFlow<T> origin, Action trigger
+        this IFlow<T> origin, Action act
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(act)
         );
 
+    /// <summary>This flow with an async action fired after every spawned value.</summary>
     public static IFlow<T> Trigger<T>(
-        this IFlow<T> origin, Func<Task> trigger
+        this IFlow<T> origin, Func<Task> act
     ) =>
         origin.Trigger(
-            new AsTrigger(trigger)
+            new AsTrigger(act)
         );
 
+    /// <summary>This flow with an action applied to every spawned value.</summary>
     public static IFlow<T> Effect<T>(
-        this IFlow<T> origin, Action<T> effect
+        this IFlow<T> origin, Action<T> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<T>(effect)
+            new AsEffect<T>(valueAsAct)
         );
 
+    /// <summary>This flow with an async function applied to every spawned value.</summary>
     public static IFlow<T> Effect<T>(
-        this IFlow<T> origin, Func<T, Task> effect
+        this IFlow<T> origin, Func<T, Task> valueAsAct
     ) =>
         origin.Effect(
-            new AsEffect<T>(effect)
+            new AsEffect<T>(valueAsAct)
         );
 
+    /// <summary>This flow with every spawned value crafted by a function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
-        this IFlow<T> origin, Func<T, TSpawned> craft
+        this IFlow<T> origin, Func<T, TSpawned> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<T, TSpawned>(craft)
+            new AsCraft<T, TSpawned>(valueAsCrafted)
         );
 
+    /// <summary>This flow with every spawned value crafted by an async function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
-        this IFlow<T> origin, Func<T, Task<TSpawned>> craft
+        this IFlow<T> origin, Func<T, Task<TSpawned>> valueAsCrafted
     ) =>
         origin.Craft(
-            new AsCraft<T, TSpawned>(craft)
+            new AsCraft<T, TSpawned>(valueAsCrafted)
         );
 
     /// <summary>This flow with one of two reactions acting on every spawned value, the one the condition picks — it is asked anew for every value.</summary>

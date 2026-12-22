@@ -13,10 +13,8 @@ public sealed class AsCaseTests
             (await new AsCase<int, int>(
                 new AsFact<int>(number => number > 0),
                 new AsCraft<int, int>(number => -number)
-            )
-                .Yield(3)
-            )
-                .Value()
+            ).Yield(3)
+            ).Value()
         );
 
     [Fact]
@@ -25,10 +23,8 @@ public sealed class AsCaseTests
             (await new AsCase<int, int>(
                 new AsFact<int>(number => number > 0),
                 new AsCraft<int, int>(number => -number)
-            )
-                .Yield(-3)
-            )
-                .Has()
+            ).Yield(-3)
+            ).Has()
         );
 
     [Fact]
@@ -51,10 +47,8 @@ public sealed class AsCaseTests
                     return name == "ada";
                 },
                 name => $"{name} is taken"
-            )
-                .Yield("ada")
-            )
-                .Value()
+            ).Yield("ada")
+            ).Value()
         );
 
     [Fact]
@@ -63,10 +57,8 @@ public sealed class AsCaseTests
             (await new AsCase<string, string>(
                 name => Task.FromResult(name == "ada"),
                 _ => "taken"
-            )
-                .Yield("grace")
-            )
-                .Has()
+            ).Yield("grace")
+            ).Has()
         );
 
     [Fact]
@@ -76,9 +68,7 @@ public sealed class AsCaseTests
             (await new AsCase<int, string>(
                 new AsFact<int>(_ => true),
                 "found"
-            )
-                .Yield(0)
-            )
-                .Value()
+            ).Yield(0)
+            ).Value()
         );
 }

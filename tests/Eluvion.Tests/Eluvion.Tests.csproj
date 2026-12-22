@@ -9,6 +9,13 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <!-- The doc file lets Strictify read the docs of the shared test types. -->
+        <!-- A test class needs no doc. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
         <!-- The same version the analyzer is built against, so the rules run in a test
@@ -26,6 +33,11 @@
         <!-- Both an analyzer over the test code and a reference, so the rules can be tested. -->
         <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
                           OutputItemType="Analyzer" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- A breach of Strictify's C# rules fails the build here. The package serves this project alone. -->
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>

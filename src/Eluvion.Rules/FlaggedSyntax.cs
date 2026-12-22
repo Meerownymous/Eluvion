@@ -19,11 +19,6 @@ public abstract class FlaggedSyntax(
     params SyntaxKind[] kinds
 ) : DiagnosticAnalyzer
 {
-    /// <summary>A rule reported wherever the compiler walks past one of the given syntax kinds.</summary>
-    protected FlaggedSyntax(DiagnosticDescriptor rule, params SyntaxKind[] kinds)
-        : this(rule, _ => true, kinds)
-    { }
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(rule);
 

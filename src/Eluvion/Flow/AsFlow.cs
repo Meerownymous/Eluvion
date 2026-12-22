@@ -1,7 +1,7 @@
 namespace Eluvion.Flow;
 
 /// <summary>A flow over the given async sequence.</summary>
-public sealed class AsFlow<T>(Func<CancellationToken, IAsyncEnumerable<T>> spawn) : FlowEnvelope<T>(spawn)
+public sealed class AsFlow<T>(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : FlowEnvelope<T>(tokenAsValues)
 {
     /// <summary>A flow spawning the values of the given async sequence.</summary>
     public AsFlow(IAsyncEnumerable<T> source) : this(_ => source)

@@ -15,8 +15,7 @@ public sealed class TriggerExtensionTests
             .Trigger(async () =>
             {
                 await Task.FromResult(triggered = true);
-            })
-            .Fire();
+            }).Fire();
         Assert.True(triggered);
     }
     
@@ -41,8 +40,7 @@ public sealed class TriggerExtensionTests
             .Effect(async number =>
             {
                 await Task.FromResult(triggered = true);
-            })
-            .Yield(1);
+            }).Yield(1);
         Assert.True(triggered);
     }
     

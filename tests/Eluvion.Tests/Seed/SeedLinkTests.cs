@@ -15,8 +15,7 @@ public sealed class SeedLinkTests
             await new SeedLink<int>(
                 new AsSeed<int>(42),
                 new AsEffect<int>(_ => { })
-            )
-                .Yield()
+            ).Yield()
         );
 
     [Fact]
@@ -25,9 +24,8 @@ public sealed class SeedLinkTests
         var received = 0;
         await new SeedLink<int>(
             new AsSeed<int>(42),
-            new AsEffect<int>(ipt => received = ipt)
-        )
-            .Yield();
+            new AsEffect<int>(value => received = value)
+        ).Yield();
         Assert.Equal(42, received);
     }
 
@@ -38,8 +36,7 @@ public sealed class SeedLinkTests
         await new SeedLink<int>(
             new AsSeed<int>(0),
             new AsTrigger(() => called = true)
-        )
-            .Yield();
+        ).Yield();
         Assert.True(called);
     }
 
@@ -50,11 +47,9 @@ public sealed class SeedLinkTests
         await new SeedLink<int>(
             new AsSeed<int>(0),
             new AsEffect<int>(_ => { })
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Yield();
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Yield();
         Assert.True(called);
     }
 
@@ -65,10 +60,8 @@ public sealed class SeedLinkTests
             await new SeedLink<int>(
                 new AsSeed<int>(42),
                 new AsEffect<int>(_ => { })
-            )
-                .Craft(
-                    new AsCraft<int, string>(x => x.ToString())
-                )
-                .Yield()
+            ).Craft(
+                new AsCraft<int, string>(x => x.ToString())
+            ).Yield()
         );
 }

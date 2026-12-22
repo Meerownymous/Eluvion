@@ -2,15 +2,11 @@ using Eluvion.Fact;
 
 namespace Eluvion.Effect;
 
-/// <summary>
-/// An effect that asks the facts about the value it is given, in the order it was handed them,
-/// and breaks the run at the first one that does not hold. Where they all hold, the value
-/// travels on unchanged. The facts are asked at every yield, not while the chain is built.
-/// </summary>
-public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(ipt =>
+/// <summary>An effect that asks facts about the value in their order and breaks the run at the first that does not hold.</summary>
+public sealed class Validated<T>(params IFact<T>[] facts) : EffectEnvelope<T>(value =>
 {
     foreach (var fact in facts)
-        if (fact.Holds(ipt) is false)
+        if (fact.Holds(value) is false)
             throw new UnfulfilledFactException(fact.Description());
 })
 {

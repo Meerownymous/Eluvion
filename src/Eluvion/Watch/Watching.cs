@@ -1,25 +1,22 @@
 namespace Eluvion.Watch;
 
-/// <summary>
-/// The watch of the run in progress and the passages the envelopes hand it. It is the one state in
-/// the library that is not handed through a constructor, because a watch reaches every step of a
-/// chain that was built without one; see docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md.
-/// </summary>
+/// <summary>The watch of the run in progress.</summary>
+/// <remarks>
+/// It is the one state that no constructor hands over: see
+/// <c>docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md</c>.
+/// </remarks>
 public static class Watching
 {
     private static readonly AsyncLocal<IEffect<Passage>?> Current = new();
 
-    /// <summary>The given run, every envelope in it handing the given watch its passages.</summary>
-    public static async Task<T> During<T>(IEffect<Passage> watch, Func<Task<T>> run)
+    /// <summary>What a run gives, watched by the given watch.</summary>
+    public static async Task<T> During<T>(IEffect<Passage> watch, Func<Task<T>> value)
     {
         Current.Value = watch;
-        return await run();
+        return await value();
     }
 
-    /// <summary>
-    /// From here on, every envelope run in the flow that asks hands the given watch its passages, until the
-    /// returned stretch is disposed: a run watched over a stretch of code rather than wrapped as a seed.
-    /// </summary>
+    /// <summary>A watched stretch of code that lasts until it is disposed.</summary>
     public static IDisposable Over(IEffect<Passage> watch)
     {
         var before = Current.Value;
@@ -27,29 +24,29 @@ public static class Watching
         return new Stretch(() => Current.Value = before);
     }
 
-    /// <summary>The value the given yield hands out, noted as yielded by the given step.</summary>
-    public static Task<T> Yielded<T>(object step, Func<Task<T>> yield) =>
-        Current.Value is { } watch ? Noted(watch, step, yield) : yield();
+    /// <summary>The value a step yields, noted as yielded.</summary>
+    public static Task<T> Yielded<T>(object step, Func<Task<T>> yielded) =>
+        Current.Value is { } watch ? Noted(watch, step, yielded) : yielded();
 
-    /// <summary>The value the given craft hands out, its input noted as taken and its output as yielded.</summary>
-    public static Task<TOut> Crafted<TIn, TOut>(object step, TIn ipt, Func<Task<TOut>> craft) =>
-        Current.Value is { } watch ? Taken(watch, step, ipt, craft) : craft();
+    /// <summary>The value a craft makes, with its input noted as taken and its output as yielded.</summary>
+    public static Task<TOut> Crafted<TIn, TOut>(object step, TIn value, Func<Task<TOut>> crafted) =>
+        Current.Value is { } watch ? Taken(watch, step, value, crafted) : crafted();
 
-    /// <summary>The given act, noted as done by the given step on the given value.</summary>
-    public static Task Acted<T>(object step, T ipt, Func<Task> act) =>
-        Current.Value is { } watch ? Done(watch, step, Deed.Acted, ipt, act) : act();
+    /// <summary>The act of a step, noted with the value it acted on.</summary>
+    public static Task Acted<T>(object step, T value, Func<Task> act) =>
+        Current.Value is { } watch ? Done(watch, step, Deed.Acted, value, act) : act();
 
-    /// <summary>The given firing, noted as done by the given step.</summary>
-    public static Task Fired(object step, Func<Task> fire) =>
-        Current.Value is { } watch ? Done(watch, step, Deed.Fired, string.Empty, fire) : fire();
+    /// <summary>The firing of a step, noted as it is done.</summary>
+    public static Task Fired(object step, Func<Task> act) =>
+        Current.Value is { } watch ? Done(watch, step, Deed.Fired, string.Empty, act) : act();
 
-    /// <summary>The given values, each noted as spawned by the given step as it is handed on.</summary>
+    /// <summary>The values a step spawns, each noted as it is handed on.</summary>
     public static IAsyncEnumerable<T> Spawned<T>(object step, IAsyncEnumerable<T> values) =>
         Current.Value is { } watch ? Counted(watch, step, values) : values;
 
-    private static async Task<T> Noted<T>(IEffect<Passage> watch, object step, Func<Task<T>> yield)
+    private static async Task<T> Noted<T>(IEffect<Passage> watch, object step, Func<Task<T>> yielded)
     {
-        var value = await Run(watch, step, yield);
+        var value = await Run(watch, step, yielded);
         await Told(
             watch,
             new Passage(
@@ -61,17 +58,17 @@ public static class Watching
         return value;
     }
 
-    private static async Task<TOut> Taken<TIn, TOut>(IEffect<Passage> watch, object step, TIn ipt, Func<Task<TOut>> craft)
+    private static async Task<TOut> Taken<TIn, TOut>(IEffect<Passage> watch, object step, TIn value, Func<Task<TOut>> crafted)
     {
         await Told(
             watch,
             new Passage(
                 step,
                 Deed.Took,
-                Boxed(ipt)
+                Boxed(value)
             )
         );
-        return await Noted(watch, step, craft);
+        return await Noted(watch, step, crafted);
     }
 
     private static async Task Done<T>(IEffect<Passage> watch, object step, Deed deed, T value, Func<Task> act)
@@ -104,11 +101,11 @@ public static class Watching
     }
 
     // what the step hands out; an exception it throws is noted and then carries on outwards
-    private static async Task<T> Run<T>(IEffect<Passage> watch, object step, Func<Task<T>> run)
+    private static async Task<T> Run<T>(IEffect<Passage> watch, object step, Func<Task<T>> value)
     {
         try
         {
-            return await run();
+            return await value();
         }
         catch (Exception cause)
         {
@@ -130,8 +127,11 @@ public static class Watching
     private static object Boxed<T>(T value) => value is { } some ? some : string.Empty;
 
     // a watched stretch of code, which hands the watch back to what was watched before it as it ends
+    // STRICT1003: a using ends the stretch, so it is an IDisposable alone
+#pragma warning disable STRICT1003
     private sealed class Stretch(Action end) : IDisposable
     {
         public void Dispose() => end();
     }
+#pragma warning restore STRICT1003
 }

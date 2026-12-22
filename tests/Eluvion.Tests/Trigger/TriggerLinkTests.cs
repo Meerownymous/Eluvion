@@ -8,38 +8,35 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerLinkTests
 {
     [Fact]
-    public async Task Act_FirstTriggerExecutes()
+    public async Task Fire_FiresTheFirstTrigger()
     {
         var called = false;
         await new TriggerLink(
             new AsTrigger(() => called = true),
             new AsTrigger(() => { })
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
     [Fact]
-    public async Task Act_SecondTriggerExecutes()
+    public async Task Fire_FiresTheSecondTrigger()
     {
         var called = false;
         await new TriggerLink(
             new AsTrigger(() => { }),
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
     [Fact]
-    public async Task Act_FirstExecutesBeforeSecond()
+    public async Task Fire_FiresTheFirstBeforeTheSecond()
     {
         var order = new List<int>();
         await new TriggerLink(
             new AsTrigger(() => order.Add(1)),
             new AsTrigger(() => order.Add(2))
-        )
-            .Fire();
+        ).Fire();
         Assert.Equal(1, order[0]);
     }
 
@@ -50,11 +47,9 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => count++),
             new AsTrigger(() => count++)
-        )
-            .Trigger(
-                new AsTrigger(() => count++)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => count++)
+        ).Fire();
         Assert.Equal(3, count);
     }
 
@@ -65,11 +60,9 @@ public sealed class TriggerLinkTests
         await new TriggerLink(
             new AsTrigger(() => count++),
             new AsTrigger(() => count++)
-        )
-            .Effect(
-                new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+        ).Effect(
+            new AsEffect<int>(_ => { })
+        ).Act(0);
         Assert.Equal(2, count);
     }
 
@@ -80,10 +73,8 @@ public sealed class TriggerLinkTests
             await new TriggerLink(
                 new AsTrigger(() => { }),
                 new AsTrigger(() => { })
-            )
-                .Craft<int, int>(
-                    new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+            ).Craft<int, int>(
+                new AsCraft<int, int>(x => x)
+            ).Yield(42)
         );
 }

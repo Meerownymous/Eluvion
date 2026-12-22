@@ -3,12 +3,12 @@ using Eluvion.Craft;
 namespace Eluvion.Effect;
 
 /// <summary>An effect built from the given async function.</summary>
-public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
+public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
 {
     /// <summary>An effect built from the given synchronous action.</summary>
-    public AsEffect(Action<TIn> act) : this(ipt =>
+    public AsEffect(Action<TIn> valueAsAct) : this(value =>
     {
-        act(ipt);
+        valueAsAct(value);
         return Task.CompletedTask;
     })
     { }
@@ -29,7 +29,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     public AsEffect(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 
-    public async Task Act(TIn ipt) => await act(ipt);
+    public async Task Act(TIn value) => await valueAsAct(value);
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(
@@ -40,7 +40,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
         new EffectLink<TIn>(
             this,
-            new AsEffect<TIn>(async ipt => await effect.Act(ipt))
+            new AsEffect<TIn>(async value => await effect.Act(value))
         );
 
     public ICraft<TIn, TOut> Craft<TOut>(ICraft<TIn, TOut> craft) =>
@@ -51,8 +51,8 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> act) : IEffect<TIn>
 public static partial class EffectSmarts
 {
     /// <summary>An effect acting through this action.</summary>
-    public static IEffect<TIn> AsEffect<TIn>(this Action<TIn> act) => new AsEffect<TIn>(act);
+    public static IEffect<TIn> AsEffect<TIn>(this Action<TIn> valueAsAct) => new AsEffect<TIn>(valueAsAct);
 
     /// <summary>An effect acting through this async function.</summary>
-    public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, Task> act) => new AsEffect<TIn>(act);
+    public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, Task> valueAsAct) => new AsEffect<TIn>(valueAsAct);
 }

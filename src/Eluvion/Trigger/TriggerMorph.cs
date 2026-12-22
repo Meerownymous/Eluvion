@@ -3,8 +3,8 @@ namespace Eluvion.Trigger;
 /// <summary>A trigger delegating to the given trigger, implicitly constructible from an Action.</summary>
 public sealed class TriggerMorph(ITrigger trigger) : TriggerEnvelope(trigger)
 {
-    public static implicit operator TriggerMorph(Action trigger) => 
+    public static implicit operator TriggerMorph(Action act) => 
         new(
-            new AsTrigger(trigger)
+            new AsTrigger(act)
         );
 }

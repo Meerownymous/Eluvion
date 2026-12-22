@@ -11,7 +11,7 @@ public sealed class AsEffectTests
     public async Task Act_WithAsyncFunc_ReceivesCorrectInput()
     {
         var received = 0;
-        await new AsEffect<int>(ipt => received = ipt)
+        await new AsEffect<int>(value => received = value)
             .Act(42);
         Assert.Equal(42, received);
     }
@@ -20,7 +20,7 @@ public sealed class AsEffectTests
     public async Task Act_WithSyncAction_ReceivesCorrectInput()
     {
         var received = 0;
-        await new AsEffect<int>(ipt => received = ipt)
+        await new AsEffect<int>(value => received = value)
             .Act(42);
         Assert.Equal(42, received);
     }
@@ -35,13 +35,12 @@ public sealed class AsEffectTests
     }
 
     [Fact]
-    public async Task Act_WithTrigger_ExecutesTrigger()
+    public async Task Act_WithTrigger_FiresTheTrigger()
     {
         var called = false;
         await new AsEffect<int>(
             new AsTrigger(() => called = true)
-        )
-            .Act(0);
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -49,11 +48,10 @@ public sealed class AsEffectTests
     public async Task Effect_BothEffectsReceiveSameInput()
     {
         var sum = 0;
-        await new AsEffect<int>(ipt => sum += ipt)
+        await new AsEffect<int>(value => sum += value)
             .Effect(
-                new AsEffect<int>(ipt => sum += ipt)
-            )
-            .Act(21);
+                new AsEffect<int>(value => sum += value)
+            ).Act(21);
         Assert.Equal(42, sum);
     }
 
@@ -64,8 +62,7 @@ public sealed class AsEffectTests
         await new AsEffect<int>(_ => { })
             .Trigger(
                 new AsTrigger(() => called = true)
-            )
-            .Act(0);
+            ).Act(0);
         Assert.True(called);
     }
 
@@ -76,20 +73,22 @@ public sealed class AsEffectTests
             await new AsEffect<int>(_ => { })
                 .Craft(
                     new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+                ).Yield(42)
         );
 
     [Fact]
-    public async Task Craft_FiresEffectOnInput()
+    public async Task Craft_LetsTheEffectActOnTheInput()
     {
         var seen = 0;
-        var crafted =
-            await new AsEffect<int>(ipt => seen = ipt)
-                .Craft(
-                    new AsCraft<int, int>(x => x + 1)
-                )
-                .Yield(42);
-        Assert.Equal((42, 43), (seen, crafted));
+        Assert.Equal(
+            (43, 42),
+            (
+                await new AsEffect<int>(value => seen = value)
+                    .Craft(
+                        new AsCraft<int, int>(x => x + 1)
+                    ).Yield(42),
+                seen
+            )
+        );
     }
 }

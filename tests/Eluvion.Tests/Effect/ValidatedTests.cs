@@ -15,8 +15,7 @@ public sealed class ValidatedTests
             await new AsSeed<int>(42)
                 .Effect(
                     new Validated<int>(number => number > 0, number => number < 100)
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -26,8 +25,7 @@ public sealed class ValidatedTests
             await new AsSeed<int>(42)
                 .Effect(
                     new Validated<int>(new Positive())
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -36,8 +34,7 @@ public sealed class ValidatedTests
             new AsSeed<int>(0)
                 .Effect(
                     new Validated<int>(number => number > 0)
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -49,8 +46,7 @@ public sealed class ValidatedTests
                 new AsFact<int>(_ => { asked.Add("first"); return true; }, "first"),
                 new AsFact<int>(_ => { asked.Add("second"); return false; }, "second"),
                 new AsFact<int>(_ => { asked.Add("third"); return true; }, "third")
-            )
-                .Act(1)
+            ).Act(1)
         );
         Assert.Equal(["first", "second"], asked);
     }
@@ -62,8 +58,7 @@ public sealed class ValidatedTests
             (await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
                 new Validated<string>(
                     new AsFact<string>(title => title.Length > 0, "title given")
-                )
-                    .Act("")
+                ).Act("")
             )).Message
         );
 
@@ -84,8 +79,7 @@ public sealed class ValidatedTests
             (await Assert.ThrowsAsync<UnfulfilledFactException>(() =>
                 new Validated<int>(
                     new AsFact<int>(number => number > 0)
-                )
-                    .Act(0)
+                ).Act(0)
             )).Message
         );
 

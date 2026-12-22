@@ -16,8 +16,7 @@ public sealed class VerifiedTests
                 .VerifiedAgainst(new Negative())
                 .Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -29,8 +28,7 @@ public sealed class VerifiedTests
                 .VerifiedAgainst(new Negative())
                 .Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -42,11 +40,9 @@ public sealed class VerifiedTests
             .VerifiedAgainst(new Negative())
             .Effect(
                 new AsEffect<int>(_ => acted++)
-            )
-            .Craft(
+            ).Craft(
                 new AsCraft<int, string>(_ => "positive")
-            )
-            .Settled()
+            ).Settled()
             .Yield();
         Assert.Equal(0, acted);
     }
@@ -59,14 +55,11 @@ public sealed class VerifiedTests
                 .VerifiedAgainst(new Negative())
                 .Craft(
                     new AsCraft<int, int>(number => number * 2)
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, int>(number => number + 1)
-                )
-                .Settled(
+                ).Settled(
                     new AsCraft<int, string>(number => number.ToString())
-                )
-                .Yield()
+                ).Yield()
         );
 
     [Fact]
@@ -77,11 +70,9 @@ public sealed class VerifiedTests
                 .VerifiedAgainst(
                     new AsCase<int, string>(number => number == 0, _ => "zero"),
                     new AsCase<int, string>(number => number < 1, _ => "below one")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -92,12 +83,10 @@ public sealed class VerifiedTests
             await new AsSeed<int>(3)
                 .Craft(
                     new AsCraft<int, int>(number => -number)
-                )
-                .VerifiedAgainst(new Negative())
+                ).VerifiedAgainst(new Negative())
                 .Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -108,11 +97,9 @@ public sealed class VerifiedTests
             await new AsSeed<int>(3)
                 .VerifiedAgainst(
                     new Eluvion.Seed.AsCase<string>(() => true, "refused")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -123,11 +110,9 @@ public sealed class VerifiedTests
             await new AsSeed<int>(3)
                 .VerifiedAgainst(
                     new Eluvion.Seed.AsCase<string>(() => Task.FromResult(false), "refused")
-                )
-                .Craft(
+                ).Craft(
                     new AsCraft<int, string>(_ => "positive")
-                )
-                .Settled()
+                ).Settled()
                 .Yield()
         );
 
@@ -138,11 +123,9 @@ public sealed class VerifiedTests
         new AsSeed<int>(1)
             .VerifiedAgainst(
                 new AsCase<int, int>(_ => { asked++; return true; }, number => number)
-            )
-            .Craft(
+            ).Craft(
                 new AsCraft<int, int>(number => number)
-            )
-            .Settled();
+            ).Settled();
         Assert.Equal(0, asked);
     }
 

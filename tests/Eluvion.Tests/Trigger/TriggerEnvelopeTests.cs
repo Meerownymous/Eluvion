@@ -11,13 +11,12 @@ namespace Eluvion.Tests.Trigger;
 public sealed class TriggerEnvelopeTests
 {
     [Fact]
-    public async Task Act_DelegatesToWrappedTrigger()
+    public async Task Fire_DelegatesToTheInnerTrigger()
     {
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Fire();
+        ).Fire();
         Assert.True(called);
     }
 
@@ -27,11 +26,9 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => { })
-        )
-            .Trigger(
-                new AsTrigger(() => called = true)
-            )
-            .Fire();
+        ).Trigger(
+            new AsTrigger(() => called = true)
+        ).Fire();
         Assert.True(called);
     }
 
@@ -41,11 +38,9 @@ public sealed class TriggerEnvelopeTests
         var called = false;
         await new TriggerMorph(
             new AsTrigger(() => called = true)
-        )
-            .Effect(
-                new AsEffect<int>(_ => { })
-            )
-            .Act(0);
+        ).Effect(
+            new AsEffect<int>(_ => { })
+        ).Act(0);
         Assert.True(called);
     }
 
@@ -55,67 +50,62 @@ public sealed class TriggerEnvelopeTests
             42,
             await new TriggerMorph(
                 new AsTrigger(() => { })
-            )
-                .Craft<int, int>(
-                    new AsCraft<int, int>(x => x)
-                )
-                .Yield(42)
+            ).Craft<int, int>(
+                new AsCraft<int, int>(x => x)
+            ).Yield(42)
         );
 
     [Fact]
     public async Task StaysAStepOfTheRunWhereATriggerIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Trigger(
-                    rung
+                    written
                         .Trigger(
-                            new Rung(new List<string>(), "next")
+                            new WrittenLine(new List<string>(), "next")
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        ).Yield();
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 
     [Fact]
     public async Task StaysAStepOfTheRunWhereAnEffectIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Effect(
-                    rung
+                    written
                         .Effect(
                             new InList<int>(new List<int>())
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        ).Yield();
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 
     [Fact]
     public async Task StaysAStepOfTheRunWhereACraftIsChainedOnIt()
     {
         var passages = new List<Passage>();
-        var rung = new Rung(new List<string>(), "rung");
+        var written = new WrittenLine(new List<string>(), "written");
         await new Watched<int>(
             new AsSeed<int>(7)
                 .Craft(
-                    rung
+                    written
                         .Craft(
                             new Doubled()
                         )
                 ),
             new InList<Passage>(passages)
-        )
-            .Yield();
-        Assert.Contains(passages, passage => passage.Step == rung);
+        ).Yield();
+        Assert.Contains(passages, passage => passage.Step == written);
     }
 }
