@@ -12,7 +12,11 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
             ("Craft", call => StepRing(call, "craft", classes)),
             // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
             ("CraftOrElse", call => StepRing(call, "craft", classes)),
+            ("CraftOrRetry", call => StepRing(call, "craft", classes)),
+            ("CraftOrFallback", call => StepRing(call, "craft", classes)),
             ("Effect", call => EffectRing(call, classes)),
+            // the attempts behind the effect are no reversal
+            ("EffectOrRetry", call => StepRing(call, "effect", classes)),
             ("Trigger", call => StepRing(call, "trigger", classes)),
             ("Spread", call => NamedRing(call, "flow", docs)),
             ("Drained", call => NamedRing(call, "flow", docs)),

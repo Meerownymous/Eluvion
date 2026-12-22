@@ -105,6 +105,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                 else if (e.Kind == "fire") said[$"{i}"] = does;
                 else if (e.Kind == "stays") said[$"{i}"] = $"{FactSentence(ring, "does not hold")}, {value} stays here";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{FactSentence(ring, "holds")}, {value} travels on";
+                else if (note.StartsWith("instead of ")) said[$"{i}"] = $"throws {note["instead of ".Length..]}, and {value} takes its place";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
@@ -236,9 +237,19 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         var placed = new List<PlacedPassage>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
+        // the last passage in which the chain went on: a failure ahead of it was met inside the chain
+        var lastPassed = picture.Passages
+            .Select((passage, at) => (passage, at))
+            .Where(each => Met(each.passage) || each.passage.Deed != "Threw" && !backs.ContainsKey(each.passage.Step) && rings.Any(ring => On(ring, each.passage.Step)))
+            .Select(each => each.at)
+            .LastOrDefault(-1);
+        // the ring whose failure was met, with what it threw, until a value takes the place of its own
+        var met = new List<(int Ring, string Thrown)>();
+        // the ring that ran last, until the decorator its call puts around it is done too
+        var ran = new List<Ring>();
         // a ring that holds the steps after it, entered and not yet passed: the value it took
         var entered = new List<(int Ring, string Value)>();
-        foreach (var passage in picture.Passages)
+        foreach (var (passage, at) in picture.Passages.Select((passage, at) => (passage, at)))
         {
             var (step, deed) = (passage.Step, passage.Deed);
             var value = deed == "Fired" ? "" : passage.Value;
@@ -248,11 +259,29 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                 continue;
             }
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
-            // a ring that holds the steps after it is passed as the step it runs in
             var candidates = Enumerable.Range(0, rings.Count)
-                .Where(i => rings[i].Step == step || rings[i].Step.Length == 0 && rings[i].Name == step)
+                .Where(i => On(rings[i], step))
                 .ToList();
-            if (candidates.Count == 0) continue;
+            // a decorator that a call puts around its step may go by the name of a ring further on, and is none
+            var around = deed == "Took"
+                ? Next(rings, step, last)
+                    .Any(ring => Decorator(ring) == step)
+                : ran.Any(ring => Decorator(ring) == step);
+            if (around || candidates.Count == 0)
+            {
+                // what escapes the decorator is what the last attempt or the fallback threw
+                if (around && deed == "Threw" && placed.Count > 0 && placed[^1].Kind == "throw")
+                    placed[^1] = placed[^1] with { Note = passage.Value };
+                if (around && deed != "Took") ran = [];
+                if (Met(passage))
+                {
+                    placed.AddRange(
+                        met.Select(failure => new PlacedPassage(failure.Ring, "out", value, $"instead of {failure.Thrown}"))
+                    );
+                    met = [];
+                }
+                continue;
+            }
             // a ring that holds the steps after it yields last; the step that yielded before it was the run's way out
             if (candidates.All(i => i < last) && rings[candidates[0]].Step.Length > 0) continue;
             var r = candidates.Where(i => i >= last)
@@ -266,10 +295,17 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             if (rings[r].Step.Length > 0 && deed == "Took") entered = [(r, value)];
             if (rings[r].Step.Length > 0 && deed == "Yielded") entered = [];
             last = r;
+            ran = [rings[r]];
             // a seed that wears no envelope hands its value to the first step
             if (!seed && r > 0 && deed is "Took" or "Acted") placed.Add(new PlacedPassage(0, "out", value));
             if (r == 0 || deed is "Took" or "Acted") seed = true;
             if (deed == "Took") continue;
+            if (deed == "Threw" && (at < lastPassed || picture.Result.Length > 0))
+            {
+                met = [(r, passage.Value)];
+                continue;
+            }
+            met = [];
             if (deed == "Threw")
             {
                 if (!threw) placed.Add(new PlacedPassage(r, "throw", Note: passage.Value));
@@ -281,10 +317,40 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                     r,
                     deed == "Fired" ? "fire" : "out",
                     value,
-                    picked.TryGetValue(r, out var at) ? $"{at}" : ""
+                    picked.TryGetValue(r, out var branchAt) ? $"{branchAt}" : ""
                 )
             );
         }
         return placed;
     }
+
+    // the ring that the given step runs in next, by its own name or by that of the decorator around it
+    private static IEnumerable<Ring> Next(IReadOnlyList<Ring> rings, string step, int last)
+    {
+        var named = Enumerable.Range(0, rings.Count)
+            .Where(i => On(rings[i], step) || Decorator(rings[i]) == step)
+            .ToList();
+        return named.Where(i => i > last)
+            .Concat(named)
+            .Take(1)
+            .Select(i => rings[i]);
+    }
+
+    // the decorator that the call of the ring puts around its step; an empty text where it puts none
+    private static string Decorator(Ring ring) =>
+        ring.Code.Split('(')[0] switch
+        {
+            ".CraftOrRetry" or ".EffectOrRetry" => "Retrying",
+            ".CraftOrFallback" => "BackFalling",
+            ".CraftOrElse" => "FailureAsCase",
+            _ => ""
+        };
+
+    // whether a decorator yielded, in place of the value of the step it holds where that one failed
+    private static bool Met(PicturedPassage passage) =>
+        passage is { Step: "BackFalling" or "FailureAsCase", Deed: "Yielded" };
+
+    // whether the ring stands for the step of that name; a ring that holds the steps after it is passed as the step it runs in
+    private static bool On(Ring ring, string step) =>
+        ring.Step == step || ring.Step.Length == 0 && ring.Name == step;
 }

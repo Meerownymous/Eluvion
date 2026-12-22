@@ -4,7 +4,9 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 # The physical path, for the compiler matches the .editorconfig to a source by it, and macOS links /var to /private/var.
-work="$(cd "$(mktemp -d)" && pwd -P)"
+# Each step stands alone, for a mktemp that fails inside a cd would leave the repo itself as the folder the trap removes.
+made="$(mktemp -d)"
+work="$(cd "${made:?mktemp made no folder}" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 version="0.0.0-check"
 hive="$work/hive"
