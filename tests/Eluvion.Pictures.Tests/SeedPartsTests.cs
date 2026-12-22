@@ -56,4 +56,29 @@ public sealed class SeedPartsTests
             ).Select(part => $"{part.Parameter}: {part.ClassName} {{ {new Joined(", ", part.Fields).Str()} }}")
                 .Single()
         );
+
+    [Fact]
+    public void ReadsTheFieldsBesideTheDocumentedPartOfAWish() =>
+        Assert.Equal(
+            ["string Label"],
+            new SeedParts(
+                new NearestDeclarations(
+                    new SourceDeclarations(
+                        new ParsedSources(
+                            [
+                                """
+                                public sealed partial record Wish(string Label);
+                                /// <summary>The tag wished for.</summary>
+                                public sealed partial record Wish;
+                                """
+                            ]
+                        )
+                    ),
+                    ""
+                ),
+                SyntaxFactory.ParseExpression("wish.AsSeed()"),
+                new Dictionary<string, string> { ["wish"] = "Wish" }
+            ).Single()
+                .Fields
+        );
 }

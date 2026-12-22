@@ -10,9 +10,29 @@ public sealed class SourceDeclarations(IEnumerable<SyntaxTree> trees) : MapEnvel
     new BackFalling<string, IEnumerable<TypeDeclarationSyntax>>(
         new AsMap<string, IEnumerable<TypeDeclarationSyntax>>(() =>
             new SourceNodes<TypeDeclarationSyntax>(trees)
+                // LINQ's GroupBy, for the Grouped of Tonga hands every key all values
                 .GroupBy(declared => declared.Identifier.Text)
-                .AsMapped(named => new AsPair<string, IEnumerable<TypeDeclarationSyntax>>(named.Key, named))
+                .AsMapped(named =>
+                    new AsPair<string, IEnumerable<TypeDeclarationSyntax>>(
+                        named.Key,
+                        Classes(named)
+                    )
+                )
         ),
         _ => []
     )
-);
+)
+{
+    // the classes of one name, each with all of its parts
+    private static IEnumerable<TypeDeclarationSyntax> Classes(IEnumerable<TypeDeclarationSyntax> named) =>
+        named.GroupBy(declared =>
+            (
+                new QualifiedClassName(declared)
+                    .Str(),
+                declared.Arity
+            )
+        ).AsMapped(parts =>
+            new WholeClass(parts)
+                .Value()
+        ).AsSticky();
+}

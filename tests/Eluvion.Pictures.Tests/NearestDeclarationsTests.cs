@@ -1,4 +1,5 @@
 using Eluvion.Pictures.Tool;
+using Tonga.Enumerable;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -57,5 +58,30 @@ public sealed class NearestDeclarationsTests
                 new SourceDeclarations([]),
                 "App.Timelines"
             )["UnknownTimeline"]
+        );
+
+    [Fact]
+    public void KeepsTheOrderOfClassesNestedInDifferentOnes() =>
+        Assert.Equal(
+            ["(string Label)", "(Guid PostId)"],
+            new NearestDeclarations(
+                new SourceDeclarations(
+                    new ParsedSources(
+                        [
+                            """
+                            namespace App;
+                            public sealed class PostTagging { public sealed record Wish(string Label); }
+                            public sealed class PostDeletion
+                            {
+                                /// <summary>The post to delete.</summary>
+                                public sealed record Wish(Guid PostId);
+                            }
+                            """
+                        ]
+                    )
+                ),
+                "App"
+            )["Wish"]
+                .AsMapped(declared => $"{declared.ParameterList}")
         );
 }

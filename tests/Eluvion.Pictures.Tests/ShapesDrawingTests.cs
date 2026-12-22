@@ -150,4 +150,30 @@ public sealed class ShapesDrawingTests
             ).AsArray()
                 .Select(shape => (string?)shape?[0])
         );
+
+    [Fact]
+    public void ShapesAClassWhoseDocumentedPartNamesNoEnvelope() =>
+        Assert.Equal(
+            ["IEffect"],
+            new ShapesDrawing(
+                new NearestDeclarations(
+                    new SourceDeclarations(
+                        new ParsedSources(
+                            [
+                                """
+                                public sealed partial class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
+                                /// <summary>The post kept in the repo.</summary>
+                                public sealed partial class InRepo;
+                                """
+                            ]
+                        )
+                    ),
+                    ""
+                ),
+                new ClassDocs([]),
+                ["InRepo"]
+            ).Json()
+                .AsArray()
+                .Select(shape => (string?)shape?[1])
+        );
 }

@@ -6,7 +6,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given declarations by name, of one name those nearest to a namespace first, one around it ahead of one beside it.</summary>
+/// <summary>The given declarations by name, those of one name in the order of their distance from a namespace, the nearest first.</summary>
 public sealed class NearestDeclarations(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, string codeNamespace)
     : MapEnvelope<string, IEnumerable<TypeDeclarationSyntax>>(
         new BackFalling<string, IEnumerable<TypeDeclarationSyntax>>(
@@ -19,23 +19,21 @@ public sealed class NearestDeclarations(IMap<string, IEnumerable<TypeDeclaration
                         )
                     )
             ),
-            _ => []
+            declarations
         )
     )
 {
+    // a namespace around the code comes ahead of one beside it
     private static IEnumerable<TypeDeclarationSyntax> Nearest(IEnumerable<TypeDeclarationSyntax> declared, string codeNamespace) =>
-        declared.GroupBy(each =>
-            new DeclaredNamespace(each)
-                .Str()
-        ).OrderByDescending(together => Shared(together.Key, codeNamespace))
-            .ThenByDescending(together => IsAround(together.Key, codeNamespace))
-            // of the parts of one class the one with its doc
-            .SelectMany(together =>
-                together.OrderByDescending(each =>
-                    new SummaryWords(each)
-                        .Any()
-                )
-            );
+        declared.AsMapped(each =>
+            (
+                Class: each,
+                Namespace: new DeclaredNamespace(each)
+                    .Str()
+            )
+        ).OrderByDescending(each => Shared(each.Namespace, codeNamespace))
+            .ThenByDescending(each => IsAround(each.Namespace, codeNamespace))
+            .AsMapped(each => each.Class);
 
     // whether the namespace is that of the code or one around it, as the space outside of every namespace is
     private static bool IsAround(string name, string codeNamespace) =>

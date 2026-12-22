@@ -22,6 +22,8 @@ public sealed class VerifiedConditionsTests
                                 namespace App.Other;
                                 /// <summary>Elsewhere</summary>
                                 public sealed class UnknownPost(IBranch branch, Guid postId) : CaseEnvelope<OneOf<Tag, NoSuchPost>>(() => true, new Missing(postId));
+                                """,
+                                """
                                 namespace App.Tagging;
                                 /// <summary>NoSuchPost, where no post is kept under the id</summary>
                                 public sealed class UnknownPost(IBranch branch, Guid postId) : CaseEnvelope<OneOf<Tag, NoSuchPost>>(() => true, new NoSuchPost(postId));
