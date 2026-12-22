@@ -12,7 +12,7 @@ public sealed class BelongingAttachment(Guid attachmentId, int position, string 
         new Scenario(
             new Seed<PostAttachment>(new PostAttachment(attachmentId, post.PostId, position)),
             new Seed<IBlob<Attachment>>(
-                new AsBlob<Attachment>(new Attachment(attachmentId, "image/jpeg"), new TextContent(raw))
+                new AsBlob<Attachment>(new Attachment(attachmentId, AttachmentKind.Photo, "image/jpeg"), new TextContent(raw))
             )
         )
     );

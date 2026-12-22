@@ -206,6 +206,31 @@ public sealed class TimelinePostingTests
         );
     }
 
+    [Theory]
+    [InlineData("image/jpeg", AttachmentKind.Photo)]
+    [InlineData("IMAGE/PNG", AttachmentKind.Photo)]
+    [InlineData("application/pdf", AttachmentKind.File)]
+    public async Task TellsAPhotoFromAFile(string mediaType, AttachmentKind kind)
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        var postId = (await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new AsBlob<string>(mediaType, new TextContent("coast"))
+        ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        Assert.Equal(
+            [kind],
+            (await new AttachmentByPost(memory.Recall())
+                .Yield(new(travel.OwnerId, postId, 0))
+            ).Match<AttachmentKind[]>(attachment => [attachment.Details().Kind], _ => [])
+        );
+    }
+
     [Fact]
     public async Task IsUnacceptableForAnEmptyTextAlone()
     {
