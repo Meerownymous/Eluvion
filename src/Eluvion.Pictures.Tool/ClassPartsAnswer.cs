@@ -73,14 +73,12 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
 
     // whether the head of the class takes the given arguments: each has a parameter, and each parameter that needs one
     private static bool Takes(IReadOnlyList<TypeDeclarationSyntax> parts, IReadOnlyList<ArgumentSyntax> arguments) =>
-        arguments.All(argument =>
-            new FilledParameter(parts, argument)
-                .Any()
-        )
+        new FilledParameters(parts, arguments)
+            .Count() == arguments.Count
         && new ClassParameters(parts)
             .AsFiltered(parameter => !MayStayEmpty(parameter))
             .Except(
-                arguments.SelectMany(argument => new FilledParameter(parts, argument))
+                new FilledParameters(parts, arguments)
             ).Any() is false;
 
     // whether a creation may leave the parameter out: it has a default, or it is a params one

@@ -92,7 +92,7 @@ public sealed class RingTouches(
         ArgumentSyntax argument,
         int depth
     ) =>
-        new FilledParameter(parts, argument)
+        new FilledParameters(parts, [argument])
             .Take(depth <= DEEPEST_CLASS ? 1 : 0)
             .SelectMany(parameter => Deeds(classes, parts, parameter.Identifier.Text, depth))
             .OrderByDescending(Strength)
