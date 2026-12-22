@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga.Enumerable;
 
@@ -6,7 +5,7 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The parts a seed is built from: the parameters of its class or the value made a seed, with the fields of a record.</summary>
 public sealed class SeedParts(
-    Compilation sources,
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
     ExpressionSyntax seed,
     IReadOnlyDictionary<string, TypeSyntax> parameters
 ) : EnumerableEnvelope<Part>(
@@ -14,8 +13,7 @@ public sealed class SeedParts(
         .OfType<ObjectCreationExpressionSyntax>()
         .SelectMany(made =>
             new WrittenParameters(
-                new ClassPartsAnswer(sources)
-                    .Of(made)
+                classes.Of(made)
             )
         ).Concat(
             MadeSeeds(seed, parameters)
@@ -24,7 +22,7 @@ public sealed class SeedParts(
                 parameter.Name,
                 new MadeClassAnswer()
                     .Of(parameter.Written),
-                Fields(sources, parameter.Written)
+                Fields(classes, parameter.Written)
                     .ToList()
             )
         )
@@ -41,10 +39,9 @@ public sealed class SeedParts(
             .AsMapped(name => (name, parameters[name]));
 
     // the fields of the record that the given name means, as type and name; none where it means no record
-    private static IEnumerable<string> Fields(Compilation sources, TypeSyntax written) =>
+    private static IEnumerable<string> Fields(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, TypeSyntax written) =>
         new WrittenParameters(
-            new ClassPartsAnswer(sources)
-                .Of(written)
+            classes.Of(written)
                 .OfType<RecordDeclarationSyntax>()
         ).AsMapped(field => $"{field.Written} {field.Name}");
 }

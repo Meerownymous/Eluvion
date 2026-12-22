@@ -9,7 +9,7 @@ using Tonga.Text;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The shapes of the classes that the given calls of a chain make, a class without an envelope of Eluvion left out.</summary>
-public sealed class ShapesDrawing(Compilation sources, IReadOnlyList<MemberCall> calls, Doc switchDoc) : IDrawing
+public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IReadOnlyList<MemberCall> calls, Doc switchDoc) : IDrawing
 {
     public JsonNode Json() =>
         new JsonArray(
@@ -57,8 +57,7 @@ public sealed class ShapesDrawing(Compilation sources, IReadOnlyList<MemberCall>
     // class wears no envelope
     private IEnumerable<Shape> Shapes(TypeSyntax written)
     {
-        var parts = new ClassPartsAnswer(sources)
-            .Of(written);
+        var parts = classes.Of(written);
         return Interface(parts)
             .AsMapped(iface =>
                 Shaped(
@@ -147,10 +146,8 @@ public sealed class ShapesDrawing(Compilation sources, IReadOnlyList<MemberCall>
     // what the CaseEnvelope of each refusal that the call is handed is of
     private IReadOnlyList<IReadOnlyList<string>> Cases(MemberCall call) =>
         Creations(call.Call.ArgumentList)
-            .AsMapped(made =>
-                new ClassPartsAnswer(sources)
-                    .Of(made.Type)
-            ).SelectMany(parts => new ClassBases(parts))
+            .AsMapped(made => classes.Of(made.Type))
+            .SelectMany(parts => new ClassBases(parts))
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic => generic.Identifier.Text == "CaseEnvelope")

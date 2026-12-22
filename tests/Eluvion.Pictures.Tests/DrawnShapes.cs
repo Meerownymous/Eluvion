@@ -12,7 +12,7 @@ public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources)
         var compiled = new SourceCompilation("App", sources)
             .Value();
         return new ShapesDrawing(
-            compiled,
+            new ClassPartsAnswer(compiled),
             new UseCaseChains(compiled)[useCase].Calls,
             new Doc()
         ).Json();

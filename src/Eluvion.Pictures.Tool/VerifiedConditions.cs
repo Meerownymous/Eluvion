@@ -1,18 +1,16 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The conditions a use case is verified against, in their order, as the given sources describe them.</summary>
-public sealed class VerifiedConditions(Compilation sources, IEnumerable<ExpressionSyntax> conditions)
+/// <summary>The conditions a use case is verified against, in their order, as the docs of their classes describe them.</summary>
+public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IEnumerable<ExpressionSyntax> conditions)
     : EnumerableEnvelope<Condition>(
         conditions.OfType<ObjectCreationExpressionSyntax>()
             .AsMapped(made =>
                 DescribedCondition(
                     made,
-                    new ClassPartsAnswer(sources)
-                        .Of(made.Type)
+                    classes.Of(made.Type)
                 )
             )
     )

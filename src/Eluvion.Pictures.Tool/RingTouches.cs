@@ -4,13 +4,13 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What the expressions a ring is made of do with the parameters of its use case, read from the given sources.</summary>
+/// <summary>What the expressions a ring is made of do with the parameters of its use case, as the given classes tell.</summary>
 public sealed class RingTouches(
-    Compilation sources,
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
     IEnumerable<ExpressionSyntax> made,
     IReadOnlyDictionary<string, TypeSyntax> parameters
 ) : EnumerableEnvelope<Touch>(
-    made.SelectMany(expression => Touched(sources, expression, parameters))
+    made.SelectMany(expression => Touched(classes, expression, parameters))
         .GroupBy(touch => touch.Parameter)
         .AsMapped(touch =>
             new Touch(
@@ -28,19 +28,19 @@ public sealed class RingTouches(
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
     private static IEnumerable<(string Parameter, string How)> Touched(
-        Compilation sources,
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         ExpressionSyntax expression,
         IReadOnlyDictionary<string, TypeSyntax> parameters
     ) =>
         Creations(expression)
-            .AsMapped(creation => Handed(sources, creation.Made, creation.Arguments, parameters))
+            .AsMapped(creation => Handed(classes, creation.Made, creation.Arguments, parameters))
             .DefaultIfEmpty(
                 Used(expression, parameters)
                     .AsMapped(name => (name, Plain(parameters[name])))
             ).First();
 
     private static IEnumerable<(string Parameter, string How)> Handed(
-        Compilation sources,
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         ObjectCreationExpressionSyntax made,
         ArgumentListSyntax list,
         IReadOnlyDictionary<string, TypeSyntax> parameters
@@ -48,16 +48,15 @@ public sealed class RingTouches(
         list.Arguments.SelectMany((argument, at) =>
             argument.ChildNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .AsMapped(inner => Touched(sources, inner, parameters))
+                .AsMapped(inner => Touched(classes, inner, parameters))
                 .DefaultIfEmpty(
                     Used(argument.Expression, parameters)
                         .AsMapped(name =>
                             (
                                 name,
                                 How(
-                                    sources,
-                                    new ClassPartsAnswer(sources)
-                                        .Of(made),
+                                    classes,
+                                    classes.Of(made),
                                     at,
                                     0
                                 ).Append(
@@ -88,7 +87,7 @@ public sealed class RingTouches(
 
     // what the class does with the parameter at the given position, where its source tells
     private static IEnumerable<string> How(
-        Compilation sources,
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         IReadOnlyList<TypeDeclarationSyntax> parts,
         int at,
         int depth
@@ -96,13 +95,13 @@ public sealed class RingTouches(
         new ClassParameters(parts)
             .Skip(at)
             .Take(depth <= DEEPEST_CLASS ? 1 : 0)
-            .SelectMany(parameter => Deeds(sources, parts, parameter.Identifier.Text, depth))
+            .SelectMany(parameter => Deeds(classes, parts, parameter.Identifier.Text, depth))
             .OrderByDescending(Strength)
             .Take(1);
 
     // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
     private static IEnumerable<string> Deeds(
-        Compilation sources,
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         IReadOnlyList<TypeDeclarationSyntax> parts,
         string parameter,
         int depth
@@ -121,9 +120,8 @@ public sealed class RingTouches(
                                 .AsFiltered(handed => handed.Identifier.Text == parameter)
                                 .SelectMany(_ =>
                                     How(
-                                        sources,
-                                        new ClassPartsAnswer(sources)
-                                            .Of(creation.Made),
+                                        classes,
+                                        classes.Of(creation.Made),
                                         position,
                                         depth + 1
                                     )

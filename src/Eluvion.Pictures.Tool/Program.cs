@@ -76,10 +76,11 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         trees.Concat(steps),
         eluvion
     ).Value();
+    var classes = new ClassPartsAnswer(sources);
     var docs = new ClassDocs(eluvion);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChains(trees, docs, sources)
+        new UseCaseChains(trees, docs, classes)
     );
     // the tests, for every run to show the test it comes from
     var tests = new PicturingTests(
@@ -147,7 +148,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         }
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
-            sources,
+            classes,
             chain.Calls,
             docs["CraftSwitch"]
         ).Json()

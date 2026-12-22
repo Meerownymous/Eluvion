@@ -1,4 +1,4 @@
-using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
 using Tonga.Enumerable;
 using Tonga.Map;
@@ -6,30 +6,30 @@ using Tonga.Map;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The ring that a call of a chain adds, by the name of the call; a call that adds none is left out.</summary>
-public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
+public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes)
     : MapEnvelope<string, Func<MemberCall, Ring>>(
         new AsMap<string, Func<MemberCall, Ring>>(
-            ("Craft", call => StepRing(call, "craft", sources)),
+            ("Craft", call => StepRing(call, "craft", classes)),
             // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
-            ("CraftOrElse", call => StepRing(call, "craft", sources)),
-            ("Effect", call => EffectRing(call, sources)),
-            ("Trigger", call => StepRing(call, "trigger", sources)),
+            ("CraftOrElse", call => StepRing(call, "craft", classes)),
+            ("Effect", call => EffectRing(call, classes)),
+            ("Trigger", call => StepRing(call, "trigger", classes)),
             ("Spread", call => NamedRing(call, "flow", docs)),
             ("Drained", call => NamedRing(call, "flow", docs)),
-            ("Matching", call => MatchingRing(call, docs, sources)),
-            ("VerifiedAgainst", call => ConditionsRing(call, docs, sources)),
+            ("Matching", call => MatchingRing(call, docs, classes)),
+            ("VerifiedAgainst", call => ConditionsRing(call, docs, classes)),
             ("AtLeast", call => GateRing(call, docs))
         )
     )
 {
     // the ring of the step that the call is handed
-    private static Ring StepRing(MemberCall call, string kind, Compilation sources) =>
+    private static Ring StepRing(MemberCall call, string kind, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
         new MadeRing(
             new HandedExpressions(call)
                 .First(),
             kind,
             Code(call),
-            sources
+            classes
         ).Value();
 
     // the ring that goes by the name of the call itself, with the doc of the class of Eluvion that has this name too
@@ -44,13 +44,13 @@ public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
         };
 
     // the ring of the effect that the call is handed, with the reversal behind it where there is one
-    private static Ring EffectRing(MemberCall call, Compilation sources)
+    private static Ring EffectRing(MemberCall call, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes)
     {
-        var effect = StepRing(call, "effect", sources);
+        var effect = StepRing(call, "effect", classes);
         return new HandedExpressions(call)
             .Skip(1)
             .AsMapped(reversal =>
-                new MadeRing(reversal, effect.Kind, effect.Code, sources)
+                new MadeRing(reversal, effect.Kind, effect.Code, classes)
                     .Value()
             ).AsMapped(reversal =>
                 effect with
@@ -62,12 +62,12 @@ public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
     }
 
     // the ring of a flow narrowed to the values that a fact holds for, with that fact
-    private static Ring MatchingRing(MemberCall call, IMap<string, Doc> docs, Compilation sources)
+    private static Ring MatchingRing(MemberCall call, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes)
     {
         var matching = NamedRing(call, "flow", docs);
         return new HandedExpressions(call)
             .AsMapped(fact =>
-                new MadeRing(fact, matching.Kind, matching.Code, sources)
+                new MadeRing(fact, matching.Kind, matching.Code, classes)
                     .Value()
             ).AsMapped(fact =>
                 matching with
@@ -78,12 +78,12 @@ public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
     }
 
     // the refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that
-    private static Ring ConditionsRing(MemberCall call, IMap<string, Doc> docs, Compilation sources) =>
+    private static Ring ConditionsRing(MemberCall call, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
         NamedRing(call, "craft", docs) with
         {
             Step = "CraftSwitch",
             Conditions = new VerifiedConditions(
-                sources,
+                classes,
                 new HandedExpressions(call)
             ).ToList()
         };

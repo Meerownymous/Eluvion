@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
@@ -12,22 +11,21 @@ public sealed class UseCaseChain(
     ClassDeclarationSyntax useCase,
     InvocationExpressionSyntax chain,
     IMap<string, Doc> docs,
-    Compilation sources
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
 ) : ScalarEnvelope<Chain>(() =>
     new Chain(
-        Rings(useCase, chain, docs, sources),
+        Rings(useCase, chain, docs, classes),
         new ChainCalls(chain)
             .ToList(),
         Section(
             new ChainCalls(chain),
-            new StepRings(docs, sources)
+            new StepRings(docs, classes)
         ),
         Yields(useCase),
         new DeclaredNamespace(useCase)
             .Str(),
         new DeclarationDoc(
-            new ClassPartsAnswer(sources)
-                .Of(useCase)
+            classes.Of(useCase)
         ).Value()
             .Txt
     )
@@ -99,19 +97,19 @@ public sealed class UseCaseChain(
         ClassDeclarationSyntax useCase,
         InvocationExpressionSyntax chain,
         IMap<string, Doc> docs,
-        Compilation sources
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
     )
     {
         var parameters = Parameters(useCase);
         var (seed, code) = Head(useCase, chain);
         var calls = new ChainCalls(chain)
             .ToList();
-        var rings = new StepRings(docs, sources);
+        var rings = new StepRings(docs, classes);
         // the ring, with what the given expressions it is made of do with the parameters
         Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made) =>
             ring with
             {
-                Touches = new RingTouches(sources, made, parameters)
+                Touches = new RingTouches(classes, made, parameters)
                     .ToList()
             };
         return calls.Index()
@@ -129,9 +127,9 @@ public sealed class UseCaseChain(
                 )
             ).Prepend(
                 Touching(
-                    SeedRing(seed, code, docs, sources) with
+                    SeedRing(seed, code, docs, classes) with
                     {
-                        Parts = new SeedParts(sources, seed, parameters)
+                        Parts = new SeedParts(classes, seed, parameters)
                             .ToList(),
                         After = Bracket(calls, rings)
                     },
@@ -141,11 +139,11 @@ public sealed class UseCaseChain(
     }
 
     // the ring of the given seed: the value that a call makes a seed, or the class the seed is made of
-    private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs, Compilation sources) =>
+    private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
         new MemberCalls([seed])
             .AsMapped(call => new Ring($"{call.On}", "seed", code) { Doc = docs[".AsSeed()"] })
             .FirstOrDefault(
-                new MadeRing(seed, "seed", code, sources)
+                new MadeRing(seed, "seed", code, classes)
                     .Value()
             );
 

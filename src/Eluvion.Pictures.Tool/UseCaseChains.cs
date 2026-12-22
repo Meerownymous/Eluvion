@@ -10,7 +10,7 @@ namespace Eluvion.Pictures.Tool;
 public sealed class UseCaseChains(
     IEnumerable<SyntaxTree> trees,
     IMap<string, Doc> docs,
-    Compilation sources
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
 ) : MapEnvelope<string, Chain>(
     new FirstPairMap<string, Chain>(() =>
         new SourceNodes<ClassDeclarationSyntax>(trees)
@@ -20,7 +20,7 @@ public sealed class UseCaseChains(
                         // the rings of a use case are read when it is asked for
                         new AsPair<string, Chain>(
                             useCase.Identifier.Text,
-                            new UseCaseChain(useCase, chain, docs, sources).Value
+                            new UseCaseChain(useCase, chain, docs, classes).Value
                         )
                     )
             )
@@ -28,7 +28,7 @@ public sealed class UseCaseChains(
 )
 {
     /// <summary>Every use case in the given sources, the docs of its calls read from the same sources.</summary>
-    public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassDocs(sources), sources)
+    public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassDocs(sources), new ClassPartsAnswer(sources))
     { }
 
     // the chain the class hands its UseCaseEnvelope, where it is a use case
