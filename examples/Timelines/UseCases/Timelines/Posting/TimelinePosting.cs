@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Eluvion.Seed;
@@ -8,13 +9,16 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>The posting of a place, a link or a text into a timeline of the person.</summary>
-public sealed class TimelinePosting(IBranch branch, Func<DateTime> now)
+/// <summary>The posting of a place, a link or a text into a timeline of the person, with its attachments in order.</summary>
+public sealed class TimelinePosting(
+    IBranch branch, Func<DateTime> now, params IReadOnlyList<IBlob<string>> attachments
+)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(seed =>
         seed
             .Craft(new WishAsPost(now))
-            .VerifiedAgainst(new UnknownTimeline(branch), new UnpostableContent())
+            .VerifiedAgainst(new UnknownTimeline(branch), new UnpostableContent(attachments))
             .Effect(new InBranch<Post>(branch))
+            .Effect(new AttachmentsInBranch(branch, attachments))
             .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
     )
 {
