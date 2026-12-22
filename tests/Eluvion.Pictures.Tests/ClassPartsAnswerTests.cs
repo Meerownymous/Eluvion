@@ -15,7 +15,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             [declared],
             (
-                await new PartsOfKept($"namespace Steps {{ {declared} }}", $"namespace Steps {{ {ofLibrary} }}")
+                await new FoundDeclarations($"namespace Steps {{ {declared} }}", $"namespace Steps {{ {ofLibrary} }}")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -25,7 +25,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             ["public sealed class Kept(Store repo);"],
             (
-                await new PartsOfKept("namespace Steps { public sealed class Lost; }", "namespace Steps { public sealed class Kept(Store repo); }")
+                await new FoundDeclarations("namespace Steps { public sealed class Lost; }", "namespace Steps { public sealed class Kept(Store repo); }")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -56,7 +56,7 @@ public sealed class ClassPartsAnswerTests
     [Fact]
     public async Task HasNoPartOfAClassThatNoSourceDeclares() =>
         Assert.Empty(
-            await new PartsOfKept("namespace Steps { public sealed class Lost; }", "namespace Other { public sealed class Kept(Store repo); }")
+            await new FoundDeclarations("namespace Steps { public sealed class Lost; }", "namespace Other { public sealed class Kept(Store repo); }")
                 .Yield()
         );
 
@@ -69,7 +69,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             [$"public sealed class Kept({head});"],
             (
-                await new PartsOfKept(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
+                await new FoundDeclarations(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -81,7 +81,7 @@ public sealed class ClassPartsAnswerTests
     [InlineData("Store repo, Tag tag, int tries = 3", "new Kept(repo)")]
     public async Task HasNoPartWhereTheHeadTakesOtherArguments(string head, string made) =>
         Assert.Empty(
-            await new PartsOfKept(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
+            await new FoundDeclarations(made, $"namespace Steps {{ public sealed class Kept({head}); }}", "")
                 .Yield()
         );
 
@@ -90,7 +90,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             ["internal sealed class Kept(Store repo);"],
             (
-                await new PartsOfKept("", "namespace Steps { internal sealed class Kept(Store repo); }")
+                await new FoundDeclarations("", "namespace Steps { internal sealed class Kept(Store repo); }")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -100,7 +100,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             ["public sealed class Kept(Store repo);"],
             (
-                await new PartsOfKept("", "namespace Steps { public sealed class Kept(Store repo); } namespace Steps { public sealed class Kept(Store repo); }")
+                await new FoundDeclarations("", "namespace Steps { public sealed class Kept(Store repo); } namespace Steps { public sealed class Kept(Store repo); }")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
