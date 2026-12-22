@@ -209,6 +209,15 @@ seed
     )
 ```
 
+A `.CraftOrElse(…)` that names `TimeoutException` takes the timeout of an `HttpClient` too, which arrives as a cancellation with the `TimeoutException` inside:
+
+```csharp
+.CraftOrElse(
+    new PaidPrice(bank),
+    (TimeoutException _) => new PaymentLate(orderId)
+)
+```
+
 | Before we take it | What it means |
 | --- | --- |
 | a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
