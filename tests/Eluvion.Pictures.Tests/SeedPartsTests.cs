@@ -58,6 +58,18 @@ public sealed class SeedPartsTests
         );
 
     [Fact]
+    public void ReadsTheFieldsOfAWishThatMayBeMissing() =>
+        Assert.Equal(
+            ["string Label"],
+            new SeedParts(
+                new SourceDeclarations(new TwoWishes()),
+                SyntaxFactory.ParseExpression("wish.AsSeed()"),
+                new Dictionary<string, string> { ["wish"] = "PostTagging.Wish?" }
+            ).Single()
+                .Fields
+        );
+
+    [Fact]
     public void ReadsTheFieldsBesideTheDocumentedPartOfAWish() =>
         Assert.Equal(
             ["string Label"],

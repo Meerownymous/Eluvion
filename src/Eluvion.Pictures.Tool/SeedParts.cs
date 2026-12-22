@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
@@ -45,30 +44,15 @@ public sealed class SeedParts(
             .AsFiltered(parameters.ContainsKey)
             .AsMapped(name => (name, parameters[name]));
 
-    // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
+    // the fields of the record that the given name means, as type and name; none where it means no record
     private static IEnumerable<string> Fields(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, string className) =>
-        declarations[
-            new BareClassName(className)
-                .Str()
-        ].OfType<RecordDeclarationSyntax>()
-            .OrderByDescending(record =>
-                Qualifiers(className)
-                    .Any(qualifier =>
-                        record.Ancestors()
-                            .Take(1)
-                            .OfType<TypeDeclarationSyntax>()
-                            .Any(outer => outer.Identifier.Text == qualifier)
+        new[]
+            {
+                new NearestClassAnswer(declarations)
+                    .Of(
+                        SyntaxFactory.ParseTypeName(className)
                     )
-            ).Take(1)
+            }.OfType<RecordDeclarationSyntax>()
             .SelectMany(record => new ClassParameters(record))
             .AsMapped(field => $"{field.Type} {field.Identifier}");
-
-    // the class or the last part of the namespace that qualifies the given name of a class, where one does
-    private static IEnumerable<string> Qualifiers(string className) =>
-        new[] { SyntaxFactory.ParseTypeName(className) }
-            .OfType<QualifiedNameSyntax>()
-            .AsMapped(name =>
-                new MadeClassAnswer()
-                    .Of(name.Left)
-            );
 }
