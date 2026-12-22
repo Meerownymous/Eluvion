@@ -140,8 +140,8 @@ public sealed class UseCaseChain(
 
     // the ring of the given seed: the value that a call makes a seed, or the class the seed is made of
     private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
-        new MemberCalls([seed])
-            .AsMapped(call => new Ring($"{call.On}", "seed", code) { Doc = docs[".AsSeed()"] })
+        new SeededValues(seed)
+            .AsMapped(value => new Ring($"{value}", "seed", code) { Doc = docs[".AsSeed()"] })
             .FirstOrDefault(
                 new MadeRing(seed, "seed", code, classes)
                     .Value()
