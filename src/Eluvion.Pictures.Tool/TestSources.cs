@@ -1,51 +1,24 @@
-using System.Collections;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
-public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictionary<TitledRun, PicturingTest>
+public sealed class TestSources : ReadOnlyDictionaryEnvelope<TitledRun, PicturingTest>
 {
-    private readonly Lazy<List<(string UseCase, string Title, string Source, int From, int To)>> tests = new(() => Read(trees));
+    /// <summary>The tests among the given sources that picture a use case, by the run each pictures.</summary>
+    public TestSources(IEnumerable<SyntaxTree> trees) : this(new Lazy<ILookup<TitledRun, PicturingTest>>(() => Read(trees)))
+    { }
 
-    public PicturingTest this[TitledRun key] =>
-        TryGetValue(key, out var test) ? test : throw new KeyNotFoundException($"{key}");
+    private TestSources(Lazy<ILookup<TitledRun, PicturingTest>> tests) : base(
+        () => tests.Value.Select(pictured => pictured.Key),
+        run => tests.Value[run]
+    )
+    { }
 
-    public IEnumerable<TitledRun> Keys =>
-        tests.Value.Select(test => new TitledRun(test.UseCase, test.Title))
-            .Distinct();
-
-    public IEnumerable<PicturingTest> Values =>
-        Keys.Select(key => this[key]);
-
-    public int Count =>
-        Keys.Count();
-
-    public bool ContainsKey(TitledRun key) =>
-        Found(key)
-            .Any();
-
-    public bool TryGetValue(TitledRun key, out PicturingTest value)
-    {
-        value = Found(key)
-            .FirstOrDefault(new PicturingTest("", (0, 0)));
-        return ContainsKey(key);
-    }
-
-    public IEnumerator<KeyValuePair<TitledRun, PicturingTest>> GetEnumerator() =>
-        Keys.Select(key => new KeyValuePair<TitledRun, PicturingTest>(key, this[key]))
-            .GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-    private IEnumerable<PicturingTest> Found(TitledRun run) =>
-        tests.Value.Where(test => test.UseCase == run.UseCase && test.Title == run.Title)
-            .Take(1)
-            .Select(test => new PicturingTest(test.Source, (test.From, test.To)));
-
-    private static List<(string, string, string, int, int)> Read(IEnumerable<SyntaxTree> trees) =>
+    private static ILookup<TitledRun, PicturingTest> Read(IEnumerable<SyntaxTree> trees) =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
@@ -55,11 +28,11 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictio
                     node.AncestorsAndSelf()
                         .OfType<MethodDeclarationSyntax>()
                         .Take(1)
-                        .Select(test => Read(picturing.UseCase, picturing.Title, node, test))
+                        .Select(test => (Run: picturing, Test: Read(node, test)))
                 )
-        ).ToList();
+        ).ToLookup(pictured => pictured.Run, pictured => pictured.Test);
 
-    private static (string, string, string, int, int) Read(string useCase, string title, SyntaxNode node, MethodDeclarationSyntax test)
+    private static PicturingTest Read(SyntaxNode node, MethodDeclarationSyntax test)
     {
         var (first, last) = Pictured(node);
         int Line(FileLinePositionSpan span, bool end) =>
@@ -67,25 +40,25 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictio
             - test.GetLocation()
                 .GetLineSpan()
                 .StartLinePosition.Line;
-        return (
-            useCase,
-            title,
+        return new PicturingTest(
             Unindented(test),
-            Line(
-                first.GetLocation()
-                    .GetLineSpan(),
-                false
-            ),
-            Line(
-                last.GetLocation()
-                    .GetLineSpan(),
-                true
+            (
+                Line(
+                    first.GetLocation()
+                        .GetLineSpan(),
+                    false
+                ),
+                Line(
+                    last.GetLocation()
+                        .GetLineSpan(),
+                    true
+                )
             )
         );
     }
 
     // the use case and the title the given node pictures, where it pictures one
-    private static IEnumerable<(string UseCase, string Title)> Picturing(SyntaxNode node) =>
+    private static IEnumerable<TitledRun> Picturing(SyntaxNode node) =>
         // new TimelinePosting(…).Pictured("Keeps the moment of posting")
         new[] { node }
             .OfType<InvocationExpressionSyntax>()
@@ -97,7 +70,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictio
                         Named(access)
                             .SelectMany(useCase =>
                                 Titled(call.ArgumentList)
-                                    .Select(title => (useCase, title))
+                                    .Select(title => new TitledRun(useCase, title))
                             )
                     )
             );
@@ -135,22 +108,16 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IReadOnlyDictio
             .Select(literal => literal.Token.ValueText);
 
     // the test as it stands in its file, its attributes included, moved to the left edge
-    private static string Unindented(MethodDeclarationSyntax test)
-    {
-        var lines = (test.GetLeadingTrivia()
-            .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            .ToString() + test.WithoutLeadingTrivia()
-                .WithoutTrailingTrivia()
-                .ToString()
-        ).Replace("\r\n", "\n")
-            .Split('\n');
-        var indent = lines.Where(line => line.Trim().Length > 0)
-            .Min(line => line.Length - line.TrimStart().Length);
-        return string.Join(
-            "\n",
-            lines.Select(line => line.Length >= indent ? line[indent..] : line.TrimStart())
-        );
-    }
+    private static string Unindented(MethodDeclarationSyntax test) =>
+        new OutdentedText(
+            new AsText(() =>
+                test.GetLeadingTrivia()
+                    .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                    .ToString() + test.WithoutLeadingTrivia()
+                        .WithoutTrailingTrivia()
+                        .ToString()
+            )
+        ).Str();
 }
 
 /// <summary>A run of a use case that a test pictures, by the name of the use case and the title of the picture.</summary>

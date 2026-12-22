@@ -42,7 +42,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         );
         test.Environment[
             new FolderVariableText()
-                .Text()
+                .Str()
         ] = passages;
         using var run = new ArrivedScalar<Process>(() => Process.Start(test))
             .Value();

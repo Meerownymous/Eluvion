@@ -13,7 +13,7 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
         var reached = runs.Select(run =>
             Brief(
                 new EndText(run)
-                    .Text()
+                    .Str()
             )
         ).ToList();
         var plain = chain.Yields

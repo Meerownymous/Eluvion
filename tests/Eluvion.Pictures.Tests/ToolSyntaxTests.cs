@@ -1,6 +1,8 @@
 using Eluvion.Pictures.Tool;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.IO;
+using Tonga.Text;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -109,7 +111,7 @@ public sealed class AsDrawingTests
     public void LeavesOutWhatARingDoesNotHave() =>
         Assert.Equal(
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
-            new AsDrawing<Ring>(new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], []))
+            new AsDrawing<Ring>(new Ring("InRepo", "effect", ".Effect(new InRepo(repo))"))
                 .Json()
                 ?.ToJsonString()
         );
@@ -124,22 +126,24 @@ public sealed class AsDrawingTests
         );
 }
 
-public sealed class EmbeddedTextTests
+public sealed class ToolTemplatesTests
 {
     [Fact]
     public void ReadsATemplateThatTravelsInsideTheTool() =>
         Assert.Contains(
             "{{TITLE}}",
-            new EmbeddedText("templates/overview.html")
-                .Text()
+            new Resource("Templates/overview.html", typeof(OverviewPage))
+                .AsText()
+                .Str()
         );
 
     [Fact]
     public void FailsWhereNoSuchResourceTravels() =>
         Assert.NotNull(
             Record.Exception(() =>
-                new EmbeddedText("templates/none.html")
-                    .Text()
+                new Resource("Templates/none.html", typeof(OverviewPage))
+                    .AsText()
+                    .Str()
             )
         );
 }
@@ -150,7 +154,7 @@ public sealed class ParsedSourcesTests
     public void ListsATreeForEverySourceItIsGiven() =>
         Assert.Equal(
             ["Ordered", "Paid"],
-            new ParsedSources(() => ["public sealed class Ordered;", "public sealed class Paid;"])
+            new ParsedSources(["public sealed class Ordered;", "public sealed class Paid;"])
                 .SelectMany(tree =>
                     tree.GetRoot()
                         .DescendantNodes()

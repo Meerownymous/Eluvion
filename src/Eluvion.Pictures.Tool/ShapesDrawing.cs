@@ -61,21 +61,16 @@ public sealed class ShapesDrawing(
         var home = declared.Where(candidate => candidate.Identifier.Text == useCase)
             .Select(candidate =>
                 new NamespaceText(candidate)
-                    .Text()
+                    .Str()
             ).FirstOrDefault("");
-        // of classes of one name the one in the namespace of the use case first, then the one that shares most of it
+        // of classes of one name the one nearest the use case first
         var classes = declared
             .GroupBy(candidate => candidate.Identifier.Text)
             .ToDictionary(
                 group => group.Key,
                 group =>
-                    group.OrderByDescending(candidate =>
-                        Shared(
-                            new NamespaceText(candidate)
-                                .Text(),
-                            home
-                        )
-                    ).ToList()
+                    new NearestDeclarations<ClassDeclarationSyntax>(group, home)
+                        .ToList()
             );
         // new CommittedBranch<Post, NoSuchTimeline>(branch): the types the use case makes a class of
         var argumentsOf = code
@@ -144,14 +139,6 @@ public sealed class ShapesDrawing(
         declared.ChildNodes()
             .OfType<TypeParameterListSyntax>()
             .Sum(parameters => parameters.Parameters.Count);
-
-    // how many parts of the namespace the two share from the start
-    private static int Shared(string one, string other) =>
-        one.Split('.')
-            .Zip(
-                other.Split('.')
-            ).TakeWhile(pair => pair.First == pair.Second)
-            .Count() + (one == other ? 1 : 0);
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
     // of the outcome a refusal answers with, as its CaseEnvelope names them; none where the code verifies nothing

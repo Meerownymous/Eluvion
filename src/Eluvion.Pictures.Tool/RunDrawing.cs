@@ -26,7 +26,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
             new StepText(
                 docs.GetValueOrDefault(fact, new Doc()).Txt,
                 fact
-            ).Text();
+            ).Str();
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
 
@@ -100,7 +100,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
                 var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
                 var does = new StepText(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
-                    .Text();
+                    .Str();
                 if (e.Kind == "end")
                 {
                     v[$"{i}"] = 0;
@@ -170,7 +170,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
             if (ui == 0)
                 says.Add(
                     new InboundYieldText()
-                        .Text()
+                        .Str()
                 );
             says.Add(lead + say);
             if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
@@ -182,7 +182,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt, "takes it back").Text()}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt, "takes it back").Str()}";
             outs.Add(
                 new JsonObject
                 {
@@ -205,7 +205,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IReadOnlyDictionary
                 ).ToArray()
             ),
             ["end"] = new EndText(picture)
-                .Text(),
+                .Str(),
             ["runs"] = outs
         };
         if (result.Length == 0) drawn["bad"] = 1;

@@ -1,7 +1,7 @@
 using System.Net;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using Tonga.IO;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -9,10 +9,11 @@ namespace Eluvion.Pictures.Tool;
 public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
 {
     public string Html() =>
-        new EmbeddedText("templates/overview.html")
-            .Text()
-            .Replace(
+        new Resource("Templates/overview.html", typeof(OverviewPage))
+            .AsText()
+            .AsReplaced(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            ).Replace("/*OVERVIEW*/", $"const OVERVIEW={apps.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("</", "<\\/")};");
+            ).AsReplaced("/*OVERVIEW*/", $"const OVERVIEW={new ScriptText(apps).Str()};")
+            .Str();
 }

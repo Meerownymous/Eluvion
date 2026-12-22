@@ -24,7 +24,12 @@ public sealed record Ring(
     [property: JsonPropertyName("step")] string Step = "",
     [property: JsonPropertyName("back")] string Back = "",
     [property: JsonPropertyName("after")] string After = ""
-);
+)
+{
+    /// <summary>A ring of which no more is told than its name, its kind and its code.</summary>
+    public Ring(string name, string kind, string code) : this(name, kind, code, new Doc(), new Doc(), [], [], [], [])
+    { }
+}
 
 /// <summary>The doc of a class: the head of its declaration, and the words of its summary, both empty where it has none.</summary>
 public sealed record Doc(

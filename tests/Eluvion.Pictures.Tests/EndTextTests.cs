@@ -10,7 +10,7 @@ public sealed class EndTextTests
         Assert.Equal(
             "Post",
             new EndText(new Picture("stores", [], "Creation", "Post"))
-                .Text()
+                .Str()
         );
 
     [Fact]
@@ -18,7 +18,7 @@ public sealed class EndTextTests
         Assert.Equal(
             "IOException",
             new EndText(new Picture("breaks", [], "Creation", Escaped: "IOException"))
-                .Text()
+                .Str()
         );
 
     [Fact]
@@ -26,6 +26,6 @@ public sealed class EndTextTests
         Assert.Equal(
             "",
             new EndText(new Picture("asks", [], "Creation"))
-                .Text()
+                .Str()
         );
 }

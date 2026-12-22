@@ -1,6 +1,6 @@
-using System.Collections;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.List;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -10,24 +10,9 @@ public sealed class RingTouches(
     IEnumerable<ExpressionSyntax> made,
     IReadOnlyDictionary<string, string> parameters,
     string home = ""
-) : IReadOnlyList<Touch>
-{
-    public Touch this[int index] =>
-        Read()
-            .ElementAt(index);
-
-    public int Count =>
-        Read()
-            .Count();
-
-    public IEnumerator<Touch> GetEnumerator() =>
-        Read()
-            .GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-    private IEnumerable<Touch> Read() =>
-        made.SelectMany(expression => Touched(expression, parameters, home))
+) : ListEnvelope<Touch>(
+    new AsList<Touch>(
+        made.SelectMany(expression => Touched(declarations, expression, parameters, home))
             .GroupBy(touch => touch.Parameter)
             .Select(touch =>
                 new Touch(
@@ -36,19 +21,27 @@ public sealed class RingTouches(
                         .How,
                     Memory(parameters[touch.Key])
                 )
-            );
-
+            )
+    )
+)
+{
     // what an expression does with the parameters it names: a class made in place by what the class does with what
     // it is handed, anything else by the kind of each parameter
-    private IEnumerable<(string Parameter, string How)> Touched(ExpressionSyntax expression, IReadOnlyDictionary<string, string> parameters, string home) =>
+    private static IEnumerable<(string Parameter, string How)> Touched(
+        ILookup<string, TypeDeclarationSyntax> declarations,
+        ExpressionSyntax expression,
+        IReadOnlyDictionary<string, string> parameters,
+        string home
+    ) =>
         Creations(expression)
-            .Select(creation => Handed(creation.Made, creation.Arguments, parameters, home))
+            .Select(creation => Handed(declarations, creation.Made, creation.Arguments, parameters, home))
             .DefaultIfEmpty(
                 Used(expression, parameters)
                     .Select(name => (name, Plain(parameters[name])))
             ).First();
 
-    private IEnumerable<(string Parameter, string How)> Handed(
+    private static IEnumerable<(string Parameter, string How)> Handed(
+        ILookup<string, TypeDeclarationSyntax> declarations,
         ObjectCreationExpressionSyntax made,
         ArgumentListSyntax list,
         IReadOnlyDictionary<string, string> parameters,
@@ -57,19 +50,15 @@ public sealed class RingTouches(
         list.Arguments.SelectMany((argument, at) =>
             argument.ChildNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .Select(inner => Touched(inner, parameters, home))
+                .Select(inner => Touched(declarations, inner, parameters, home))
                 .DefaultIfEmpty(
                     Used(argument.Expression, parameters)
                         .Select(name =>
                             (
                                 name,
                                 How(
-                                    Class(
-                                        new MadeClassAnswer()
-                                            .Of(made.Type),
-                                        list.Arguments.Count,
-                                        home
-                                    ),
+                                    declarations,
+                                    new NearestClasses(declarations, made, home),
                                     at,
                                     0
                                 ).Append(
@@ -98,22 +87,22 @@ public sealed class RingTouches(
             .Where(parameters.ContainsKey)
             .Distinct();
 
-    // the class of the given name made with the given number of arguments, the one nearest the given namespace;
-    // none where the sources hold no such class
-    private IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> Class(string name, int arguments, string home) =>
-        declarations.Nearest(name, arguments, home)
-            .Take(1);
-
-    // what the given class does with the parameter at the given position, where its source tells
-    private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes, int at, int depth) =>
-        classes.Where(_ => depth <= 4)
+    // what the first of the classes does with the parameter at the given position, where its source tells
+    private static IEnumerable<string> How(
+        ILookup<string, TypeDeclarationSyntax> declarations,
+        IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes,
+        int at,
+        int depth
+    ) =>
+        classes.Take(1)
+            .Where(_ => depth <= 4)
             .Where(each => at < each.Parameters.Parameters.Count)
-            .SelectMany(each => Deeds(each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
+            .SelectMany(each => Deeds(declarations, each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
             .OrderByDescending(Strength)
             .Take(1);
 
     // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
-    private IEnumerable<string> Deeds(ClassDeclarationSyntax declared, string parameter, int depth) =>
+    private static IEnumerable<string> Deeds(ILookup<string, TypeDeclarationSyntax> declarations, ClassDeclarationSyntax declared, string parameter, int depth) =>
         declared.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .SelectMany(call =>
@@ -135,12 +124,12 @@ public sealed class RingTouches(
                                 .Where(handed => handed.Identifier.Text == parameter)
                                 .SelectMany(_ =>
                                     How(
-                                        Class(
-                                            new MadeClassAnswer()
-                                                .Of(creation.Made.Type),
-                                            creation.Arguments.Arguments.Count,
+                                        declarations,
+                                        new NearestClasses(
+                                            declarations,
+                                            creation.Made,
                                             new NamespaceText(declared)
-                                                .Text()
+                                                .Str()
                                         ),
                                         position,
                                         depth + 1
@@ -179,6 +168,6 @@ public sealed class RingTouches(
         };
 
     private static string Bare(string className) =>
-        className.Split('<')[0]
-            .Split('.')[^1];
+        new BareClassText(className)
+            .Str();
 }

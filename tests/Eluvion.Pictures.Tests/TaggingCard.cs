@@ -13,8 +13,8 @@ public sealed class TaggingCard(string place, string[] results) : SeedEnvelope<J
             "Labels a post.",
             new Chain(
                 [
-                    new Ring("WishedTag", "seed", "", new Doc(), new Doc(), [], [], [], []),
-                    new Ring("InBranch", "effect", "", new Doc(), new Doc(), [], [], [], [])
+                    new Ring("WishedTag", "seed", ""),
+                    new Ring("InBranch", "effect", "")
                 ],
                 [],
                 [],

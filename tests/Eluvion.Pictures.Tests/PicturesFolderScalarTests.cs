@@ -12,7 +12,7 @@ public sealed class PicturesFolderScalarTests
             .Yield();
         Environment.SetEnvironmentVariable(
             new FolderVariableText()
-                .Text(),
+                .Str(),
             folder
         );
         try
@@ -28,7 +28,7 @@ public sealed class PicturesFolderScalarTests
             // an empty value takes the variable out of the environment again
             Environment.SetEnvironmentVariable(
                 new FolderVariableText()
-                    .Text(),
+                    .Str(),
                 ""
             );
         }

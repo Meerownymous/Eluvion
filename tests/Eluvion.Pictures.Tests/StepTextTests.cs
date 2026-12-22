@@ -10,7 +10,7 @@ public sealed class StepTextTests
         Assert.Equal(
             "adds the post it is given to the given index",
             new StepText("An effect that adds the post it is given to the given index.", "acts")
-                .Text()
+                .Str()
         );
 
     [Fact]
@@ -18,7 +18,7 @@ public sealed class StepTextTests
         Assert.Equal(
             "yields a post written from an authored command",
             new StepText("A post written from an authored command.", "yields")
-                .Text()
+                .Str()
         );
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class StepTextTests
         Assert.Equal(
             "spawns every item a seed yielded, one after another",
             new StepText("A flow spawning every item a seed yielded, one after another.", "yields")
-                .Text()
+                .Str()
         );
 
     [Fact]
@@ -34,6 +34,6 @@ public sealed class StepTextTests
         Assert.Equal(
             "acts",
             new StepText("", "acts")
-                .Text()
+                .Str()
         );
 }

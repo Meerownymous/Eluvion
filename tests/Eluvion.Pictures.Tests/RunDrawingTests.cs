@@ -1,4 +1,3 @@
-using Eluvion.Misc;
 using Eluvion.Pictures.Tool;
 using Xunit;
 
@@ -105,27 +104,16 @@ public sealed class RunDrawingTests
         );
 
     [Fact]
-    public void NamesTheFactOfAMatchingWhoseArgumentHasALineOfItsOwn() =>
+    public async Task NamesTheFactOfAMatchingWhoseArgumentHasALineOfItsOwn() =>
         Assert.StartsWith(
             "PostedIn holds",
-            (string?)new RunDrawing(
-                new Chain(
-                    [
-                        new Ring("posts", "seed", "await posts.AsSeed()", new Doc(), new Doc(), [], [], [], []),
-                        new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)", new Doc(), new Doc(), [], [], [], [])
-                    ],
-                    [],
-                    [],
-                    []
-                ),
-                new Picture(
-                    "posts",
-                    new DeserializedScalar<List<PicturedPassage>>("""[{"step":"Matching","deed":"Yielded","value":"Post"}]""")
-                        .Value(),
+            (string?)(
+                await new DrawnRun(
                     "Reading",
-                    "Post"
-                ),
-                new SourceClassDocs([])
-            ).Json()["runs"]?[0]?["out"]?["1"]
+                    """[{"step":"Matching","deed":"Yielded","value":"Post"}]""",
+                    new Ring("posts", "seed", "await posts.AsSeed()"),
+                    new Ring("Matching", "flow", ".Matching(\n    new PostedIn(timeline)\n)")
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
         );
 }

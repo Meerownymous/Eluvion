@@ -43,8 +43,8 @@
     <ItemGroup>
         <!-- The library's own sources travel along, so its smarts are described by their doc comments. -->
         <EmbeddedResource Include="..\Eluvion\**\*.cs" Exclude="..\Eluvion\bin\**;..\Eluvion\obj\**"
-                          LogicalName="eluvion/%(RecursiveDir)%(Filename)%(Extension)" />
-        <EmbeddedResource Include="Templates\*.html" LogicalName="templates/%(Filename)%(Extension)" />
+                          Link="Eluvion\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Templates\*.html" />
     </ItemGroup>
 
     <ItemGroup>
