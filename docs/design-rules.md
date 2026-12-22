@@ -209,20 +209,11 @@ seed
     )
 ```
 
-A `.CraftOrElse(…)` that names `TimeoutException` takes the timeout of an `HttpClient` too, which arrives as a cancellation with the `TimeoutException` inside:
-
-```csharp
-.CraftOrElse(
-    new PaidPrice(bank),
-    (TimeoutException _) => new PaymentLate(orderId)
-)
-```
-
 | Before we take it | What it means |
 | --- | --- |
 | a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
 | a fallback | it swallows the exception, so no caller learns of the failure |
-| a retry or a fallback | an `OperationCanceledException` passes through, for the run was called off; the timeout of an `HttpClient` counts as a failure |
+| a retry or a fallback | an `OperationCanceledException` passes through, the timeout of an `HttpClient` included |
 
 A seed and a section have these calls. Elsewhere, such as in a reversible section or on a flow, the decorator takes the step, and one decorator takes another:
 

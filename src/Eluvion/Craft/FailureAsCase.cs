@@ -1,5 +1,3 @@
-using Eluvion.Fact;
-
 namespace Eluvion.Craft;
 
 /// <summary>A craft whose outcome holds what the given craft makes, or a case made from the exception it throws.</summary>
@@ -27,17 +25,6 @@ public sealed class FailureAsCase<TIn, TOut, TException, TOutcome>(
         catch (TException failure)
         {
             outcome = failureAsOutcome(failure);
-        }
-        // HttpClient throws its timeout as a cancellation, with the TimeoutException inside.
-#pragma warning disable STRICT1022
-        catch (OperationCanceledException cancellation) when (
-            new IsCalledOff()
-                .Holds(cancellation) is false
-            && cancellation.InnerException is TException timeout
-        )
-#pragma warning restore STRICT1022
-        {
-            outcome = failureAsOutcome(timeout);
         }
         return outcome;
     }

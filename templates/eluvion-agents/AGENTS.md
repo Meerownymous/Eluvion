@@ -95,7 +95,7 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `EffectBranch`, `AtLeast`, `Validated`, `Cases`, `Retrying` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `TriggerBranch` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
-| `Eluvion.Fact` | `FactEnvelope`, `AsFact`, `IsCalledOff` |
+| `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `Arrived`, `NullArrivedException` |
 | `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |

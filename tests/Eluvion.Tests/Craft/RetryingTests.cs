@@ -42,16 +42,6 @@ public sealed class RetryingTests
     }
 
     [Fact]
-    public async Task TriesAgainAfterATimeout() =>
-        Assert.Equal(
-            7,
-            await new Retrying<int, int>(
-                new AfterFailures(2, new LateAnswerException()),
-                3
-            ).Yield(7)
-        );
-
-    [Fact]
     public async Task ThrowsACancellationOn() => await
         Assert.ThrowsAsync<OperationCanceledException>(() =>
             new Retrying<int, int>(

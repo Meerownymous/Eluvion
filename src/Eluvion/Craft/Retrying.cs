@@ -1,4 +1,3 @@
-using Eluvion.Fact;
 using Tonga;
 using Tonga.Optional;
 
@@ -18,10 +17,7 @@ public sealed class Retrying<TIn, TOut>(ICraft<TIn, TOut> craft, int attempts)
                     await craft.Yield(value)
                 );
             }
-            catch (OperationCanceledException cancellation) when (
-                new IsCalledOff()
-                    .Holds(cancellation)
-            )
+            catch (OperationCanceledException)
             {
                 // a run that was called off is not tried again
                 throw;
