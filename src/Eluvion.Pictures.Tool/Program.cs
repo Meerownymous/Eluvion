@@ -77,7 +77,8 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .Value()
     );
     var classes = new ClassPartsAnswer(models);
-    var docs = new ClassDocs(eluvion);
+    var values = new SeedValueAnswer(models);
+    var docs = new ClassDocs(eluvion.SyntaxTrees, classes);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
         new UseCaseChains(trees, docs, classes)
@@ -148,7 +149,8 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         }
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
-            models,
+            classes,
+            values,
             eluvion,
             chain.Calls,
             docs

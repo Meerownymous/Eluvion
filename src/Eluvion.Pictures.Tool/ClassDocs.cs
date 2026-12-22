@@ -8,27 +8,30 @@ using Tonga.Text;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The doc of each class of the given sources by its bare name, and an empty doc for a class that has none.</summary>
-public sealed class ClassDocs(Compilation sources) : MapEnvelope<string, Doc>(
+public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
         new FirstPairMap<string, Doc>(() =>
-            Smarts(sources.SyntaxTrees)
+            Smarts(trees)
                 .Concat(
-                    Classes(sources)
+                    Classes(trees, classes)
                 )
         ),
         _ => new Doc()
     )
 )
 {
-    private static IEnumerable<IPair<string, Doc>> Classes(Compilation sources) =>
-        new SourceNodes<TypeDeclarationSyntax>(sources.SyntaxTrees)
+    /// <summary>The doc of each class that the given sources declare, and an empty doc for a class that has none.</summary>
+    public ClassDocs(Compilation sources) : this(sources.SyntaxTrees, new ClassPartsAnswer(sources))
+    { }
+
+    private static IEnumerable<IPair<string, Doc>> Classes(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
+        new SourceNodes<TypeDeclarationSyntax>(trees)
             .AsMapped(declared =>
                 new AsPair<string, Doc>(
                     declared.Identifier.Text,
                     () =>
                         new DeclarationDoc(
-                            new ClassPartsAnswer(sources)
-                                .Of(declared)
+                            classes.Of(declared)
                         ).Value()
                 )
             );

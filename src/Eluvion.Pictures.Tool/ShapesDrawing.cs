@@ -11,14 +11,13 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The shapes of the classes that the given calls of a chain make, those of Eluvion and those without an envelope left out.</summary>
 public sealed class ShapesDrawing(
-    IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models,
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
+    IAnswer<IEnumerable<string>> values,
     Compilation eluvion,
     IReadOnlyList<MemberCall> calls,
     IMap<string, Doc> docs
 ) : IDrawing
 {
-    private readonly IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes = new ClassPartsAnswer(models);
-
     public JsonNode Json() =>
         new JsonArray(
             Shapes()
@@ -141,8 +140,7 @@ public sealed class ShapesDrawing(
                     .AsMapped(outcome =>
                         Switch(
                             outcome,
-                            new SeedValueAnswer(models)
-                                .Of(call.On)
+                            values.Of(call.On)
                                 .Concat(
                                     NamedValue()
                                 ).Append("TIn")

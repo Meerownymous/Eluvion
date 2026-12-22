@@ -13,11 +13,14 @@ public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources,
             .Value();
         var compiled = new SourceCompilation("App", sources, library)
             .Value();
+        var models = new SourceModels(compiled);
+        var classes = new ClassPartsAnswer(models);
         return new ShapesDrawing(
-            new SourceModels(compiled),
+            classes,
+            new SeedValueAnswer(models),
             library,
-            new UseCaseChains(compiled)[useCase].Calls,
-            new ClassDocs(library)
+            new UseCaseChains(compiled.SyntaxTrees, classes)[useCase].Calls,
+            new ClassDocs(library.SyntaxTrees, classes)
         ).Json();
     })
 )
