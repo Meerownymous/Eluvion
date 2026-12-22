@@ -274,7 +274,17 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
 
-Seeds, crafts, effects, triggers and flows take these names, as do facts for what holds, as `IsPayable`, and use cases for what happens, as `OrderPlacement`. A form of `IExtending` is named for the steps it gives back, as `RecordedSteps`. These eight interfaces need no noun in the name of their class, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of every other class: `Arrived` is an `IScalar`.
+A class of these interfaces needs no noun of its interface, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of others: `CountLabel` is an `ILabel`.
+
+| Interface | A class is named for | Example |
+| --- | --- | --- |
+| `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow` | its result, in the patterns above | `InRepo` |
+| `IFact` | what holds | `IsPayable` |
+| `IUseCase` | what happens | `OrderPlacement` |
+| `IExtending` | the steps it gives back | `RecordedSteps` |
+| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `Arrived`, an `IScalar` |
+
+A project that builds objects of Tonga adds `IText, IScalar, IMap` to the line that [the build holds three rules](#the-build-holds-three-rules) shows.
 
 A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, as is `Recording : IExtending` beside `IRecording`, and `Drained : ISeed` names the intent alone.
 
