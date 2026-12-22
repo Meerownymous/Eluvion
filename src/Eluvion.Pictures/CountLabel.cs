@@ -23,7 +23,8 @@ public sealed class CountLabel : ILabel
     private static string Counted(int count, string item) =>
         count == 1
             ? $"1 {item}"
-            : item.EndsWith('s')
-                ? $"{count} {item}"
-                : $"{count} {item}s";
+            : new PluralLabel(new VerbatimTextLabel())
+                .Written(item)
+                .Select(items => $"{count} {items}")
+                .First();
 }

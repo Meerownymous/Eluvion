@@ -28,23 +28,14 @@ public sealed class AsCase<TIn, TOut>(Func<TIn, Task<bool>> holds, ICraft<TIn, T
     { }
 
     /// <summary>The given outcome where the fact holds for the value.</summary>
-    public AsCase(IFact<TIn> fact, TOut outcome) : this(
-        fact,
-        new AsCraft<TIn, TOut>(_ => outcome)
-    )
+    public AsCase(IFact<TIn> fact, TOut outcome) : this(fact, new AsCraft<TIn, TOut>(_ => outcome))
     { }
 
     /// <summary>The outcome crafted from the value where the condition holds for it.</summary>
-    public AsCase(Func<TIn, bool> holds, Func<TIn, TOut> valueAsOutcome) : this(
-        new AsFact<TIn>(holds),
-        new AsCraft<TIn, TOut>(valueAsOutcome)
-    )
+    public AsCase(Func<TIn, bool> holds, Func<TIn, TOut> valueAsOutcome) : this(new AsFact<TIn>(holds), new AsCraft<TIn, TOut>(valueAsOutcome))
     { }
 
     /// <summary>The outcome crafted from the value where the question, which may take its time, holds for it.</summary>
-    public AsCase(Func<TIn, Task<bool>> holds, Func<TIn, TOut> valueAsOutcome) : this(
-        holds,
-        new AsCraft<TIn, TOut>(valueAsOutcome)
-    )
+    public AsCase(Func<TIn, Task<bool>> holds, Func<TIn, TOut> valueAsOutcome) : this(holds, new AsCraft<TIn, TOut>(valueAsOutcome))
     { }
 }

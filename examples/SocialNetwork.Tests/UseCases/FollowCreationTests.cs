@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
@@ -21,12 +22,11 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        using var picture = new Pictured("Makes the member a follower of the other");
         await new FollowCreation(
-            new(follower, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Makes the member a follower of the other")
+            .Yield(new(follower, ada.MemberId));
         Assert.Equal(
             [(follower, ada.MemberId)],
             await memory.Entities<Follow>()
@@ -42,48 +42,33 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Scenario(
-            new Seed<Member>(ada),
-            new Seed<Member>(grace)
-        ).Plant(memory);
+        await new Scenario(new Seed<Member>(ada), new Seed<Member>(grace))
+            .Plant(memory);
         await new FollowCreation(
-            new(grace.MemberId, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Answers the follow when the followed member follows back");
+        ).Yield(new(grace.MemberId, ada.MemberId));
         Assert.True(
             (await new FollowCreation(
-                new(ada.MemberId, grace.MemberId),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                follow => true,
-                _ => false,
-                _ => false,
-                _ => false
-            )
+            ).Pictured("Answers the follow when the followed member follows back")
+                .Yield(new(ada.MemberId, grace.MemberId))
+            ).Match(follow => true, _ => false, _ => false, _ => false)
         );
     }
 
     [Fact]
     public async Task AnswersNoSuchMemberWhenNobodyHasTheId()
     {
-        using var picture = new Pictured("Answers no such member when nobody has the id");
         Assert.True(
             (await new FollowCreation(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchMember => true,
-                _ => false,
-                _ => false
-            )
+            ).Pictured("Answers no such member when nobody has the id")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
+            ).Match(_ => false, noSuchMember => true, _ => false, _ => false)
         );
     }
 
@@ -91,12 +76,11 @@ public sealed class FollowCreationTests
     public async Task LeavesNoFollowWhenNobodyHasTheId()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        using var picture = new Pictured("Leaves no follow when nobody has the id");
         await new FollowCreation(
-            new(Guid.NewGuid(), Guid.NewGuid()),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Leaves no follow when nobody has the id")
+            .Yield(new(Guid.NewGuid(), Guid.NewGuid()));
         Assert.Empty(
             await memory.Entities<Follow>()
                 .All()
@@ -111,19 +95,13 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        using var picture = new Pictured("Is unacceptable when members follow themselves");
         Assert.True(
             (await new FollowCreation(
-                new(ada.MemberId, ada.MemberId),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Pictured("Is unacceptable when members follow themselves")
+                .Yield(new(ada.MemberId, ada.MemberId))
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
@@ -134,12 +112,11 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        using var picture = new Pictured("Leaves no follow when members follow themselves");
         await new FollowCreation(
-            new(ada.MemberId, ada.MemberId),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Leaves no follow when members follow themselves")
+            .Yield(new(ada.MemberId, ada.MemberId));
         Assert.Empty(
             await memory.Entities<Follow>()
                 .All()
@@ -154,25 +131,18 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
+        var followerId = Guid.NewGuid();
         await new FollowCreation(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Answers already followed when the member follows again");
+        ).Yield(new(followerId, ada.MemberId));
         Assert.True(
             (await new FollowCreation(
-                wish,
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                alreadyFollowed => true
-            )
+            ).Pictured("Answers already followed when the member follows again")
+                .Yield(new(followerId, ada.MemberId))
+            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => alreadyFollowed.FollowedId == ada.MemberId)
         );
     }
 
@@ -183,18 +153,16 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
+        var followerId = Guid.NewGuid();
         await new FollowCreation(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Keeps one follow when the member follows again");
+        ).Yield(new(followerId, ada.MemberId));
         await new FollowCreation(
-            wish,
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps one follow when the member follows again")
+            .Yield(new(followerId, ada.MemberId));
         Assert.Equal(
             1,
             await memory.Entities<Follow>()
@@ -210,19 +178,13 @@ public sealed class FollowCreationTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Member>(ada)
             .Plant(memory);
-        using var picture = new Pictured("Answers already followed where another run committed the follow first");
         Assert.True(
             (await new FollowCreation(
-                new(Guid.NewGuid(), ada.MemberId),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                alreadyFollowed => true
-            )
+            ).Pictured("Answers already followed where another run committed the follow first")
+                .Yield(new(Guid.NewGuid(), ada.MemberId))
+            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => alreadyFollowed.FollowedId == ada.MemberId)
         );
     }
 }

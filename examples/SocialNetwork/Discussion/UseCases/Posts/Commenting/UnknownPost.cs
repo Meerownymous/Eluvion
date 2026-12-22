@@ -2,21 +2,21 @@ using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Steps;
-using Eluvion.Seed;
+using Eluvion.Craft;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>NoSuchPost, where the branch holds no post under the id; read by id, so the commit protects it.</summary>
-public sealed class UnknownPost(IBranch branch, Guid postId)
-    : CaseEnvelope<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
-        async () =>
+/// <summary>NoSuchPost, where the branch holds no post the comment is on, read by id for the commit to protect it.</summary>
+public sealed class UnknownPost(IBranch branch)
+    : CaseEnvelope<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
+        async comment =>
             new Missing<Post>()
                 .Holds(
                     await branch.Entities<Post>()
-                        .Entity(postId)
+                        .Entity(comment.PostId)
                 ),
-        new NoSuchPost(postId)
+        comment => new NoSuchPost(comment.PostId)
     );

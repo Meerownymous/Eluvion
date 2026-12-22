@@ -4,10 +4,8 @@ namespace Eluvion.Seed;
 
 /// <summary>A seed whose value comes from the first case whose condition holds.</summary>
 public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> holds, ISeed<TSeed> seed)> cases) : SeedEnvelope<TSeed>(() =>
-    cases.FirstOne(
-        cse => cse.holds(),
-        new InvalidOperationException("No matching case found")
-    ).Value().seed
+    cases.FirstOne(cse => cse.holds(), new InvalidOperationException("No matching case found"))
+        .Value().seed
 )
 {
     /// <summary>A seed selecting the first case whose condition holds, from the given seeds.</summary>
@@ -25,9 +23,7 @@ public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> holds, ISeed<TSeed
 
     /// <summary>A seed selecting the first case whose condition holds, from the given AsSeed instances.</summary>
     public SeedSwitch(IEnumerable<(Func<bool> holds, AsSeed<TSeed> seed)> cases) : this(
-        cases.AsMapped<(Func<bool> holds, AsSeed<TSeed> seed), (Func<bool> holds, ISeed<TSeed> seed)>(
-            c => (c.holds, c.seed)
-        )
+        cases.AsMapped<(Func<bool> holds, AsSeed<TSeed> seed), (Func<bool> holds, ISeed<TSeed> seed)>(c => (c.holds, c.seed))
     )
     { }
 

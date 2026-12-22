@@ -6,6 +6,9 @@ namespace Eluvion;
 /// <remarks>
 /// Name it for what holds: <c>TitleGiven</c>, <c>IsPayable</c>. It answers alone: <c>Validated</c> breaks the run, and
 /// <c>Matching</c> selects by it.
+/// The design rules say where a fact is asked:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-fact-is-asked">
+/// A fact is asked</see>.
 /// </remarks>
 public interface IFact<TIn>
 {

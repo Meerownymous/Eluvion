@@ -29,9 +29,8 @@ public sealed class ReversibleSeedEnvelopeTests
     {
         var ledger = new List<string>();
         await new BookedSeed(3, ledger)
-            .Effect(
-                new InOrder<int>(ledger, "report")
-            ).Settled()
+            .Effect(new InOrder<int>(ledger, "report"))
+            .Settled()
             .Yield();
         Assert.Equal(["book", "report"], ledger);
     }
@@ -42,13 +41,9 @@ public sealed class ReversibleSeedEnvelopeTests
         var ledger = new List<string>();
         await Record.ExceptionAsync(() =>
             new BookedSeed(3, ledger)
+                .Effect(new InOrder<int>(ledger, "pay"), new InOrder<int>(ledger, "refund"))
                 .Effect(
-                    new InOrder<int>(ledger, "pay"),
-                    new InOrder<int>(ledger, "refund")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("report")
-                    )
+                    new Broken<int>(new SectionBroke("report"))
                 ).Settled()
                 .Yield()
         );

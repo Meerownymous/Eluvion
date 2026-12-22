@@ -16,11 +16,8 @@ public sealed class ObservedTests
         var received = new List<int>();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            ).Effect(
-                new AsEffect<int>(received.Add)
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers))
+                .Effect(new AsEffect<int>(received.Add))
         ).Yield();
 
         subscribers[0].OnNext(1);
@@ -40,13 +37,9 @@ public sealed class ObservedTests
         var log = new List<string>();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            ).Effect(
-                new AsEffect<int>(_ => log.Add("first"))
-            ).Effect(
-                new AsEffect<int>(_ => log.Add("second"))
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers))
+                .Effect(new AsEffect<int>(_ => log.Add("first")))
+                .Effect(new AsEffect<int>(_ => log.Add("second")))
         ).Yield();
 
         subscribers[0].OnNext(1);
@@ -64,11 +57,8 @@ public sealed class ObservedTests
         var count = 0;
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            ).Trigger(
-                new AsTrigger(() => count++)
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers))
+                .Trigger(new AsTrigger(() => count++))
         ).Yield();
 
         subscribers[0].OnNext(0);
@@ -87,11 +77,8 @@ public sealed class ObservedTests
         var subscribers = new List<IObserver<int>>();
 
         var task = new Drained<string>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            ).Craft(
-                new AsCraft<int, string>(x => $"item-{x}")
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers))
+                .Craft(new AsCraft<int, string>(x => $"item-{x}"))
         ).Yield();
 
         subscribers[0].OnNext(1);
@@ -107,9 +94,7 @@ public sealed class ObservedTests
         var subscribers = new List<IObserver<int>>();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers))
         ).Yield();
 
         subscribers[0].OnNext(1);
@@ -126,9 +111,7 @@ public sealed class ObservedTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers)
-            ),
+            new Observed<int>(new ListedObservable<int>(subscribers)),
             cts.Token
         ).Yield();
 
@@ -144,9 +127,7 @@ public sealed class ObservedTests
         var subscription = new MemoryStream();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers, subscription)
-            )
+            new Observed<int>(new ListedObservable<int>(subscribers, subscription))
         ).Yield();
 
         subscribers[0].OnCompleted();
@@ -163,9 +144,7 @@ public sealed class ObservedTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(
-                new ListedObservable<int>(subscribers, subscription)
-            ),
+            new Observed<int>(new ListedObservable<int>(subscribers, subscription)),
             cts.Token
         ).Yield();
 

@@ -8,10 +8,7 @@ public sealed class Matching<T>(IFlow<T> inner, IFact<T> fact)
     : FlowEnvelope<T>(ct => Matched(inner, fact, ct))
 {
     /// <summary>A flow spawning the values the given condition holds for.</summary>
-    public Matching(IFlow<T> inner, Func<T, bool> holds) : this(
-        inner,
-        new AsFact<T>(holds)
-    )
+    public Matching(IFlow<T> inner, Func<T, bool> holds) : this(inner, new AsFact<T>(holds))
     { }
 
     private static async IAsyncEnumerable<T> Matched(

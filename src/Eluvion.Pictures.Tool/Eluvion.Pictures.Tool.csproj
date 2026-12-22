@@ -9,12 +9,23 @@
         <RootNamespace>Eluvion.Pictures.Tool</RootNamespace>
         <PackAsTool>true</PackAsTool>
         <ToolCommandName>eluvion-pictures</ToolCommandName>
+    </PropertyGroup>
+
+    <PropertyGroup>
         <PackageId>Eluvion.Pictures.Tool</PackageId>
         <Authors>Meerownymous</Authors>
         <Description>Draws every Eluvion use case of an app as a disc and as a depth table, from its sources and from the runs its tests picture.</Description>
+        <PackageTags>dotnet-tool;usecase;elegant-objects;testing;visualization</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
     </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
@@ -32,8 +43,8 @@
     <ItemGroup>
         <!-- The library's own sources travel along, so its smarts are described by their doc comments. -->
         <EmbeddedResource Include="..\Eluvion\**\*.cs" Exclude="..\Eluvion\bin\**;..\Eluvion\obj\**"
-                          LogicalName="eluvion/%(RecursiveDir)%(Filename)%(Extension)" />
-        <EmbeddedResource Include="Templates\*.html" LogicalName="templates/%(Filename)%(Extension)" />
+                          Link="Eluvion\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Templates\*.html" />
     </ItemGroup>
 
     <ItemGroup>

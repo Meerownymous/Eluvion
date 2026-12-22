@@ -1,15 +1,21 @@
+using Apia;
+using Apia.Memory;
 using Apia.Memory.Blobs;
-using Apia.Memory.Store;
+using Apia.Steps;
 using Eluvion.Craft;
 using OneOf;
-using Apia.Steps;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Photos.ByPost;
 
-/// <summary>NoSuchPhoto, where the recall found no post under the id.</summary>
-public sealed class UnknownPost(Guid postId, int position)
-    : CaseEnvelope<OneOf<Post, NotFound>, OneOf<IBlob<Photo>, NoSuchPhoto>>(
-        new Missing<Post>(),
-        new NoSuchPhoto(postId, position)
+/// <summary>NoSuchPhoto, where the recall holds no post under the id wished for.</summary>
+public sealed class UnknownPost(IRecall recall)
+    : CaseEnvelope<PhotoByPost.Wish, OneOf<IBlob<Photo>, NoSuchPhoto>>(
+        async wish =>
+            new Missing<Post>()
+                .Holds(
+                    await recall.Entities<Post>()
+                        .Entity(wish.PostId)
+                ),
+        wish => new NoSuchPhoto(wish.PostId, wish.Position)
     );

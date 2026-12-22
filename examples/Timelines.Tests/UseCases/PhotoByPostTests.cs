@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -20,35 +21,26 @@ public sealed class PhotoByPostTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
-        using var picture = new Pictured("Is no such photo for a post without one");
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
-            (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
-                .Yield()
-            ).Match(
-                _ => false,
-                noSuchPhoto => true
-            )
+            (await new PhotoByPost(memory.Recall())
+                .Pictured("Is no such photo for a post without one")
+                .Yield(new(travel.OwnerId, postId, 0))
+            ).Match(_ => false, noSuchPhoto => true)
         );
     }
 
     [Fact]
     public async Task IsNoSuchPhotoForAnUnknownPost()
     {
-        using var picture = new Pictured("Is no such photo for an unknown post");
         Assert.True(
             (await new PhotoByPost(
-                new(Guid.NewGuid(), Guid.NewGuid(), 0),
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchPhoto => true
-            )
+            ).Pictured("Is no such photo for an unknown post")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), 0))
+            ).Match(_ => false, noSuchPhoto => true)
         );
     }
 
@@ -60,20 +52,13 @@ public sealed class PhotoByPostTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(
-                postId,
-                "Sunset",
-                new BelongingPhoto(Guid.NewGuid(), 0, "sunset")
-            )
+            new BelongingPost(postId, "Sunset", new BelongingPhoto(Guid.NewGuid(), 0, "sunset"))
         ).Plant(memory);
-        using var picture = new Pictured("Is no such photo beyond the last one");
         Assert.True(
-            (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())
-                .Yield()
-            ).Match(
-                _ => false,
-                noSuchPhoto => true
-            )
+            (await new PhotoByPost(memory.Recall())
+                .Pictured("Is no such photo beyond the last one")
+                .Yield(new(travel.OwnerId, postId, 1))
+            ).Match(_ => false, noSuchPhoto => true)
         );
     }
 }

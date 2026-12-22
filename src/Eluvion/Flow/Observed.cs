@@ -11,9 +11,7 @@ public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => E
     )
     {
         var channel = Channel.CreateUnbounded<T>();
-        using var subscription = source.Subscribe(
-            new ChannelObserver(channel.Writer)
-        );
+        using var subscription = source.Subscribe(new ChannelObserver(channel.Writer));
 
         await foreach (var spawned in channel.Reader.ReadAllAsync(ct))
             yield return spawned;

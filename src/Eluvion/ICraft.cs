@@ -2,8 +2,11 @@ namespace Eluvion;
 
 /// <summary>A step that turns the value into another one.</summary>
 /// <remarks>
-/// Name it for its result: <c>WithAuthor</c>, <c>AsApproved</c>. It leaves the world alone, so a write stands in an
-/// <see cref="IEffect{T}"/>. A decision is a count or a union.
+/// Name it for its result: <c>WithAuthor</c>, <c>OrderAsApproved</c>. It leaves the world alone, so a write stands
+/// in an <see cref="IEffect{T}"/>. A decision is a count or a union.
+/// The design rules set it beside the other kinds of step:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
+/// A step is one of five kinds</see>.
 /// </remarks>
 public interface ICraft<in TIn, TOut>
 {

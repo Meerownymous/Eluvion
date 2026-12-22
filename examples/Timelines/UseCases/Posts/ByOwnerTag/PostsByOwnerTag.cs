@@ -1,20 +1,20 @@
 using Apia.Memory;
-using Eluvion.Craft;
-using Eluvion.Seed;
 using Apia.Steps;
+using Eluvion.Flow;
+using Eluvion.Seed;
+using Eluvion.UseCase;
 using Timelines.UseCases.Posts.SharedQueries;
 
 namespace Timelines.UseCases.Posts.ByOwnerTag;
 
 /// <summary>The posts the owner tagged with the label, across all their timelines, newest first.</summary>
-public sealed class PostsByOwnerTag(PostsByOwnerTag.Wish wish, IRecall recall)
-    : SeedEnvelope<IReadOnlyList<PostAndLabels>>(
-        new Answers<PostAndLabels>(
-            recall,
-            new PostsAndLabelsQuery(
-                new OwnerTaggedPostsQuery(wish.OwnerId, wish.Label)
-            )
-        ).Drained()
+public sealed class PostsByOwnerTag(IRecall recall)
+    : UseCaseEnvelope<PostsByOwnerTag.Wish, IReadOnlyList<PostAndLabels>>(seed =>
+        seed
+            .Craft(new WishAsPostsQuery())
+            .Craft(new Answers<PostAndLabels>(recall))
+            .Spread()
+            .Drained()
             .Craft(new Listed<PostAndLabels>())
     )
 {

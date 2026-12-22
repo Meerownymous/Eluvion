@@ -10,20 +10,16 @@ public sealed class AsCaseTests
     public async Task AnswersWhereTheFactHolds() =>
         Assert.Equal(
             -3,
-            (await new AsCase<int, int>(
-                new AsFact<int>(number => number > 0),
-                new AsCraft<int, int>(number => -number)
-            ).Yield(3)
+            (await new AsCase<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
+                .Yield(3)
             ).Value()
         );
 
     [Fact]
     public async Task AnswersNothingWhereItDoesNot() =>
         Assert.False(
-            (await new AsCase<int, int>(
-                new AsFact<int>(number => number > 0),
-                new AsCraft<int, int>(number => -number)
-            ).Yield(-3)
+            (await new AsCase<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
+                .Yield(-3)
             ).Has()
         );
 
@@ -54,10 +50,8 @@ public sealed class AsCaseTests
     [Fact]
     public async Task AnswersNothingWhereAQuestionThatTakesItsTimeDoesNotHold() =>
         Assert.False(
-            (await new AsCase<string, string>(
-                name => Task.FromResult(name == "ada"),
-                _ => "taken"
-            ).Yield("grace")
+            (await new AsCase<string, string>(name => Task.FromResult(name == "ada"), _ => "taken")
+                .Yield("grace")
             ).Has()
         );
 
@@ -65,10 +59,8 @@ public sealed class AsCaseTests
     public async Task AnswersWithTheGivenOutcome() =>
         Assert.Equal(
             "found",
-            (await new AsCase<int, string>(
-                new AsFact<int>(_ => true),
-                "found"
-            ).Yield(0)
+            (await new AsCase<int, string>(new AsFact<int>(_ => true), "found")
+                .Yield(0)
             ).Value()
         );
 }

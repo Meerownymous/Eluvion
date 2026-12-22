@@ -10,9 +10,7 @@ public sealed class RamStock(IReadOnlyDictionary<string, int> pieces)
     : IStock
 {
     /// <summary>A stock of the given count of one product.</summary>
-    public RamStock(string product, int count) : this(
-        new Dictionary<string, int> { [product] = count }
-    )
+    public RamStock(string product, int count) : this(new Dictionary<string, int> { [product] = count })
     { }
 
     private readonly ConcurrentDictionary<Guid, Order> reserved = new();

@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.StandIn.Seeding;
@@ -17,21 +18,15 @@ public sealed class TimelinesByOwnerTests
         var owner = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), owner, "Travel")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), owner, "Recipes")
-            )
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), owner, "Travel")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), owner, "Recipes"))
         ).Plant(memory);
-        using var picture = new Pictured("Lists the timelines of the person by title");
         Assert.Equal(
             ["Recipes", "Travel"],
-            (await new TimelinesByOwner(new(owner), memory.Recall())
-                .Yield()
+            (await new TimelinesByOwner(memory.Recall())
+                .Pictured("Lists the timelines of the person by title")
+                .Yield(new(owner))
             ).Select(timeline => timeline.Title)
         );
     }

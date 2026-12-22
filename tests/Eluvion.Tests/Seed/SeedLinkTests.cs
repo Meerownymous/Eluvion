@@ -12,20 +12,16 @@ public sealed class SeedLinkTests
     public async Task Yield_ReturnsOriginalSeedValue() =>
         Assert.Equal(
             42,
-            await new SeedLink<int>(
-                new AsSeed<int>(42),
-                new AsEffect<int>(_ => { })
-            ).Yield()
+            await new SeedLink<int>(new AsSeed<int>(42), new AsEffect<int>(_ => { }))
+                .Yield()
         );
 
     [Fact]
     public async Task Yield_EffectReceivesSeedValue()
     {
         var received = 0;
-        await new SeedLink<int>(
-            new AsSeed<int>(42),
-            new AsEffect<int>(value => received = value)
-        ).Yield();
+        await new SeedLink<int>(new AsSeed<int>(42), new AsEffect<int>(value => received = value))
+            .Yield();
         Assert.Equal(42, received);
     }
 
@@ -33,10 +29,8 @@ public sealed class SeedLinkTests
     public async Task Yield_WithTrigger_ExecutesTrigger()
     {
         var called = false;
-        await new SeedLink<int>(
-            new AsSeed<int>(0),
-            new AsTrigger(() => called = true)
-        ).Yield();
+        await new SeedLink<int>(new AsSeed<int>(0), new AsTrigger(() => called = true))
+            .Yield();
         Assert.True(called);
     }
 
@@ -44,12 +38,9 @@ public sealed class SeedLinkTests
     public async Task Trigger_ChainedTriggerExecutes()
     {
         var called = false;
-        await new SeedLink<int>(
-            new AsSeed<int>(0),
-            new AsEffect<int>(_ => { })
-        ).Trigger(
-            new AsTrigger(() => called = true)
-        ).Yield();
+        await new SeedLink<int>(new AsSeed<int>(0), new AsEffect<int>(_ => { }))
+            .Trigger(new AsTrigger(() => called = true))
+            .Yield();
         Assert.True(called);
     }
 
@@ -57,11 +48,8 @@ public sealed class SeedLinkTests
     public async Task TransformsYieldedValue() =>
         Assert.Equal(
             "42",
-            await new SeedLink<int>(
-                new AsSeed<int>(42),
-                new AsEffect<int>(_ => { })
-            ).Craft(
-                new AsCraft<int, string>(x => x.ToString())
-            ).Yield()
+            await new SeedLink<int>(new AsSeed<int>(42), new AsEffect<int>(_ => { }))
+                .Craft(new AsCraft<int, string>(x => x.ToString()))
+                .Yield()
         );
 }

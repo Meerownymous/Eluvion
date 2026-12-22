@@ -10,6 +10,11 @@ documentation and the design rules all use.
 One object in a **Chain**, carrying one piece of the use case.
 _Avoid_: handler, stage, middleware, operation
 
+**Use case**:
+A class that holds one **Chain** and starts no other, begun by the **Seed** of the wish that
+`Yield(wish)` hands it. Its constructor takes what the use case needs.
+_Avoid_: handler, service, interactor
+
 **Chain**:
 The ordered composition of **Steps** that expresses one use case.
 _Avoid_: pipeline, flow, workflow
@@ -70,14 +75,30 @@ _Avoid_: transaction, saga, unit of work, atomic
 The **Effect** that takes back what another **Effect** did, within a **Reversible** section.
 _Avoid_: undo, rollback, compensation, revert
 
-**Watch**:
-The **Effect** that a watched run hands a **Passage** for every deed of its **Steps**.
-_Avoid_: listener, observer, tracer, logger
+**Failure bucket**:
+The **Effect** that a **Reversible** section hands each **Reversal** that failed, so that the way back goes on.
+_Avoid_: failure handler, error sink, failures
+
+**Opening**:
+A part of a **Chain** that a **Seed**, a section or a **Flow** opens, such as a verified or a reversible
+section. It hands each of its **Steps** through the **Extending** of the **Chain** it opens on.
+_Avoid_: builder, factory
+
+**Extending**:
+What a use case does to each **Step** of its **Chain** before the **Step** joins it: `Extended(extending)`
+wraps the use case, and the extended **Seed** of its **Chain** hands each **Step** through the extending.
+`Unextending` leaves each **Step** as it is.
+_Avoid_: middleware, interceptor, plugin
+
+**Recorded steps**:
+The **Extending** that gives back each **Step** recorded, so that an `IRecording` keeps a **Passage** for every deed of it.
+The `IRecording` is no **Effect**.
+_Avoid_: watch, listener, observer, tracer, sink, log
 
 **Passage**:
-One deed of one **Step** in a watched run, with the value it was done with.
+One deed of one **Step** in a recorded run, with the value it was done with.
 _Avoid_: event, trace, record
 
 **Picture**:
-A **Passage** list of one run of a use case, with its title and what came out, as `Pictured` writes it for `eluvion-pictures`.
-_Avoid_: snapshot, recording
+A **Passage** list of one run of a use case, with its title and what came out, as `PictureRecording` writes it for `eluvion-pictures`.
+_Avoid_: snapshot

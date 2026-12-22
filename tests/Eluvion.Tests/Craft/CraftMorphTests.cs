@@ -9,9 +9,8 @@ public sealed class CraftMorphTests
     public async Task Act_WithExplicitConstructor_TransformsInput() =>
         Assert.Equal(
             42,
-            await new CraftMorph<int, int>(
-                new AsCraft<int, int>(x => x * 2)
-            ).Yield(21)
+            await new CraftMorph<int, int>(new AsCraft<int, int>(x => x * 2))
+                .Yield(21)
         );
 
     [Fact]

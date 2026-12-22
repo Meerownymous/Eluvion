@@ -1,4 +1,4 @@
-using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using Orders.Steps;
 using Orders.Storage;
@@ -6,10 +6,8 @@ using Orders.Storage;
 namespace Orders.UseCases;
 
 /// <summary>The order saved under the given id.</summary>
-public sealed class OrderById(Guid orderId, IOrders orders)
-    : SeedEnvelope<OneOf<Order, NoSuchOrder>>(
-        orderId.AsSeed()
-            .Craft(
-                new FoundOrder(orders)
-            )
+public sealed class OrderById(IOrders orders)
+    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+        seed
+            .Craft(new FoundOrder(orders))
     );

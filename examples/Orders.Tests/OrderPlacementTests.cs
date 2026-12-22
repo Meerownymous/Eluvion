@@ -1,7 +1,10 @@
 using Eluvion.Effect;
+using Eluvion.Watch;
 using Eluvion.Pictures;
 using Eluvion.Reversible;
+using Eluvion.UseCase;
 using OneOf;
+using Orders.Steps;
 using Orders.Tests.Storage;
 using Orders.UseCases;
 using Xunit;
@@ -14,19 +17,11 @@ public sealed class OrderPlacementTests
     public async Task SavesThePlacedOrder()
     {
         var orders = new RamOrders();
-        using var picture = new Pictured("Saves the placed order");
         var orderId = (
-            await new OrderPlacement(
-                new("Tea", 2),
-                orders,
-                new TeaStock(),
-                new IgnoredFailures()
-            ).Yield()
-        ).Match(
-            placed => placed.OrderId,
-            _ => Guid.Empty,
-            _ => Guid.Empty
-        );
+            await new OrderPlacement(orders, new TeaStock(), new IgnoredFailures())
+                .Pictured("Saves the placed order")
+                .Yield(new("Tea", 2))
+        ).Match(placed => placed.OrderId, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal<OneOf<Order, NoSuchOrder>>(
             new Order(orderId, "Tea", 2),
             await orders.Order(orderId)
@@ -37,14 +32,9 @@ public sealed class OrderPlacementTests
     public async Task ReservesThePiecesOfTheOrder()
     {
         var stock = new TeaStock();
-        using var picture =
-            new Pictured("Reserves the pieces of the order");
-        await new OrderPlacement(
-            new("Tea", 2),
-            new RamOrders(),
-            stock,
-            new IgnoredFailures()
-        ).Yield();
+        await new OrderPlacement(new RamOrders(), stock, new IgnoredFailures())
+            .Pictured("Reserves the pieces of the order")
+            .Yield(new("Tea", 2));
         Assert.Equal(
             3,
             await stock.Available("Tea")
@@ -52,88 +42,52 @@ public sealed class OrderPlacementTests
     }
 
     [Fact]
-    public async Task RefusesAnOrderOfNoPiece()
-    {
-        using var picture =
-            new Pictured("Refuses an order of no piece");
+    public async Task RefusesAnOrderOfNoPiece() =>
         Assert.True(
-            (await new OrderPlacement(
-                new("Tea", 0),
-                new RamOrders(),
-                new TeaStock(),
-                new IgnoredFailures()
-            ).Yield()
-            ).Match(
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            (
+                await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+                    .Pictured("Refuses an order of no piece")
+                    .Yield(new("Tea", 0))
+            ).Match(_ => false, unacceptable => true, _ => false)
         );
-    }
 
     [Fact]
-    public async Task WritesNothingWhenUnacceptable()
-    {
-        using var picture =
-            new Pictured("Writes nothing when unacceptable");
+    public async Task WritesNothingWhenUnacceptable() =>
         Assert.Null(
             await Record.ExceptionAsync(() =>
-                new OrderPlacement(
-                    new("Tea", 0),
-                    new UnreachableOrders(),
-                    new ReadOnlyStock(new TeaStock()),
-                    new IgnoredFailures()
-                ).Yield()
+                new OrderPlacement(new UnreachableOrders(), new ReadOnlyStock(new TeaStock()), new IgnoredFailures())
+                    .Pictured("Writes nothing when unacceptable")
+                    .Yield(new("Tea", 0))
             )
         );
-    }
 
     [Fact]
-    public async Task RefusesMorePiecesThanTheStockHas()
-    {
-        using var picture =
-            new Pictured("Refuses more pieces than the stock has");
+    public async Task RefusesMorePiecesThanTheStockHas() =>
         Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
             new OutOfStock("Tea"),
-            await new OrderPlacement(
-                new("Tea", 6),
-                new RamOrders(),
-                new TeaStock(),
-                new IgnoredFailures()
-            ).Yield()
+            await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+                .Pictured("Refuses more pieces than the stock has")
+                .Yield(new("Tea", 6))
         );
-    }
 
     [Fact]
-    public async Task WritesNothingWhenOutOfStock()
-    {
-        using var picture =
-            new Pictured("Writes nothing when out of stock");
+    public async Task WritesNothingWhenOutOfStock() =>
         Assert.Null(
             await Record.ExceptionAsync(() =>
-                new OrderPlacement(
-                    new("Tea", 6),
-                    new UnreachableOrders(),
-                    new ReadOnlyStock(new TeaStock()),
-                    new IgnoredFailures()
-                ).Yield()
+                new OrderPlacement(new UnreachableOrders(), new ReadOnlyStock(new TeaStock()), new IgnoredFailures())
+                    .Pictured("Writes nothing when out of stock")
+                    .Yield(new("Tea", 6))
             )
         );
-    }
 
     [Fact]
     public async Task ReleasesThePiecesWhereSavingFails()
     {
         var stock = new TeaStock();
-        using var picture =
-            new Pictured("Releases the pieces where saving fails");
         await Record.ExceptionAsync(() =>
-            new OrderPlacement(
-                new("Tea", 2),
-                new UnreachableOrders(),
-                stock,
-                new IgnoredFailures()
-            ).Yield()
+            new OrderPlacement(new UnreachableOrders(), stock, new IgnoredFailures())
+                .Pictured("Releases the pieces where saving fails")
+                .Yield(new("Tea", 2))
         );
         Assert.Equal(
             5,
@@ -145,16 +99,26 @@ public sealed class OrderPlacementTests
     public async Task HandsAFailedRemovalToTheFailures()
     {
         var failures = new List<ReversalFailure<Order>>();
-        using var picture =
-            new Pictured("Hands a failed removal to the failures");
         await Record.ExceptionAsync(() =>
-            new OrderPlacement(
-                new("Tea", 2),
-                new UnreachableOrders(),
-                new TeaStock(),
-                new AsEffect<ReversalFailure<Order>>(failures.Add)
-            ).Yield()
+            new OrderPlacement(new UnreachableOrders(), new TeaStock(), new AsEffect<ReversalFailure<Order>>(failures.Add))
+                .Pictured("Hands a failed removal to the failures")
+                .Yield(new("Tea", 2))
         );
         Assert.Single(failures);
+    }
+
+    [Fact]
+    public async Task RecordsEachWriteOfItsChain()
+    {
+        var passages = new List<Passage>();
+        await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
+            .Extended(
+                new RecordedSteps(new ListRecording(passages))
+            ).Yield(new("Tea", 2));
+        Assert.Equal(
+            [typeof(ReservedPieces), typeof(InOrders)],
+            passages.Where(passage => passage.Deed == Deed.Acted)
+                .Select(passage => passage.Step)
+        );
     }
 }

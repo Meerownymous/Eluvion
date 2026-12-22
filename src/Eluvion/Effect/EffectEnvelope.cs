@@ -1,5 +1,4 @@
 using Eluvion.Craft;
-using Eluvion.Watch;
 
 namespace Eluvion.Effect;
 
@@ -7,9 +6,7 @@ namespace Eluvion.Effect;
 public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
 {
     /// <summary>An effect delegating to the given async function.</summary>
-    public EffectEnvelope(Func<TIn, Task> valueAsAct) : this(
-        new AsEffect<TIn>(async value => await valueAsAct(value))
-    )
+    public EffectEnvelope(Func<TIn, Task> valueAsAct) : this(new AsEffect<TIn>(async value => await valueAsAct(value)))
     { }
 
     /// <summary>An effect delegating to the given synchronous action.</summary>
@@ -22,13 +19,10 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
     )
     { }
 
-    public Task Act(TIn value) => Watching.Acted(this, value, () => inner.Act(value));
+    public Task Act(TIn value) => inner.Act(value);
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
-        new EffectLink<TIn>(
-            this,
-            new AsEffect<TIn>(async _ => await trigger.Fire())
-        );
+        new EffectLink<TIn>(this, new AsEffect<TIn>(async _ => await trigger.Fire()));
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) => new EffectLink<TIn>(this, effect);
 

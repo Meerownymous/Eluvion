@@ -9,29 +9,24 @@ namespace Eluvion.Tests.Seed
         public async Task Yield_FirstConditionTrue_ReturnsFirst() =>
             Assert.Equal(
                 1,
-                await new SeedSwitch<int>(
-                    (() => true, () => 1),
-                    (() => true, () => 2)
-                ).Yield()
+                await new SeedSwitch<int>((() => true, () => 1), (() => true, () => 2))
+                    .Yield()
             );
 
         [Fact]
         public async Task Yield_FirstConditionFalse_ReturnsSecond() =>
             Assert.Equal(
                 2,
-                await new SeedSwitch<int>(
-                    (() => false, () => 1),
-                    (() => true,  () => 2)
-                ).Yield()
+                await new SeedSwitch<int>((() => false, () => 1), (() => true,  () => 2))
+                    .Yield()
             );
 
         [Fact]
         public async Task Yield_WithISeed_ReturnsValue() =>
             Assert.Equal(
                 42,
-                await new SeedSwitch<int>(
-                    (() => true, new AsSeed<int>(42))
-                ).Yield()
+                await new SeedSwitch<int>((() => true, new AsSeed<int>(42)))
+                    .Yield()
             );
 
         [Fact]
@@ -44,10 +39,8 @@ namespace Eluvion.Tests.Seed
         public async Task Yield_WithValues_ReturnsSecond() =>
             Assert.Equal(
                 7,
-                await new SeedSwitch<int>(
-                    (() => false, 1),
-                    (() => true,  7)
-                ).Yield()
+                await new SeedSwitch<int>((() => false, 1), (() => true,  7))
+                    .Yield()
             );
 
         [Fact]
@@ -80,10 +73,7 @@ namespace Eluvion.Tests.Seed
         public async Task Yield_RechecksConditionOnEveryYield()
         {
             var takeFirst = true;
-            var seed = new SeedSwitch<int>(
-                (() => takeFirst, () => 1),
-                (() => true, () => 2)
-            );
+            var seed = new SeedSwitch<int>((() => takeFirst, () => 1), (() => true, () => 2));
             var before = await seed.Yield();
             takeFirst = false;
             Assert.Equal((1, 2), (before, await seed.Yield()));

@@ -19,9 +19,8 @@ public sealed class StandInEntities<T>(
                     .Select(entry => entry.Value),
                 scopes
             ).Select(OneOf<T, NotFound>.FromT0)
-                .DefaultIfEmpty(
-                    new NotFound(id)
-                ).First()
+                .DefaultIfEmpty(new NotFound(id))
+                .First()
         ),
     () => Matching(entries, scopes, []),
     conditions => Matching(entries, scopes, conditions)

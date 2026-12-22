@@ -14,12 +14,8 @@ public sealed class ReadOnlyStock(IStock inner) : IStock
         inner.Available(product);
 
     public Task Reserve(Order order) =>
-        Task.FromException(
-            new InvalidOperationException(FAILURE_MESSAGE)
-        );
+        Task.FromException(new InvalidOperationException(FAILURE_MESSAGE));
 
     public Task Release(Guid orderId) =>
-        Task.FromException(
-            new InvalidOperationException(FAILURE_MESSAGE)
-        );
+        Task.FromException(new InvalidOperationException(FAILURE_MESSAGE));
 }

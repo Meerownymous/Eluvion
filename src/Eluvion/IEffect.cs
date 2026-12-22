@@ -2,8 +2,11 @@ namespace Eluvion;
 
 /// <summary>A step that acts on the world outside and lets the value travel on unchanged.</summary>
 /// <remarks>
-/// Name it for the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A write that makes a new value, such as an id, is
-/// an <see cref="ICraft{TIn,TOut}"/>. A check that fails throws.
+/// Name it for the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step writes or turns, never both. A check that
+/// fails throws.
+/// The design rules set it beside the other kinds of step:
+/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
+/// A step is one of five kinds</see>.
 /// </remarks>
 public interface IEffect<TIn>
 {

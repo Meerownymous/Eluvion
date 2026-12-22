@@ -16,11 +16,9 @@ public sealed class ReversibleSeedTests
         await 0
             .AsSeed()
             .Reversible(new Kept<ReversalFailure<int>>())
-            .Effect(
-                new InOrder<int>(order, "reserve")
-            ).Effect(
-                new InOrder<int>(order, "charge")
-            ).Settled()
+            .Effect(new InOrder<int>(order, "reserve"))
+            .Effect(new InOrder<int>(order, "charge"))
+            .Settled()
             .Yield();
         Assert.Equal(["reserve", "charge"], order);
     }
@@ -33,15 +31,10 @@ public sealed class ReversibleSeedTests
             0
                 .AsSeed()
                 .Reversible(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "charge"), new InOrder<int>(order, "undo charge"))
+                .Trigger(new AsTrigger(() => order.Add("announce")))
                 .Effect(
-                    new InOrder<int>(order, "charge"),
-                    new InOrder<int>(order, "undo charge")
-                ).Trigger(
-                    new AsTrigger(() => order.Add("announce"))
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new InOrder<int>(order, "undo store")
                 ).Settled()
                 .Yield()
@@ -56,11 +49,9 @@ public sealed class ReversibleSeedTests
             await 42
                 .AsSeed()
                 .Reversible(new Kept<ReversalFailure<int>>())
-                .Craft(
-                    new AsCraft<int, int>(value => value * 2)
-                ).Craft(
-                    new AsCraft<int, string>(value => value.ToString())
-                ).Settled()
+                .Craft(new AsCraft<int, int>(value => value * 2))
+                .Craft(new AsCraft<int, string>(value => value.ToString()))
+                .Settled()
                 .Yield()
         );
 
@@ -71,13 +62,10 @@ public sealed class ReversibleSeedTests
         await 0
             .AsSeed()
             .Reversible(new Kept<ReversalFailure<int>>())
-            .Effect(
-                new InOrder<int>(order, "store"),
-                new InOrder<int>(order, "undo store")
-            ).Settled()
-            .Trigger(
-                new AsTrigger(() => order.Add("announce"))
-            ).Yield();
+            .Effect(new InOrder<int>(order, "store"), new InOrder<int>(order, "undo store"))
+            .Settled()
+            .Trigger(new AsTrigger(() => order.Add("announce")))
+            .Yield();
         Assert.Equal(["store", "announce"], order);
     }
 
@@ -89,18 +77,13 @@ public sealed class ReversibleSeedTests
             0
                 .AsSeed()
                 .Reversible(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(order, "store"), new InOrder<int>(order, "undo store"))
                 .Effect(
-                    new InOrder<int>(order, "store"),
-                    new InOrder<int>(order, "undo store")
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("charge")
-                    ),
+                    new Broken<int>(new SectionBroke("charge")),
                     new Kept<int>()
                 ).Settled()
-                .Trigger(
-                    new AsTrigger(() => order.Add("announce"))
-                ).Yield()
+                .Trigger(new AsTrigger(() => order.Add("announce")))
+                .Yield()
         );
         Assert.Equal(["store", "undo store"], order);
     }
@@ -112,17 +95,12 @@ public sealed class ReversibleSeedTests
         await Record.ExceptionAsync(() =>
             42
                 .AsSeed()
-                .Reversible(
-                    new InList<ReversalFailure<int>>(reported)
-                ).Effect(
+                .Reversible(new InList<ReversalFailure<int>>(reported))
+                .Effect(
                     new Kept<int>(),
-                    new Broken<int>(
-                        new SectionBroke("undo reserve")
-                    )
+                    new Broken<int>(new SectionBroke("undo reserve"))
                 ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new Kept<int>()
                 ).Settled()
                 .Yield()
@@ -142,18 +120,11 @@ public sealed class ReversibleSeedTests
             7
                 .AsSeed()
                 .Reversible(new Kept<ReversalFailure<int>>())
+                .Effect(new InOrder<int>(chained, "reserve"), new InOrder<int>(chained, "undo reserve"))
+                .Craft(new AsCraft<int, string>(value => $"order-{value}"))
+                .Effect(new InOrder<string>(chained, "store"), new InOrder<string>(chained, "undo store"))
                 .Effect(
-                    new InOrder<int>(chained, "reserve"),
-                    new InOrder<int>(chained, "undo reserve")
-                ).Craft(
-                    new AsCraft<int, string>(value => $"order-{value}")
-                ).Effect(
-                    new InOrder<string>(chained, "store"),
-                    new InOrder<string>(chained, "undo store")
-                ).Effect(
-                    new Broken<string>(
-                        new SectionBroke("publish")
-                    ),
+                    new Broken<string>(new SectionBroke("publish")),
                     new Kept<string>()
                 ).Settled()
                 .Yield()
@@ -163,18 +134,11 @@ public sealed class ReversibleSeedTests
                 .AsSeed()
                 .Craft(
                     new AsReversible<int>(new Kept<ReversalFailure<int>>())
+                        .Effect(new InOrder<int>(nested, "reserve"), new InOrder<int>(nested, "undo reserve"))
+                        .Craft(new AsCraft<int, string>(value => $"order-{value}"))
+                        .Effect(new InOrder<string>(nested, "store"), new InOrder<string>(nested, "undo store"))
                         .Effect(
-                            new InOrder<int>(nested, "reserve"),
-                            new InOrder<int>(nested, "undo reserve")
-                        ).Craft(
-                            new AsCraft<int, string>(value => $"order-{value}")
-                        ).Effect(
-                            new InOrder<string>(nested, "store"),
-                            new InOrder<string>(nested, "undo store")
-                        ).Effect(
-                            new Broken<string>(
-                                new SectionBroke("publish")
-                            ),
+                            new Broken<string>(new SectionBroke("publish")),
                             new Kept<string>()
                         ).Settled()
                 ).Yield()
@@ -190,22 +154,15 @@ public sealed class ReversibleSeedTests
         await Record.ExceptionAsync(() =>
             7
                 .AsSeed()
-                .Reversible(
-                    new InList<ReversalFailure<int>>(chained)
+                .Reversible(new InList<ReversalFailure<int>>(chained))
+                .Effect(
+                    new Kept<int>(),
+                    new Broken<int>(new SectionBroke("undo reserve"))
                 ).Effect(
                     new Kept<int>(),
-                    new Broken<int>(
-                        new SectionBroke("undo reserve")
-                    )
+                    new Broken<int>(new SectionBroke("undo charge"))
                 ).Effect(
-                    new Kept<int>(),
-                    new Broken<int>(
-                        new SectionBroke("undo charge")
-                    )
-                ).Effect(
-                    new Broken<int>(
-                        new SectionBroke("store")
-                    ),
+                    new Broken<int>(new SectionBroke("store")),
                     new Kept<int>()
                 ).Settled()
                 .Yield()
@@ -214,24 +171,17 @@ public sealed class ReversibleSeedTests
             7
                 .AsSeed()
                 .Craft(
-                    new AsReversible<int>(
-                        new InList<ReversalFailure<int>>(nested)
-                    ).Effect(
-                        new Kept<int>(),
-                        new Broken<int>(
-                            new SectionBroke("undo reserve")
-                        )
-                    ).Effect(
-                        new Kept<int>(),
-                        new Broken<int>(
-                            new SectionBroke("undo charge")
-                        )
-                    ).Effect(
-                        new Broken<int>(
-                            new SectionBroke("store")
-                        ),
-                        new Kept<int>()
-                    ).Settled()
+                    new AsReversible<int>(new InList<ReversalFailure<int>>(nested))
+                        .Effect(
+                            new Kept<int>(),
+                            new Broken<int>(new SectionBroke("undo reserve"))
+                        ).Effect(
+                            new Kept<int>(),
+                            new Broken<int>(new SectionBroke("undo charge"))
+                        ).Effect(
+                            new Broken<int>(new SectionBroke("store")),
+                            new Kept<int>()
+                        ).Settled()
                 ).Yield()
         );
         Assert.Equal(

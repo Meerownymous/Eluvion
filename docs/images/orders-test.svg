@@ -1,79 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 708" width="760" height="708" role="img" aria-labelledby="title desc">
 <title id="title">Every outcome of Orders with its test</title>
-<desc id="desc">OrderById ends in Order or NoSuchOrder, OrderPlacement in Placed, Unacceptable, OutOfStock or the IOException of a store that is down. Each outcome gets a mark for every test that reaches it.</desc>
+<desc id="desc">OrderById ends in Order or NoSuchOrder, OrderPlacement in Unacceptable, OutOfStock, the IOException of a store that is down or Placed. Each outcome leaves its step and gets a mark for every test that reaches it.</desc>
 <style>
-  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
-  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  .title{font-size:20px;font-weight:800;fill:#15132b}
-  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
-  .note{font-size:12px;fill:#15132b;opacity:.75}
-  .seed{fill:#ffc61a}
-  .ring{fill:none}
-  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
-  .edge{fill:none;stroke:#fff;stroke-width:1.5}
-  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
-  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
-  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
-  .outcome{font-size:12px;font-weight:700;fill:#15132b}
-  .test{font-size:11px;fill:#15132b}
-  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
-  .glow{fill:none;stroke:#fff}
-  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
-  .bad{fill:#e0001b}
-  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
-  @media (prefers-color-scheme:dark){
-    .in{fill:#0a2c25}.out{fill:#40280a}
-    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
-    .box,.mark{fill:#17172a;stroke:#f3f0ff}
-    .dot{fill:#f3f0ff;stroke:#0d0d17}
-    .edge{stroke:#0d0d17}
-    .axis{stroke:#f3f0ff}
-    .tick{stroke:#36cfc4}
-  }
-@keyframes t1{0%{opacity:0}4%{opacity:0}7%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t1{animation:t1 10s infinite}@keyframes t2{0%{opacity:0}11%{opacity:0}14%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t2{animation:t2 10s infinite}@keyframes t3{0%{opacity:0}18%{opacity:0}21%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t3{animation:t3 10s infinite}@keyframes t4{0%{opacity:0}25%{opacity:0}28%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t4{animation:t4 10s infinite}@keyframes t5{0%{opacity:0}32%{opacity:0}35%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t5{animation:t5 10s infinite}@keyframes t6{0%{opacity:0}39%{opacity:0}42%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t6{animation:t6 10s infinite}@keyframes t7{0%{opacity:0}46%{opacity:0}49%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t7{animation:t7 10s infinite}@keyframes t8{0%{opacity:0}53%{opacity:0}56%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t8{animation:t8 10s infinite}@keyframes t9{0%{opacity:0}60%{opacity:0}63%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t9{animation:t9 10s infinite}@keyframes t10{0%{opacity:0}67%{opacity:0}70%{opacity:1}94%{opacity:1}99%{opacity:0}100%{opacity:0}}.t10{animation:t10 10s infinite}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+svg{--bg:#f7f7fa;--ink:#15132b;--card:#fff;--rule:#d9d8e4;--seed:#ffc61a;--craft:#1b3fd0;--effect:#d62a16;--good:#108a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#0e1116;--ink:#f3f0ff;--card:#17172a;--rule:#33324d;--seed:#ffd84d;--craft:#7f9dff;--effect:#ff7660;--good:#3ccf6a}}
+text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:var(--ink)}
+.bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--rule)}.edge{stroke-width:1}
+.ink{fill:var(--ink)}.seed{fill:var(--seed)}.craft{fill:var(--craft)}.effect{fill:var(--effect)}.chip{fill-opacity:.18}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.5px}.doc{font-size:15px;opacity:.72}
+.run,.src,.kind,.o,.tp{text-anchor:middle}
+.run{font-size:14px;font-weight:700;fill:var(--bg)}
+.h3{font-size:20px;font-weight:800}.end{font-size:17px}.kind{font-size:12px;font-weight:700}
+.src{font-size:12.5px;opacity:.8}.if{font-size:14px}.b{font-weight:800}
+.parts,.o,.tp,.val{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}.parts{font-size:13px;opacity:.8}
+.o{font-size:13px;opacity:.75}.o.on{fill:var(--card);font-weight:700;opacity:1}
+.tp{font-size:14px;font-weight:700;fill:var(--card)}.val{font-size:13px}
+.dash{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-dasharray:3 3}
+.mk{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-dasharray:3 2}.ok{fill:var(--good)}
+.tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.line,.dots{stroke:var(--ink);stroke-width:2;opacity:.7}.dots{stroke-dasharray:2 4;opacity:.28}
+.glow{fill:none;stroke-width:3;opacity:0}.glow.last{opacity:1}.seeds{stroke:var(--seed)}.crafts{stroke:var(--craft)}.effects{stroke:var(--effect)}.ends{stroke:var(--ink);stroke-opacity:.45}
+.pk{fill:var(--bg)}.pale{fill-opacity:.18}
+.still{opacity:.28}.back{font-size:14px;font-weight:700}.gone{fill:var(--ink)}.pre{opacity:0}.mini{font-size:15px;font-weight:800}
+@keyframes k1{0%,5%{opacity:0}7.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k1{animation:k1 12s infinite}
+@keyframes k2{0%,10%{opacity:0}12.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k2{animation:k2 12s infinite}
+@keyframes k3{0%,15%{opacity:0}17.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k3{animation:k3 12s infinite}
+@keyframes k4{0%,20%{opacity:0}22.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k4{animation:k4 12s infinite}
+@keyframes k5{0%,25%{opacity:0}27.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k5{animation:k5 12s infinite}
+@keyframes k6{0%,30%{opacity:0}32.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k6{animation:k6 12s infinite}
+@keyframes k7{0%,35%{opacity:0}37.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k7{animation:k7 12s infinite}
+@keyframes k8{0%,40%{opacity:0}42.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k8{animation:k8 12s infinite}
+@keyframes k9{0%,45%{opacity:0}47.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k9{animation:k9 12s infinite}
+@keyframes k10{0%,50%{opacity:0}52.1%,93.3%{opacity:1}97.5%,100%{opacity:0}}.k10{animation:k10 12s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<rect class="in" x="0" y="0" width="300" height="560"/><rect class="out" x="300" y="0" width="460" height="560"/><text class="side" x="286" y="62" text-anchor="end">in</text><text class="side" x="314" y="62">out</text>
-<text class="title" x="24" y="34">Every outcome has a test</text>
-<circle class="ring craft" cx="150" cy="150" r="48.0" stroke-width="36"/>
-<circle class="edge" cx="150" cy="150" r="30"/><circle class="edge" cx="150" cy="150" r="66"/>
-<path id="a0" d="M 102.0 150 A 48.0 48.0 0 0 1 198.0 150" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#a0" startOffset="50%" text-anchor="middle">FoundOrder</textPath></text>
-<circle class="seed" cx="150" cy="150" r="30"/>
-<text class="value" style="font-size:11px" x="150" y="154" text-anchor="middle">orderId</text>
-<text class="side" x="150" y="248" text-anchor="middle">OrderById</text>
-<circle class="ring craft" cx="150" cy="400" r="121.5" stroke-width="25"/>
-<circle class="ring craft" cx="150" cy="400" r="96.5" stroke-width="25"/>
-<circle class="ring case" cx="150" cy="400" r="71.5" stroke-width="25"/>
-<circle class="ring case" cx="150" cy="400" r="46.5" stroke-width="25"/>
-<circle class="edge" cx="150" cy="400" r="34"/><circle class="edge" cx="150" cy="400" r="59"/><circle class="edge" cx="150" cy="400" r="84"/><circle class="edge" cx="150" cy="400" r="109"/><circle class="edge" cx="150" cy="400" r="134"/>
-<path id="b0" d="M 103.5 400 A 46.5 46.5 0 0 1 196.5 400" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b0" startOffset="50%" text-anchor="middle">EmptyOrder</textPath></text>
-<path id="b1" d="M 78.5 400 A 71.5 71.5 0 0 1 221.5 400" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b1" startOffset="50%" text-anchor="middle">ShortStock</textPath></text>
-<path id="b2" d="M 53.5 400 A 96.5 96.5 0 0 1 246.5 400" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b2" startOffset="50%" text-anchor="middle">BookedOrder</textPath></text>
-<path id="b3" d="M 28.5 400 A 121.5 121.5 0 0 1 271.5 400" fill="none"/>
-<text class="step" style="font-size:10px" dy="0.36em"><textPath href="#b3" startOffset="50%" text-anchor="middle">AsPlaced</textPath></text>
-<circle class="seed" cx="150" cy="400" r="34"/>
-<g class="core"><text class="step" style="font-size:10px" x="150" y="404" text-anchor="middle">WishedOrder</text></g>
-<text class="side" x="150" y="550" text-anchor="middle">OrderPlacement</text>
-<g class=""><rect class="box" x="330" y="67" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="84" text-anchor="middle">Order</text></g>
-<g class="t1"><circle class="mark" cx="478" cy="80" r="8"/><path class="tick" d="M 474 80 l 3 3 l 6 -6"/><text class="test" x="494" y="84">Finds the saved order</text></g>
-<g class=""><rect class="box" x="330" y="137" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="154" text-anchor="middle">NoSuchOrder</text></g>
-<g class="t2"><circle class="mark" cx="478" cy="150" r="8"/><path class="tick" d="M 474 150 l 3 3 l 6 -6"/><text class="test" x="494" y="154">Answers NoSuchOrder for an unknown id</text></g>
-<g class=""><rect class="box" x="330" y="267" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="284" text-anchor="middle">Placed</text></g>
-<g class="t3"><circle class="mark" cx="478" cy="280" r="8"/><path class="tick" d="M 474 280 l 3 3 l 6 -6"/><text class="test" x="494" y="284">Saves the placed order</text></g>
-<g class="t4"><circle class="mark" cx="478" cy="300" r="8"/><path class="tick" d="M 474 300 l 3 3 l 6 -6"/><text class="test" x="494" y="304">Reserves the pieces of the order</text></g>
-<g class=""><rect class="box" x="330" y="337" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="354" text-anchor="middle">Unacceptable</text></g>
-<g class="t5"><circle class="mark" cx="478" cy="350" r="8"/><path class="tick" d="M 474 350 l 3 3 l 6 -6"/><text class="test" x="494" y="354">Refuses an order of no piece</text></g>
-<g class="t6"><circle class="mark" cx="478" cy="370" r="8"/><path class="tick" d="M 474 370 l 3 3 l 6 -6"/><text class="test" x="494" y="374">Writes nothing when unacceptable</text></g>
-<g class=""><rect class="box" x="330" y="407" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="424" text-anchor="middle">OutOfStock</text></g>
-<g class="t7"><circle class="mark" cx="478" cy="420" r="8"/><path class="tick" d="M 474 420 l 3 3 l 6 -6"/><text class="test" x="494" y="424">Refuses more pieces than the stock has</text></g>
-<g class="t8"><circle class="mark" cx="478" cy="440" r="8"/><path class="tick" d="M 474 440 l 3 3 l 6 -6"/><text class="test" x="494" y="444">Writes nothing when out of stock</text></g>
-<g class=""><rect class="box" x="330" y="477" width="120" height="26" rx="13"/><text class="outcome" x="390.0" y="494" text-anchor="middle">IOException</text></g>
-<g class="t9"><circle class="mark" cx="478" cy="490" r="8"/><path class="tick" d="M 474 490 l 3 3 l 6 -6"/><text class="test" x="494" y="494">Releases the pieces where saving fails</text></g>
-<g class="t10"><circle class="mark" cx="478" cy="510" r="8"/><path class="tick" d="M 474 510 l 3 3 l 6 -6"/><text class="test" x="494" y="514">Hands a failed removal to the failures</text></g>
-<line class="axis" x1="300" y1="250" x2="740" y2="250"/>
+<defs><g id="g"><circle cy="-9" r="9"/><circle class="pale" cx="9" r="9"/><circle class="pale" cy="9" r="9"/><circle class="pale" cx="-9" r="9"/><circle class="pk" r="6"/></g></defs>
+<rect class="bg" width="760" height="708"/><text class="h1" x="24" y="44">Every outcome has a test</text><text class="doc" x="24" y="70">Each outcome leaves its step, beside the tests that reach it.</text>
+<text class="h3" x="24" y="114">OrderById</text>
+<rect class="card" x="24" y="130" width="214" height="36" rx="11"/><path class="seed" d="M30 132A11 11 0 0 0 24 141V155A11 11 0 0 0 30 164Z"/><text class="mini" x="42" y="153">orderId</text>
+<path class="line" style="opacity:.4" d="M48 166V176"/>
+<rect class="card" x="24" y="176" width="214" height="36" rx="11"/><path class="craft" d="M30 178A11 11 0 0 0 24 187V201A11 11 0 0 0 30 210Z"/><text class="mini step" x="42" y="199">FoundOrder</text>
+<path class="dash" d="M238 194H264V194H300"/><rect class="ink" x="300" y="182" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="198.5">Order</text>
+<circle class="mk" cx="456" cy="194" r="9"/><g class="k1"><circle class="ok" cx="456" cy="194" r="9"/><path class="tick" d="M452 194l3 3l5-6"/></g><text class="if test" x="472" y="199">Finds the saved order</text>
+<path class="dash" d="M238 194H264V228H300"/><rect class="ink" x="300" y="216" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="232.5">NoSuchOrder</text>
+<circle class="mk" cx="456" cy="228" r="9"/><g class="k2"><circle class="ok" cx="456" cy="228" r="9"/><path class="tick" d="M452 228l3 3l5-6"/></g><text class="if test" x="472" y="233">Answers NoSuchOrder for an unknown id</text>
+<text class="h3" x="24" y="288">OrderPlacement</text>
+<rect class="card" x="24" y="304" width="214" height="36" rx="11"/><path class="seed" d="M30 306A11 11 0 0 0 24 315V329A11 11 0 0 0 30 338Z"/><text class="mini" x="42" y="327">wish</text>
+<path class="line" style="opacity:.4" d="M48 340V350"/>
+<rect class="card" x="24" y="350" width="214" height="36" rx="11"/><path class="craft" d="M30 352A11 11 0 0 0 24 361V375A11 11 0 0 0 30 384Z"/><text class="mini step" x="42" y="373">WishAsOrder</text>
+<path class="line" style="opacity:.4" d="M48 386V396"/>
+<rect class="card" x="24" y="396" width="214" height="36" rx="11"/><path class="craft" d="M30 398A11 11 0 0 0 24 407V421A11 11 0 0 0 30 430Z"/><text class="mini" x="42" y="419">VerifiedAgainst</text>
+<path class="line" style="opacity:.4" d="M48 432V518"/>
+<path class="dash" d="M238 414H264V414H300"/><rect class="ink" x="300" y="402" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="418.5">Unacceptable</text>
+<circle class="mk" cx="456" cy="414" r="9"/><g class="k3"><circle class="ok" cx="456" cy="414" r="9"/><path class="tick" d="M452 414l3 3l5-6"/></g><text class="if test" x="472" y="419">Refuses an order of no piece</text>
+<circle class="mk" cx="456" cy="436" r="9"/><g class="k4"><circle class="ok" cx="456" cy="436" r="9"/><path class="tick" d="M452 436l3 3l5-6"/></g><text class="if test" x="472" y="441">Writes nothing when unacceptable</text>
+<path class="dash" d="M238 414H264V470H300"/><rect class="ink" x="300" y="458" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="474.5">OutOfStock</text>
+<circle class="mk" cx="456" cy="470" r="9"/><g class="k5"><circle class="ok" cx="456" cy="470" r="9"/><path class="tick" d="M452 470l3 3l5-6"/></g><text class="if test" x="472" y="475">Refuses more pieces than the stock has</text>
+<circle class="mk" cx="456" cy="492" r="9"/><g class="k6"><circle class="ok" cx="456" cy="492" r="9"/><path class="tick" d="M452 492l3 3l5-6"/></g><text class="if test" x="472" y="497">Writes nothing when out of stock</text>
+<rect class="card" x="24" y="518" width="214" height="36" rx="11"/><path class="effect" d="M30 520A11 11 0 0 0 24 529V543A11 11 0 0 0 30 552Z"/><text class="mini step" x="42" y="541">ReservedPieces</text>
+<path class="line" style="opacity:.4" d="M48 554V564"/>
+<rect class="card" x="24" y="564" width="214" height="36" rx="11"/><path class="effect" d="M30 566A11 11 0 0 0 24 575V589A11 11 0 0 0 30 598Z"/><text class="mini step" x="42" y="587">InOrders</text>
+<path class="line" style="opacity:.4" d="M48 600V630"/>
+<path class="dash" d="M238 582H264V582H300"/><rect class="ink" x="300" y="570" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="586.5">IOException</text>
+<circle class="mk" cx="456" cy="582" r="9"/><g class="k7"><circle class="ok" cx="456" cy="582" r="9"/><path class="tick" d="M452 582l3 3l5-6"/></g><text class="if test" x="472" y="587">Releases the pieces where saving fails</text>
+<circle class="mk" cx="456" cy="604" r="9"/><g class="k8"><circle class="ok" cx="456" cy="604" r="9"/><path class="tick" d="M452 604l3 3l5-6"/></g><text class="if test" x="472" y="609">Hands a failed removal to the failures</text>
+<rect class="card" x="24" y="630" width="214" height="36" rx="11"/><path class="craft" d="M30 632A11 11 0 0 0 24 641V655A11 11 0 0 0 30 664Z"/><text class="mini step" x="42" y="653">OrderAsPlaced</text>
+<path class="dash" d="M238 648H264V648H300"/><rect class="ink" x="300" y="636" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="652.5">Placed</text>
+<circle class="mk" cx="456" cy="648" r="9"/><g class="k9"><circle class="ok" cx="456" cy="648" r="9"/><path class="tick" d="M452 648l3 3l5-6"/></g><text class="if test" x="472" y="653">Saves the placed order</text>
+<circle class="mk" cx="456" cy="670" r="9"/><g class="k10"><circle class="ok" cx="456" cy="670" r="9"/><path class="tick" d="M452 670l3 3l5-6"/></g><text class="if test" x="472" y="675">Reserves the pieces of the order</text>
 </svg>

@@ -27,12 +27,9 @@ public sealed class OpenedReversibleSeed<TOrigin, T>(ISeed<TOrigin> origin, IRev
 
 public static partial class ReversibleSmarts
 {
-    /// <summary>A section opened on this seed, which its failed reversals are reported to.</summary>
+    /// <summary>A section opened on this seed, its failed reversals going to the given failure bucket.</summary>
     public static IReversibleSeed<T, T> Reversible<T>(
-        this ISeed<T> origin, IEffect<ReversalFailure<T>> failureEffect
+        this ISeed<T> origin, IEffect<ReversalFailure<T>> failureBucket
     ) =>
-        new OpenedReversibleSeed<T, T>(
-            origin,
-            new AsReversible<T>(failureEffect)
-        );
+        origin.Opened(new ReversibleSeedOpening<T>(failureBucket));
 }

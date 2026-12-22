@@ -15,10 +15,7 @@ public sealed class EffectLink<TIn>(
     }
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
-        new EffectLink<TIn>(
-            this,
-            new AsEffect<TIn>(_ => trigger.Fire())
-        );
+        new EffectLink<TIn>(this, new AsEffect<TIn>(_ => trigger.Fire()));
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
         new EffectLink<TIn>(this, effect);

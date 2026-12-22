@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia.StandIn;
 using Apia;
@@ -15,12 +16,11 @@ public sealed class TimelineCreationTests
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         var owner = Guid.NewGuid();
-        using var picture = new Pictured("Keeps the timeline under its title");
         await new TimelineCreation(
-            new(owner, "Travel"),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps the timeline under its title")
+            .Yield(new(owner, "Travel"));
         Assert.Equal(
             ["Travel"],
             await memory.Entities<Timeline>()
@@ -33,39 +33,29 @@ public sealed class TimelineCreationTests
     [Fact]
     public async Task IsUnacceptableWithoutATitle()
     {
-        using var picture = new Pictured("Is unacceptable without a title");
         Assert.True(
             (await new TimelineCreation(
-                new(Guid.NewGuid(), "  "),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Pictured("Is unacceptable without a title")
+                .Yield(new(Guid.NewGuid(), "  "))
+            ).Match(_ => false, unacceptable => true, _ => false)
         );
     }
 
     [Fact]
     public async Task IsStaleWhereTheCommitIsStale()
     {
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelineCreation(
-                new(Guid.NewGuid(), "Travel"),
                 new StaleAnsweringMemorizing(
                     new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(Guid.NewGuid(), "Travel"))
+            ).Match(_ => false, _ => false, stale => true)
         );
     }
 
@@ -73,12 +63,11 @@ public sealed class TimelineCreationTests
     public async Task WritesNothingWhenRefused()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        using var picture = new Pictured("Writes nothing when refused");
         await new TimelineCreation(
-            new(Guid.NewGuid(), ""),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Writes nothing when refused")
+            .Yield(new(Guid.NewGuid(), ""));
         Assert.Empty(
             await memory.Entities<Timeline>()
                 .All()

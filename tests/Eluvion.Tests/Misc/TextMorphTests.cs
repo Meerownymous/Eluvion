@@ -9,7 +9,7 @@ public sealed class TextMorphTests
     public void ImplicitFromString_CanBePassedDirectly() =>
         Assert.Equal(
             42,
-            new DeserializedScalar<int>("42")
+            new Deserialized<int>("42")
                 .Value()
         );
 
@@ -19,7 +19,7 @@ public sealed class TextMorphTests
         using var stream = new MemoryStream("42"u8.ToArray());
         Assert.Equal(
             42,
-            new DeserializedScalar<int>(stream)
+            new Deserialized<int>(stream)
                 .Value()
         );
     }

@@ -28,16 +28,30 @@
                           PrivateAssets="all" />
     </ItemGroup>
 
-    <!-- The README, its pictures and the sources its code comes from, so a test reads them without a path. -->
+    <!--
+      The guides, the pictures of the README and the sources their code comes from, so a test reads them without a path.
+      Each travels under its Link, folder by folder, as the Resource of Tonga looks it up.
+      The name of a resource joins its folders by dots, so no Link begins with another one and a dot.
+      The guides of the templates come by a pattern, so a repo without a template still builds.
+    -->
     <ItemGroup>
-        <EmbeddedResource Include="..\..\README.md" LogicalName="README.md" />
-        <EmbeddedResource Include="..\..\docs\images\*.svg" LogicalName="images/%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\..\README.md" Link="Guides\README.md" />
+        <EmbeddedResource Include="..\..\docs\usecase-design.md" Link="Guides\usecase-design.md" />
+        <EmbeddedResource Include="..\..\src\Eluvion.Pictures\README.md" Link="Guides\pictures-README.md" />
+        <EmbeddedResource Include="..\..\templates\*\AGENTS.md"
+                          Link="Guides\templates\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\..\docs\images\*.svg" Link="Images\%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\Orders\**\*.cs"
                           Exclude="..\Orders\bin\**;..\Orders\obj\**"
-                          LogicalName="Orders/%(RecursiveDir)%(Filename)%(Extension)" />
+                          Link="Sources\%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="**\*.cs"
                           Exclude="bin\**;obj\**"
-                          LogicalName="Orders.Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+                          Link="Tests\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <!-- The texts of the resources of an assembly, one class for the pictures tool and these tests. -->
+    <ItemGroup>
+        <Compile Include="..\..\src\Eluvion.Pictures.Tool\ResourceTexts.cs" Link="Readme\ResourceTexts.cs" />
     </ItemGroup>
 
     <ItemGroup>
