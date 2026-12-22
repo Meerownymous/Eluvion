@@ -11,12 +11,14 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The shapes of the classes that the given calls of a chain make, those of Eluvion and those without an envelope left out.</summary>
 public sealed class ShapesDrawing(
-    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
+    IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models,
     Compilation eluvion,
     IReadOnlyList<MemberCall> calls,
     IMap<string, Doc> docs
 ) : IDrawing
 {
+    private readonly IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes = new ClassPartsAnswer(models);
+
     public JsonNode Json() =>
         new JsonArray(
             Shapes()
@@ -129,41 +131,35 @@ public sealed class ShapesDrawing(
             ).ToDictionary();
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
-    // of the outcome a refusal answers with, as its CaseEnvelope names them; none where the chain verifies nothing
+    // of the outcome that the first refusal answers with; none where the chain verifies nothing
     private IEnumerable<Shape> Switches() =>
         calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
-            .AsMapped(Cases)
-            .SelectMany(Switched);
-
-    // the CraftSwitch of the given cases, each as what its CaseEnvelope is of; none without a case
-    private IEnumerable<Shape> Switched(IReadOnlyList<IReadOnlyList<string>> cases) =>
-        cases.Take(1)
-            .AsMapped(first =>
-                Switch(
-                    first[^1],
-                    cases.AsFiltered(arguments => arguments.Count == 2)
-                        .AsMapped(arguments => arguments[0])
-                        .Concat(
-                            NamedValue()
-                        ).Append("TIn")
-                        .First()
-                )
+            .SelectMany(call =>
+                Outcomes(call)
+                    .Take(1)
+                    .AsMapped(outcome =>
+                        Switch(
+                            outcome,
+                            new SeedValueAnswer(models)
+                                .Of(call.On)
+                                .Concat(
+                                    NamedValue()
+                                ).Append("TIn")
+                                .First()
+                        )
+                    )
             );
 
-    // what the CaseEnvelope of each refusal that the call is handed is of
-    private IReadOnlyList<IReadOnlyList<string>> Cases(MemberCall call) =>
+    // the outcome that each refusal the call is handed answers with, as its CaseEnvelope names it
+    private IEnumerable<string> Outcomes(MemberCall call) =>
         Creations(call.Call.ArgumentList)
             .AsMapped(made => classes.Of(made.Type))
             .SelectMany(parts => new ClassBases(parts))
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic => generic.Identifier.Text == "CaseEnvelope")
-            .AsMapped(envelope =>
-                envelope.TypeArgumentList.Arguments
-                    .AsMapped(argument => $"{argument}")
-                    .ToList()
-            ).ToList();
+            .AsMapped(envelope => $"{envelope.TypeArgumentList.Arguments[^1]}");
 
     // the CraftSwitch of the given outcome and value
     private Shape Switch(string outcome, string value)
@@ -183,7 +179,8 @@ public sealed class ShapesDrawing(
         );
     }
 
-    // the value ahead of VerifiedAgainst by the steps that the chain makes in place; none where they leave it open
+    // the value ahead of VerifiedAgainst by the steps that the chain makes in place, for a chain that the compiler
+    // cannot follow, such as one through a package the tool lacks; none where they leave it open
     private IEnumerable<string> NamedValue() =>
         calls.Take(1)
             .AsMapped(call => Yielded([call.On]))

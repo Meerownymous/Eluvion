@@ -248,6 +248,135 @@ public sealed class ShapesDrawingTests
             ).Yield()
         );
 
+    [Theory]
+    [InlineData(".Craft(new WishAsPost())", ".Craft(new PostAsLike())", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Craft(craft)", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Craft(post => new Like(post.Title))", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Craft(post => post.Title)", "string")]
+    [InlineData(".Craft(new WishAsPost())", ".Switch([new LikedPost()], new PostAsLike())", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Branch(() => true, new PostAsLike(), new PostAsLike())", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Reversible(new InBucket()).Craft(new PostAsLike()).Settled()", "Like")]
+    [InlineData(".Craft(new WishAsPost())", ".Liked()", "Like")]
+    [InlineData(".Craft(new WishAsOutcome())", ".Answered(post => new Like(post.Title), stale => new Like(\"\"))", "Like")]
+    [InlineData(".Craft(new WishAsPosts())", ".Spread().FirstSpawned()", "IOptional<Post>")]
+    [InlineData(".Craft(new WishAsPosts())", ".Spread().LastSpawned()", "IOptional<Post>")]
+    [InlineData(".Craft(new WishAsPosts())", ".Spread().Drained()", "IEnumerable<Post>")]
+    [InlineData(".Craft(new WishAsPosts()).Spread().Craft(new PostAsLike())", ".FirstSpawned()", "IOptional<Like>")]
+    [InlineData(".Craft(new WishAsPosts()).Spread().Craft(new PostAsLike())", ".LastSpawned()", "IOptional<Like>")]
+    [InlineData(".Craft(new WishAsPosts()).Spread().Craft(new PostAsLike())", ".Drained()", "IEnumerable<Like>")]
+    [InlineData(".Craft(new WishAsPosts()).Spread().Craft(new PostAsLike())", ".Matching(like => true).Drained()", "IEnumerable<Like>")]
+    [InlineData(".Craft(new WishAsPosts())", ".Spread().FirstSpawned().Craft(new FoundAsOutcome())", "OneOf<Post, Stale>")]
+    [InlineData(".Craft(new WishAsPosts())", ".Spread().Drained().Spread().LastSpawned()", "IOptional<Post>")]
+    [InlineData(".Craft(new WishAsPost())", ".Switch([new LikedPost()], new PostAsLike()).Branch(() => true, new LikeAsPost(), new LikeAsPost())", "Post")]
+    [InlineData(".Craft(new WishAsPost())", ".Liked().Craft(new LikeAsPost()).Craft(new PostAsPosts()).Spread().FirstSpawned()", "IOptional<Post>")]
+    public async Task WritesTheSwitchOfTheValueThatACallChangesTo(string ahead, string changing, string value) =>
+        Assert.Equal(
+            Enumerable.Repeat(new[] { $"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>" }, 3)
+                .SelectMany(written => written),
+            await new ChangedValueSwitches(ahead, changing)
+                .Yield()
+        );
+
+    [Theory]
+    [InlineData("", "Posting.Wish")]
+    [InlineData(".Effect(_ => { })", "Posting.Wish")]
+    [InlineData(".Trigger(trigger)", "Posting.Wish")]
+    [InlineData(".Craft(new WishAsPost()).Effect(effect).Trigger(trigger)", "Post")]
+    [InlineData(".Craft(new WishAsPost()).Branch(() => true, new InRepo(), new InRepo())", "Post")]
+    [InlineData(".Craft(new WishAsPost()).Branch(() => true, new Noticed(), new Noticed())", "Post")]
+    [InlineData(".Craft(new WishAsPosts()).AtLeast(1, new InArchive(), new InArchive())", "IEnumerable<Post>")]
+    public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
+        Assert.Equal(
+            [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
+            await new PostingSwitch(ahead)
+                .Yield()
+        );
+
+    [Theory]
+    [InlineData(".Craft(new FromPackage())")]
+    [InlineData(".Craft(new FromPackage()).Trigger(trigger)")]
+    [InlineData(".Craft(new WishAsPost()).Craft(new FromPackage<Post, Like>())")]
+    [InlineData(".Craft(new WishAsPost()).Craft(post => post.FromPackage)")]
+    [InlineData(".Craft(new WishAsPost()).FromPackage()")]
+    [InlineData(".Craft(new WishAsPost()).FromPackage().Trigger(trigger)")]
+    [InlineData(".Craft(new WishAsPackage()).Craft(package => package.Title)")]
+    [InlineData(".Craft(new WishAsPost()).Switch(new FromPackage(), new FromPackage())")]
+    public async Task LeavesTheValueOpenWhereItComesFromAPackageOutOfReach(string ahead) =>
+        Assert.Equal(
+            ["CraftSwitch<TIn, Stale>", "ICraft<TIn, Stale>"],
+            await new PostingSwitch(ahead)
+                .Yield()
+        );
+
+    [Theory]
+    [InlineData(".Craft(new FromPackage()).Craft(new PostAsLike())", "Like")]
+    [InlineData(".FromPackage().Craft(new PostAsLike())", "Like")]
+    [InlineData(".Craft(new WishAsPost()).Effect(new FromPackage())", "Post")]
+    [InlineData(".Craft(new WishAsPackage())", "Package")]
+    [InlineData(".Craft(new WishAsPackages()).Spread().FirstSpawned()", "IOptional<Package>")]
+    public async Task WritesTheSwitchOfAValueKnownBesideAPackageOutOfReach(string ahead, string value) =>
+        Assert.Equal(
+            [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
+            await new PostingSwitch(ahead)
+                .Yield()
+        );
+
+    [Fact]
+    public async Task WritesTheSwitchOfTheValueThatAUseCaseOfAnyValueIsOf() =>
+        Assert.Equal(
+            ["CraftSwitch<T, Refusal>", "ICraft<T, Refusal>"],
+            await new WrittenSwitch(
+                "Keeping",
+                new ParsedSources(
+                    [
+                        """
+                        using Eluvion.Seed;
+                        using Eluvion.UseCase;
+                        public sealed record Refusal();
+                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, () => new Refusal());
+                        public sealed class Keeping<T>() : UseCaseEnvelope<T, Refusal>(seed => seed.VerifiedAgainst(new Unwanted()));
+                        """
+                    ]
+                ),
+                new ParsedSources()
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task WritesTheSwitchOfTheValueOfASeedThatTheUseCaseMakes() =>
+        Assert.Equal(
+            ["CraftSwitch<int, Refusal>", "ICraft<int, Refusal>"],
+            await new WrittenSwitch(
+                "Counting",
+                new ParsedSources(
+                    [
+                        """
+                        using Eluvion.Seed;
+                        using Eluvion.UseCase;
+                        public sealed record Refusal();
+                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, () => new Refusal());
+                        public sealed class Counting() : UseCaseEnvelope<string, Refusal>(_ => new AsSeed<int>(1).VerifiedAgainst(new Unwanted()));
+                        """
+                    ]
+                ),
+                new ParsedSources()
+            ).Yield()
+        );
+
+    [Fact]
+    public async Task WritesTheSwitchOfTheValueWhereARefusalSeesAny() =>
+        Assert.Equal(
+            ["CraftSwitch<Post, Refusal>", "ICraft<Post, Refusal>"],
+            await new WrittenSwitch(
+                "Posting",
+                """
+                public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
+                public sealed class Unwanted<T>() : CaseEnvelope<T, Refusal>(_ => true, _ => new Refusal());
+                public sealed class Posting() : UseCaseEnvelope<Wish, Refusal>(seed => seed.Craft(new WishAsPost()).VerifiedAgainst(new Unwanted<Post>()));
+                """
+            ).Yield()
+        );
+
     [Fact]
     public async Task LeavesOutTheClassesOfEluvion() =>
         Assert.Equal(

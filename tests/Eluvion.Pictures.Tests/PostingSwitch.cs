@@ -1,0 +1,57 @@
+using Eluvion.Pictures.Tool;
+using Eluvion.Seed;
+
+namespace Eluvion.Pictures.Tests;
+
+/// <summary>The CraftSwitch that a posting runs its refusals in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
+public sealed class PostingSwitch(string ahead) : SeedEnvelope<IEnumerable<string?>>(
+    new WrittenSwitch(
+        "Posting",
+        new ParsedSources(
+            [
+                $$"""
+                using Eluvion;
+                using Eluvion.Craft;
+                using Eluvion.Effect;
+                using Eluvion.Flow;
+                using Eluvion.Reversible;
+                using Eluvion.Seed;
+                using Eluvion.Trigger;
+                using Eluvion.UseCase;
+                using OneOf;
+                using System.Collections.Generic;
+                using Tonga;
+
+                public sealed record Post(string Title);
+                public sealed record Like(string Title);
+                public sealed record Stale();
+                public sealed class WishAsPost() : CraftEnvelope<Posting.Wish, Post>(_ => default);
+                public sealed class WishAsPosts() : CraftEnvelope<Posting.Wish, IEnumerable<Post>>(_ => default);
+                public sealed class WishAsOutcome() : CraftEnvelope<Posting.Wish, OneOf<Post, Stale>>(_ => default);
+                public sealed class WishAsPackage() : CraftEnvelope<Posting.Wish, Package>(_ => default);
+                public sealed class WishAsPackages() : CraftEnvelope<Posting.Wish, IEnumerable<Package>>(_ => default);
+                public sealed class PostAsLike() : CraftEnvelope<Post, Like>(_ => default);
+                public sealed class PostAsPosts() : CraftEnvelope<Post, IEnumerable<Post>>(_ => default);
+                public sealed class LikeAsPost() : CraftEnvelope<Like, Post>(_ => default);
+                public sealed class FoundAsOutcome() : CraftEnvelope<IOptional<Post>, OneOf<Post, Stale>>(_ => default);
+                public sealed class LikedPost() : CaseEnvelope<Post, Like>(_ => true, _ => default);
+                public sealed class InRepo() : EffectEnvelope<Post>(_ => { });
+                public sealed class InArchive() : EffectEnvelope<IEnumerable<Post>>(_ => { });
+                public sealed class InBucket() : EffectEnvelope<ReversalFailure<Post>>(_ => { });
+                public sealed class Noticed() : TriggerEnvelope(() => { });
+                public sealed class Refused() : CaseEnvelope<Stale>(() => true, () => new Stale());
+                public static class PostSmarts
+                {
+                    public static ISeed<Like> Liked(this ISeed<Post> origin) => origin.Craft(new PostAsLike());
+                }
+                public sealed class Posting(ICraft<Post, Like> craft, IEffect<Post> effect, ITrigger trigger)
+                    : UseCaseEnvelope<Posting.Wish, Stale>(seed => seed{{ahead}}.VerifiedAgainst(new Refused()).Craft(new PostAsStale()))
+                {
+                    public sealed record Wish(string Title);
+                }
+                """
+            ]
+        ),
+        new ParsedSources()
+    )
+);
