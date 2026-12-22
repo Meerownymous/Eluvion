@@ -167,6 +167,27 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
+    public async Task ShapesTheFirstClassOfAnEnvelopeWhereSeveralShareAName() =>
+        Assert.Equal(
+            ["IEffect<Photo>"],
+            (
+                await new DrawnShapes(
+                    "PostDeletion",
+                    """
+                    namespace App.Posts
+                    {
+                        public sealed class Gone(Post post);
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Trigger(new Gone(post)).Effect(new Photos.Gone(repo)).Effect(new Tags.Gone(repo)));
+                    }
+                    namespace App.Photos { public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { }); }
+                    namespace App.Tags { public sealed class Gone(Store repo) : EffectEnvelope<Tag>(_ => { }); }
+                    """
+                ).Yield()
+            ).AsArray()
+                .AsMapped(shape => (string?)shape?[8])
+        );
+
+    [Fact]
     public async Task ShapesEachClassThatTheChainMakesOnceFromTheSeedOutwards() =>
         Assert.Equal(
             ["WishAsPost", "BlankPost", "HeldTitle", "InRepo", "CraftSwitch"],

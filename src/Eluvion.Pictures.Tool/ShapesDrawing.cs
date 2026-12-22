@@ -54,8 +54,8 @@ public sealed class ShapesDrawing(
         calls.TakeLast(1)
             .SelectMany(call => Creations(call.Call))
             .AsFiltered(made => !IsOfEluvion(made.Type))
-            .DistinctBy(new MadeClassAnswer().Of)
             .SelectMany(made => Shapes(made.Type))
+            .DistinctBy(shape => shape.Name)
             .Concat(
                 Switches()
             );
