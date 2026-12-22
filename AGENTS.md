@@ -25,6 +25,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `PicturesFolder`, `NodeAnswer` and `AsDrawing` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
 | `StandInBranch` of the examples | `STRICT1016` around one comparison | the `IBranch` of Apia hands over an entity of an open `T`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
 | `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a passage hands its value on as `object`, so the object alone knows its class, which the label writes without deciding anything by it |
+| `ShapesDrawingTests` of the pictures | `STRICT1019` and `STRICT5001` around its constructor | xunit hands a fixture to a constructor alone and knows it by its class; it compiles Eluvion once for all cases: [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md#what-a-fixture-does) |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
 The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `Arrived`, and its absence stops the tool.

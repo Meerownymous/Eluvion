@@ -1,19 +1,18 @@
+using System.Text.Json.Nodes;
 using Eluvion.Seed;
-using Tonga.Enumerable;
+using Microsoft.CodeAnalysis;
+using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The CraftSwitch that the named use case runs its refusals in, as its class and its interface, written with what each is of.</summary>
-public sealed class WrittenSwitch(string useCase, string source) : SeedEnvelope<IEnumerable<string?>>(
-    new AsSeed<IEnumerable<string?>>(async () =>
-        (
-            await new DrawnShapes(useCase, source)
-                .Yield()
-        ).AsArray()
-            .AsFiltered(shape => (string?)shape?[0] == "CraftSwitch")
-            .SelectMany(shape =>
-                Enumerable.Range(7, 2)
-                    .AsMapped(at => (string?)shape?[at])
-            )
-    )
-);
+/// <summary>The CraftSwitch among the given shapes, as its class and its interface, written with what each is of.</summary>
+public sealed class WrittenSwitch(ISeed<JsonNode> shapes) : SeedEnvelope<IEnumerable<string?>>(new WrittenShape("CraftSwitch", shapes))
+{
+    /// <summary>The CraftSwitch that the named use case of the given sources runs its refusals in, compiled against Eluvion.</summary>
+    public WrittenSwitch(string useCase, IEnumerable<SyntaxTree> sources, IScalar<Compilation> eluvion) : this(new DrawnShapes(useCase, sources, eluvion))
+    { }
+
+    /// <summary>The CraftSwitch that the named use case of the given source runs its refusals in, compiled without Eluvion.</summary>
+    public WrittenSwitch(string useCase, string source) : this(new DrawnShapes(useCase, source))
+    { }
+}

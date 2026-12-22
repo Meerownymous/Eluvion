@@ -1,13 +1,18 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
 using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The parts of the class a node means; none where no source declares it or a creation hands other arguments than its head takes.</summary>
-public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnlyList<TypeDeclarationSyntax>>
+public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : NodeAnswer<IReadOnlyList<TypeDeclarationSyntax>>
 {
+    /// <summary>The parts of the class a node of the given sources means.</summary>
+    public ClassPartsAnswer(Compilation sources) : this(new SourceModels(sources))
+    { }
+
     // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         Takes(
@@ -37,13 +42,13 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
 
     private IReadOnlyList<TypeDeclarationSyntax> Declared(TypeDeclarationSyntax declared) =>
         Parts(
-            Models(declared.SyntaxTree)
+            models[declared.SyntaxTree]
                 .AsMapped(model => model.GetDeclaredSymbol(declared))
         );
 
     private IReadOnlyList<TypeDeclarationSyntax> Named(NameSyntax name) =>
         Parts(
-            Models(name.SyntaxTree)
+            models[name.SyntaxTree]
                 .AsMapped(model => model.GetSymbolInfo(name))
                 .SelectMany(Meant)
         );
@@ -54,15 +59,6 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
             .Concat(
                 named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible)
             );
-
-    // the model of the given source, which the sources hold or a library they are compiled against
-    private IEnumerable<SemanticModel> Models(SyntaxTree source) =>
-        sources.References
-            .OfType<CompilationReference>()
-            .AsMapped(library => library.Compilation)
-            .Prepend(sources)
-            .AsFiltered(compilation => compilation.ContainsSyntaxTree(source))
-            .AsMapped(compilation => compilation.GetSemanticModel(source));
 
     private static IReadOnlyList<TypeDeclarationSyntax> Parts(IEnumerable<ISymbol?> meant) =>
         meant.OfType<INamedTypeSymbol>()

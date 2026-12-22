@@ -28,7 +28,15 @@ public sealed class UseCaseChains(
 )
 {
     /// <summary>Every use case in the given sources, the docs of its calls read from the same sources.</summary>
-    public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassDocs(sources), new ClassPartsAnswer(sources))
+    public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassPartsAnswer(sources))
+    { }
+
+    /// <summary>Every use case in the given trees, the docs of its calls read from the same trees.</summary>
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : this(
+        trees,
+        new ClassDocs(trees, classes),
+        classes
+    )
     { }
 
     // the chain the class hands its UseCaseEnvelope, where it is a use case

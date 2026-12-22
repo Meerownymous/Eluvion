@@ -66,16 +66,16 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 )
             ).ToList()
         : [];
-    var eluvion = new SourceCompilation(
-        "Eluvion",
-        new ParsedSources()
-    ).Value();
+    var eluvion = new EluvionCompilation()
+        .Value();
     // compiled once, so a name in the app means the class that C# takes it for
-    var classes = new ClassPartsAnswer(
+    var models = new SourceModels(
         new AppCompilation(trees, steps, eluvion)
             .Value()
     );
-    var docs = new ClassDocs(eluvion);
+    var classes = new ClassPartsAnswer(models);
+    var values = new YieldedValueAnswer(models);
+    var docs = new ClassDocs(eluvion.SyntaxTrees, classes);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
         new UseCaseChains(trees, docs, classes)
@@ -147,6 +147,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
             classes,
+            values,
             eluvion,
             chain.Calls,
             docs

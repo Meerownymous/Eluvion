@@ -67,6 +67,19 @@ public sealed class ClassDocsTests
                 .Sig
         );
 
+    [Fact]
+    public void ReadsAClassThroughTheAnswerItIsHanded() =>
+        Assert.Equal(
+            new Doc(),
+            new ClassDocs(
+                [.. new ParsedSources(["/// <summary>The tag of a post.</summary>\npublic sealed record Tag(string Name);"])],
+                new ClassPartsAnswer(
+                    new SourceCompilation("App", [])
+                        .Value()
+                )
+            )["Tag"]
+        );
+
     [Theory]
     [InlineData(".AsSeed()")]
     [InlineData("AtLeast")]
@@ -78,10 +91,8 @@ public sealed class ClassDocsTests
         Assert.NotEqual(
             new Doc(),
             new ClassDocs(
-                new SourceCompilation(
-                    "Eluvion",
-                    new ParsedSources()
-                ).Value()
+                new EluvionCompilation()
+                    .Value()
             )[name]
         );
 }
