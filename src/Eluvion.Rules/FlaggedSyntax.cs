@@ -6,11 +6,11 @@ namespace Eluvion.Rules;
 
 /// <summary>
 /// A rule reported wherever the compiler walks past one of the given syntax kinds and the decision
-/// holds for it.
+/// it makes for the compilation holds for it.
 /// </summary>
 // Its severity lives in .editorconfig, so the repository that installs it decides whether it fails a build.
 public abstract class FlaggedSyntax(
-    Func<SyntaxNodeAnalysisContext, bool> flagged,
+    Func<Compilation, Func<SyntaxNodeAnalysisContext, bool>> compilationAsDecision,
     params SyntaxKind[] kinds
 ) : DiagnosticAnalyzer
 {
@@ -20,18 +20,20 @@ public abstract class FlaggedSyntax(
     {
         analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         analysis.EnableConcurrentExecution();
-        analysis.RegisterSyntaxNodeAction(
-            context =>
-            {
-                if (flagged(context))
-                    context.ReportDiagnostic(
-                        Diagnostic.Create(
-                            SupportedDiagnostics.First(),
-                            context.Node.GetLocation()
-                        )
-                    );
-            },
-            kinds
-        );
+        // The decision is made once for a compilation, so what it resolves there is resolved once.
+        analysis.RegisterCompilationStartAction(start =>
+        {
+            var decided = compilationAsDecision(start.Compilation);
+            start.RegisterSyntaxNodeAction(
+                context =>
+                {
+                    if (decided(context))
+                        context.ReportDiagnostic(
+                            Diagnostic.Create(SupportedDiagnostics.First(), context.Node.GetLocation())
+                        );
+                },
+                kinds
+            );
+        });
     }
 }

@@ -1,7 +1,7 @@
 using System.Net;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using Tonga.IO;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -9,35 +9,26 @@ namespace Eluvion.Pictures.Tool;
 public sealed class UseCasePage(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "") : IHtmlPage
 {
     public string Html() =>
-        Template(template)
-            .Replace(
+        new Resource($"Templates/{template}.html", typeof(UseCasePage))
+            .AsText()
+            .AsReplaced(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            ).Replace(
+            ).AsReplaced(
                 "{{FOOTER}}",
                 WebUtility.HtmlEncode(footer)
-            ).Replace(
+            ).AsReplaced(
                 "{{NAME}}",
                 WebUtility.HtmlEncode(name)
-            ).Replace(
+            ).AsReplaced(
                 "{{DOC}}",
                 WebUtility.HtmlEncode(doc)
-            ).Replace(
+            ).AsReplaced(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={JsonSerializer.Serialize(new InboundYieldText().Text(), options)};\n"
-                + $"const CASES={Json(cases)};\n"
-                + $"const USES={Json(uses)};\n"
+                + $"const NOTHING={new ScriptSafeJson(JsonValue.Create(new InboundYield().Str())).Str()};\n"
+                + $"const CASES={new ScriptSafeJson(cases).Str()};\n"
+                + $"const USES={new ScriptSafeJson(uses).Str()};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"
-            );
-
-    private readonly JsonSerializerOptions options = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
-    private string Json(JsonNode node) =>
-        node.ToJsonString(options)
-            .Replace("</", "<\\/");
-
-    private static string Template(string name) =>
-        new EmbeddedText($"templates/{name}.html")
-            .Text();
+            ).Str();
 }

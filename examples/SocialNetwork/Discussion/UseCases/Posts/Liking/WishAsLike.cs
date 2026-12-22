@@ -1,0 +1,14 @@
+using Eluvion.Craft;
+using SocialNetwork.Discussion.UseCases.Likes;
+
+namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
+
+/// <summary>The like the wish asks for, under the id its member and post give it.</summary>
+public sealed class WishAsLike() : CraftEnvelope<PostLiking.Wish, Like>(wish =>
+    new Like(
+        new WishedLikeIdentity()
+            .Of(wish),
+        wish.MemberId,
+        wish.PostId
+    )
+);

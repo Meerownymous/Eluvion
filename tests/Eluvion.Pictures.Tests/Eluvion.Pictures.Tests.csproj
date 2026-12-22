@@ -29,6 +29,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- One class for the tests of the library and these. -->
+        <Compile Include="..\Eluvion.Tests\Flow\AsAsync.cs" Link="AsAsync.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
         <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
         <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
     </ItemGroup>

@@ -1,25 +1,11 @@
-using Eluvion.Craft;
-using Eluvion.Effect;
-
 namespace Eluvion.Trigger;
 
 /// <summary>Two triggers that fire in sequence.</summary>
-public sealed class TriggerLink(ITrigger first, ITrigger second) : ITrigger
+public sealed class TriggerLink(ITrigger first, ITrigger second) : TriggerEnvelope(() => Fired(first, second))
 {
-    public async Task Fire()
+    private static async Task Fired(ITrigger first, ITrigger second)
     {
         await first.Fire();
         await second.Fire();
     }
-
-    public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
-
-    public IEffect<TIn> Effect<TIn>(IEffect<TIn> effect) =>
-        new EffectLink<TIn>(
-            new AsEffect<TIn>(async _ => await Fire()),
-            effect
-        );
-
-    public ICraft<TIn, TOut> Craft<TIn, TOut>(ICraft<TIn, TOut> craft) =>
-        new Triggered<TIn, TOut>(this, craft);
 }

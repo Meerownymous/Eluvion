@@ -1,17 +1,15 @@
 using Eluvion.Pictures.Tool;
 using Eluvion.Seed;
-using Microsoft.CodeAnalysis.CSharp;
+using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The sources of the tests that picture the given use case under a title, among two tests of a stale commit.</summary>
-public sealed class StaleCommitTestSources(string useCase, string title) : SeedEnvelope<IEnumerable<string>>(
-    new AsSeed<IEnumerable<string>>(() =>
-        new TestSources(
-            [
-                CSharpSyntaxTree.ParseText(TESTS)
-            ]
-        ).Of(useCase, title)
+/// <summary>The tests of two use cases that picture a stale commit under one title, by the run each pictures.</summary>
+public sealed class StaleCommitTestSources() : SeedEnvelope<IMap<TitledRun, PicturingTest>>(
+    new AsSeed<IMap<TitledRun, PicturingTest>>(() =>
+        new PicturingTests(
+            new ParsedSources([TESTS])
+        )
     )
 )
 {
@@ -20,7 +18,7 @@ public sealed class StaleCommitTestSources(string useCase, string title) : SeedE
         {
             [Fact]
             public async Task IsStaleWhereTheCommitIsStale()
-                => Assert.True((await new PostTagging(wish, branch).Pictured("Is stale where the commit is stale").Yield()).IsT3);
+                => Assert.True((await new PostTagging(branch).Pictured("Is stale where the commit is stale").Yield(new(ownerId, postId, "trip"))).IsT3);
         }
 
         public sealed class PostDeletionTests
@@ -29,7 +27,7 @@ public sealed class StaleCommitTestSources(string useCase, string title) : SeedE
             public async Task IsStaleWhereTheCommitIsStale()
             {
                 var memory = new StandInMemory();
-                Assert.True((await new Pictured<Deleted>("Is stale where the commit is stale", new PostDeletion(wish, branch)).Yield()).IsT2);
+                Assert.True((await new PostDeletion(branch).Pictured("Is stale where the commit is stale").Yield(new(ownerId, postId))).IsT2);
             }
         }
         """;

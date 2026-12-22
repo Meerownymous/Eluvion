@@ -2,22 +2,20 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>The creation of a post with the text of a member.</summary>
-public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Func<DateTime> now)
-    : SeedEnvelope<OneOf<Post, Unacceptable, Stale>>(
-        new WishedPost(wish, now)
-            .VerifiedAgainst(
-                new BlankPost(wish)
-            ).Effect(
-                new InBranch<Post>(discussion)
-            ).Craft(
-                new CommittedBranch<Post, Unacceptable>(discussion)
-            )
+public sealed class PostCreation(IBranch discussion, Func<DateTime> now)
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(seed =>
+        seed
+            .Craft(new WishAsPost(now))
+            .VerifiedAgainst(new BlankPost())
+            .Effect(new InBranch<Post>(discussion))
+            .Craft(new CommittedBranch<Post, Unacceptable>(discussion))
     )
 {
     /// <summary>A member's wish to post a text.</summary>

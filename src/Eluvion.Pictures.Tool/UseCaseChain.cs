@@ -1,0 +1,177 @@
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
+using Tonga.Enumerable;
+using Tonga.Scalar;
+
+namespace Eluvion.Pictures.Tool;
+
+/// <summary>The chain that the given use case is made of: its rings, what they take from outside and what it can yield.</summary>
+public sealed class UseCaseChain(
+    ClassDeclarationSyntax useCase,
+    InvocationExpressionSyntax chain,
+    IMap<string, Doc> docs,
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
+) : ScalarEnvelope<Chain>(() =>
+    new Chain(
+        Rings(useCase, chain, docs, classes),
+        new ChainCalls(chain)
+            .ToList(),
+        Section(
+            new ChainCalls(chain),
+            new StepRings(docs, classes)
+        ),
+        Yields(useCase),
+        new DeclaredNamespace(useCase)
+            .Str(),
+        new DeclarationDoc(
+            classes.Of(useCase)
+        ).Value()
+            .Txt
+    )
+)
+{
+    // every value the use case can yield: the cases of the union it hands out, or its one type
+    private static IReadOnlyList<string> Yields(ClassDeclarationSyntax declared) =>
+        new UseCaseBases(declared)
+            .SelectMany(envelope =>
+                envelope.ChildNodes()
+                    .OfType<GenericNameSyntax>()
+            ).SelectMany(envelope =>
+                envelope.TypeArgumentList.Arguments
+                    .TakeLast(1)
+            ).Take(1)
+            .SelectMany(yielded =>
+                new[] { yielded }
+                    .OfType<GenericNameSyntax>()
+                    .AsFiltered(union => union.Identifier.Text == "OneOf")
+                    .SelectMany(union => union.TypeArgumentList.Arguments)
+                    .DefaultIfEmpty(yielded)
+            ).AsMapped(each =>
+                new WrittenAnswer()
+                    .Of(each)
+            ).ToList();
+
+    // the wish the use case hands its chain the seed of, where it is a use case of a wish
+    private static IEnumerable<TypeSyntax> Wished(ClassDeclarationSyntax declared) =>
+        new UseCaseBases(declared)
+            .SelectMany(envelope =>
+                envelope.ChildNodes()
+                    .OfType<GenericNameSyntax>()
+            ).AsFiltered(envelope => envelope.TypeArgumentList.Arguments.Count > 1)
+            .AsMapped(envelope => envelope.TypeArgumentList.Arguments[0])
+            .Take(1);
+
+    // what the use case is handed, by name, each with its type: its wish, and the parameters of its constructor
+    private static Dictionary<string, TypeSyntax> Parameters(ClassDeclarationSyntax declared) =>
+        Wished(declared)
+            .AsMapped(wish => (Name: "wish", Written: wish))
+            .Concat(
+                new WrittenParameters([declared])
+            ).DistinctBy(parameter => parameter.Name)
+            .ToDictionary();
+
+    // the seed of a chain: the expression its first call is made on, or a value made a seed
+    private static ExpressionSyntax Seed(ExpressionSyntax chain) =>
+        new ChainCalls(chain)
+            .AsMapped(call => call.On)
+            .FirstOrDefault(chain);
+
+    // the first ring of the use case, and its code; the seed a use case of a wish hands its chain is the wish made a
+    // seed, as Yield makes it
+    private static (ExpressionSyntax Seed, string Code) Head(ClassDeclarationSyntax useCase, ExpressionSyntax chain) =>
+        Wished(useCase)
+            .AsMapped(_ => (SyntaxFactory.ParseExpression("wish.AsSeed()"), $"{Seed(chain)}"))
+            .DefaultIfEmpty(
+                (
+                    Seed(chain),
+                    "await "
+                    + new UnindentedCode(
+                        Seed(chain)
+                    ).Str()
+                )
+            ).First();
+
+    // the rings from the seed outwards, each with what it takes from outside the use case and the bracket behind it
+    private static IReadOnlyList<Ring> Rings(
+        ClassDeclarationSyntax useCase,
+        InvocationExpressionSyntax chain,
+        IMap<string, Doc> docs,
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
+    )
+    {
+        var parameters = Parameters(useCase);
+        var (seed, code) = Head(useCase, chain);
+        var calls = new ChainCalls(chain)
+            .ToList();
+        var rings = new StepRings(docs, classes);
+        // the ring, with what the given expressions it is made of do with the parameters
+        Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made) =>
+            ring with
+            {
+                Touches = new RingTouches(classes, made, parameters)
+                    .ToList()
+            };
+        return new RingCalls(calls, rings)
+            .AsMapped(call =>
+                Touching(
+                    rings[call.Name](call) with
+                    {
+                        After = Bracket(
+                            calls.SkipWhile(each => each != call)
+                                .Skip(1),
+                            rings
+                        )
+                    },
+                    new HandedExpressions(call)
+                )
+            ).Prepend(
+                Touching(
+                    SeedRing(seed, code, docs, classes) with
+                    {
+                        Parts = new SeedParts(classes, seed, parameters)
+                            .ToList(),
+                        After = Bracket(calls, rings)
+                    },
+                    [seed]
+                )
+            ).ToList();
+    }
+
+    // the ring of the given seed: the value that a call makes a seed, or the class the seed is made of
+    private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
+        new SeededValues(seed)
+            .AsMapped(value => new Ring($"{value}", "seed", code) { Doc = docs[".AsSeed()"] })
+            .FirstOrDefault(
+                new MadeRing(seed, "seed", code, classes)
+                    .Value()
+            );
+
+    // the code of the last bracket among the given calls ahead of the next ring; an empty text where none stands there
+    private static string Bracket(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings) =>
+        calls.TakeWhile(call =>
+            !new RingCalls([call], rings)
+                .Any()
+        ).AsFiltered(call => call.Name is "Reversible" or "Settled")
+            .AsMapped(call =>
+                new UnindentedCode(call.Call, call.Dot)
+                    .Str()
+            ).LastOrDefault("");
+
+    // each reversible section as its first and its last ring: the one behind its Reversible, the one ahead of its Settled
+    private static IReadOnlyList<int> Section(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings)
+    {
+        var section = new List<int>();
+        // the rings so far, the seed being the first
+        var ringCount = 1;
+        foreach (var call in calls)
+        {
+            ringCount += new RingCalls([call], rings)
+                .Count();
+            if (call.Name == "Reversible") section.Add(ringCount);
+            // a Settled without an open Reversible finishes a verified section, which is no reversible one
+            if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(ringCount - 1);
+        }
+        return section;
+    }
+}

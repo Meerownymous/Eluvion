@@ -1,11 +1,11 @@
 using Apia;
 using Apia.Memory;
-using Eluvion.Flow;
+using Eluvion.Craft;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
-/// <summary>Every timeline of the person, read at every yield.</summary>
-public sealed class OwnedTimelines(IRecall recall, Guid ownerId) : FlowEnvelope<Timeline>(_ =>
+/// <summary>The timelines of the person wished for, read as they are asked for.</summary>
+public sealed class OwnedTimelines(IRecall recall) : CraftEnvelope<TimelinesByOwner.Wish, IAsyncEnumerable<Timeline>>(wish =>
     recall.Entities<Timeline>()
-        .Matching(timeline => timeline.OwnerId == ownerId)
+        .Matching(timeline => timeline.OwnerId == wish.OwnerId)
 );

@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Meerownymous",
+  "classifications": ["Eluvion", "Agents"],
+  "identity": "Eluvion.Templates.Agents",
+  "name": "AGENTS.md for a project with Eluvion",
+  "description": "Advice for agents that write use cases with Eluvion",
+  "shortName": "eluvion-agents",
+  "tags": { "type": "item" }
+}

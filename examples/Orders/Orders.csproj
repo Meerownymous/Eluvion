@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- A shop that keeps stock and orders, the story of the README. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
+        <!-- The design rules fail the build here as they do in the library. -->
+        <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>

@@ -1,9 +1,8 @@
-using Eluvion.Seed;
+using Eluvion.UseCase;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>A use case that doubles the given number.</summary>
-public sealed class Doubling(int number) : SeedEnvelope<int>(
-    number.AsSeed()
-        .Craft(new Doubled())
+/// <summary>The doubling of the number wished for.</summary>
+public sealed class Doubling() : UseCaseEnvelope<int, int>(seed =>
+    seed.Craft(new Doubled())
 );

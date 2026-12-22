@@ -35,10 +35,8 @@ public sealed class AsCaseTests
     public async Task YieldsNoOutcomeWhereTheConditionHoldsNot()
     {
         var yielded = 0;
-        await new AsCase<string>(
-            () => Task.FromResult(false),
-            new AsSeed<string>(() => { yielded++; return "given"; })
-        ).Yield();
+        await new AsCase<string>(() => Task.FromResult(false), new AsSeed<string>(() => { yielded++; return "given"; }))
+            .Yield();
         Assert.Equal(0, yielded);
     }
 }

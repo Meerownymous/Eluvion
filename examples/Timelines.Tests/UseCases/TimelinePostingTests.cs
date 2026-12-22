@@ -1,11 +1,17 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia.StandIn.Seeding;
+using Apia;
+using Apia.Memory.Blobs;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
+using Timelines.UseCases.Attachments;
+using Timelines.UseCases.Attachments.ByPost;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByTimeline;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.Posting;
+using Tonga.Text;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -20,20 +26,16 @@ public sealed class TimelinePostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(
-            new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"),
             memory.Memorizing()
                 .NewBranch(),
             () => 1.AtNoon()
-        ).Yield();
-        using var picture = new Pictured("Remembers a place");
+        ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
         Assert.Equal(
             ["Café Central, Vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
-                .Yield()
-            ).Match(
-                posts => posts.Select(listed => listed.Post.Content),
-                _ => []
-            )
+            (await new PostsByTimeline(memory.Recall())
+                .Pictured("Remembers a place")
+                .Yield(new(travel.OwnerId, travel.TimelineId))
+            ).Match(posts => posts.Select(listed => listed.Post.Content), _ => [])
         );
     }
 
@@ -44,42 +46,30 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Keeps the moment of posting");
         Assert.Equal(
             3.AtNoon(),
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 3.AtNoon()
-            ).Yield()
-            ).Match(
-                post => post.PostedAt,
-                _ => DateTime.MinValue,
-                _ => DateTime.MinValue,
-                _ => DateTime.MinValue
-            )
+            ).Pictured("Keeps the moment of posting")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
+            ).Match(post => post.PostedAt, _ => DateTime.MinValue, _ => DateTime.MinValue, _ => DateTime.MinValue)
         );
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
     {
-        using var picture = new Pictured("Is no such timeline for an unknown timeline");
         Assert.True(
             (await new TimelinePosting(
-                new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false,
-                _ => false
-            )
+            ).Pictured("Is no such timeline for an unknown timeline")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"))
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -90,67 +80,30 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Is unacceptable for a link that is no web address");
         Assert.Equal(
             "A link needs a web address, and \"not a link\" is none.",
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"),
                 memory.Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
-            ).Match(
-                _ => "",
-                _ => "",
-                unacceptable => unacceptable.Reason,
-                _ => ""
-            )
-        );
-    }
-
-    [Fact]
-    public async Task IsUnacceptableForAPhotoWithoutItsPicture()
-    {
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-        using var picture = new Pictured("Is unacceptable for a photo without its picture");
-        Assert.Equal(
-            "A photo comes with its picture, so it is posted through photo posting.",
-            (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Photo, "Sunset"),
-                memory.Memorizing()
-                    .NewBranch(),
-                () => 1.AtNoon()
-            ).Yield()
-            ).Match(
-                _ => "",
-                _ => "",
-                unacceptable => unacceptable.Reason,
-                _ => ""
-            )
+            ).Pictured("Is unacceptable for a link that is no web address")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"))
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
         );
     }
 
     [Fact]
     public async Task NamesTheMissingTimelineBeforeTheUnacceptableContent()
     {
-        using var picture = new Pictured("Names the missing timeline before the unacceptable content");
         Assert.True(
             (await new TimelinePosting(
-                new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchTimeline => true,
-                _ => false,
-                _ => false
-            )
+            ).Pictured("Names the missing timeline before the unacceptable content")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"))
+            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
 
@@ -161,19 +114,190 @@ public sealed class TimelinePostingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelinePosting(
-                new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
                 () => 1.AtNoon()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
+            ).Match(_ => false, _ => false, _ => false, stale => true)
+        );
+    }
+
+    [Theory]
+    [InlineData(PostKind.Place, "Lisbon")]
+    [InlineData(PostKind.Link, "https://example.com/lisbon")]
+    [InlineData(PostKind.Text, "Arrived")]
+    [InlineData(PostKind.Text, "")]
+    public async Task KeepsTheAttachmentUnderThePost(PostKind kind, string content)
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        var postId = (await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new JpegBlob("sunset")
+        ).Yield(new(travel.OwnerId, travel.TimelineId, kind, content))
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        Assert.Equal(
+            "sunset",
+            new AsText(
+                await (await new AttachmentByPost(memory.Recall())
+                    .Yield(new(travel.OwnerId, postId, 0))
+                ).Match(attachment => attachment.Stream(), _ => Task.FromResult(Stream.Null))
+            ).Str()
+        );
+    }
+
+    [Fact]
+    public async Task KeepsEveryAttachmentAtItsPosition()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        var postId = (await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new JpegBlob("sunset"),
+            new JpegBlob("beach")
+        ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        Assert.Equal(
+            "beach",
+            new AsText(
+                await (await new AttachmentByPost(memory.Recall())
+                    .Pictured("Keeps every attachment at its position")
+                    .Yield(new(travel.OwnerId, postId, 1))
+                ).Match(attachment => attachment.Stream(), _ => Task.FromResult(Stream.Null))
+            ).Str()
+        );
+    }
+
+    [Fact]
+    public async Task PlacesEveryAttachmentInThePost()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        var postId = (await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new JpegBlob("sunset"),
+            new JpegBlob("beach"),
+            new AsBlob<string>("application/pdf", new TextContent("map"))
+        ).Pictured("Places every attachment in the post")
+            .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        Assert.Equal(
+            [(postId, 0), (postId, 1), (postId, 2)],
+            await memory.Entities<PostAttachment>()
+                .All()
+                .Select(attachment => (attachment.PostId, attachment.Position))
+                .OrderBy(place => place.Position)
+                .ToListAsync()
+        );
+    }
+
+    [Theory]
+    [InlineData("image/jpeg", AttachmentKind.Photo)]
+    [InlineData("IMAGE/PNG", AttachmentKind.Photo)]
+    [InlineData("application/pdf", AttachmentKind.File)]
+    [InlineData("video/mp4", AttachmentKind.File)]
+    public async Task TellsAPhotoFromAFile(string mediaType, AttachmentKind kind)
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        var postId = (await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new AsBlob<string>(mediaType, new TextContent("coast"))
+        ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
+        ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        Assert.Equal(
+            [(kind, mediaType)],
+            (await new AttachmentByPost(memory.Recall())
+                .Yield(new(travel.OwnerId, postId, 0))
+            ).Match<(AttachmentKind, string)[]>(
+                attachment => [(attachment.Details().Kind, attachment.Details().MediaType)],
+                _ => []
+            )
+        );
+    }
+
+    [Fact]
+    public async Task IsUnacceptableForAnEmptyTextAlone()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        Assert.Equal(
+            "A text needs some words or an attachment.",
+            (await new TimelinePosting(
+                memory.Memorizing()
+                    .NewBranch(),
+                () => 1.AtNoon()
+            ).Pictured("Is unacceptable for an empty text alone")
+                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "))
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
+        );
+    }
+
+    [Theory]
+    [InlineData(PostKind.Place, "A place needs some words.")]
+    [InlineData(PostKind.Link, "A link needs a web address, and \"\" is none.")]
+    public async Task NeedsItsContentBesideAnAttachment(PostKind kind, string reason)
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        Assert.Equal(
+            reason,
+            (await new TimelinePosting(
+                memory.Memorizing()
+                    .NewBranch(),
+                () => 1.AtNoon(),
+                new JpegBlob("sunset")
+            ).Yield(new(travel.OwnerId, travel.TimelineId, kind, ""))
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
+        );
+    }
+
+    [Fact]
+    public async Task KeepsNothingOfAnUnacceptablePost()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel)
+            .Plant(memory);
+        await new TimelinePosting(
+            memory.Memorizing()
+                .NewBranch(),
+            () => 1.AtNoon(),
+            new JpegBlob("sunset")
+        ).Pictured("Keeps nothing of an unacceptable post")
+            .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"));
+        Assert.Equal(
+            (0, 0),
+            (
+                await memory.Entities<Post>()
+                    .All()
+                    .CountAsync(),
+                await memory.Entities<PostAttachment>()
+                    .All()
+                    .CountAsync()
             )
         );
     }

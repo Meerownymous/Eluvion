@@ -10,8 +10,11 @@ namespace Eluvion.Rules;
 /// yielding a chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax(
-    context => HoldsChainCall(context, primitives),
+public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
+    compilation =>
+        HoldsChainCall(
+            compilation.Resolved(primitives)
+        ),
     SyntaxKind.IfStatement,
     SyntaxKind.SwitchStatement,
     SyntaxKind.SwitchExpression,
@@ -34,7 +37,7 @@ public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax
                 "A chain built inside a branch has its shape decided by the language around it, "
                 + "so what the chain says is spread over the paths through a method instead of "
                 + "standing in one reading.",
-            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
+            helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step"
         );
 
     /// <summary>ELV4 over the library's own interfaces a chain is assembled out of.</summary>
@@ -42,15 +45,18 @@ public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax
         // A call that yields one of them, or a class that implements one, hands back a chain
         // whichever class answered it: every chaining method of the interfaces, every Settled,
         // and every smart that wraps them.
-        new MetadataNamedPrimitives(
+        [
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
             "Eluvion.IEffect`1",
             "Eluvion.IFlow`1",
             "Eluvion.ITrigger",
             "Eluvion.IReversible`2",
-            "Eluvion.IReversibleSeed`2"
-        )
+            "Eluvion.IReversibleSeed`2",
+            "Eluvion.ISection`2",
+            "Eluvion.IReversibleSection`3",
+            "Eluvion.IUseCase`2"
+        ]
     )
     { }
 
@@ -58,22 +64,24 @@ public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax
         ImmutableArray.Create(elv4);
 
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
-    private static bool HoldsChainCall(SyntaxNodeAnalysisContext context, IPrimitives primitives) =>
-        context.Node
-            .DescendantNodes()
-            .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
-            .Any(call => YieldsChain(context, primitives, call));
+    private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
+        context =>
+            context.Node
+                .DescendantNodes()
+                .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
+                .Any(call => YieldsChain(context, primitives, call));
 
     /// <summary>Whether the call hands back a chain.</summary>
-    private static bool YieldsChain(SyntaxNodeAnalysisContext context, IPrimitives primitives, SyntaxNode call) =>
-        // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
+    private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
+        // A step picked out of a variable, a field or a constructor is no call and passes.
+        // The README of Eluvion.Rules names this gap of ELV4.
         Bound(
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)
                 .Type
         ).Any(yielded =>
-            primitives.Holds(context.Compilation, yielded)
-            || yielded.AllInterfaces.Any(implemented => primitives.Holds(context.Compilation, implemented))
+            primitives.Contains(yielded.OriginalDefinition)
+            || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
         );
 
     /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>

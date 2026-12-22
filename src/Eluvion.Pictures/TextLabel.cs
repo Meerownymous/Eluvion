@@ -6,7 +6,5 @@ public sealed class TextLabel : ILabel
     public IEnumerable<string> Written(object? value) =>
         new[] { value }
             .OfType<string>()
-            .SelectMany(
-                new ReadableLabel().Written
-            );
+            .SelectMany(new ReadableLabel().Written);
 }

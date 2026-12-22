@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -20,21 +21,17 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         await new PostTagging(
-            new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
-        using var picture = new Pictured("Keeps the same label on the same post as one tag");
+        ).Yield(new(travel.OwnerId, postId, "travel"));
         await new PostTagging(
-            new(travel.OwnerId, postId, "travel"),
             memory.Memorizing()
                 .NewBranch()
-        ).Yield();
+        ).Pictured("Keeps the same label on the same post as one tag")
+            .Yield(new(travel.OwnerId, postId, "travel"));
         Assert.Single(
             await memory.Entities<Tag>()
                 .All()
@@ -48,43 +45,29 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
-        using var picture = new Pictured("Is unacceptable without a label");
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new PostTagging(
-                new(travel.OwnerId, postId, " "),
                 memory.Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                unacceptable => true,
-                _ => false
-            )
+            ).Pictured("Is unacceptable without a label")
+                .Yield(new(travel.OwnerId, postId, " "))
+            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
     }
 
     [Fact]
     public async Task IsNoSuchPostForAnUnknownPost()
     {
-        using var picture = new Pictured("Is no such post for an unknown post");
         Assert.True(
             (await new PostTagging(
-                new(Guid.NewGuid(), Guid.NewGuid(), "travel"),
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchPost => true,
-                _ => false,
-                _ => false
-            )
+            ).Pictured("Is no such post for an unknown post")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "travel"))
+            ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -94,23 +77,15 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
-            travel,
-            new BelongingPost(postId, "Arrived")
-        ).Plant(memory);
-        using var picture = new Pictured("Is stale where the commit is stale");
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
         Assert.True(
             (await new PostTagging(
-                new(travel.OwnerId, postId, "travel"),
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Yield()
-            ).Match(
-                _ => false,
-                _ => false,
-                _ => false,
-                stale => true
-            )
+            ).Pictured("Is stale where the commit is stale")
+                .Yield(new(travel.OwnerId, postId, "travel"))
+            ).Match(_ => false, _ => false, _ => false, stale => true)
         );
     }
 }

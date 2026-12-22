@@ -10,10 +10,7 @@ public abstract class IdentityEnvelope<TEntity>(Func<EntityId<TEntity>> id) : II
     /// <summary>An identity that the given expression states.</summary>
     public IdentityEnvelope(Expression<Func<TEntity, Guid>> statement)
         : this(() =>
-            new EntityId<TEntity>(
-                statement,
-                statement.Compile()
-            )
+            new EntityId<TEntity>(statement, statement.Compile())
         )
     {
     }
@@ -23,18 +20,13 @@ public abstract class IdentityEnvelope<TEntity>(Func<EntityId<TEntity>> id) : II
 
     /// <summary>An identity that the given function makes on first use.</summary>
     public IdentityEnvelope(Func<IIdentity<TEntity>> inner)
-        : this(
-            new Lazy<IIdentity<TEntity>>(inner)
-        )
+        : this(new Lazy<IIdentity<TEntity>>(inner))
     {
     }
 
     private IdentityEnvelope(Lazy<IIdentity<TEntity>> inner)
         : this(() =>
-            new EntityId<TEntity>(
-                inner.Value.Statement(),
-                inner.Value.Of
-            )
+            new EntityId<TEntity>(inner.Value.Statement(), inner.Value.Of)
         )
     {
     }

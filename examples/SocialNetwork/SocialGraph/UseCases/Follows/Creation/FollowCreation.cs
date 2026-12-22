@@ -1,6 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Steps;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.UseCases;
@@ -8,23 +9,14 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>The creation of a follow of one member by another; one member follows another once.</summary>
-public sealed class FollowCreation(FollowCreation.Wish wish, IBranch socialGraph)
-    : SeedEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
-        new AsSeed<Wish>(wish)
-            .VerifiedAgainst(
-                new UnknownMember(socialGraph),
-                new SelfFollow(),
-                new FollowedBefore(socialGraph)
-            ).Craft(
-                new WishedFollow()
-            ).Effect(
-                new InBranch<Follow>(socialGraph)
-            )
+public sealed class FollowCreation(IBranch socialGraph)
+    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(seed =>
+        seed
+            .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
+            .Craft(new WishAsFollow())
+            .Effect(new InBranch<Follow>(socialGraph))
             // A member stays once registered, so a stale commit met the same follow from elsewhere.
-            .CraftOrElse(
-                new Committed<Follow>(socialGraph),
-                new AlreadyFollowed(wish.FollowedId)
-            )
+            .CraftOrElse(new Committed<Follow>(socialGraph), follow => new AlreadyFollowed(follow.FollowedId))
     )
 {
     /// <summary>A member's wish to follow another one.</summary>

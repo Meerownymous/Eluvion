@@ -12,6 +12,6 @@ public interface IReversible<TOrigin, T>
     /// <summary>This section with its value further transformed by the given craft.</summary>
     IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft);
 
-    /// <summary>This section finished, as a craft from the value the section is entered with.</summary>
+    /// <summary>This section finished, as a craft from the value it is entered with, for a part of the library that takes a craft.</summary>
     ICraft<TOrigin, T> Settled();
 }

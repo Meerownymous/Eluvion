@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+        <PackageReference Include="xunit" Version="2.9.2" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <!-- Orders, and the pictures of its use cases. -->
+    <ItemGroup>
+        <ProjectReference Include="..\Orders\Orders.csproj" />
+        <ProjectReference Include="..\..\src\Eluvion.Pictures\Eluvion.Pictures.csproj" />
+        <!-- The design rules fail the build here as they do in the library. -->
+        <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+    </ItemGroup>
+
+    <!--
+      The guides, the pictures of the README and the sources their code comes from, so a test reads them without a path.
+      Each travels under its Link, folder by folder, as the Resource of Tonga looks it up.
+      The name of a resource joins its folders by dots, so no Link begins with another one and a dot.
+      The guides of the templates come by a pattern, so a repo without a template still builds.
+    -->
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\README.md" Link="Guides\README.md" />
+        <EmbeddedResource Include="..\..\docs\usecase-design.md" Link="Guides\usecase-design.md" />
+        <EmbeddedResource Include="..\..\src\Eluvion.Pictures\README.md" Link="Guides\pictures-README.md" />
+        <EmbeddedResource Include="..\..\templates\*\AGENTS.md"
+                          Link="Guides\templates\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\..\docs\images\*.svg" Link="Images\%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\Orders\**\*.cs"
+                          Exclude="..\Orders\bin\**;..\Orders\obj\**"
+                          Link="Sources\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="**\*.cs"
+                          Exclude="bin\**;obj\**"
+                          Link="Tests\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <!-- The texts of the resources of an assembly, one class for the pictures tool and these tests. -->
+    <ItemGroup>
+        <Compile Include="..\..\src\Eluvion.Pictures.Tool\ResourceTexts.cs" Link="Readme\ResourceTexts.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>

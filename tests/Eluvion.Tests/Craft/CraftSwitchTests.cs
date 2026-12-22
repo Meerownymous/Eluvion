@@ -64,10 +64,8 @@ public sealed class CraftSwitchTests
         Assert.Equal(
             "negative",
             await new AsSeed<int>(-3)
-                .Switch(
-                    [new Negative()],
-                    otherwise: new AsCraft<int, string>(_ => "positive")
-                ).Yield()
+                .Switch([new Negative()], otherwise: new AsCraft<int, string>(_ => "positive"))
+                .Yield()
         );
 
     [Fact]
@@ -75,10 +73,8 @@ public sealed class CraftSwitchTests
         Assert.Equal(
             "negative",
             await new AsCraft<int, int>(number => -number)
-                .Switch(
-                    [new Negative()],
-                    otherwise: new AsCraft<int, string>(_ => "positive")
-                ).Yield(3)
+                .Switch([new Negative()], otherwise: new AsCraft<int, string>(_ => "positive"))
+                .Yield(3)
         );
 
     [Fact]

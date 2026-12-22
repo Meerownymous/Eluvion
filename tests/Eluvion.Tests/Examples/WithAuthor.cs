@@ -7,10 +7,8 @@ namespace Eluvion.Tests.Examples;
 public sealed class WithAuthor<TInput>(string userId, IList<User> catalog) : CraftEnvelope<TInput, (TInput input, User author)>(input =>
     (
         input,
-        catalog.FirstOne(
-            user => user.UserId == userId,
-            new ArgumentException($"UserId '{userId}' not found")
-        ).Value()
+        catalog.FirstOne(user => user.UserId == userId, new ArgumentException($"UserId '{userId}' not found"))
+            .Value()
     )
 )
 { }

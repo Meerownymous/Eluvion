@@ -1,35 +1,37 @@
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
-using Eluvion.Seed;
+using Eluvion.Craft;
 using OneOf;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>Unacceptable, where the kind is a photo or the content is not what it remembers: a web address for a link, words otherwise.</summary>
-public sealed class UnpostableContent(TimelinePosting.Wish wish)
-    : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        () => !Postable(wish),
-        new Unacceptable(
-            Reason(wish)
-        )
+/// <summary>Unacceptable, where a link has no web address, a place no words, or a text neither words nor an attachment.</summary>
+public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachments)
+    : CaseEnvelope<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        post => !Postable(post, attachments.Count),
+        post =>
+            new Unacceptable(
+                Reason(post)
+            )
     )
 {
     /// <summary>Why the content is not what the kind remembers, in the words of the one who posts.</summary>
-    private static string Reason(TimelinePosting.Wish wish) =>
-        wish.Kind switch
+    private static string Reason(Post post) =>
+        post.Kind switch
         {
-            PostKind.Link => $"A link needs a web address, and \"{wish.Content}\" is none.",
-            PostKind.Photo => "A photo comes with its picture, so it is posted through photo posting.",
-            _ => $"A {wish.Kind.ToString().ToLowerInvariant()} needs some words."
+            PostKind.Link => $"A link needs a web address, and \"{post.Content}\" is none.",
+            PostKind.Text => "A text needs some words or an attachment.",
+            _ => "A place needs some words."
         };
 
-    /// <summary>Whether the content is what the kind remembers.</summary>
-    private static bool Postable(TimelinePosting.Wish wish) =>
-        wish.Kind switch
+    /// <summary>Whether the content, beside so many attachments, is what the kind remembers.</summary>
+    private static bool Postable(Post post, int attachmentCount) =>
+        post.Kind switch
         {
-            PostKind.Link => Uri.TryCreate(wish.Content, UriKind.Absolute, out var address)
+            PostKind.Link => Uri.TryCreate(post.Content, UriKind.Absolute, out var address)
                 && address.Scheme is "http" or "https",
-            PostKind.Photo => false,
-            _ => !string.IsNullOrWhiteSpace(wish.Content)
+            PostKind.Text => attachmentCount > 0 || !string.IsNullOrWhiteSpace(post.Content),
+            _ => !string.IsNullOrWhiteSpace(post.Content)
         };
 }

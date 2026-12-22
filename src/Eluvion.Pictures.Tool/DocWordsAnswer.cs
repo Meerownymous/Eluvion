@@ -1,6 +1,6 @@
-using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
@@ -33,9 +33,9 @@ public sealed class DocWordsAnswer : NodeAnswer<string>
 
     // the text on one line, every run of white space one blank
     private static string Flat(string text) =>
-        Regex.Replace(
-            Regex.Replace(text, @"\s+", " "),
-            @"\( ",
+        new Replaced(
+            new Normalized(text),
+            "( ",
             "("
-        ).Trim();
+        ).Str();
 }

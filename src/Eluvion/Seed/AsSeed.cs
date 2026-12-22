@@ -1,3 +1,4 @@
+using Eluvion.Watch;
 using Tonga;
 
 namespace Eluvion.Seed;
@@ -31,6 +32,8 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
 
     public ISeed<TNewSpawn> Craft<TNewSpawn>(ICraft<TSeed, TNewSpawn> craft) =>
         new CraftedSeed<TSeed, TNewSpawn>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<ISeed<TSeed>, TOpened> opening) => opening.Opened(this, new Unextending());
 }
 
 public static partial class SeedSmarts

@@ -7,7 +7,5 @@ namespace Eluvion.Tests.Examples;
 public sealed class Sign(int number) : SeedEnvelope<string>(
     new AsSeed<int>(number)
         .VerifiedAgainst(new Negative())
-        .Craft(
-            new AsCraft<int, string>(_ => "positive")
-        )
+        .Craft(new AsCraft<int, string>(_ => "positive"))
 );

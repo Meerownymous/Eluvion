@@ -53,9 +53,8 @@ public sealed class AsSeedTests
         Assert.Equal(
             "42",
             await new AsSeed<int>(42)
-                .Craft(
-                    new AsCraft<int, string>(x => x.ToString())
-                ).Yield()
+                .Craft(new AsCraft<int, string>(x => x.ToString()))
+                .Yield()
         );
 
     [Fact]
@@ -63,9 +62,8 @@ public sealed class AsSeedTests
     {
         var received = 0;
         await new AsSeed<int>(42)
-            .Effect(
-                new AsEffect<int>(value => received = value)
-            ).Yield();
+            .Effect(new AsEffect<int>(value => received = value))
+            .Yield();
         Assert.Equal(42, received);
     }
 
@@ -74,9 +72,8 @@ public sealed class AsSeedTests
     {
         var called = false;
         await new AsSeed<int>(42)
-            .Trigger(
-                new AsTrigger(() => called = true)
-            ).Yield();
+            .Trigger(new AsTrigger(() => called = true))
+            .Yield();
         Assert.True(called);
     }
 

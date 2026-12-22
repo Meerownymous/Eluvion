@@ -4,7 +4,5 @@ namespace Eluvion.Effect;
 public sealed class EffectMorph<TInput>(IEffect<TInput> effect) : EffectEnvelope<TInput>(effect)
 {
     public static implicit operator EffectMorph<TInput>(Func<TInput> act) => 
-        new(
-            new AsEffect<TInput>(act)
-        );
+        new(new AsEffect<TInput>(act));
 }

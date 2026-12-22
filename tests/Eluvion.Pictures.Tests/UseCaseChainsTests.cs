@@ -1,5 +1,6 @@
 using Eluvion.Pictures.Tool;
-using Microsoft.CodeAnalysis.CSharp;
+using Tonga.IO;
+using Tonga.Text;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -40,6 +41,49 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public async Task DescribesARingByTheClassThatTheUseCaseMeans() =>
+        Assert.Equal(
+            "The post gone.",
+            (
+                await new PostDeletionChain("/// <summary>The post gone.</summary>")
+                    .Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task LeavesARingWithoutADocWhereTheClassItMeansHasNone() =>
+        Assert.Equal(
+            new Doc(),
+            (
+                await new PostDeletionChain("")
+                    .Yield()
+            ).Rings[1]
+                .Doc
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfAsManyArguments() =>
+        Assert.Equal(
+            "Committed<T, TRefusal>(IBranch branch)",
+            (
+                await new ReadChain(
+                    "Tagging",
+                    """
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed<T>(IBranch branch) : CraftEnvelope<T, T>(_ => default);
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
+                    public sealed class Tagging(Tag tag, IBranch branch) : UseCaseEnvelope<Tag>(tag.AsSeed().Craft(new Committed<Tag, NoSuchPost>(branch)));
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Sig
+        );
+
+    [Fact]
     public async Task KeepsTheLinesOfARing() =>
         Assert.Equal(
             ".VerifiedAgainst(\n    new UnknownPost(branch, wish.PostId),\n    new UnlabelledTag(wish)\n)",
@@ -62,83 +106,441 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
-    public void ReadsTheRefusalsAsOneRing() =>
+    public async Task ReadsTheRefusalsAsOneRing() =>
         Assert.Equal(
-            ["WishedPost", "VerifiedAgainst", "InRepo"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
-                ],
-                new SourceClassDocs([])
-            ).All()["Posting"]
-                .Rings
+            ["wish", "WishAsPost", "VerifiedAgainst", "InRepo"],
+            (
+                await new ChainWithConditions()
+                    .Yield()
+            ).Rings
                 .Select(ring => ring.Name)
         );
 
     [Fact]
-    public void ReadsACraftWithItsAnswerOtherwiseAsARingOfTheCraft() =>
+    public async Task ReadsACraftWithItsAnswerOtherwiseAsARingOfTheCraft() =>
         Assert.Equal(
-            ["WishedFollow", "VerifiedAgainst", "Committed"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : SeedEnvelope<Follow>(new WishedFollow(wish).VerifiedAgainst(new SelfFollow(wish)).CraftOrElse(new Committed<Follow>(graph), new AlreadyFollowed(wish.FollowedId)));")
-                ],
-                new SourceClassDocs([])
-            ).All()["Following"]
-                .Rings
+            ["wish", "VerifiedAgainst", "WishAsFollow", "Committed"],
+            (
+                await new ReadChain(
+                    "Following",
+                    "public sealed class Following(Wish wish) : UseCaseEnvelope<Follow>(wish.AsSeed().VerifiedAgainst(new SelfFollow(wish)).Craft(new WishAsFollow()).CraftOrElse(new Committed<Follow>(graph), follow => new AlreadyFollowed(follow.FollowedId)));"
+                ).Yield()
+            ).Rings
                 .Select(ring => ring.Name)
         );
 
     [Fact]
-    public void ReadsEveryValueTheUseCaseCanYield() =>
+    public async Task ReadsEveryValueTheUseCaseCanYield() =>
         Assert.Equal(
             ["Post", "NoSuchTimeline", "Stale"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(new WishedPost(wish).Effect(new InRepo<Post>(repo)));")
-                ],
-                new SourceClassDocs([])
-            ).All()["Posting"]
-                .Yields
+            (
+                await new ReadChain(
+                    "Posting",
+                    "public sealed class Posting(Wish wish) : UseCaseEnvelope<OneOf<Post, NoSuchTimeline, Apia.Stale>>(wish.AsSeed().Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));"
+                ).Yield()
+            ).Yields
         );
 
     [Fact]
-    public void WritesAListTheUseCaseCanYieldAsWhatItHolds() =>
+    public async Task WritesAListTheUseCaseCanYieldAsWhatItHolds() =>
         Assert.Equal(
             ["Comment[]", "NoSuchPost"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Comments(Wish wish) : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(new WishedComments(wish).Effect(new Logged(log)));")
-                ],
-                new SourceClassDocs([])
-            ).All()["Comments"]
-                .Yields
+            (
+                await new ReadChain(
+                    "Comments",
+                    "public sealed class Comments(Wish wish) : UseCaseEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(wish.AsSeed().Craft(new WishAsComments()).Effect(new Logged(log)));"
+                ).Yield()
+            ).Yields
         );
 
     [Fact]
-    public void ReadsTheClassesTheChainMakes() =>
-        Assert.Equal(
-            ["WishedPost", "BlankPost", "HeldTitle", "InRepo"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Posting(Wish wish) : SeedEnvelope<Post>(new WishedPost(wish).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));")
-                ],
-                new SourceClassDocs([])
-            ).All()["Posting"]
-                .Uses
-        );
-
-    [Fact]
-    public void ReadsAUseCaseThatAwaitsItsChain() =>
+    public async Task ReadsAUseCaseThatAwaitsItsChain() =>
         Assert.Equal(
             ["id", "Loaded"],
-            new UseCaseChains(
-                [
-                    CSharpSyntaxTree.ParseText("public sealed class Reading(int id) : SeedEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());")
-                ],
-                new SourceClassDocs([])
-            ).All()["Reading"]
-                .Rings
+            (
+                await new ReadChain(
+                    "Reading",
+                    "public sealed class Reading(int id) : UseCaseEnvelope<Post>(async () => await id.AsSeed().Craft(new Loaded()).Yield());"
+                ).Yield()
+            ).Rings
                 .Select(ring => ring.Name)
         );
+
+    [Fact]
+    public async Task ReadsTheWishAsTheFirstRingOfAChainOnTheSeed() =>
+        Assert.Equal(
+            ["wish", "WishAsPost", "InRepo"],
+            (
+                await new ChainFromWish()
+                    .Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public async Task BuildsTheFirstRingOfAChainOnTheSeedFromTheFieldsOfTheWish() =>
+        Assert.Equal(
+            ["wish Wish string Text"],
+            (
+                await new ChainFromWish()
+                    .Yield()
+            ).Rings[0]
+                .Parts
+                .Select(part => $"{part.Parameter} {part.ClassName} {new Joined(", ", part.Fields).Str()}")
+        );
+
+    [Fact]
+    public async Task ReadsTheWishAsWhatTheFirstRingOfAChainOnTheSeedTakes() =>
+        Assert.Equal(
+            ["wish takes"],
+            (
+                await new ChainFromWish()
+                    .Yield()
+            ).Rings[0]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task ReadsEveryValueAUseCaseOfAWishCanYield() =>
+        Assert.Equal(
+            ["Post", "NoSuchTimeline", "Stale"],
+            (
+                await new ReadChain(
+                    "Posting",
+                    "public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, OneOf<Post, NoSuchTimeline, Apia.Stale>>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));"
+                ).Yield()
+            ).Yields
+        );
+
+    [Fact]
+    public async Task ReadsAUseCaseBesideOneItCannotRead() =>
+        Assert.Equal(
+            ["wish", "WishAsPost"],
+            (
+                await new ReadChain(
+                    "Posting",
+                    """
+                    public sealed class Unfinished(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft());
+                    public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()));
+                    """
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public async Task ReadsTheFirstUseCaseWhereSeveralShareAName() =>
+        Assert.Equal(
+            ["wish", "WishAsPost"],
+            (
+                await new ReadChain(
+                    "Posting",
+                    """
+                    namespace Timelines { public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost())); }
+                    namespace Photos { public sealed class Posting(Wish wish) : UseCaseEnvelope<Photo>(wish.AsSeed().Craft(new WishAsPhoto())); }
+                    """
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public void NamesEveryUseCaseOfTheSources() =>
+        Assert.Equal(
+            ["Deletion", "Posting"],
+            new UseCaseChains(
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources(
+                        [
+                            "public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new InRepo<Post>(repo)));",
+                            "public sealed class Deletion(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).Effect(new OutOfRepo(repo)));",
+                            "public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });"
+                        ]
+                    )
+                ).Value()
+            ).Keys()
+                .Order()
+        );
+
+    [Fact]
+    public void HoldsNoClassThatIsNoUseCase() =>
+        Assert.False(
+            new UseCaseChains(
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources(
+                        [
+                            "public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });"
+                        ]
+                    )
+                ).Value()
+            ).Keys()
+                .Contains("InRepo")
+        );
+
+    [Fact]
+    public async Task ReadsTheReversibleWritesOfAFlatChainAsRingsWithTheirReversals() =>
+        Assert.Equal(
+            ["wish", "WishAsOrder", "VerifiedAgainst", "ReservedPieces < ReleasedPieces", "InOrders < RemovedOrder", "OrderAsPlaced"],
+            (
+                await new OrderPlacementChain()
+                    .Yield()
+            ).Rings
+                .Select(ring => ring.Back.Length > 0 ? $"{ring.Name} < {ring.Back}" : ring.Name)
+        );
+
+    [Fact]
+    public async Task ReadsTheReversibleSectionOfAFlatChainFromItsFirstWriteToItsLast() =>
+        Assert.Equal(
+            [3, 4],
+            (
+                await new OrderPlacementChain()
+                    .Yield()
+            ).Section
+        );
+
+    [Fact]
+    public async Task LeavesASettledWithoutAReversibleOutOfTheSection() =>
+        Assert.Empty(
+            (
+                await new ReadChain(
+                    "Posting",
+                    "public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().VerifiedAgainst(new BlankPost(wish)).Effect(new InRepo<Post>(repo)).Settled(new PostAsPublished()));"
+                ).Yield()
+            ).Section
+        );
+
+    [Fact]
+    public void HoldsNoSeedThatStartsAChain() =>
+        Assert.False(
+            new UseCaseChains(
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources(
+                        [
+                            "public sealed class FoundPost(IRepo repo, Guid id) : SeedEnvelope<Post>(id.AsSeed().Craft(new PostFromRepo(repo)));"
+                        ]
+                    )
+                ).Value()
+            ).Keys()
+                .Contains("FoundPost")
+        );
+
+    [Fact]
+    public async Task LeavesARingWithoutADocWhereItsStepIsNotMadeInPlace() =>
+        Assert.Equal(
+            new Doc(),
+            (
+                await new ReadChain(
+                    "Tagging",
+                    """
+                    /// <summary>The value once committed.</summary>
+                    public sealed class Committed(IBranch branch) : CraftEnvelope<Tag, Tag>(_ => default);
+                    public sealed class Tagging(Tag tag, Steps steps, IBranch branch) : UseCaseEnvelope<Tag>(tag.AsSeed().Craft(steps.Committed(branch)));
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
+
+    [Fact]
+    public async Task NamesTheNamespaceOfTheUseCase() =>
+        Assert.Equal(
+            "App.Posts",
+            (
+                await new ReadChain(
+                    "Posting",
+                    "namespace App.Posts; public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()));"
+                ).Yield()
+            ).Namespace
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfTheNamespaceBesideANestedOne() =>
+        Assert.Equal(
+            "The post once committed.",
+            (
+                await new ReadChain(
+                    "Posting",
+                    """
+                    namespace App.Posts;
+                    public sealed class Drafts
+                    {
+                        public sealed class Committed(IBranch branch) : CraftEnvelope<Post, Post>(_ => default);
+                    }
+                    /// <summary>The post once committed.</summary>
+                    public sealed class Committed(IBranch branch) : CraftEnvelope<Post, Post>(_ => default);
+                    public sealed class Posting(Post post, IBranch branch) : UseCaseEnvelope<Post>(post.AsSeed().Craft(new Committed(branch)));
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassThatAQualifiedNameMeans() =>
+        Assert.Equal(
+            "The photo gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App.Posts
+                    {
+                        /// <summary>The post gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Photos.Gone(repo)));
+                    }
+                    namespace App.Photos
+                    {
+                        /// <summary>The photo gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfANamespaceAroundTheUseCase() =>
+        Assert.Equal(
+            "The post gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App
+                    {
+                        namespace Posts
+                        {
+                            namespace Tags
+                            {
+                                /// <summary>The tag gone.</summary>
+                                public sealed class Gone(Store repo) : EffectEnvelope<Tag>(_ => { });
+                            }
+                            /// <summary>The post gone.</summary>
+                            public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                            namespace Deletion
+                            {
+                                public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                            }
+                        }
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task LeavesARingWithoutADocWhereTheUseCaseSeesNoClassOfItsName() =>
+        Assert.Equal(
+            new Doc(),
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    """
+                    namespace App.Photos
+                    {
+                        /// <summary>The photo gone.</summary>
+                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                    }
+                    namespace App.Posts
+                    {
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                    }
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheClassOfAGlobalUsing() =>
+        Assert.Equal(
+            "The photo gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    new ParsedSources(
+                        [
+                            "global using Media.Photos;",
+                            """
+                            namespace App.Posts.Drafts;
+                            /// <summary>The draft gone.</summary>
+                            public sealed class Gone(Store repo) : EffectEnvelope<Draft>(_ => { });
+                            """,
+                            """
+                            namespace Media.Photos;
+                            /// <summary>The photo gone.</summary>
+                            public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+                            """,
+                            """
+                            namespace App.Posts;
+                            public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+                            """
+                        ]
+                    )
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+
+    [Fact]
+    public async Task DescribesARingByTheDocumentedPartOfItsClass() =>
+        Assert.Equal(
+            new Doc("InRepo(Store repo)", "The post kept in the repo."),
+            (
+                await new ReadChain(
+                    "Posting",
+                    new PartialClassSources()
+                ).Yield()
+            ).Rings[1]
+                .Doc
+        );
+
+    [Theory]
+    [InlineData("App.csproj")]
+    [InlineData("Directory.Build.props")]
+    public async Task DescribesARingByTheClassOfAUsingOfTheProject(string file)
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, file),
+            """<Project><ItemGroup><Using Include="Media.Photos" /></ItemGroup></Project>"""
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "Gone.cs"),
+            """
+            namespace Media.Photos;
+            /// <summary>The photo gone.</summary>
+            public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
+            """
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "PostDeletion.cs"),
+            """
+            namespace App.Posts;
+            public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
+            """
+        );
+        Assert.Equal(
+            "The photo gone.",
+            (
+                await new ReadChain(
+                    "PostDeletion",
+                    new ParsedSources(folder.Value().FullName)
+                ).Yield()
+            ).Rings[1]
+                .Doc
+                .Txt
+        );
+    }
 }

@@ -1,5 +1,4 @@
-using System.Text.Json.Nodes;
-using Eluvion.Watch;
+using Eluvion.Tests.Flow;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -75,18 +74,14 @@ public sealed class GenericLabelTests
         Assert.Equal(
             ["GivenScalar<List<PostAndLabels>>"],
             new GenericLabel()
-                .Written(
-                    new GivenScalar<List<PostAndLabels>>([])
-                )
+                .Written(new GivenScalar<List<PostAndLabels>>([]))
         );
 
     [Fact]
     public void WritesNothingOfAValueThatWritesItself() =>
         Assert.Empty(
             new GenericLabel()
-                .Written(
-                    new PostAndLabels("Hi", [])
-                )
+                .Written(new PostAndLabels("Hi", []))
         );
 }
 
@@ -98,9 +93,7 @@ public sealed class ReadableLabelTests
             ["Like { Id = 7 }"],
             new ReadableLabel()
                 .Written(
-                    OneOf.OneOf<Like, int>.FromT0(
-                        new Like(7)
-                    )
+                    OneOf.OneOf<Like, int>.FromT0(new Like(7))
                 )
         );
 
@@ -124,9 +117,7 @@ public sealed class ThrownLabelTests
         Assert.Equal(
             ["InvalidOperationException: broken"],
             new ThrownLabel()
-                .Written(
-                    new InvalidOperationException("broken")
-                )
+                .Written(new InvalidOperationException("broken"))
         );
 
     [Fact]
@@ -143,11 +134,8 @@ public sealed class FirstLabelTests
     public void WritesByTheFirstLabelThatWritesTheValue() =>
         Assert.Equal(
             ["3 Guids"],
-            new FirstLabel(
-                new TextLabel(),
-                new CountLabel(),
-                new ReadableLabel()
-            ).Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
+            new FirstLabel(new TextLabel(), new CountLabel(), new ReadableLabel())
+                .Written(new List<Guid> { Guid.Empty, Guid.Empty, Guid.Empty })
         );
 }
 
@@ -161,6 +149,42 @@ public sealed class ValueLabelTests
                 .Written(
                     OneOf.OneOf<List<string>, int>.FromT0(["Hi", "Ho"])
                 )
+        );
+
+    [Fact]
+    public void WritesAnAsyncSequenceByWhatComes() =>
+        Assert.Equal(
+            ["Likes, as they come"],
+            new ValueLabel()
+                .Written(
+                    new AsAsync<Like>([new Like(1), new Like(2)])
+                )
+        );
+
+    [Fact]
+    public void WritesWhatComesWhereTheClassNamesNoItem() =>
+        Assert.Equal(
+            ["Likes, as they come"],
+            new ValueLabel()
+                .Written(new ArrivingLikes())
+        );
+
+    [Fact]
+    public void WritesNoSecondSBehindWhatComes() =>
+        Assert.Equal(
+            ["PostAndLabels, as they come"],
+            new ValueLabel()
+                .Written(
+                    new AsAsync<PostAndLabels>([new PostAndLabels("Hi", [])])
+                )
+        );
+
+    [Fact]
+    public void WritesGuidsAsTheyCome() =>
+        Assert.Equal(
+            ["Guids, as they come"],
+            new ValueLabel()
+                .Written(new AsAsync<Guid>([Guid.Empty, Guid.Empty]))
         );
 
     [Fact]
@@ -179,9 +203,7 @@ public sealed class ClassLabelTests
         Assert.Equal(
             ["Eluvion.Pictures.Tests.GivenScalar`1[System.Int32]"],
             new ClassLabel()
-                .Written(
-                    new GivenScalar<int>(7)
-                )
+                .Written(new GivenScalar<int>(7))
         );
 
     [Fact]
@@ -197,9 +219,7 @@ public sealed class ClassLabelTests
         Assert.Equal(
             ["System.InvalidOperationException"],
             new ClassLabel()
-                .Written(
-                    new InvalidOperationException("broken")
-                )
+                .Written(new InvalidOperationException("broken"))
         );
 }
 
@@ -326,52 +346,5 @@ public sealed class ClassArgumentsTests
 {
     [Fact]
     public void ReadsEachArgumentWithTheBracketsOfItsOwn() =>
-        Assert.Equal(
-            ["System.String", "App.Post[]"],
-            new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]")
-        );
-}
-
-public sealed class InPictureTests
-{
-    [Fact]
-    public async Task WritesTheStepByTheNameOfItsClass()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(new Doubled(), Deed.Yielded, 42)
-            );
-        Assert.Equal("Doubled", (string?)passages[0]?["step"]);
-    }
-
-    [Fact]
-    public async Task WritesTheStepByTheFullNameOfItsClass()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(
-                    new GivenScalar<int>(7),
-                    Deed.Yielded,
-                    7
-                )
-            );
-        Assert.Equal("Eluvion.Pictures.Tests.GivenScalar", (string?)passages[0]?["type"]);
-    }
-
-    [Fact]
-    public async Task WritesWhatAStepThrew()
-    {
-        var passages = new JsonArray();
-        await new InPicture(passages)
-            .Act(
-                new Passage(
-                    new Doubled(),
-                    Deed.Threw,
-                    new InvalidOperationException("broken")
-                )
-            );
-        Assert.Equal("InvalidOperationException: broken", (string?)passages[0]?["value"]);
-    }
+        Assert.Equal(["System.String", "App.Post[]"], new ClassArguments("System.Collections.Generic.Dictionary`2[System.String,App.Post[]]"));
 }

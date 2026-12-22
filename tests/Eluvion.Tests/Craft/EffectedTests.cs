@@ -14,10 +14,8 @@ public sealed class EffectedTests
         Assert.Equal(
             ("42", 42),
             (
-                await new Effected<int, string>(
-                    new AsEffect<int>(value => seen = value),
-                    new AsCraft<int, string>(x => x.ToString())
-                ).Yield(42),
+                await new Effected<int, string>(new AsEffect<int>(value => seen = value), new AsCraft<int, string>(x => x.ToString()))
+                    .Yield(42),
                 seen
             )
         );
@@ -42,12 +40,9 @@ public sealed class EffectedTests
     public async Task Effect_ActsOnCraftedOutput()
     {
         var seen = 0;
-        await new Effected<int, int>(
-            new AsEffect<int>(_ => { }),
-            new AsCraft<int, int>(x => x + 1)
-        ).Effect(
-            new AsEffect<int>(value => seen = value)
-        ).Yield(42);
+        await new Effected<int, int>(new AsEffect<int>(_ => { }), new AsCraft<int, int>(x => x + 1))
+            .Effect(new AsEffect<int>(value => seen = value))
+            .Yield(42);
         Assert.Equal(43, seen);
     }
 
@@ -58,12 +53,9 @@ public sealed class EffectedTests
         Assert.Equal(
             (43, true),
             (
-                await new Effected<int, int>(
-                    new AsEffect<int>(_ => { }),
-                    new AsCraft<int, int>(x => x + 1)
-                ).Trigger(
-                    new AsTrigger(() => called = true)
-                ).Yield(42),
+                await new Effected<int, int>(new AsEffect<int>(_ => { }), new AsCraft<int, int>(x => x + 1))
+                    .Trigger(new AsTrigger(() => called = true))
+                    .Yield(42),
                 called
             )
         );

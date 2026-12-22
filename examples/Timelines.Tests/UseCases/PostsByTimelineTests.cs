@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
 using Apia.StandIn.Seeding;
@@ -20,42 +21,28 @@ public sealed class PostsByTimelineTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(
-                1.AtNoon(),
-                "Arrived",
-                new BelongingTags("vienna", "austria")
-            ),
-            new BelongingPost(
-                5.AtNoon(),
-                "Left"
-            )
+            new BelongingPost(1.AtNoon(), "Arrived", new BelongingTags("vienna", "austria")),
+            new BelongingPost(5.AtNoon(), "Left")
         ).Plant(memory);
-        using var picture = new Pictured("Lists the posts newest first with their labels");
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],
-            (await new PostsByTimeline(new(travel.OwnerId, travel.TimelineId), memory.Recall())
-                .Yield()
-            ).Match(
-                posts => posts.Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}"),
-                _ => []
-            )
+            (await new PostsByTimeline(memory.Recall())
+                .Pictured("Lists the posts newest first with their labels")
+                .Yield(new(travel.OwnerId, travel.TimelineId))
+            ).Match(posts => posts.Select(listed => $"{listed.Post.Content}: {string.Join(", ", listed.Labels)}"), _ => [])
         );
     }
 
     [Fact]
     public async Task IsNoSuchTimelineForAnUnknownTimeline()
     {
-        using var picture = new Pictured("Is no such timeline for an unknown timeline");
         Assert.True(
             (await new PostsByTimeline(
-                new(Guid.NewGuid(), Guid.NewGuid()),
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Yield()
-            ).Match(
-                _ => false,
-                noSuchTimeline => true
-            )
+            ).Pictured("Is no such timeline for an unknown timeline")
+                .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
+            ).Match(_ => false, noSuchTimeline => true)
         );
     }
 }

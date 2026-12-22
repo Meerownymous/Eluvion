@@ -4,293 +4,291 @@
 
 Use cases as objects, for .NET.
 
-A use case usually ends up as one long method. Eluvion breaks it into four kinds of object, chained in the order they run. You can name each one, test it alone, and reuse it in the next use case.
+A use case in Eluvion holds one chain of small objects, the steps, each named for what it yields. The chain reads from top to bottom, in the order its steps run.
 
-Built on [Tonga](https://github.com/Meerownymous/Tonga), following [Elegant Objects](http://www.elegantobjects.org). `net10.0`. [Version 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) on NuGet targets .NET 9, and this page describes the next one. Names still move before 1.0.
+[Eluvion 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) is on NuGet, for net9.0:
 
-## What it looks like
-
-```csharp
-var post = await new FromJson<CreatePostCommand>(body)
-    .Effect(new Validated<CreatePostCommand>(titleGiven, titleWithinLimit))
-    .Craft(new WithAuthor(userId, userRepo))
-    .Craft(new AsPost())
-    .Effect(new InRepo<Post>(postRepo))
-    .Effect(new InSearchIndex(searchIndex))
-    .Trigger(new Published<PostCreated>(eventBus))
-    .Yield();
+```bash
+dotnet add package Eluvion
 ```
 
-Read it top to bottom: what comes in, what changes it, what is stored, what is announced, what comes out. No branch, no early return, no framework deciding the order.
+That release lacks the refusals, the reversal, the pictures and [the agents template](#a-template-teaches-our-coding-agent-eluvion), which writes an `AGENTS.md` for the coding agents of a project. This page shows the code of this repository, which targets net10.0.
 
-<details>
-<summary>The same thing as a handler method</summary>
+This page follows one order through a small shop, [examples/Orders](https://github.com/Meerownymous/Eluvion/tree/main/examples/Orders). The order is found, placed, refused, taken back and tested.
+
+## A seed and a craft find an order
+
+As a customer, I want to see my order again.
+
+As a developer, I want to name each step that finds the order.
+
+![The id of the order is the seed, and FoundOrder turns it into the order or NoSuchOrder](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
+
+The seed at the top is where the chain starts, here the id of the order. The craft `FoundOrder` stands below it and turns the id into the order.
+
+The shop keeps its orders behind an interface of its own:
 
 ```csharp
-public async Task<Post> CreatePost(string body, string userId)
+public interface IOrders
 {
-    var command = JsonSerializer.Deserialize<CreatePostCommand>(body);
-    if (!validator.Validate(command).IsValid)
-        throw new ValidationException();
-    var author = await userRepo.Find(userId) ?? throw new NotFoundException();
-    var post = new Post(command.Text, author);
-    await postRepo.Save(post);
-    await searchIndex.Add(post);
-    await eventBus.Publish(new PostCreated(post.Id));
-    return post;
+    /// <summary>
+    /// The order saved under the given id, or NoSuchOrder where none
+    /// is.
+    /// </summary>
+    Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+
+    /// <summary>Saves the given order under its id.</summary>
+    Task Save(Order order);
+
+    /// <summary>
+    /// Removes the order under the given id, where one is saved.
+    /// </summary>
+    Task Remove(Guid orderId);
 }
 ```
 
-Everything here is reachable only through `CreatePost`. Storing a post and indexing it are two capabilities the next use case will write again, and testing the validation means constructing four repositories.
+`OneOf<Order, NoSuchOrder>` comes from the OneOf package and holds one of the two. So a missing order is a value that travels the chain like any other.
 
-</details>
+The use case holds the chain, in a class that hands it to `UseCaseEnvelope`. The envelope hands the chain the seed of the wish, here the id:
 
-## The four primitives
+```csharp
+/// <summary>The order saved under the given id.</summary>
+public sealed class OrderById(IOrders orders)
+    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+        seed
+            .Craft(new FoundOrder(orders))
+    );
+```
+
+The constructor takes what the use case needs, here the orders, and the craft asks them for the id:
+
+```csharp
+/// <summary>The order found under the id, or NoSuchOrder.</summary>
+public sealed class FoundOrder(IOrders orders)
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
+        orderId => orders.Order(orderId)
+    );
+```
+
+We can build a use case anywhere and hand it on, for it reads nothing before `Yield(orderId)` hands it the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) give the shape of each kind of step.
+
+## An effect writes the order
+
+As a customer, I want to place an order.
+
+As a developer, I want each write as a step of its own, named for what it leaves behind.
+
+![The order passes ReservedPieces and InOrders and comes out unchanged](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-write.svg)
+
+The order passes `ReservedPieces`, then `InOrders`, and goes on unchanged. In `OrderPlacement` both run once the refusals of the next section let the order pass, before `OrderAsPlaced` makes it `Placed`.
+
+An effect acts on the world, here through one call on an interface, and hands the value on as it came:
+
+```csharp
+/// <summary>The pieces of the order reserved in the stock.</summary>
+public sealed class ReservedPieces(IStock stock)
+    : EffectEnvelope<Order>(order => stock.Reserve(order));
+```
+
+```csharp
+/// <summary>The order saved in the orders.</summary>
+public sealed class InOrders(IOrders orders)
+    : EffectEnvelope<Order>(order => orders.Save(order));
+```
+
+`InOrders` is the order once it is in the orders, for [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result). [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
+
+## A refusal is an outcome
+
+As a customer, I want to hear why the shop turns my order down.
+
+As a developer, I want each refusal as an object, and no `if` in the chain.
+
+![The order passes EmptyOrder, ShortStock refuses it, and the run ends in OutOfStock](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-refuse.svg)
+
+The order passes two refusals before anything is written. Where one of them holds, the use case ends with its outcome, and the steps below it stay still.
+
+```csharp
+public sealed class OrderPlacement(
+    IOrders orders,
+    IStock stock,
+    IEffect<ReversalFailure<Order>> failureBucket
+) : UseCaseEnvelope<
+    OrderPlacement.Wish,
+    OneOf<Placed, Unacceptable, OutOfStock>
+>(seed =>
+    seed
+        .Craft(new WishAsOrder())
+        .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
+        .Reversible(failureBucket)
+        .Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+        .Effect(new InOrders(orders), new RemovedOrder(orders))
+        .Settled()
+        .Craft(new OrderAsPlaced())
+)
+{
+    /// <summary>A wish for some pieces of one product.</summary>
+    public sealed record Wish(string Product, int Count);
+}
+```
+
+Each call of the chain stands on its own line, one under the other. The seed holds the wish. The craft `WishAsOrder` turns it into the order that the customer asks for:
+
+```csharp
+/// <summary>
+/// The order the wish asks for, under a new id for every yield.
+/// </summary>
+public sealed class WishAsOrder()
+    : CraftEnvelope<OrderPlacement.Wish, Order>(wish =>
+        new Order(Guid.NewGuid(), wish.Product, wish.Count)
+    );
+```
+
+`.VerifiedAgainst(…)` opens a section: the steps after it run only where no refusal answers. The outcome is the placed order or one of the two refusals. A refusal is a case, an outcome where its condition holds and nothing where it does not. `ShortStock` asks the stock:
+
+```csharp
+/// <summary>
+/// A stock short of the pieces the order asks for, refused as
+/// OutOfStock.
+/// </summary>
+public sealed class ShortStock(IStock stock)
+    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        async order =>
+            await stock.Available(order.Product) < order.Count,
+        order => new OutOfStock(order.Product)
+    );
+```
+
+We want a reader to see every way a use case ends in its type. [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) in the design rules shows the other steps that decide without an `if`.
+
+## A reversal takes the writes back
+
+As a customer, I want no pieces reserved for an order the shop failed to save.
+
+As a developer, I want each write paired with the step that takes it back.
+
+![The run goes down to InOrders, breaks there and comes back up through RemovedOrder and ReleasedPieces](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-take-back.svg)
+
+The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break upwards.
+
+```csharp
+.Reversible(failureBucket)
+.Effect(new ReservedPieces(stock), new ReleasedPieces(stock))
+.Effect(new InOrders(orders), new RemovedOrder(orders))
+.Settled()
+```
+
+`.Reversible(failureBucket)` opens a reversible section on the verified section, in which `.Effect(effect, reversal)` pairs a write with its reversal. After `.Settled()`, which closes the section, the chain goes on. The exception of a failed write goes on outwards after the reversals, with its type intact. A reversal that throws goes to the failure bucket without stopping the way back.
+
+A reversal is an effect like any other:
+
+```csharp
+/// <summary>The pieces of the order released in the stock.</summary>
+public sealed class ReleasedPieces(IStock stock)
+    : EffectEnvelope<Order>(order => stock.Release(order.OrderId));
+```
+
+[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why the section stands flat in the chain.
+
+## A test pictures every outcome
+
+As a customer, I want every answer of the shop to work.
+
+As a developer, I want the pictures drawn from the tests I write anyway.
+
+![The steps of OrderById and OrderPlacement, with the outcomes that leave them and the tests that reach each](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
+
+The picture shows at a glance which outcome of the two use cases lacks a test.
+
+![OrderPlacement as a flow: the wish passes WishAsOrder, VerifiedAgainst, ReservedPieces, InOrders and OrderAsPlaced and comes out as Placed](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-flow.svg)
+
+The flow page shows the steps of a use case top down, each with what it reads and the outcomes that leave it.
+
+```csharp
+[Fact]
+public async Task RefusesMorePiecesThanTheStockHas() =>
+    Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
+        new OutOfStock("Tea"),
+        await new OrderPlacement(
+            new RamOrders(),
+            new TeaStock(),
+            new IgnoredFailures()
+        ).Pictured("Refuses more pieces than the stock has")
+            .Yield(new("Tea", 6))
+    );
+```
+
+`TeaStock` keeps five pieces of tea in the process, and `IgnoredFailures` is a failure bucket that ignores the failures of a reversal. `Yield(new("Tea", 6))` hands the use case the wish. `.Pictured(…)` records the run of the use case and names its picture. The rest of the test stays as it was. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+
+```bash
+dotnet run --project src/Eluvion.Pictures.Tool -- \
+    --app examples/Orders \
+    --tests examples/Orders.Tests \
+    --out pictures
+```
+
+The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings in the look of its flow page.
+
+[ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md) says how a recorded run reaches its steps: an extending decorates the seed the use case hands its chain.
+
+---
+
+## Four interfaces make every chain
 
 | | Shape | What it is |
 |---|---|---|
 | **Seed** | `() → T` | Where the chain starts |
-| **Craft** | `T → T'` | Changes the value. Your actual logic lives here |
-| **Effect** | `T → T` | Acts on the world, passes the value on |
-| **Trigger** | `() → ()` | Fires without caring about the value |
+| **Craft** | `T → T'` | Turns the value into another one, and holds the logic |
+| **Effect** | `T → T` | Acts on the world and passes the value on |
+| **Trigger** | `() → ()` | Fires without regard to the value |
 
-Objects are named after their result, never after an activity. `WithAuthor` is a value that has an author. `InRepo` is the state after storing. There is no `HandlePost` and no `StorePost`.
+[The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) split a craft by what comes out, so a step after the seed is one of five kinds. `FoundOrder` is the order once found and `InOrders` the order once saved, as [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result).
 
-Nothing runs while you build the chain. The work starts at `Yield()`.
+## A count makes a decision
 
-## Decisions are counts, not booleans
+A chain carries no `bool` and no `null`, so a decision is a difference in how many values there are. [A count makes the decision](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision) in the design rules gives the type for each count and the steps that cross between them.
 
-A chain carries objects, never a yes or no, and never `null`. A decision is a difference in how many values there are, and that lives in the type.
+## A short use case needs no chain
 
-| Type | Values |
+We do not want four objects for a use case that stores one row in three lines, where one method is shorter. The gain starts when a use case mixes what belongs together with what is incidental.
+
+| Before we adopt it | What it means |
 |---|---|
-| `ISeed<T>` | exactly one |
-| `IFlow<T>` | 0..n, and the chain runs once per value |
-| `IOptional<T>` | 0..1 |
+| Everything is `Task`-based | A synchronous domain pays for state machines it does not use |
+| A reversible section compensates | The writes are real while it runs, and a reversal can fail |
+| A reversible section holds no fan-out | A chain uses `Spread` and `Drained` outside it |
+| Eluvion is 0.x | Names may change before 1.0 |
 
-Crossing between them is a named step — `Spread`, `Drained`, `FirstOf`, `LastOf` — never an implicit unwrap.
+## The guides go deeper
 
-```csharp
-await userId.AsSeed()
-    .Craft(new RecentPosts(postRepo))    // ISeed<IEnumerable<Post>>
-    .Spread()                            // IFlow<Post>, one run per post
-    .Effect(new InSearchIndex(index))
-    .Drained()                           // back to one value
-    .Yield();
-```
+- [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md): the rules of Eluvion, each with its reason, and the three rules of the build
+- [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md): how to design a use case, decision by decision, on `examples/Orders`
+- [GLOSSARY.md](https://github.com/Meerownymous/Eluvion/blob/main/GLOSSARY.md): the words this project uses, and the ones it avoids
+- [docs/adr](https://github.com/Meerownymous/Eluvion/tree/main/docs/adr): the decisions, each with its reason
 
-To narrow a flow to the objects a fact holds for, `Matching` is that step:
+## A template teaches our coding agent Eluvion
 
-```csharp
-await userId.AsSeed()
-    .Craft(new RecentPosts(postRepo))
-    .Spread()
-    .Matching(new DeletableBy(user))     // nought or one per post
-    .Effect(new Deleted(repo))
-    .Drained()
-    .Yield();
-```
-
-It is a select, so the count carries the decision: where the fact holds for nothing, the flow
-is empty and nothing runs. The fact is the same `IFact` that `Validated` asks, and it travels
-as a function just as well.
-
-Where the count itself decides what happens, `AtLeast` takes the bound and both reactions:
-
-```csharp
-await userId.AsSeed()
-    .Craft(new RecentPosts(postRepo))
-    .Spread()
-    .Effect(new InSearchIndex(index))
-    .Drained()
-    .AtLeast(1,
-        onMet: new Stored(repo),
-        onShort: new NothingFound(log))
-    .Yield();
-```
-
-It is an effect, so the values travel on unchanged. An empty or short result is a normal
-outcome: breaking the run is one reaction the caller may pick for it, not a decision the
-library makes.
-
-To pick instead of branching, `SeedSwitch` takes the first case whose condition holds.
-To go two ways on the same value, a branch step takes the condition and both paths, so
-the compiler asks for the one you left off:
-
-```csharp
-await post.AsSeed()
-    .Branch(() => user.Id == post.AuthorId,
-        onTrue: new Deleted(repo),
-        onFalse: new Refused(log))
-    .Yield();
-```
-
-There is one branch per primitive: `EffectBranch` picks a reaction and the value
-travels on unchanged, `CraftBranch` picks between two crafts that deliver the same
-type, `TriggerBranch` picks between two triggers. `.Branch(…)` takes either pair
-wherever a step chains, and two crafts carry the chain on to the crafted type. A branch
-is two-way; more cases than two are `SeedSwitch`.
-
-Where a wish may be refused, `.VerifiedAgainst(…)` names the refusals that may answer, wherever
-the chain stands — at its start or after any craft. That opens a section, an `ISection`: the steps after it
-run only where no refusal answers, and `Settled()` finishes it with the outcome — the refusal's,
-or what the steps made. A seed envelope handed the section finishes it itself. A refusal is an object of its own — a case, the outcome where its condition
-holds and nothing where it does not. A craft case sees the value the section is opened on; a seed
-case asks the wish or the memory it was built with:
-
-```csharp
-await new WishedPost(wish, now)
-    .VerifiedAgainst(new UnknownTimeline(branch, timelineId), new UnpostableContent(wish))
-    .Effect(new InBranch<Post>(branch))
-    .Craft(new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch))
-    .Settled()
-    .Yield();
-
-public sealed class UnknownTimeline(IBranch branch, Guid timelineId)
-    : CaseEnvelope<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        async () => new Missing<Timeline>().Holds(await branch.Entity<Timeline>(timelineId)),
-        new NoSuchTimeline(timelineId));
-```
-
-A craft case may take its time as well, so it can ask the memory about the value it sees. The wish
-then travels the chain as its seed, and the refusals need nothing of it handed in:
-
-```csharp
-await new AsSeed<FollowCreation.Wish>(wish)
-    .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
-    .Craft(new WishedFollow())
-    .Effect(new InBranch<Follow>(socialGraph))
-    .CraftOrElse(new Committed<Follow>(socialGraph), new AlreadyFollowed(wish.FollowedId))
-    .Yield(
-        follow => Results.Created($"/follows/{follow.FollowId}", follow),
-        missing => Results.NotFound(missing),
-        refused => Results.BadRequest(refused.Reason),
-        alreadyFollowed => Results.Conflict(alreadyFollowed)
-    );
-
-public sealed class UnknownMember(IBranch branch)
-    : CaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
-        async wish => new Missing<Member>().Holds(await branch.Entity<Member>(wish.FollowedId)),
-        wish => new NoSuchMember(wish.FollowedId));
-```
-
-Where the outcome is a `OneOf`, `.Answered(…)` takes one answer for each of its cases: it settles the
-section and answers the outcome by the function that matches it, as a step of the chain, so the
-chain is a seed of the answer. `.Yield(…)` with the same answers is that and the yield at once, so
-the edge — a route, a consumer — turns every outcome into its own reply in one call. A seed of a
-`OneOf` takes both the same way.
-
-A step of the section that can turn out otherwise on its own — a commit that another run beat — makes
-its value or its other case. `.CraftOrElse(craft, answer)` passes the value on and answers the other
-case by the given answer, in its case of the outcome; the outcome's other cases come from the
-section and are not named again.
-
-It is written flat, as a reversible section is between `.Reversible(…)` and `.Settled()`, and a
-section whose steps never reach the outcome is no seed, so it does not compile. Underneath is
-`CraftSwitch`, which takes cases and an `otherwise` craft where a choice is a real switch rather
-than a guard. [examples/](examples/README.md) is built from it.
-
-That is a rule about what the chain carries, not a ban on the language. Inside one step's own method an `if` or a `bool` is ordinary C# — a comparison handed to a step is how that step learns which way to go.
-
-## Taking a section back
-
-A chain that writes through several effects leaves the earlier writes standing when a later step throws. Put those steps in a section and hand each one the effect that takes it back:
-
-```csharp
-await orderId.AsSeed()
-    .Craft(new OrderFromRepo(orders))
-    .Craft(new AsReversible<Order>(new ReversalFailureLogged(log))
-        .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
-        .Effect(new ChargedPayment(psp), new RefundedPayment(psp))
-        .Craft(new AsApproved(approver))
-        .Effect(new InOrderRepo(orders), new WithdrawnOrder(orders))
-        .Settled())
-    .Trigger(new Published<OrderApproved>(bus, approved))
-    .Yield();
-```
-
-If `InOrderRepo` throws, the reversals run backwards from the break — `WithdrawnOrder`, `RefundedPayment`, `ReleasedStock` — and the original exception carries on outwards with its type intact. A step given no reversal stays where it is, and `Kept<T>` says so where that matters. A reversal that throws is reported to the failure effect, and the unwind keeps going.
-
-A finished section is an `ICraft`, so it drops into a flow too and scopes per value there.
-
-A short section can be written flat on the chain instead, with no bracket around it. These are the same steps as above, and they do the same:
-
-```csharp
-await orderId.AsSeed()
-    .Craft(new OrderFromRepo(orders))
-    .Reversible(new ReversalFailureLogged(log))
-    .Effect(new ReservedStock(ledger), new ReleasedStock(ledger))
-    .Effect(new ChargedPayment(psp), new RefundedPayment(psp))
-    .Craft(new AsApproved(approver))
-    .Effect(new InOrderRepo(orders), new WithdrawnOrder(orders))
-    .Settled()
-    .Trigger(new Published<OrderApproved>(bus, approved))
-    .Yield();
-```
-
-There `Settled()` hands back an `ISeed`, so the chain carries on where the section ended, and the trigger stays outside it. The nesting is indentation and nothing else, which a formatter can take away, so a long or nested section is better written as the object above.
-
-[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why this is not called a transaction.
-
-## Watching a run
-
-Wrap a seed in `Watched` and every step that wears an envelope hands the watch what it did:
-what a craft took and yielded, what an effect acted on, that a trigger fired, every value a flow
-spawned, what a step threw. The chain itself stays as it was written.
-
-```csharp
-var passages = new List<Passage>();
-await new Watched<Post>(postCreation, new AsEffect<Passage>(passages.Add)).Yield();
-```
-
-## Pictures of a use case
-
-`eluvion-pictures` draws every use case of an app twice: as a disc, the seed in the middle and a ring for every step, and as a depth table that shows how deep a `Yield` dives and what every step does on the way back up. The rings come from the chain in the use case's class, the words from the doc comments of its steps, and the runs from the app's own tests.
-
-A use case is a class that hands its chain to `SeedEnvelope`. A test that runs it under a `Pictured` names one run the pictures show; a test without one adds nothing to them. `Pictured` watches the code from its making until it is disposed, so the test itself stays as it was: the run is the first use case that ends in that stretch.
-
-```csharp
-[Fact]
-public async Task RefusesAPostWithoutTitle()
-{
-    using var picture = new Pictured("Post without a title");
-    Assert.NotNull(await Record.ExceptionAsync(() => new PostCreation(body, users, posts).Yield()));
-}
-```
+Our coding agent reads `AGENTS.md` before it writes a line. The template `eluvion-agents` writes that file: how to pick and name a step, how a use case refuses, and which namespace holds which type. Before its first use case, the agent asks us once whether to add Eluvion.Rules, and notes the answer in the file.
 
 ```bash
-dotnet eluvion-pictures --app src/Blog --tests tests/Blog.Tests --out pictures
+# We pack the template from a checkout of this repository.
+dotnet pack templates/Eluvion.Templates.csproj -o packages
+dotnet new install packages/Eluvion.Templates.*.nupkg
+
+# In the root of our project, we add its AGENTS.md.
+dotnet new eluvion-agents
 ```
 
-The command comes with the `Eluvion.Pictures.Tool` package (`dotnet tool install Eluvion.Pictures.Tool`); inside this repository, `dotnet run --project src/Eluvion.Pictures.Tool --` runs it. It runs the tests, then writes `<UseCase>.shapes.html`, `<UseCase>.depth.html` and an `index.html` into `pictures`. `--passages <folder>` draws from passages already recorded and skips the tests. `examples/Blog` is a small app that shows it all.
+Eluvion 0.3.0 brings the template to NuGet as Eluvion.Templates, and the pictures as Eluvion.Pictures and Eluvion.Pictures.Tool.
 
-## When it doesn't fit
+If our project has an `AGENTS.md` already, we keep ours. `dotnet new eluvion-agents --output docs/eluvion` writes the page there, and our own file links it.
 
-A use case of three lines doesn't need this. Four objects to store one row is worse than one method. The gain starts when reading a use case means separating what belongs together from what is incidental.
+[ADR 0004](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0004-a-projects-agents-learn-eluvion-from-a-template.md) says why the agent learns Eluvion from a template.
 
-Also worth knowing before you adopt it:
+## A run over Apia commits its writes once
 
-- Everything is `Task`-based. A synchronous domain pays for state machines it doesn't need.
-- A reversible section compensates, it is not atomic. The writes are real while it runs, and a reversal can fail. It also can't wrap a fan-out: `Spread` and `Drained` don't exist inside a section.
-- `net10.0` only, and 0.x.
-
-The question that decides it: should a use case be a sequence of named things, or a procedure? For the second, everything here is in the way.
-
-## Going deeper
-
-- [DESIGN_GUIDE.md](DESIGN_GUIDE.md) — the rules a step has to follow, in one page
-- [USECASE_DESIGN.md](USECASE_DESIGN.md) — the long form: how to decompose a use case, with every rule traced back to Clean Code, SOLID, Clean Architecture and Elegant Objects
-- [GLOSSARY.md](GLOSSARY.md) — the words this project uses and the ones it avoids
-
-<details>
-<summary>What's missing</summary>
-
-- **No error decorators.** Tonga has `RetryOnError` and friends for `IScalar`. There's no equivalent for a chain, so a failing step propagates as-is.
-- **`Cases` is only an effect.** It can't branch into a different type and carry the chain on.
-- **No concurrency guards.** Objects here aren't protected against concurrent use.
-
-</details>
+[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. `examples/Timelines` and `examples/SocialNetwork` write their use cases over its memory. Each run stages its writes and commits them once, and a commit that another run beat answers as an outcome. [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks through both.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/Meerownymous/Eluvion/blob/main/LICENSE).

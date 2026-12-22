@@ -1,13 +1,16 @@
 using Apia.Memory;
-using Eluvion.Craft;
+using Eluvion.Flow;
 using Eluvion.Seed;
+using Eluvion.UseCase;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
 /// <summary>The timelines of a person, by title.</summary>
-public sealed class TimelinesByOwner(TimelinesByOwner.Wish wish, IRecall recall)
-    : SeedEnvelope<IReadOnlyList<Timeline>>(
-        new OwnedTimelines(recall, wish.OwnerId)
+public sealed class TimelinesByOwner(IRecall recall)
+    : UseCaseEnvelope<TimelinesByOwner.Wish, IReadOnlyList<Timeline>>(seed =>
+        seed
+            .Craft(new OwnedTimelines(recall))
+            .Spread()
             .Drained()
             .Craft(new TimelinesByTitle())
     )

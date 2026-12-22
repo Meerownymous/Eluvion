@@ -28,9 +28,7 @@ public sealed class StandInBranch(
                 (scope, saved) => scope.CanWrite(saved)
             )
         )
-            throw new UnauthorizedAccessException(
-                $"Cannot save {typeof(T).Name}: the scopes in force do not permit writing it."
-            );
+            throw new UnauthorizedAccessException($"Cannot save {typeof(T).Name}: the scopes in force do not permit writing it.");
         staged.Add(
             ((typeof(T), id), Present(entity))
         );
@@ -45,12 +43,8 @@ public sealed class StandInBranch(
                 (scope, removed) => scope.CanDelete(removed)
             )
         )
-            throw new UnauthorizedAccessException(
-                $"Cannot delete {typeof(T).Name} {id}: the scopes in force do not permit removing it."
-            );
-        staged.Add(
-            ((typeof(T), id), new None(typeof(T)))
-        );
+            throw new UnauthorizedAccessException($"Cannot delete {typeof(T).Name} {id}: the scopes in force do not permit removing it.");
+        staged.Add(((typeof(T), id), new None(typeof(T))));
         return Task.CompletedTask;
     }
 
@@ -72,10 +66,7 @@ public sealed class StandInBranch(
 
     /// <summary>What is kept, with the staged changes over it.</summary>
     private IReadOnlyDictionary<(Type, Guid), object> Overlaid() =>
-        Written(
-            new Dictionary<(Type, Guid), object>(kept),
-            staged
-        );
+        Written(new Dictionary<(Type, Guid), object>(kept), staged);
 
     /// <summary>The entity kept under the id, as this branch shows it, or none.</summary>
     private IEnumerable<T> KeptUnder<T>(Guid id) =>
@@ -98,10 +89,7 @@ public sealed class StandInBranch(
     )
     {
         foreach (var change in changes)
-            change.Entity.Switch(
-                entity => entries[change.Key] = entity,
-                _ => entries.Remove(change.Key)
-            );
+            change.Entity.Switch(entity => entries[change.Key] = entity, _ => entries.Remove(change.Key));
         return entries;
     }
 

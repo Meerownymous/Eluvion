@@ -10,33 +10,23 @@ public sealed class CraftBranchTests
     public async Task YieldsThroughTheCraftTheConditionPicks() =>
         Assert.Equal(
             2,
-            await new CraftBranch<int, int>(
-                () => true,
-                new AsCraft<int, int>(value => value + 1),
-                new AsCraft<int, int>(value => value - 1)
-            ).Yield(1)
+            await new CraftBranch<int, int>(() => true, new AsCraft<int, int>(value => value + 1), new AsCraft<int, int>(value => value - 1))
+                .Yield(1)
         );
 
     [Fact]
     public async Task YieldsThroughTheOtherCraftWhereItDoesNot() =>
         Assert.Equal(
             0,
-            await new CraftBranch<int, int>(
-                () => false,
-                new AsCraft<int, int>(value => value + 1),
-                new AsCraft<int, int>(value => value - 1)
-            ).Yield(1)
+            await new CraftBranch<int, int>(() => false, new AsCraft<int, int>(value => value + 1), new AsCraft<int, int>(value => value - 1))
+                .Yield(1)
         );
 
     [Fact]
     public async Task AsksTheConditionAtEveryYield()
     {
         var takeFirst = true;
-        var craft = new CraftBranch<int, int>(
-            () => takeFirst,
-            new AsCraft<int, int>(_ => 1),
-            new AsCraft<int, int>(_ => 2)
-        );
+        var craft = new CraftBranch<int, int>(() => takeFirst, new AsCraft<int, int>(_ => 1), new AsCraft<int, int>(_ => 2));
         var before = await craft.Yield(0);
         takeFirst = false;
         Assert.Equal(
@@ -51,11 +41,7 @@ public sealed class CraftBranchTests
         var asked = 0;
         new AsSeed<int>(1)
             .Craft(
-                new CraftBranch<int, int>(
-                    () => { asked++; return true; },
-                    new AsCraft<int, int>(_ => 1),
-                    new AsCraft<int, int>(_ => 2)
-                )
+                new CraftBranch<int, int>(() => { asked++; return true; }, new AsCraft<int, int>(_ => 1), new AsCraft<int, int>(_ => 2))
             );
         Assert.Equal(0, asked);
     }

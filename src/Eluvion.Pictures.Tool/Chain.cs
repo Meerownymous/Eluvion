@@ -2,12 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A use case as its class makes it: its rings from the seed outwards, the classes it makes, its reversible section and its outcomes.</summary>
+/// <summary>A use case as its class makes it: its rings from the seed outwards, its calls, reversible section, outcomes, namespace and summary.</summary>
 public sealed record Chain(
     IReadOnlyList<Ring> Rings,
-    IReadOnlyList<string> Uses,
+    IReadOnlyList<MemberCall> Calls,
     IReadOnlyList<int> Section,
-    IReadOnlyList<string> Yields
+    IReadOnlyList<string> Yields,
+    string Namespace = "",
+    string Summary = ""
 );
 
 /// <summary>A ring of a use case as the pages read it: its name, kind, code and docs, what else it has, and its step.</summary>
@@ -21,10 +23,17 @@ public sealed record Ring(
     [property: JsonPropertyName("br")] IReadOnlyList<string> Branches,
     [property: JsonPropertyName("src")] IReadOnlyList<Touch> Touches,
     [property: JsonPropertyName("parts")] IReadOnlyList<Part> Parts,
+    // the run tells of the fact, the page reads none
+    [property: JsonIgnore] Condition Fact,
     [property: JsonPropertyName("step")] string Step = "",
     [property: JsonPropertyName("back")] string Back = "",
     [property: JsonPropertyName("after")] string After = ""
-);
+)
+{
+    /// <summary>A ring of which no more is told than its name, its kind and its code.</summary>
+    public Ring(string name, string kind, string code) : this(name, kind, code, new Doc(), new Doc(), [], [], [], [], new Condition(""))
+    { }
+}
 
 /// <summary>The doc of a class: the head of its declaration, and the words of its summary, both empty where it has none.</summary>
 public sealed record Doc(
@@ -47,7 +56,7 @@ public sealed record Part(
     [property: JsonPropertyName("f"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] IReadOnlyList<string> Fields
 );
 
-/// <summary>A condition a use case is verified against: its name, the value it answers with, and its doc.</summary>
+/// <summary>A condition that a chain holds its value against: its name, the value it answers with, and its doc.</summary>
 public sealed record Condition(
     [property: JsonPropertyName("n")] string Name,
     [property: JsonPropertyName("y")] string Answer = "",

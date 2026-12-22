@@ -1,3 +1,4 @@
+using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
@@ -21,31 +22,19 @@ public sealed class PostsByTagTests
         await new Scenario(
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel"),
-                new BelongingPost(
-                    1.AtNoon(),
-                    "Vienna",
-                    new BelongingTags("austria")
-                )
+                new BelongingPost(1.AtNoon(), "Vienna", new BelongingTags("austria"))
             ),
             new Seed<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes"),
-                new BelongingPost(
-                    2.AtNoon(),
-                    "Schnitzel",
-                    new BelongingTags("austria")
-                ),
-                new BelongingPost(
-                    3.AtNoon(),
-                    "Garden",
-                    new BelongingTags("home")
-                )
+                new BelongingPost(2.AtNoon(), "Schnitzel", new BelongingTags("austria")),
+                new BelongingPost(3.AtNoon(), "Garden", new BelongingTags("home"))
             )
         ).Plant(memory);
-        using var picture = new Pictured("Finds the tagged posts across timelines");
         Assert.Equal(
             ["Schnitzel", "Vienna"],
-            (await new PostsByOwnerTag(new(owner, "austria"), memory.Recall())
-                .Yield()
+            (await new PostsByOwnerTag(memory.Recall())
+                .Pictured("Finds the tagged posts across timelines")
+                .Yield(new(owner, "austria"))
             ).Select(listed => listed.Post.Content)
         );
     }
