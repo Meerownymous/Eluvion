@@ -22,7 +22,7 @@ public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachm
         {
             PostKind.Link => $"A link needs a web address, and \"{post.Content}\" is none.",
             PostKind.Text => "A text needs some words or an attachment.",
-            _ => $"A {post.Kind.ToString().ToLowerInvariant()} needs some words."
+            _ => "A place needs some words."
         };
 
     /// <summary>Whether the content, beside so many attachments, is what the kind remembers.</summary>

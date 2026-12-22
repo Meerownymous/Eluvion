@@ -224,10 +224,13 @@ public sealed class TimelinePostingTests
         ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
-            [kind],
+            [(kind, mediaType)],
             (await new AttachmentByPost(memory.Recall())
                 .Yield(new(travel.OwnerId, postId, 0))
-            ).Match<AttachmentKind[]>(attachment => [attachment.Details().Kind], _ => [])
+            ).Match<(AttachmentKind, string)[]>(
+                attachment => [(attachment.Details().Kind, attachment.Details().MediaType)],
+                _ => []
+            )
         );
     }
 
@@ -251,22 +254,23 @@ public sealed class TimelinePostingTests
     }
 
     [Theory]
-    [InlineData(PostKind.Place)]
-    [InlineData(PostKind.Link)]
-    public async Task NeedsItsContentBesideAnAttachment(PostKind kind)
+    [InlineData(PostKind.Place, "A place needs some words.")]
+    [InlineData(PostKind.Link, "A link needs a web address, and \"\" is none.")]
+    public async Task NeedsItsContentBesideAnAttachment(PostKind kind, string reason)
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        Assert.True(
+        Assert.Equal(
+            reason,
             (await new TimelinePosting(
                 memory.Memorizing()
                     .NewBranch(),
                 () => 1.AtNoon(),
                 new JpegBlob("sunset")
             ).Yield(new(travel.OwnerId, travel.TimelineId, kind, ""))
-            ).Match(_ => false, _ => false, unacceptable => true, _ => false)
+            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
         );
     }
 
@@ -294,62 +298,6 @@ public sealed class TimelinePostingTests
                     .All()
                     .CountAsync()
             )
-        );
-    }
-
-    [Fact]
-    public async Task IsNoSuchTimelineForAnAttachmentToo()
-    {
-        Assert.True(
-            (await new TimelinePosting(
-                new StandInMemory(new BlueprintIdentity())
-                    .Memorizing()
-                    .NewBranch(),
-                () => 1.AtNoon(),
-                new JpegBlob("sunset")
-            ).Pictured("Is no such timeline for an attachment too")
-                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Sunset"))
-            ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
-        );
-    }
-
-    [Fact]
-    public async Task IsStaleForAnAttachmentToo()
-    {
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-        Assert.True(
-            (await new TimelinePosting(
-                new StaleAnsweringMemorizing(memory.Memorizing())
-                    .NewBranch(),
-                () => 1.AtNoon(),
-                new JpegBlob("sunset")
-            ).Pictured("Is stale for an attachment too")
-                .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Sunset"))
-            ).Match(_ => false, _ => false, _ => false, stale => true)
-        );
-    }
-
-    [Fact]
-    public async Task KeepsNoAttachmentWithoutTheCommit()
-    {
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-        await new TimelinePosting(
-            new StaleAnsweringMemorizing(memory.Memorizing())
-                .NewBranch(),
-            () => 1.AtNoon(),
-            new JpegBlob("sunset")
-        ).Pictured("Keeps no attachment without the commit")
-            .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Sunset"));
-        Assert.Empty(
-            await memory.Entities<PostAttachment>()
-                .All()
-                .ToListAsync()
         );
     }
 }

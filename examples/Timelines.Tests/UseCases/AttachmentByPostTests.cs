@@ -9,6 +9,7 @@ using Timelines.UseCases.Attachments.ByPost;
 using Apia.Memory.Blobs;
 using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
+using Timelines.UseCases.Timelines.Posting;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -34,12 +35,18 @@ public sealed class AttachmentByPostTests
     [Fact]
     public async Task IsNoSuchAttachmentForAnUnknownPost()
     {
+        var orphan = new PostAttachment(Guid.NewGuid(), Guid.NewGuid(), 0);
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Scenario(
+            new Seed<PostAttachment>(orphan),
+            new Seed<IBlob<Attachment>>(
+                new AttachmentBlob(orphan.AttachmentId, new JpegBlob("sunset"))
+            )
+        ).Plant(memory);
         Assert.True(
-            (await new AttachmentByPost(
-                new StandInMemory(new BlueprintIdentity())
-                    .Recall()
-            ).Pictured("Is no such attachment for an unknown post")
-                .Yield(new(Guid.NewGuid(), Guid.NewGuid(), 0))
+            (await new AttachmentByPost(memory.Recall())
+                .Pictured("Is no such attachment for an unknown post")
+                .Yield(new(Guid.NewGuid(), orphan.PostId, orphan.Position))
             ).Match(_ => false, noSuchAttachment => true)
         );
     }

@@ -3,6 +3,7 @@ using Apia.StandIn.Seeding;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
+using Timelines.UseCases.Timelines.Posting;
 
 namespace Timelines.Tests.Scenarios;
 
@@ -12,7 +13,7 @@ public sealed class BelongingAttachment(Guid attachmentId, int position, string 
         new Scenario(
             new Seed<PostAttachment>(new PostAttachment(attachmentId, post.PostId, position)),
             new Seed<IBlob<Attachment>>(
-                new AsBlob<Attachment>(new Attachment(attachmentId, AttachmentKind.Photo, "image/jpeg"), new TextContent(raw))
+                new AttachmentBlob(attachmentId, new JpegBlob(raw))
             )
         )
     );

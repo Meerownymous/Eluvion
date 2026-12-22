@@ -17,9 +17,7 @@ public sealed class PostDeletion(IBranch branch)
             .VerifiedAgainst(new UnknownPost(branch))
             .Effect(new DeletedPost(branch))
             .Effect(new DeletedTags<Deleted>(branch, gone => [gone.Id]))
-            // The blobs are found through the post's attachments, so they go first.
-            .Effect(new DeletedAttachmentBlobs<Deleted>(branch, gone => [gone.Id]))
-            .Effect(new DeletedPostAttachments<Deleted>(branch, gone => [gone.Id]))
+            .Effect(new DeletedAttachments<Deleted>(branch, gone => [gone.Id]))
             .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {

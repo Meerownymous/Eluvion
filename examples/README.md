@@ -6,13 +6,13 @@
 ## Timelines
 
 The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage abstraction for .NET, has its use
-cases written here as Eluvion chains. A person keeps timelines of places, links and texts, hangs attachments on any
+cases written here as Eluvion chains. A person keeps timelines of places, links and texts, adds attachments to any
 post in them, and tags the posts.
 
 | Folder | What it holds |
 | --- | --- |
 | `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing here keeps an entity. |
-| `Timelines/` | The entities and queries of Apia's example, and its use cases rewritten. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
+| `Timelines/` | The use cases of Apia's example rewritten, but for `TimelineReposting`, with the entities and queries they need. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
 | `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`, `DeletedEntities`. |
 | `Timelines.Tests/` | The tests, which run the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process. |
 
@@ -63,8 +63,8 @@ new TimelinePosting(branch, now)
 new TimelinePosting(branch, now, sunset, itinerary)
 ```
 
-What an attachment is stands on the attachment. Raw data in a media type of `image/` becomes a `Photo`, and all else a
-`File`:
+An attachment says itself what kind it is. Raw data in a media type of `image/` becomes a `Photo`, and all else, a video
+too, a `File`:
 
 ```csharp
 public enum AttachmentKind { Photo, File }
@@ -94,7 +94,8 @@ Apia's version differs here:
 | --- | --- | --- |
 | Posting | An image and a video each have a posting of their own, and a post with one is a text. | One posting takes attachments for a place, a link and a text. |
 | Media types | It refuses all but a few types of images and videos. | It takes every type. |
-| Where an attachment belongs | The post lists the ids of its images and videos. | A `PostAttachment` names the post and the position. |
+| Where an attachment belongs | The post lists the ids of its images and videos, and posts can share one. | A `PostAttachment` names the post and the position, and each attachment has one post. |
+| Reading one | It gives the first image or video of a post. | It gives the attachment at a position. |
 
 ## SocialNetwork
 
