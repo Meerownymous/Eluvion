@@ -12,18 +12,24 @@ public sealed class UseCaseChain(
     ClassDeclarationSyntax useCase,
     InvocationExpressionSyntax chain,
     IMap<string, Doc> docs,
-    IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
+    Compilation sources
 ) : ScalarEnvelope<Chain>(() =>
     new Chain(
-        Rings(useCase, chain, docs, declarations),
-        Made(chain),
+        Rings(useCase, chain, docs, sources),
+        new ChainCalls(chain)
+            .ToList(),
         Section(
             new ChainCalls(chain),
-            new StepRings(docs, declarations)
+            new StepRings(docs, sources)
         ),
         Yields(useCase),
         new DeclaredNamespace(useCase)
-            .Str()
+            .Str(),
+        new DeclarationDoc(
+            new ClassPartsAnswer(sources)
+                .Of(useCase)
+        ).Value()
+            .Txt
     )
 )
 {
@@ -48,26 +54,26 @@ public sealed class UseCaseChain(
                     .Of(each)
             ).ToList();
 
-    // the wish the use case hands its chain the seed of, as its type is written, where it is a use case of a wish
-    private static IEnumerable<string> Wished(ClassDeclarationSyntax declared) =>
+    // the wish the use case hands its chain the seed of, where it is a use case of a wish
+    private static IEnumerable<TypeSyntax> Wished(ClassDeclarationSyntax declared) =>
         new UseCaseBases(declared)
             .SelectMany(envelope =>
                 envelope.ChildNodes()
                     .OfType<GenericNameSyntax>()
             ).AsFiltered(envelope => envelope.TypeArgumentList.Arguments.Count > 1)
-            .AsMapped(envelope => $"{envelope.TypeArgumentList.Arguments[0]}")
+            .AsMapped(envelope => envelope.TypeArgumentList.Arguments[0])
             .Take(1);
 
     // what the use case is handed, by name, each with its type: its wish, and the parameters of its constructor
-    private static Dictionary<string, string> Parameters(ClassDeclarationSyntax declared) =>
+    private static Dictionary<string, TypeSyntax> Parameters(ClassDeclarationSyntax declared) =>
         Wished(declared)
-            .AsMapped(wish => (Name: "wish", Type: wish))
+            .AsMapped(wish => (Name: "wish", Written: wish))
             .Concat(
-                new ClassParameters(declared)
+                new ClassParameters([declared])
                     .SelectMany(parameter =>
                         parameter.ChildNodes()
                             .OfType<TypeSyntax>()
-                            .AsMapped(written => (Name: parameter.Identifier.Text, Type: written.ToString()))
+                            .AsMapped(written => (Name: parameter.Identifier.Text, Written: written))
                     )
             ).DistinctBy(parameter => parameter.Name)
             .ToDictionary();
@@ -98,19 +104,19 @@ public sealed class UseCaseChain(
         ClassDeclarationSyntax useCase,
         InvocationExpressionSyntax chain,
         IMap<string, Doc> docs,
-        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
+        Compilation sources
     )
     {
         var parameters = Parameters(useCase);
         var (seed, code) = Head(useCase, chain);
         var calls = new ChainCalls(chain)
             .ToList();
-        var rings = new StepRings(docs, declarations);
+        var rings = new StepRings(docs, sources);
         // the ring, with what the given expressions it is made of do with the parameters
         Ring Touching(Ring ring, IEnumerable<ExpressionSyntax> made) =>
             ring with
             {
-                Touches = new RingTouches(declarations, made, parameters)
+                Touches = new RingTouches(sources, made, parameters)
                     .ToList()
             };
         return calls.Index()
@@ -128,9 +134,9 @@ public sealed class UseCaseChain(
                 )
             ).Prepend(
                 Touching(
-                    SeedRing(seed, code, docs) with
+                    SeedRing(seed, code, docs, sources) with
                     {
-                        Parts = new SeedParts(declarations, seed, parameters)
+                        Parts = new SeedParts(sources, seed, parameters)
                             .ToList(),
                         After = Bracket(calls, rings)
                     },
@@ -140,11 +146,11 @@ public sealed class UseCaseChain(
     }
 
     // the ring of the given seed: the value that a call makes a seed, or the class the seed is made of
-    private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs) =>
+    private static Ring SeedRing(ExpressionSyntax seed, string code, IMap<string, Doc> docs, Compilation sources) =>
         new MemberCalls([seed])
             .AsMapped(call => new Ring($"{call.On}", "seed", code) { Doc = docs[".AsSeed()"] })
             .FirstOrDefault(
-                new MadeRing(seed, "seed", code, docs)
+                new MadeRing(seed, "seed", code, sources)
                     .Value()
             );
 
@@ -177,12 +183,4 @@ public sealed class UseCaseChain(
         }
         return section;
     }
-
-    // every class the chain makes, from the seed outwards, refusals and values included
-    private static IReadOnlyList<string> Made(ExpressionSyntax chain) =>
-        chain.DescendantNodesAndSelf()
-            .OfType<ObjectCreationExpressionSyntax>()
-            .AsMapped(new MadeClassAnswer().Of)
-            .AsDistinct()
-            .ToList();
 }

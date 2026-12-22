@@ -3,23 +3,17 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Tonga;
 using Tonga.Enumerable;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The shapes of the named classes as the given code makes them, a class without an envelope of Eluvion left out.</summary>
-public sealed class ShapesDrawing(
-    IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
-    Doc switchDoc,
-    IEnumerable<string> names,
-    IEnumerable<string> code
-) : IDrawing
+/// <summary>The shapes of the classes that the given calls of a chain make, a class without an envelope of Eluvion left out.</summary>
+public sealed class ShapesDrawing(Compilation sources, IReadOnlyList<MemberCall> calls, Doc switchDoc) : IDrawing
 {
     public JsonNode Json() =>
         new JsonArray(
-            Shapes(names, code.ToList())
+            Shapes()
                 .AsMapped(shape =>
                     new JsonArray(
                         shape.Name,
@@ -49,51 +43,52 @@ public sealed class ShapesDrawing(
         string TypedInterface
     );
 
-    private IEnumerable<Shape> Shapes(IEnumerable<string> names, IReadOnlyList<string> code) =>
-        names.AsDistinct()
-            .AsMapped(name =>
-                // new CommittedBranch<Post, NoSuchTimeline>(branch): the class of what the code makes it of
-                code.SelectMany(Creations)
-                    .AsMapped(made => made.Type)
-                    .OfType<GenericNameSyntax>()
-                    .AsFiltered(made => made.Identifier.Text == name)
-                    .Concat<SimpleNameSyntax>(
-                        [
-                            SyntaxFactory.IdentifierName(name)
-                        ]
-                    ).First()
-            ).SelectMany(written => Shapes(written))
+    // the shape of each class that the chain makes, from the seed outwards, the first of several of one name
+    private IEnumerable<Shape> Shapes() =>
+        calls.TakeLast(1)
+            .SelectMany(call => Creations(call.Call))
+            .DistinctBy(new MadeClassAnswer().Of)
+            .SelectMany(made => Shapes(made.Type))
             .Concat(
-                Switches(code)
+                Switches()
             );
 
     // the class that the given name means, each of its type parameters as what the name makes it of; none where the
     // class wears no envelope
-    private IEnumerable<Shape> Shapes(SimpleNameSyntax written)
+    private IEnumerable<Shape> Shapes(TypeSyntax written)
     {
-        var declared = new NearestClassAnswer(declarations)
+        var parts = new ClassPartsAnswer(sources)
             .Of(written);
-        var arguments = Arguments(declared, written);
-        return Interface(declared)
+        return Interface(parts)
             .AsMapped(iface =>
-                new Shape(
-                    written.Identifier.Text,
+                Shaped(
+                    new MadeClassAnswer()
+                        .Of(written),
                     iface,
-                    "1",
-                    new ClassParameters(declared)
-                        .AsMapped(parameter => $"{parameter.Type} {parameter.Identifier}")
-                        .ToList(),
-                    new DeclarationDoc(declared)
-                        .Value()
-                        .Txt,
-                    Closed($"{written.Identifier}{declared.TypeParameterList}", arguments),
-                    Closed(
-                        Typed(declared, iface),
-                        arguments
-                    )
+                    parts,
+                    Arguments(parts, written)
                 )
             );
     }
+
+    // the class of the given parts under its name, of the given arguments
+    private static Shape Shaped(string name, string iface, IReadOnlyList<TypeDeclarationSyntax> parts, Dictionary<string, string> arguments) =>
+        new(
+            name,
+            iface,
+            "1",
+            new ClassParameters(parts)
+                .AsMapped(parameter => $"{parameter.Type} {parameter.Identifier}")
+                .ToList(),
+            new DeclarationDoc(parts)
+                .Value()
+                .Txt,
+            Closed($"{name}{parts[0].TypeParameterList}", arguments),
+            Closed(
+                Typed(parts, iface),
+                arguments
+            )
+        );
 
     // the text with each type parameter as its argument
     private static string Closed(string text, Dictionary<string, string> arguments) =>
@@ -105,34 +100,37 @@ public sealed class ShapesDrawing(
                 parameter => arguments[parameter.Value]
             );
 
-    // the arguments that the name has for the type parameters of the class; none where it has another number of them
-    private static Dictionary<string, string> Arguments(TypeDeclarationSyntax declared, SimpleNameSyntax written) =>
-        declared.ChildNodes()
+    // the arguments that the name has for the type parameters of the class; none where it has none
+    private static Dictionary<string, string> Arguments(IReadOnlyList<TypeDeclarationSyntax> parts, TypeSyntax written) =>
+        parts.Take(1)
+            .SelectMany(part => part.ChildNodes())
             .OfType<TypeParameterListSyntax>()
-            .AsFiltered(_ => declared.Arity == written.Arity)
             .SelectMany(list => list.Parameters)
             .Zip(
-                written.ChildNodes()
+                // the arguments of the last part of the name, for App.Box<T>.Wish<Tag> is a Wish
+                written.DescendantNodesAndSelf(node => !node.IsKind(SyntaxKind.TypeArgumentList))
+                    .OfType<SimpleNameSyntax>()
+                    .TakeLast(1)
+                    .SelectMany(name => name.ChildNodes())
                     .OfType<TypeArgumentListSyntax>()
                     .SelectMany(list => list.Arguments),
                 (parameter, argument) => (parameter.Identifier.Text, $"{argument}")
             ).ToDictionary();
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
-    // of the outcome a refusal answers with, as its CaseEnvelope names them; none where the code verifies nothing
-    private IEnumerable<Shape> Switches(IReadOnlyList<string> code) =>
-        code.Index()
-            .AsFiltered(line => line.Item.StartsWith(".VerifiedAgainst("))
+    // of the outcome a refusal answers with, as its CaseEnvelope names them; none where the chain verifies nothing
+    private IEnumerable<Shape> Switches() =>
+        calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
-            .SelectMany(line =>
+            .SelectMany(call =>
                 Switches(
-                    Cases(line.Item),
-                    code.Take(line.Index)
+                    Cases(call),
+                    call.On
                 )
             );
 
-    // the CraftSwitch of the given cases, each as what its CaseEnvelope is of, behind the given code; none without a case
-    private IEnumerable<Shape> Switches(IReadOnlyList<IReadOnlyList<string>> cases, IEnumerable<string> before) =>
+    // the CraftSwitch of the given cases, each as what its CaseEnvelope is of, behind the given chain; none without a case
+    private IEnumerable<Shape> Switches(IReadOnlyList<IReadOnlyList<string>> cases, ExpressionSyntax before) =>
         cases.Take(1)
             .AsMapped(first =>
                 Switch(
@@ -140,20 +138,19 @@ public sealed class ShapesDrawing(
                     cases.AsFiltered(arguments => arguments.Count == 2)
                         .AsMapped(arguments => arguments[0])
                         .Concat(
-                            before.TakeLast(1)
-                                .SelectMany(Yielded)
+                            Yielded(before)
                         ).Append("TIn")
                         .First()
                 )
             );
 
-    // what the CaseEnvelope of each refusal in the given code is of
-    private IReadOnlyList<IReadOnlyList<string>> Cases(string line) =>
-        Creations(line)
+    // what the CaseEnvelope of each refusal that the call is handed is of
+    private IReadOnlyList<IReadOnlyList<string>> Cases(MemberCall call) =>
+        Creations(call.Call.ArgumentList)
             .AsMapped(made =>
-                new NearestClassAnswer(declarations)
+                new ClassPartsAnswer(sources)
                     .Of(made.Type)
-            ).SelectMany(declared => new ClassBases(declared))
+            ).SelectMany(parts => new ClassBases(parts))
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic => generic.Identifier.Text == "CaseEnvelope")
@@ -181,33 +178,35 @@ public sealed class ShapesDrawing(
         );
     }
 
-    // what the step the given code makes yields: the value a seed holds, what a craft turns its value into
-    private IEnumerable<string> Yielded(string line) =>
-        Creations(line)
-            .Take(1)
-            .AsMapped(made =>
-                new MadeClassAnswer()
-                    .Of(made)
-            ).SelectMany(made =>
-                // new Deleted(wish.PostId).AsSeed(): a value as a seed
-                line.Contains(".AsSeed()")
-                    ? [made]
-                    : Shapes([made], [line])
-                        .Take(1)
-                        .AsMapped(shape => SyntaxFactory.ParseTypeName(shape.TypedInterface))
-                        .OfType<GenericNameSyntax>()
-                        .AsMapped(shape => $"{shape.TypeArgumentList.Arguments[^1]}")
+    // what the last step of the given chain yields: the value a seed holds, what a craft turns its value into
+    private IEnumerable<string> Yielded(ExpressionSyntax chain) =>
+        // new Deleted(wish.PostId).AsSeed(): a value as a seed
+        new MemberCalls([chain])
+            .AsFiltered(call => call.Name == "AsSeed")
+            .AsMapped(call => call.On)
+            .OfType<ObjectCreationExpressionSyntax>()
+            .AsMapped(new MadeClassAnswer().Of)
+            .Concat(
+                new MemberCalls([chain])
+                    .AsFiltered(call => call.Name != "AsSeed")
+                    .SelectMany(call => new HandedExpressions(call))
+                    .Append(chain)
+                    .OfType<ObjectCreationExpressionSyntax>()
+                    .Take(1)
+                    .SelectMany(made => Shapes(made.Type))
+                    .AsMapped(shape => SyntaxFactory.ParseTypeName(shape.TypedInterface))
+                    .OfType<GenericNameSyntax>()
+                    .AsMapped(shape => $"{shape.TypeArgumentList.Arguments[^1]}")
             );
 
-    // what the given code makes in place; a call of a chain is read behind an x in the place of its seed
-    private static IEnumerable<ObjectCreationExpressionSyntax> Creations(string line) =>
-        new SourceNodes<ObjectCreationExpressionSyntax>(
-            new ParsedSources([$"_ = {(line.StartsWith('.') ? "x" : "")}{line};"])
-        );
+    // what the given code makes in place
+    private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>
+        code.DescendantNodesAndSelf()
+            .OfType<ObjectCreationExpressionSyntax>();
 
     // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
-    private static string Typed(TypeDeclarationSyntax declared, string iface) =>
-        new ClassBases(declared)
+    private static string Typed(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
+        new ClassBases(parts)
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic =>
@@ -218,8 +217,8 @@ public sealed class ShapesDrawing(
 
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
     // where it wears no envelope
-    private static IEnumerable<string> Interface(TypeDeclarationSyntax declared) =>
-        new ClassBases(declared)
+    private static IEnumerable<string> Interface(IEnumerable<TypeDeclarationSyntax> parts) =>
+        new ClassBases(parts)
             .AsMapped(listed => listed.Type)
             .OfType<SimpleNameSyntax>()
             .SelectMany(envelope => Enveloped(envelope.Identifier.Text, envelope.Arity))

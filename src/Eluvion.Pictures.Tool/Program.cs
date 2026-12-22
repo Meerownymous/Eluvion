@@ -66,24 +66,20 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 )
             ).ToList()
         : [];
-    var declarations = new SourceDeclarations(
-        trees.Concat(steps)
-    );
-    // the sources of the app ahead of those of Eluvion, for a use case that is as far from both
-    var documentedTrees = trees.Concat(steps)
-        .Concat(new ParsedSources())
-        .ToList();
-    // made once, for each use case takes its docs from them
-    var documented = new SourceDeclarations(documentedTrees);
-    // the docs as code in the given namespace means them, the nearest class first
-    ClassDocs NearestDocs(string codeNamespace) =>
-        new(
-            documentedTrees,
-            new NearestDeclarations(documented, codeNamespace)
-        );
+    var eluvion = new SourceCompilation(
+        "Eluvion",
+        new ParsedSources()
+    ).Value();
+    // compiled once against Eluvion, so a name in the app means the class that C# takes it for
+    var sources = new SourceCompilation(
+        "App",
+        trees.Concat(steps),
+        eluvion
+    ).Value();
+    var docs = new ClassDocs(eluvion);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChains(trees, NearestDocs, declarations)
+        new UseCaseChains(trees, docs, sources)
     );
     // the tests, for every run to show the test it comes from
     var tests = new PicturingTests(
@@ -128,12 +124,10 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .DistinctBy(picture => picture.Title)
             .ToList();
         if (runs.Count == 0) continue;
-        // each class by the declaration nearest to the use case
-        var docs = NearestDocs(chain.Namespace);
         var cases = new JsonObject();
         foreach (var picture in runs)
         {
-            var drawnCase = new RunDrawing(chain, picture, docs)
+            var drawnCase = new RunDrawing(chain, picture)
                 .Json()
                 .AsObject();
             var titled = new TitledRun(name, picture.Title);
@@ -153,10 +147,9 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         }
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
-            new NearestDeclarations(declarations, chain.Namespace),
-            docs["CraftSwitch"],
-            chain.Uses,
-            chain.Rings.AsMapped(ring => ring.Code)
+            sources,
+            chain.Calls,
+            docs["CraftSwitch"]
         ).Json()
             .AsArray();
         File.WriteAllText(
@@ -168,7 +161,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs[name].Txt
+                chain.Summary
             ).Html()
         );
         File.WriteAllText(
@@ -180,7 +173,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs[name].Txt
+                chain.Summary
             ).Html()
         );
         File.WriteAllText(
@@ -192,7 +185,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 cases,
                 uses,
                 name,
-                docs[name].Txt
+                chain.Summary
             ).Html()
         );
         drawn.Add(name);
@@ -200,7 +193,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             new CardDrawing(
                 name,
                 Place(chain.Namespace, appName),
-                docs[name].Txt,
+                chain.Summary,
                 chain,
                 runs
             ).Json()

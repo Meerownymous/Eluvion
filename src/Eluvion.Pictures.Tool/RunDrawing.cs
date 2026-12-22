@@ -1,11 +1,9 @@
 using System.Text.Json.Nodes;
-using Microsoft.CodeAnalysis.CSharp;
-using Tonga;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
-public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> docs) : IDrawing
+public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
 {
     private sealed record PlacedPassage(int Ring, string Kind, string Value = "", string Note = "");
 
@@ -105,8 +103,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                 }
                 if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{FactAnswer(ring, "does not hold", docs)}, {value} stays here";
-                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactAnswer(ring, "holds", docs)}, {value} travels on";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{FactAnswer(ring, "does not hold")}, {value} stays here";
+                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactAnswer(ring, "holds")}, {value} travels on";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
@@ -211,20 +209,9 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
         return drawn;
     }
 
-    // what the fact that a Matching is handed answers, the PostedIn of .Matching(new PostedIn(…)), with what the fact is
-    private static string FactAnswer(Ring matching, string answer, IMap<string, Doc> docs)
-    {
-        var fact = new MemberCalls(
-            [
-                SyntaxFactory.ParseExpression($"x{matching.Code}")
-            ]
-        ).SelectMany(call => new HandedExpressions(call))
-            .Select(handed =>
-                new MadeRing(handed, matching.Kind, matching.Code, docs)
-                    .Value()
-            ).First();
-        return $"{fact.Name} {answer} ({new StepDescription(fact.Doc.Txt, fact.Name).Str()})";
-    }
+    // what the fact of the given Matching answers, with what the fact is
+    private static string FactAnswer(Ring matching, string answer) =>
+        $"{matching.Fact.Name} {answer} ({new StepDescription(matching.Fact.Txt, matching.Fact.Name).Str()})";
 
     // the ring as the page reads it, with the branch the run picked where it picked one
     private static JsonNode Picked(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)

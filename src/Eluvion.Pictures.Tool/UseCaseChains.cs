@@ -6,11 +6,11 @@ using Tonga.Map;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Every use case in the given sources, a class that hands its chain to UseCaseEnvelope, as the rings of that chain.</summary>
+/// <summary>Every use case in the given trees, a class that hands its chain to UseCaseEnvelope, as the rings of that chain.</summary>
 public sealed class UseCaseChains(
     IEnumerable<SyntaxTree> trees,
-    Func<string, IMap<string, Doc>> namespaceAsDocs,
-    IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
+    IMap<string, Doc> docs,
+    Compilation sources
 ) : MapEnvelope<string, Chain>(
     new FirstPairMap<string, Chain>(() =>
         new SourceNodes<ClassDeclarationSyntax>(trees)
@@ -20,38 +20,16 @@ public sealed class UseCaseChains(
                         // the rings of a use case are read when it is asked for
                         new AsPair<string, Chain>(
                             useCase.Identifier.Text,
-                            () => DescribedChain(useCase, chain, namespaceAsDocs, declarations)
+                            new UseCaseChain(useCase, chain, docs, sources).Value
                         )
                     )
             )
     )
 )
 {
-    /// <summary>Every use case in the given sources, its docs and what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees) : this(
-        trees,
-        codeNamespace => new ClassDocs(trees, codeNamespace),
-        new SourceDeclarations(trees)
-    )
+    /// <summary>Every use case in the given sources, the docs of its calls read from the same sources.</summary>
+    public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassDocs(sources), sources)
     { }
-
-    // the use case, each class that it names being the one nearest to it
-    private static Chain DescribedChain(
-        ClassDeclarationSyntax useCase,
-        InvocationExpressionSyntax chain,
-        Func<string, IMap<string, Doc>> namespaceAsDocs,
-        IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
-    )
-    {
-        var useCaseNamespace = new DeclaredNamespace(useCase)
-            .Str();
-        return new UseCaseChain(
-            useCase,
-            chain,
-            namespaceAsDocs(useCaseNamespace),
-            new NearestDeclarations(declarations, useCaseNamespace)
-        ).Value();
-    }
 
     // the chain the class hands its UseCaseEnvelope, where it is a use case
     private static IEnumerable<InvocationExpressionSyntax> Chained(ClassDeclarationSyntax declared) =>

@@ -37,6 +37,22 @@ public sealed class MadeClassAnswerTests
                     SyntaxFactory.ParseTypeName("int[]")
                 )
         );
+
+    [Theory]
+    [InlineData("PostTagging.Wish", "Wish")]
+    [InlineData("PostTagging.Wish?", "Wish?")]
+    [InlineData("Apia.Tag[]", "Tag[]")]
+    [InlineData("Apia.Tag?[]", "Tag?[]")]
+    [InlineData("IReadOnlyList<Tag>?", "IReadOnlyList")]
+    [InlineData("IReadOnlyList<Apia.Tag>[]", "IReadOnlyList")]
+    public void LeavesOutTheNamespaceAndTheArguments(string className, string bare) =>
+        Assert.Equal(
+            bare,
+            new MadeClassAnswer()
+                .Of(
+                    SyntaxFactory.ParseTypeName(className)
+                )
+        );
 }
 
 public sealed class WrittenAnswerTests

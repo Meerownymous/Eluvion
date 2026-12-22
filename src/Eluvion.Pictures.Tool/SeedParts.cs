@@ -1,41 +1,41 @@
-using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Tonga;
 using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The parts a seed is built from: the parameters of its class or the value made a seed, with the fields of a record.</summary>
 public sealed class SeedParts(
-    IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations,
+    Compilation sources,
     ExpressionSyntax seed,
-    IReadOnlyDictionary<string, string> parameters
+    IReadOnlyDictionary<string, TypeSyntax> parameters
 ) : EnumerableEnvelope<Part>(
     new[] { seed }
         .OfType<ObjectCreationExpressionSyntax>()
-        .AsMapped(new NearestClassAnswer(declarations).Of)
-        .SelectMany(declared => new ClassParameters(declared))
-        .AsMapped(parameter => (Name: parameter.Identifier.Text, Type: $"{parameter.Type}"))
-        .Concat(
+        .SelectMany(made =>
+            new ClassParameters(
+                new ClassPartsAnswer(sources)
+                    .Of(made)
+            )
+        ).SelectMany(parameter =>
+            parameter.ChildNodes()
+                .OfType<TypeSyntax>()
+                .AsMapped(written => (Name: parameter.Identifier.Text, Written: written))
+        ).Concat(
             MadeSeeds(seed, parameters)
         ).AsMapped(parameter =>
             new Part(
                 parameter.Name,
-                new BareClassName(parameter.Type)
-                    .Str(),
-                Fields(declarations, parameter.Type)
+                new MadeClassAnswer()
+                    .Of(parameter.Written),
+                Fields(sources, parameter.Written)
                     .ToList()
             )
         )
 )
 {
-    /// <summary>What the seed an expression makes is built from, where no parameter of the use case is made a seed.</summary>
-    public SeedParts(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, ExpressionSyntax seed)
-        : this(declarations, seed, new Dictionary<string, string>())
-    { }
-
     // the parameter of the use case that the given expression makes a seed, as in wish.AsSeed(), with its type
-    private static IEnumerable<(string Name, string Type)> MadeSeeds(ExpressionSyntax expression, IReadOnlyDictionary<string, string> parameters) =>
+    private static IEnumerable<(string Name, TypeSyntax Written)> MadeSeeds(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
         new MemberCalls([expression])
             .AsFiltered(call => call.Name == "AsSeed")
             .AsMapped(call => call.On)
@@ -45,14 +45,10 @@ public sealed class SeedParts(
             .AsMapped(name => (name, parameters[name]));
 
     // the fields of the record that the given name means, as type and name; none where it means no record
-    private static IEnumerable<string> Fields(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, string className) =>
-        new[]
-            {
-                new NearestClassAnswer(declarations)
-                    .Of(
-                        SyntaxFactory.ParseTypeName(className)
-                    )
-            }.OfType<RecordDeclarationSyntax>()
-            .SelectMany(record => new ClassParameters(record))
-            .AsMapped(field => $"{field.Type} {field.Identifier}");
+    private static IEnumerable<string> Fields(Compilation sources, TypeSyntax written) =>
+        new ClassParameters(
+            new ClassPartsAnswer(sources)
+                .Of(written)
+                .OfType<RecordDeclarationSyntax>()
+        ).AsMapped(field => $"{field.Type} {field.Identifier}");
 }

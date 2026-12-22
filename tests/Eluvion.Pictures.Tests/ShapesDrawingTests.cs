@@ -157,4 +157,48 @@ public sealed class ShapesDrawingTests
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[1])
         );
+
+    [Fact]
+    public async Task ShapesAClassOfAnotherNamespaceWhereTheUseCaseHasOneOfItsName() =>
+        Assert.Equal(
+            "IEffect<Photo>",
+            (string?)(
+                await new DrawnShapes(
+                    "PostDeletion",
+                    """
+                    namespace App.Posts
+                    {
+                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
+                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Photos.Gone(repo)));
+                    }
+                    namespace App.Photos { public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { }); }
+                    """
+                ).Yield()
+            )[0]?[8]
+        );
+
+    [Fact]
+    public async Task ShapesEachClassThatTheChainMakesOnceFromTheSeedOutwards() =>
+        Assert.Equal(
+            ["WishAsPost", "BlankPost", "HeldTitle", "InRepo", "CraftSwitch"],
+            (
+                await new DrawnShapes(
+                    "Posting",
+                    """
+                    public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });
+                    public sealed class HeldTitle(Wish wish) : CaseEnvelope<Post>(() => true, () => new Refusal());
+                    public sealed class BlankPost(Wish wish) : CaseEnvelope<Post>(() => true, () => new Refusal());
+                    public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
+                    public sealed class Posting(Wish wish, Store repo, Store archive) : UseCaseEnvelope<Post>(
+                        wish.AsSeed()
+                            .Craft(new WishAsPost())
+                            .VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish))
+                            .Effect(new InRepo<Post>(repo))
+                            .Effect(new InRepo<Post>(archive))
+                    );
+                    """
+                ).Yield()
+            ).AsArray()
+                .AsMapped(shape => (string?)shape?[0])
+        );
 }

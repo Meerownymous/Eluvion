@@ -8,7 +8,10 @@ namespace Eluvion.Pictures.Tests;
 public sealed class PostClassDocs() : SeedEnvelope<IMap<string, Doc>>(
     new AsSeed<IMap<string, Doc>>(() =>
         new ClassDocs(
-            new ParsedSources([SOURCES])
+            new SourceCompilation(
+                "App",
+                new ParsedSources([SOURCES])
+            ).Value()
         )
     )
 )

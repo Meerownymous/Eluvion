@@ -94,4 +94,25 @@ public sealed class SeedPartsTests
                 .Single()
                 .Fields
         );
+
+    [Theory]
+    [InlineData("Box.Wish", "string Label")]
+    [InlineData("Box<Tag>.Wish", "T Held")]
+    public async Task ReadsTheFieldsOfAWishOfTheClassOfAsManyArguments(string wish, string field) =>
+        Assert.Equal(
+            [field],
+            (
+                await new ReadChain(
+                    "Tagging",
+                    $$"""
+                    public sealed class Box<T> { public sealed record Wish(T Held); }
+                    public sealed class Box { public sealed record Wish(string Label); }
+                    public sealed class Tagging({{wish}} wish) : UseCaseEnvelope<Tag>(wish.AsSeed().Craft(new WishAsTag()));
+                    """
+                ).Yield()
+            ).Rings[0]
+                .Parts
+                .Single()
+                .Fields
+        );
 }

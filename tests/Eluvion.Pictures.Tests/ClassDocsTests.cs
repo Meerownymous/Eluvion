@@ -30,13 +30,16 @@ public sealed class ClassDocsTests
         Assert.Equal(
             "The tag of a post.",
             new ClassDocs(
-                new ParsedSources(
-                    [
-                        "namespace Posts;\npublic sealed partial record Tag(string Name);",
-                        "namespace Posts;\n/// <summary>The tag of a post.</summary>\npublic sealed partial record Tag;",
-                        "namespace Photos;\n/// <summary>The tag of a photo.</summary>\npublic sealed record Tag(string Name);"
-                    ]
-                )
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources(
+                        [
+                            "namespace Posts;\npublic sealed partial record Tag(string Name);",
+                            "namespace Posts;\n/// <summary>The tag of a post.</summary>\npublic sealed partial record Tag;",
+                            "namespace Photos;\n/// <summary>The tag of a photo.</summary>\npublic sealed record Tag(string Name);"
+                        ]
+                    )
+                ).Value()
             )["Tag"]
                 .Txt
         );
@@ -56,8 +59,29 @@ public sealed class ClassDocsTests
         Assert.Equal(
             "InRepo(Store repo)",
             new ClassDocs(
-                new PartialInRepoSources()
+                new SourceCompilation(
+                    "App",
+                    new PartialInRepoSources()
+                ).Value()
             )["InRepo"]
                 .Sig
+        );
+
+    [Theory]
+    [InlineData(".AsSeed()")]
+    [InlineData("AtLeast")]
+    [InlineData("CraftSwitch")]
+    [InlineData("Drained")]
+    [InlineData("Matching")]
+    [InlineData("Spread")]
+    public void AnswersTheDocOfWhatACallOfEluvionStandsFor(string name) =>
+        Assert.NotEqual(
+            new Doc(),
+            new ClassDocs(
+                new SourceCompilation(
+                    "Eluvion",
+                    new ParsedSources()
+                ).Value()
+            )[name]
         );
 }

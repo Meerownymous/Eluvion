@@ -121,6 +121,25 @@ public sealed class RingTouchesTests
                     namespace App.Posting { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Commit()); }
                     """,
                     "App.Posting",
+                    "new Steps.Kept(branch)"
+                ).Yield()
+            ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public async Task ReadsWhatEveryPartOfAStepDoes() =>
+        Assert.Equal(
+            ["branch commits"],
+            (
+                await new StepTouches(
+                    """
+                    namespace App
+                    {
+                        public sealed partial class Kept(IBranch branch) : TriggerEnvelope(() => branch.Save());
+                        public sealed partial class Kept { private Task Written() => branch.Commit(); }
+                    }
+                    """,
+                    "App",
                     "new Kept(branch)"
                 ).Yield()
             ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
