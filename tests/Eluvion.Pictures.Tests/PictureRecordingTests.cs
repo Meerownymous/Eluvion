@@ -1,4 +1,5 @@
 using Eluvion.Watch;
+using Tonga.IO;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -8,14 +9,13 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesTheTitle()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        await new PictureRecording("doubles", folder)
+        using var folder = new TempDirectory();
+        await new PictureRecording("doubles", folder.Value().FullName)
             .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Equal(
             "doubles",
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Title
         );
@@ -24,14 +24,13 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesTheStepByTheNameOfItsClass()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        await new PictureRecording("doubles", folder)
+        using var folder = new TempDirectory();
+        await new PictureRecording("doubles", folder.Value().FullName)
             .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
         Assert.Equal(
             "GivenScalar",
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages[0].Step
         );
@@ -40,14 +39,13 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesTheStepByTheFullNameOfItsClass()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        await new PictureRecording("doubles", folder)
+        using var folder = new TempDirectory();
+        await new PictureRecording("doubles", folder.Value().FullName)
             .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
         Assert.Equal(
             "Eluvion.Pictures.Tests.GivenScalar",
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages[0].FullName
         );
@@ -56,16 +54,15 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesWhatAStepThrew()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        await new PictureRecording("breaks", folder)
+        using var folder = new TempDirectory();
+        await new PictureRecording("breaks", folder.Value().FullName)
             .Record(
                 new Passage(typeof(Doubled), Deed.Threw, new InvalidOperationException("broken"))
             );
         Assert.Equal(
             "InvalidOperationException: broken",
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages[0].Value
         );
@@ -74,15 +71,14 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task KeepsEveryPassageOfTheRunInOnePicture()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        var recording = new PictureRecording("doubles", folder);
+        using var folder = new TempDirectory();
+        var recording = new PictureRecording("doubles", folder.Value().FullName);
         await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
         await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Equal(
             ["Took 21", "Yielded 42"],
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages
                 .Select(passage => $"{passage.Deed} {passage.Value}")
@@ -92,9 +88,8 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesTheRunAsOneIndentedPicture()
     {
-        var folder = await new TempFolder()
-            .Yield();
-        var recording = new PictureRecording("doubles", folder);
+        using var folder = new TempDirectory();
+        var recording = new PictureRecording("doubles", folder.Value().FullName);
         await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
         await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, "Grüße <42>"));
         await recording.Record(
@@ -127,7 +122,7 @@ public sealed class PictureRecordingTests
             }
             """.ReplaceLineEndings(),
             await File.ReadAllTextAsync(
-                Directory.GetFiles(folder)
+                Directory.GetFiles(folder.Value().FullName)
                     .Single()
             )
         );
@@ -136,12 +131,11 @@ public sealed class PictureRecordingTests
     [Fact]
     public async Task WritesNothingWithoutAFolder()
     {
-        var folder = await new TempFolder()
-            .Yield();
+        using var folder = new TempDirectory();
         await new PictureRecording("doubles", "")
             .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
         Assert.Empty(
-            Directory.GetFiles(folder)
+            Directory.GetFiles(folder.Value().FullName)
         );
     }
 

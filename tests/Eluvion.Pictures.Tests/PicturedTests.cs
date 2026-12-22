@@ -1,4 +1,5 @@
 using Eluvion.UseCase;
+using Tonga.IO;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -17,15 +18,14 @@ public sealed class PicturedTests
     [Fact]
     public async Task WritesWhatTheStepsAndTheUseCaseDid()
     {
-        var folder = await new TempFolder()
-            .Yield();
+        using var folder = new TempDirectory();
         await new Doubling()
-            .Pictured(new PictureRecording("doubles", folder))
+            .Pictured(new PictureRecording("doubles", folder.Value().FullName))
             .Yield(21);
         Assert.Equal(
             ["Doubled Took 21", "Doubled Yielded 42", "Doubling Yielded 42"],
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages
                 .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
@@ -35,17 +35,16 @@ public sealed class PicturedTests
     [Fact]
     public async Task WritesWhatEscaped()
     {
-        var folder = await new TempFolder()
-            .Yield();
+        using var folder = new TempDirectory();
         await Record.ExceptionAsync(() =>
             new Breaking()
-                .Pictured(new PictureRecording("breaks", folder))
+                .Pictured(new PictureRecording("breaks", folder.Value().FullName))
                 .Yield(7)
         );
         Assert.Equal(
             "Breaking Threw InvalidOperationException: broken",
             (
-                await new WrittenPicture(folder)
+                await new WrittenPicture(folder.Value().FullName)
                     .Yield()
             ).Passages
                 .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
@@ -56,12 +55,11 @@ public sealed class PicturedTests
     [Fact]
     public async Task LetsWhatEscapedCarryOnOutwards()
     {
-        var folder = await new TempFolder()
-            .Yield();
+        using var folder = new TempDirectory();
         Assert.IsType<InvalidOperationException>(
             await Record.ExceptionAsync(() =>
                 new Breaking()
-                    .Pictured(new PictureRecording("breaks", folder))
+                    .Pictured(new PictureRecording("breaks", folder.Value().FullName))
                     .Yield(7)
             )
         );

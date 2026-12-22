@@ -1,5 +1,6 @@
 using Eluvion.Seed;
 using Eluvion.Watch;
+using Tonga.IO;
 
 namespace Eluvion.Pictures.Tests;
 
@@ -8,12 +9,11 @@ public sealed class RecordedValue(object value) : SeedEnvelope<string>(new AsSee
 {
     private static async Task<string> Written(object value)
     {
-        var folder = await new TempFolder()
-            .Yield();
-        await new PictureRecording("values", folder)
+        using var folder = new TempDirectory();
+        await new PictureRecording("values", folder.Value().FullName)
             .Record(new Passage(typeof(Doubled), Deed.Yielded, value));
         return (
-            await new WrittenPicture(folder)
+            await new WrittenPicture(folder.Value().FullName)
                 .Yield()
         ).Passages[0].Value;
     }

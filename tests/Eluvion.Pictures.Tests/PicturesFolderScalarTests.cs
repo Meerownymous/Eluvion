@@ -1,4 +1,5 @@
 using Eluvion.Pictures.Tool;
+using Tonga.IO;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -6,19 +7,18 @@ namespace Eluvion.Pictures.Tests;
 public sealed class PicturesFolderScalarTests
 {
     [Fact]
-    public async Task ReadsTheFolderFromTheVariableTheToolSets()
+    public void ReadsTheFolderFromTheVariableTheToolSets()
     {
-        var folder = await new TempFolder()
-            .Yield();
+        using var folder = new TempDirectory();
         Environment.SetEnvironmentVariable(
             new FolderVariableText()
                 .Str(),
-            folder
+            folder.Value().FullName
         );
         try
         {
             Assert.Equal(
-                folder,
+                folder.Value().FullName,
                 new PicturesFolderScalar()
                     .Value()
             );
