@@ -6,15 +6,14 @@ using SocialNetwork.Discussion.UseCases.Likes;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>Lets a member like a post; one member likes a post once.</summary>
+/// <summary>The liking of a post by a member; one member likes a post once.</summary>
 public sealed class PostLiking(PostLiking.Wish wish, IBranch discussion)
     : SeedEnvelope<OneOf<Like, NoSuchPost, AlreadyLiked>>(
         new WishedLike(wish)
             .VerifiedAgainst(
                 new UnknownPost(discussion, wish.PostId),
                 new LikedBefore(discussion, wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Like>(discussion)
             )
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.

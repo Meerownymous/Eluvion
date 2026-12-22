@@ -4,12 +4,12 @@ using Eluvion.Seed;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
-/// <summary>Counts the followers of a member.</summary>
+/// <summary>The number of followers of a member.</summary>
 public sealed class FollowerCountByMember(FollowerCountByMember.Wish wish, IRecall socialGraph)
     : SeedEnvelope<int>(
         new Projected<int>(
             socialGraph,
-            new FollowerCountByMemberQuery(wish.MemberId)
+            new FollowerCountQuery(wish.MemberId)
         )
     )
 {

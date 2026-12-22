@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
@@ -17,20 +17,20 @@ public sealed class PostCommentingTests
     {
         var postId = Guid.NewGuid();
         var author = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         using var picture = new Pictured("Puts the comment of the member under the post");
         await new PostCommenting(
             new(author, postId, "Hi"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         Assert.Equal(
             [(postId, author, "Hi")],
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .Select(comment => (comment.PostId, comment.AuthorId, comment.Text))
                 .ToListAsync()
         );
@@ -43,30 +43,34 @@ public sealed class PostCommentingTests
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
-                new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
-                () => Noon.On(2)
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchPost => true,
+                _ => false,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
     [Fact]
     public async Task LeavesNoCommentWhenThereIsNoPost()
     {
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Leaves no comment when there is no post");
         await new PostCommenting(
             new(Guid.NewGuid(), Guid.NewGuid(), "Hi"),
-            memory.Branches()
-                .Branch(),
-            () => Noon.On(2)
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch(),
+            () => 2.AtNoon()
+        ).Yield();
         Assert.Empty(
-            await memory.All<Comment>()
+            await memory.Entities<Comment>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -75,19 +79,23 @@ public sealed class PostCommentingTests
     public async Task IsUnacceptableWhenTheTextIsBlank()
     {
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         using var picture = new Pictured("Is unacceptable when the text is blank");
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), postId, " "),
-                memory.Branches()
-                    .Branch(),
-                () => Noon.On(2)
+                memory.Memorizing()
+                    .NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT2
         );
     }
 
@@ -98,13 +106,17 @@ public sealed class PostCommentingTests
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), Guid.NewGuid(), " "),
-                new StandInMemory(SocialNetworkIds.Of)
-                    .Branches()
-                    .Branch(),
-                () => Noon.On(2)
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchPost => true,
+                _ => false,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -112,19 +124,23 @@ public sealed class PostCommentingTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(SocialNetworkIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new GreetingPost(postId)
             .Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostCommenting(
                 new(Guid.NewGuid(), postId, "Hi"),
-                new StaleBranches(memory.Branches())
-                    .Branch(),
-                () => Noon.On(2)
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch(),
+                () => 2.AtNoon()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT3
         );
     }
 }

@@ -8,18 +8,16 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>Comments on a post in the name of a member.</summary>
+/// <summary>The commenting on a post in the name of a member.</summary>
 public sealed class PostCommenting(PostCommenting.Wish wish, IBranch discussion, Func<DateTime> now)
     : SeedEnvelope<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
         new WishedComment(wish, now)
             .VerifiedAgainst(
                 new UnknownPost(discussion, wish.PostId),
                 new BlankComment(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Comment>(discussion)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Comment, NoSuchPost, Unacceptable>(discussion)
             )
     )

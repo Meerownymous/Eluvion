@@ -13,18 +13,18 @@ public sealed class TimelineCreationTests
     [Fact]
     public async Task KeepsTheTimelineUnderItsTitle()
     {
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         var owner = Guid.NewGuid();
         using var picture = new Pictured("Keeps the timeline under its title");
         await new TimelineCreation(
             new(owner, "Travel"),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Equal(
             ["Travel"],
-            await memory.Matching<Timeline>(timeline => timeline.OwnerId == owner)
+            await memory.Entities<Timeline>()
+                .Matching(timeline => timeline.OwnerId == owner)
                 .Select(timeline => timeline.Title)
                 .ToListAsync()
         );
@@ -37,12 +37,15 @@ public sealed class TimelineCreationTests
         Assert.True(
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "  "),
-                new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -53,30 +56,32 @@ public sealed class TimelineCreationTests
         Assert.True(
             (await new TimelineCreation(
                 new(Guid.NewGuid(), "Travel"),
-                new StaleBranches(
-                    new StandInMemory(TimelinesIds.Of)
-                        .Branches()
-                )
-                    .Branch()
+                new StaleAnsweringMemorizing(
+                    new StandInMemory(new BlueprintIdentity())
+                        .Memorizing()
+                ).NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT2
         );
     }
 
     [Fact]
     public async Task WritesNothingWhenRefused()
     {
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         using var picture = new Pictured("Writes nothing when refused");
         await new TimelineCreation(
             new(Guid.NewGuid(), ""),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Empty(
-            await memory.All<Timeline>()
+            await memory.Entities<Timeline>()
+                .All()
                 .ToListAsync()
         );
     }

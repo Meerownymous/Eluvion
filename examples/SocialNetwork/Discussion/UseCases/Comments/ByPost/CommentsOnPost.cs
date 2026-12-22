@@ -11,7 +11,8 @@ namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 public sealed class CommentsOnPost(IRecall discussion, Guid postId)
     : CraftEnvelope<OneOf<Post, NotFound>, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(async _ =>
         OneOf<IReadOnlyList<Comment>, NoSuchPost>.FromT0(
-            await discussion.Matching<Comment>(comment => comment.PostId == postId)
+            await discussion.Entities<Comment>()
+                .Matching(comment => comment.PostId == postId)
                 .OrderBy(comment => comment.CommentedAt)
                 .ThenBy(comment => comment.CommentId)
                 .ToListAsync()

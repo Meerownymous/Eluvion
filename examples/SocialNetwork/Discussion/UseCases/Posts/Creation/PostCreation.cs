@@ -7,17 +7,15 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
-/// <summary>Posts a text of a member.</summary>
+/// <summary>The creation of a post with the text of a member.</summary>
 public sealed class PostCreation(PostCreation.Wish wish, IBranch discussion, Func<DateTime> now)
     : SeedEnvelope<OneOf<Post, Unacceptable, Stale>>(
         new WishedPost(wish, now)
             .VerifiedAgainst(
                 new BlankPost(wish)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Post>(discussion)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Post, Unacceptable>(discussion)
             )
     )

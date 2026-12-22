@@ -6,14 +6,13 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 
-/// <summary>Lists the comments on a post, oldest first.</summary>
+/// <summary>The comments on a post, oldest first.</summary>
 public sealed class CommentsByPost(CommentsByPost.Wish wish, IRecall discussion)
     : SeedEnvelope<OneOf<IReadOnlyList<Comment>, NoSuchPost>>(
         new RecalledEntity<Post>(discussion, wish.PostId)
             .VerifiedAgainst(
                 new UnknownPost(wish.PostId)
-            )
-            .Craft(
+            ).Craft(
                 new CommentsOnPost(discussion, wish.PostId)
             )
     )

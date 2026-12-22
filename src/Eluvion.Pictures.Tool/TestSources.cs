@@ -5,20 +5,15 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>
-/// The tests among the given sources that picture a use case, each as its source and the lines of it that are
-/// pictured: the stretch of a <c>using var picture = new Pictured(…)</c> runs to the end of its block.
-/// </summary>
-public sealed class TestSources(IEnumerable<SyntaxTree> trees)
+/// <summary>The tests among the given sources that picture a use case, each with its source and the lines the picture is taken over.</summary>
+public sealed class TestSources(IEnumerable<SyntaxTree> trees) : IPicturedSources
 {
     private readonly Lazy<List<(string UseCase, string Title, string Source, int From, int To)>> tests = new(() => Read(trees));
 
-    /// <summary>The source of the test that pictures the use case of the given name under the given title; none where no test does.</summary>
     public IEnumerable<string> Of(string useCase, string title) =>
         Found(useCase, title)
             .Select(test => test.Source);
 
-    /// <summary>The first and the last line, counted from 0, of the test of the use case and title that it pictures; none where no test does.</summary>
     public IEnumerable<(int From, int To)> Stretch(string useCase, string title) =>
         Found(useCase, title)
             .Select(test => (test.From, test.To));
@@ -28,24 +23,21 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             // a stretch names no use case: its test is the one of the title that makes the use case
             .Concat(
                 tests.Value.Where(test => test.UseCase == "" && test.Title == title && test.Source.Contains($"new {useCase}("))
-            )
-            .Take(1);
+            ).Take(1);
 
     private static List<(string, string, string, int, int)> Read(IEnumerable<SyntaxTree> trees) =>
         trees.SelectMany(tree =>
             tree.GetRoot()
                 .DescendantNodes()
-        )
-            .SelectMany(node =>
-                Picturing(node)
-                    .SelectMany(picturing =>
-                        node.AncestorsAndSelf()
-                            .OfType<MethodDeclarationSyntax>()
-                            .Take(1)
-                            .Select(test => Read(picturing.UseCase, picturing.Title, node, test))
-                    )
-            )
-            .ToList();
+        ).SelectMany(node =>
+            Picturing(node)
+                .SelectMany(picturing =>
+                    node.AncestorsAndSelf()
+                        .OfType<MethodDeclarationSyntax>()
+                        .Take(1)
+                        .Select(test => Read(picturing.UseCase, picturing.Title, node, test))
+                )
+        ).ToList();
 
     private static (string, string, string, int, int) Read(string useCase, string title, SyntaxNode node, MethodDeclarationSyntax test)
     {
@@ -88,8 +80,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                     .Select(title => (useCase, title))
                             )
                     )
-            )
-            .Concat(
+            ).Concat(
                 new[] { node }
                     .OfType<ObjectCreationExpressionSyntax>()
                     .SelectMany(made =>
@@ -99,7 +90,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                 // using (new Pictured("Keeps the moment of posting")) …
                                 made.ChildNodes()
                                     .OfType<IdentifierNameSyntax>()
-                                    .Where(type => type.Identifier.Text == "Pictured")
+                                    .Where(named => named.Identifier.Text == "Pictured")
                                     .SelectMany(_ =>
                                         Titled(arguments)
                                             .Select(title => ("", title))
@@ -108,7 +99,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
                                     .Concat(
                                         made.ChildNodes()
                                             .OfType<GenericNameSyntax>()
-                                            .Where(type => type.Identifier.Text == "Pictured" && arguments.Arguments.Count > 1)
+                                            .Where(named => named.Identifier.Text == "Pictured" && arguments.Arguments.Count > 1)
                                             .SelectMany(_ =>
                                                 Named(arguments.Arguments[1])
                                                     .SelectMany(useCase =>
@@ -123,46 +114,48 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
 
     // the statements the picture is taken over: a using statement, a using declaration to the end of its block, or the
     // statement that pictures, or the expression of a test that is one
-    private static (SyntaxNode First, SyntaxNode Last) Pictured(SyntaxNode picture)
-    {
-        var statement = picture.AncestorsAndSelf()
+    private static (SyntaxNode First, SyntaxNode Last) Pictured(SyntaxNode picture) =>
+        picture.AncestorsAndSelf()
             .OfType<StatementSyntax>()
             .Take(1)
-            .ToList();
-        if (statement.Count == 0)
-            return picture.AncestorsAndSelf()
-                .OfType<ArrowExpressionClauseSyntax>()
-                .Select<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
-                .DefaultIfEmpty((picture, picture))
-                .First();
-        foreach (var stretch in
-            picture.AncestorsAndSelf()
-                .OfType<UsingStatementSyntax>()
-                .Take(1)
-                .Where(stretch =>
-                    TextSpan.FromBounds(stretch.OpenParenToken.Span.End, stretch.CloseParenToken.SpanStart)
-                        .Contains(picture.Span)
-                )
-        )
-            return (stretch, stretch);
-        return statement.OfType<LocalDeclarationStatementSyntax>()
-            .Where(declaration => declaration.UsingKeyword.RawKind > 0)
-            .SelectMany(declaration =>
-                declaration.Ancestors()
-                    .Take(1)
-                    .OfType<BlockSyntax>()
-                    .Select(block => (First: statement[0], Last: block.Statements.Last()))
-            )
-            .DefaultIfEmpty((statement[0], statement[0]))
+            .Select(statement => Stated(picture, statement))
+            .DefaultIfEmpty(
+                picture.AncestorsAndSelf()
+                    .OfType<ArrowExpressionClauseSyntax>()
+                    .Select<ArrowExpressionClauseSyntax, (SyntaxNode First, SyntaxNode Last)>(arrow => (arrow, arrow))
+                    .DefaultIfEmpty((picture, picture))
+                    .First()
+            ).First();
+
+    // the statements a picture in the given statement is taken over: the using statement it stands in, the rest of the
+    // block of a using declaration, or the statement alone
+    private static (SyntaxNode First, SyntaxNode Last) Stated(SyntaxNode picture, StatementSyntax statement) =>
+        picture.AncestorsAndSelf()
+            .OfType<UsingStatementSyntax>()
+            .Take(1)
+            .Where(stretch =>
+                TextSpan.FromBounds(stretch.OpenParenToken.Span.End, stretch.CloseParenToken.SpanStart)
+                    .Contains(picture.Span)
+            ).Select<UsingStatementSyntax, (SyntaxNode First, SyntaxNode Last)>(stretch => (stretch, stretch))
+            .Concat(
+                new[] { statement }
+                    .OfType<LocalDeclarationStatementSyntax>()
+                    .Where(declaration => declaration.UsingKeyword.RawKind > 0)
+                    .SelectMany(declaration =>
+                        declaration.Ancestors()
+                            .Take(1)
+                            .OfType<BlockSyntax>()
+                            .Select<BlockSyntax, (SyntaxNode First, SyntaxNode Last)>(block => (statement, block.Statements.Last()))
+                    )
+            ).DefaultIfEmpty((statement, statement))
             .First();
-    }
 
     // the use case the given node holds, where a class is made in place there
     private static IEnumerable<string> Named(SyntaxNode holding) =>
         holding.ChildNodes()
             .OfType<ObjectCreationExpressionSyntax>()
             .Select(made =>
-                new MadeClass()
+                new MadeClassAnswer()
                     .Of(made.Type)
             );
 
@@ -172,8 +165,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             .SelectMany(argument =>
                 argument.ChildNodes()
                     .OfType<LiteralExpressionSyntax>()
-            )
-            .Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
+            ).Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
             .Select(literal => literal.Token.ValueText);
 
     // the test as it stands in its file, its attributes included, moved to the left edge
@@ -184,8 +176,7 @@ public sealed class TestSources(IEnumerable<SyntaxTree> trees)
             .ToString() + test.WithoutLeadingTrivia()
                 .WithoutTrailingTrivia()
                 .ToString()
-        )
-            .Replace("\r\n", "\n")
+        ).Replace("\r\n", "\n")
             .Split('\n');
         var indent = lines.Where(line => line.Trim().Length > 0)
             .Min(line => line.Length - line.TrimStart().Length);

@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
@@ -19,27 +19,25 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         using var picture = new Pictured("Keeps the same label on the same post as one tag");
         await new PostTagging(
             new(travel.OwnerId, postId, "travel"),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Single(
-            await memory.All<Tag>()
+            await memory.Entities<Tag>()
+                .All()
                 .ToListAsync()
         );
     }
@@ -49,21 +47,24 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is unacceptable without a label");
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, " "),
-                memory.Branches()
-                    .Branch()
+                memory.Memorizing()
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                unacceptable => true,
+                _ => false
             )
-                .Yield()
-            ).IsT2
         );
     }
 
@@ -74,12 +75,16 @@ public sealed class PostTaggingTests
         Assert.True(
             (await new PostTagging(
                 new(Guid.NewGuid(), Guid.NewGuid(), "travel"),
-                new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchPost => true,
+                _ => false,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -88,21 +93,24 @@ public sealed class PostTaggingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new PostTagging(
                 new(travel.OwnerId, postId, "travel"),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT3
         );
     }
 }

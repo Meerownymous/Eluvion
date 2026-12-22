@@ -7,15 +7,15 @@ using Timelines.UseCases.Posts;
 namespace Timelines.UseCases.Timelines.PhotoPosting;
 
 /// <summary>
-/// The pictures staged in the branch as the photos of the post, each under an id of its own for every yield and
-/// with the post's photo that places it.
+/// The pictures staged in the branch as the post's photos, each under a new id at every yield, with the post's photo
+/// that places it.
 /// </summary>
 public sealed class PhotosInBranch(IBranch branch, IReadOnlyList<IBlob<string>> pictures) : EffectEnvelope<Post>(async post =>
 {
     foreach (var (picture, position) in pictures.Select((picture, position) => (picture, position)))
     {
         var photoId = Guid.NewGuid();
-        await branch.Save(
+        await branch.Save<IBlob<Photo>>(
             new AsBlob<Photo>(
                 new Photo(photoId, picture.Details()),
                 new PictureContent(picture)

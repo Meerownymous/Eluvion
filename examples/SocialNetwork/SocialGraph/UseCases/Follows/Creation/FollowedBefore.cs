@@ -14,10 +14,11 @@ public sealed class FollowedBefore(IBranch branch)
         async wish =>
             !new Missing<Follow>()
                 .Holds(
-                    await branch.Entity<Follow>(
-                        new FollowIdFromFollowerAndFollowed()
-                            .Of(wish)
-                    )
+                    await branch.Entities<Follow>()
+                        .Entity(
+                            new WishedFollowIdentity()
+                                .Of(wish)
+                        )
                 ),
         wish => new AlreadyFollowed(wish.FollowedId)
     );

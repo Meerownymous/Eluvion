@@ -6,18 +6,16 @@ using Apia.Steps;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a post of the person together with its tags and its photo.</summary>
+/// <summary>The deletion of a post of the person, with its tags and its photos.</summary>
 public sealed class PostDeletion(PostDeletion.Wish wish, IBranch branch)
     : SeedEnvelope<OneOf<Deleted, NoSuchPost, Stale>>(
         new Deleted(wish.PostId)
             .AsSeed()
             .VerifiedAgainst(
                 new UnknownPost(branch, wish.PostId)
-            )
-            .Effect(
+            ).Effect(
                 new PostGone(branch)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Deleted, NoSuchPost>(branch)
             )
     )

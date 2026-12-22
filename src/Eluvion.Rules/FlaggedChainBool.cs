@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -5,22 +6,21 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV1, reported wherever <c>bool</c> stands as a type argument of one of the library's own
-/// interfaces, which is a chain carrying a yes or no as its value.
+/// ELV1, reported wherever <c>bool</c> is the value a chain carries through one of the library's own
+/// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedChainBool() : FlaggedSyntax(
-    Elv1,
-    CarriesBool,
+public sealed class FlaggedChainBool(IPrimitives primitives) : FlaggedSyntax(
+    context => CarriesBool(context, primitives),
     SyntaxKind.GenericName,
     // A step built in place names its value on itself, and the compiler names no type for the
     // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
     SyntaxKind.ObjectCreationExpression
 )
 {
-    // A field, not an argument built in place: release tracking reads the descriptors
-    // off the analyzer's fields, and RS2002 asks for every tracked rule to turn up there.
-    private static readonly DiagnosticDescriptor Elv1 =
+    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
+    // and RS2002 asks for every tracked rule to turn up there.
+    private readonly DiagnosticDescriptor elv1 =
         new DiagnosticDescriptor(
             id: "ELV1",
             title: "No bool in a chain's value",
@@ -36,56 +36,66 @@ public sealed class FlaggedChainBool() : FlaggedSyntax(
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
         );
 
-    /// <summary>
-    /// The library's own interfaces whose type arguments are a chain's value: what a seed yields,
-    /// what a craft takes and yields, what an effect acts on, what a flow spawns and what a
-    /// reversible section carries on.
-    /// </summary>
-    /// <remarks>
-    /// <c>IFact&lt;T&gt;</c> is not one of them. A fact is asked about a value instead of
-    /// carrying one, and inside a step's own computation a bool is ordinary language; a chain
-    /// that does carry a bool is reported at the interface carrying it.
-    /// </remarks>
-    private static readonly Primitives ValueCarryingPrimitives = new Primitives(
-        "Eluvion.ISeed`1",
-        "Eluvion.ICraft`2",
-        "Eluvion.IEffect`1",
-        "Eluvion.IFlow`1",
-        "Eluvion.IReversible`2",
-        "Eluvion.IReversibleSeed`2"
-    );
+    /// <summary>ELV1 over the library's own interfaces that carry a chain's value.</summary>
+    public FlaggedChainBool() : this(
+        // Inside a step's own computation a bool is ordinary language, and a chain that does carry
+        // a bool is reported at the interface carrying it. IFact<T> is none of them, for a fact is
+        // asked about a value and carries none.
+        new MetadataNamedPrimitives(
+            "Eluvion.ISeed`1",
+            "Eluvion.ICraft`2",
+            "Eluvion.IEffect`1",
+            "Eluvion.IFlow`1",
+            "Eluvion.IReversible`2",
+            "Eluvion.IReversibleSeed`2"
+        )
+    )
+    { }
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        ImmutableArray.Create(elv1);
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
-    private static bool CarriesBool(SyntaxNodeAnalysisContext context) =>
-        CarriedValues(context)
-            .Any(value => value?.SpecialType == SpecialType.System_Boolean);
+    private static bool CarriesBool(SyntaxNodeAnalysisContext context, IPrimitives primitives) =>
+        Bound(
+            context.SemanticModel
+                .GetTypeInfo(context.Node, context.CancellationToken)
+                .Type
+        ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
+            .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
-    /// The values a chain would carry where the node the compiler walked past names one of the
-    /// library's own interfaces: the type arguments it was written with where it is one of them,
-    /// and the arguments of the interface behind it where it is a type that implements one - a
-    /// step written as an envelope names the value on the envelope, and the interface behind it
-    /// carries it on. Where the node names no type, there is no chain and no value to answer
-    /// with - see Null At The Boundary.
+    /// The values a chain would carry where the symbol is one of the given interfaces, or implements one.
     /// </summary>
-    private static IEnumerable<ITypeSymbol?> CarriedValues(SyntaxNodeAnalysisContext context)
-    {
-        ITypeSymbol? named = context.SemanticModel.GetTypeInfo(context.Node, context.CancellationToken).Type;
-        if (named is null)
-            return [];
-        if (ValueCarryingPrimitives.Holds(context.Compilation, named))
-            return WrittenArguments(context);
-        return named.AllInterfaces
-            .Where(implemented => ValueCarryingPrimitives.Holds(context.Compilation, implemented))
-            .SelectMany(implemented => implemented.TypeArguments);
-    }
+    private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, IPrimitives primitives, ITypeSymbol symbol) =>
+        // A step written as an envelope names the value on the envelope, and the interface behind
+        // it carries it on.
+        primitives.Holds(context.Compilation, symbol)
+            ? WrittenArguments(context)
+            : symbol.AllInterfaces
+                .Where(implemented => primitives.Holds(context.Compilation, implemented))
+                .SelectMany(implemented => implemented.TypeArguments);
 
-    /// <summary>The type arguments the name was written with, as the compiler reads each of them.</summary>
-    private static IEnumerable<ITypeSymbol?> WrittenArguments(SyntaxNodeAnalysisContext context) =>
-        // A generic name's child nodes are the list of type arguments it carries, and that
-        // list's own children are the arguments themselves.
+    /// <summary>The arguments the generic name was written with, as the compiler reads each of them.</summary>
+    private static IEnumerable<ITypeSymbol> WrittenArguments(SyntaxNodeAnalysisContext context) =>
+        // A generic name's child nodes are the list of arguments it carries, and that list's own
+        // children are the arguments themselves.
         context.Node
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())
-            .Select(argument => context.SemanticModel.GetTypeInfo(argument, context.CancellationToken).Type);
+            .SelectMany(argument =>
+                Bound(
+                    context.SemanticModel
+                        .GetTypeInfo(argument, context.CancellationToken)
+                        .Type
+                )
+            );
+
+    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
+    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
+        // Roslyn's SemanticModel answers null where the syntax names nothing, and then there is no
+        // chain to report - see Null At The Boundary.
+#pragma warning disable STRICT1016
+        symbol is null ? [] : [symbol];
+#pragma warning restore STRICT1016
 }

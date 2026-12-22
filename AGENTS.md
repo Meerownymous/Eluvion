@@ -11,8 +11,8 @@ We follow the rules of the maintainer's private Home repo: `docs/naming.md`,
 of this repo name only what Eluvion adds to them or does differently. Where the two differ, this
 repo's rule holds here.
 
-[Strictify](https://github.com/Meerownymous/Strictify) fails the build of the library and its
-tests on the general C# rules, and warns everywhere else. `src/Eluvion.Rules` holds Eluvion's own.
+[Strictify](https://github.com/Meerownymous/Strictify) fails the build of every project on the general
+C# rules. `src/Eluvion.Rules` holds Eluvion's own.
 `.editorconfig` names the exceptions, and `DESIGN_GUIDE.md` gives the reason for each one.
 
 ## Agent skills

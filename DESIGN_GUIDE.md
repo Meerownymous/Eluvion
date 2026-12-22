@@ -175,10 +175,8 @@ how that step learns which way to go.
 
 ## Null At The Boundary
 
-Every project compiles with nullable reference types on. The projects under `src`, their tests,
-Timelines, SocialNetwork, the tests of both and `Apia.Steps` take nullable warnings as errors. A
-value that might be null stops their build. It is a warning in `Blog`, `Blog.Tests`, `Apia`,
-`Apia.StandIn` and the canary. The code holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
+Every project of the solution turns on nullable reference types and fails to build where a value
+might be null. The code holds no null literal, no `??` and no `!`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md),
 [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and
 [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) say why.
 
@@ -193,26 +191,26 @@ JSON literal `null`. Anything else that takes a value from outside routes throug
 this class rather than looking for null itself.
 
 `src/Eluvion.Rules` stands at a boundary of its own, the first of two other places in `src`
-that compare against null. Neither marks its comparisons, so Strictify warns of them there.
-A rule asks the compiler for the type or the symbol behind a piece of syntax, and the compiler
+that compare against null. A rule asks the compiler for the type or the symbol behind a piece of syntax, and the compiler
 answers with nothing where there is nothing to name — a lambda has no type of its own, `nameof` has no method behind it. Nothing
 is an answer there rather than a failure: the rule has no violation to report and
 stays silent. `ArrivedScalar<T>` would throw instead, and throwing is the one thing an
-analyzer must not do.
+analyzer must not do. So each of the three rules turns that answer into none or one symbol in
+its method `Bound`, under a pragma for `STRICT1016`.
 
-The pictures are the second. `src/Eluvion.Pictures` writes whatever a use case yields, null
-included, into a folder an environment variable may leave unnamed; its tool reads syntax as the
-rules do, and the JSON of the pictures, where a ring may have no doc and no reversal. Where an
-absence can be a count, they read it as one: the parameter list a class declares is none or one,
-selected with `OfType` rather than looked for. Where it is an answer, `is null` or `is { }` takes
-it, and `??` and `!` stay out there as everywhere. What the tool needs from outside — a resource
-it carries, a process it starts, a picture it reads — comes through `ArrivedScalar<T>`, and its
-absence stops the tool.
+The pictures are the second, where a label reads what a use case yields as a count:
+`new[] { value }.OfType<string>()` holds no text for a null. `Environment`, the visit of Roslyn and the attributes
+System.Text.Json reads answer null where nothing is there. Each answer is checked in one statement
+under a pragma for `STRICT1016`, with a comment naming the API, as Home asks.
+
+The tool marks an absence in its own data with a value: a ring without a doc holds an empty `Doc`,
+and one without a reversal an empty text. What the tool needs from outside, such as a resource or a
+process, comes through `ArrivedScalar<T>`, and its absence stops the tool.
 
 One line in the pictures asks an object for its type, and
 [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) is switched off around it alone.
 A step, a use case and an exception reach a picture as an object: a step hands itself on as
-`this`, so the class behind it is known only to the object. `ClassName` calls `GetType()` for the
+`this`, so the class behind it is known only to the object. `ClassLabel` calls `GetType()` for the
 name of that class, writes the name down and decides nothing by it. A step that names itself
 through an interface of its own would implement two, against
 [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md), and its text is no name: a step
@@ -434,9 +432,8 @@ example.
 | Names | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md), [STRICT4002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4002.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md), [STRICT4005](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4005.md), [STRICT4006](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4006.md), [STRICT4007](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4007.md), [STRICT4009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4009.md) |
 | Tests | [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md), [STRICT5002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5002.md) |
 
-`src/Eluvion` and `tests/Eluvion.Tests` reference `Strictify.Harsh`, which fails their build, save
-for the few rules that only warn. Every other project of the solution references
-`Strictify.Tolerant`, which warns.
+Every project of the solution references `Strictify.Harsh`, which fails its build at a breach, save
+for the few rules that only warn.
 
 Eluvion departs from them in these places. The options stand in `.editorconfig`, and a pragma stands
 beside its line:
@@ -449,10 +446,12 @@ beside its line:
 | `Watching` | `STRICT1001`, `STRICT1010` and `STRICT1012` are off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `Watching` | Five `is { }` ask the `AsyncLocal` for the watch, a comparison with null, unmarked. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md): an unwatched run has no watch. |
 | `Boxed` in `Watching` | One `is { }` compares a yielded value with null, unmarked. | The compiler holds a value of an open `T` possibly null. |
-| `Stretch` in `Watching` | `STRICT1003` is off around the class. | A `using` ends a watched stretch, so it is an `IDisposable` alone. |
 | The five links under Watching A Run | `STRICT1020` is off. | [ADR 0003](docs/adr/0003-a-watched-run-reaches-its-steps-unasked.md) |
 | `ArrivedScalar` | `STRICT1016` is off around one comparison. | Null At The Boundary |
-| `ClassName` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
+| `ClassLabel` of the pictures | `STRICT1022` is off around one call. | Null At The Boundary |
+| `PicturesFolderScalar`, `NodeAnswer` and `PageJson` of the pictures | `STRICT1016` is off around one comparison each. | Home's rule for null at the border of a third-party API: Null At The Boundary |
+| `StandInBranch` of the examples | `STRICT1016` is off around one comparison. | Home's rule for null at the border of a third-party API: Apia's `IBranch` hands over an entity of an open `T`. |
+| `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` is off around one comparison. | Null At The Boundary |
 
 ### Enforced By The Build
 

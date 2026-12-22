@@ -12,6 +12,6 @@ public enum PostKind
     /// <summary>A text, whose content is the text itself.</summary>
     Text,
 
-    /// <summary>A photo, whose content is its caption and whose picture is the photo kept under the post's id.</summary>
+    /// <summary>Photos, whose content is their caption and whose pictures are the post's photos.</summary>
     Photo
 }

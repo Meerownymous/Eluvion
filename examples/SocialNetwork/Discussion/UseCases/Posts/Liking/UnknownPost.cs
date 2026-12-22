@@ -13,7 +13,8 @@ public sealed class UnknownPost(IBranch branch, Guid postId)
         async () =>
             new Missing<Post>()
                 .Holds(
-                    await branch.Entity<Post>(postId)
+                    await branch.Entities<Post>()
+                        .Entity(postId)
                 ),
         new NoSuchPost(postId)
     );

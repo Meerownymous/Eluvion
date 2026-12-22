@@ -2,12 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// Any value, written as its text made readable: a union writes its value behind the full name of its type, as OneOf
-/// does, and the value alone tells it; an id is cut to its first four digits, which tell ids apart on a picture and
-/// leave it readable; a list inside a record writes the full name of its own type, which says only what it holds:
-/// Changed[]. Nothing is written as an empty text.
-/// </summary>
+/// <summary>Any value, written as its text made readable: a union by its value, an id by four digits, a list by the class it holds.</summary>
 public sealed class ReadableLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>

@@ -1,6 +1,6 @@
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Apia;
 using Apia.Memory.Blobs;
@@ -22,7 +22,7 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var sunset = Guid.NewGuid();
         var beach = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
@@ -31,30 +31,36 @@ public sealed class TimelineDeletionTests
                 new BelongingPhoto(sunset, 0, "sunset"),
                 new BelongingPhoto(beach, 1, "beach")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Forgets the posts tags and photos with the timeline");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
-                await memory.All<Timeline>()
+                await memory.Entities<Timeline>()
+                    .All()
                     .CountAsync(),
-                await memory.All<Post>()
+                await memory.Entities<Post>()
+                    .All()
                     .CountAsync(),
-                await memory.All<Tag>()
+                await memory.Entities<Tag>()
+                    .All()
                     .CountAsync(),
-                await memory.All<PostPhoto>()
+                await memory.Entities<PostPhoto>()
+                    .All()
                     .CountAsync(),
-                (await memory.Entity<AsBlob<Photo>>(sunset))
-                    .Match(_ => 1, _ => 0)
-                    + (await memory.Entity<AsBlob<Photo>>(beach))
-                        .Match(_ => 1, _ => 0)
+                (
+                    await memory.Entities<IBlob<Photo>>()
+                        .Entity(sunset)
+                ).Match(_ => 1, _ => 0)
+                    + (
+                        await memory.Entities<IBlob<Photo>>()
+                            .Entity(beach)
+                    ).Match(_ => 1, _ => 0)
             )
         );
     }
@@ -63,7 +69,7 @@ public sealed class TimelineDeletionTests
     public async Task KeepsThePostsOfOtherTimelines()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Timeline>(
                 travel,
@@ -73,18 +79,17 @@ public sealed class TimelineDeletionTests
                 new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"),
                 new BelongingPost("Two eggs")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Keeps the posts of other timelines");
         await new TimelineDeletion(
             new(travel.OwnerId, travel.TimelineId),
-            memory.Branches()
-                .Branch()
-        )
-            .Yield();
+            memory.Memorizing()
+                .NewBranch()
+        ).Yield();
         Assert.Equal(
             ["Two eggs"],
-            await memory.All<Post>()
+            await memory.Entities<Post>()
+                .All()
                 .Select(post => post.Content)
                 .ToListAsync()
         );
@@ -97,12 +102,15 @@ public sealed class TimelineDeletionTests
         Assert.True(
             (await new TimelineDeletion(
                 new(Guid.NewGuid(), Guid.NewGuid()),
-                new StandInMemory(TimelinesIds.Of)
-                    .Branches()
-                    .Branch()
+                new StandInMemory(new BlueprintIdentity())
+                    .Memorizing()
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchTimeline => true,
+                _ => false
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -110,21 +118,23 @@ public sealed class TimelineDeletionTests
     public async Task IsStaleWhereTheCommitIsStale()
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost("Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is stale where the commit is stale");
         Assert.True(
             (await new TimelineDeletion(
                 new(travel.OwnerId, travel.TimelineId),
-                new StaleBranches(memory.Branches())
-                    .Branch()
+                new StaleAnsweringMemorizing(memory.Memorizing())
+                    .NewBranch()
+            ).Yield()
+            ).Match(
+                _ => false,
+                _ => false,
+                stale => true
             )
-                .Yield()
-            ).IsT2
         );
     }
 }

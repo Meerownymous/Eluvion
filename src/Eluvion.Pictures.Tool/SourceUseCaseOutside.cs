@@ -1,0 +1,284 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Eluvion.Pictures.Tool;
+
+/// <summary>What reaches the rings of a use case from outside it, read from the classes in the given sources.</summary>
+public sealed class SourceUseCaseOutside(IEnumerable<SyntaxTree> trees) : IUseCaseOutside
+{
+    // several folders may hold a class of the same name, each with its own constructor
+    private readonly Lazy<ILookup<string, (ClassDeclarationSyntax Class, ParameterListSyntax Parameters)>> classes = new(() =>
+        trees.SelectMany(tree =>
+            tree.GetRoot()
+                .DescendantNodes()
+                .OfType<ClassDeclarationSyntax>()
+        ).SelectMany(declared =>
+            declared.ChildNodes()
+                .OfType<ParameterListSyntax>()
+                .Select(parameters => (Class: declared, Parameters: parameters))
+        ).ToLookup(declared => declared.Class.Identifier.Text)
+    );
+
+    public IReadOnlyList<Touch> Of(IEnumerable<ExpressionSyntax> made, IReadOnlyDictionary<string, string> parameters, string home = "") =>
+        made.SelectMany(expression => Touched(expression, parameters, home))
+            .GroupBy(touch => touch.Parameter)
+            .Select(touch =>
+                new Touch(
+                    touch.Key,
+                    touch.MaxBy(each => Strength(each.How))
+                        .How,
+                    Memory(parameters[touch.Key])
+                )
+            ).ToList();
+
+    // what an expression does with the parameters it names: a class made in place by what the class does with what
+    // it is handed, anything else by the kind of each parameter
+    private IEnumerable<(string Parameter, string How)> Touched(ExpressionSyntax expression, IReadOnlyDictionary<string, string> parameters, string home) =>
+        Creations(expression)
+            .Select(creation => Handed(creation.Made, creation.Arguments, parameters, home))
+            .DefaultIfEmpty(
+                Used(expression, parameters)
+                    .Select(name => (name, Plain(parameters[name])))
+            ).First();
+
+    private IEnumerable<(string Parameter, string How)> Handed(
+        ObjectCreationExpressionSyntax made,
+        ArgumentListSyntax list,
+        IReadOnlyDictionary<string, string> parameters,
+        string home
+    ) =>
+        list.Arguments.SelectMany((argument, at) =>
+            argument.ChildNodes()
+                .OfType<ObjectCreationExpressionSyntax>()
+                .Select(inner => Touched(inner, parameters, home))
+                .DefaultIfEmpty(
+                    Used(argument.Expression, parameters)
+                        .Select(name =>
+                            (
+                                name,
+                                How(
+                                    Class(
+                                        new MadeClassAnswer()
+                                            .Of(made.Type),
+                                        list.Arguments.Count,
+                                        home
+                                    ),
+                                    at,
+                                    0
+                                ).Append(
+                                    Plain(parameters[name])
+                                ).First()
+                            )
+                        )
+                ).First()
+        );
+
+    // the given expression where it makes a class in place and hands it arguments, with those arguments
+    private static IEnumerable<(ObjectCreationExpressionSyntax Made, ArgumentListSyntax Arguments)> Creations(SyntaxNode expression) =>
+        new[] { expression }
+            .OfType<ObjectCreationExpressionSyntax>()
+            .SelectMany(made =>
+                made.ChildNodes()
+                    .OfType<ArgumentListSyntax>()
+                    .Select(arguments => (made, arguments))
+            );
+
+    // the parameters of the use case an expression names
+    private static IEnumerable<string> Used(ExpressionSyntax expression, IReadOnlyDictionary<string, string> parameters) =>
+        expression.DescendantNodesAndSelf()
+            .OfType<IdentifierNameSyntax>()
+            .Select(identifier => identifier.Identifier.Text)
+            .Where(parameters.ContainsKey)
+            .Distinct();
+
+    public IReadOnlyList<Part> Built(ExpressionSyntax seed, string home) =>
+        Creations(seed)
+            .SelectMany(creation =>
+                Class(
+                    new MadeClassAnswer()
+                        .Of(creation.Made.Type),
+                    creation.Arguments.Arguments.Count,
+                    home
+                )
+            ).SelectMany(declared => declared.Parameters.Parameters)
+            .Select(parameter =>
+                new Part(
+                    parameter.Identifier.Text,
+                    Bare($"{parameter.Type}"),
+                    Fields($"{parameter.Type}", home)
+                        .ToList()
+                )
+            ).ToList();
+
+    // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
+    private IEnumerable<string> Fields(string className, string home)
+    {
+        var parts = className.Split('<')[0]
+            .Split('.');
+        return trees.SelectMany(tree =>
+            tree.GetRoot()
+                .DescendantNodes()
+                .OfType<RecordDeclarationSyntax>()
+        ).Where(record => record.Identifier.Text == parts[^1])
+            .SelectMany(record =>
+                record.ChildNodes()
+                    .OfType<ParameterListSyntax>()
+                    .Select(fields => (Record: record, Fields: fields))
+            ).OrderByDescending(record =>
+                parts.Length > 1
+                && record.Record.Ancestors()
+                    .Take(1)
+                    .OfType<TypeDeclarationSyntax>()
+                    .Any(outer => outer.Identifier.Text == parts[^2])
+            ).ThenByDescending(record =>
+                Shared(
+                    new NamespaceText(record.Record)
+                        .Text(),
+                    home
+                )
+            ).Take(1)
+            .SelectMany(record => record.Fields.Parameters)
+            .Select(field => $"{field.Type} {field.Identifier}");
+    }
+
+    public IReadOnlyList<Condition> Conditions(IEnumerable<ExpressionSyntax> conditions, string home) =>
+        conditions.OfType<ObjectCreationExpressionSyntax>()
+            .Select(made =>
+                (
+                    Name: new MadeClassAnswer()
+                        .Of(made.Type),
+                    Classes: Class(
+                        new MadeClassAnswer()
+                            .Of(made.Type),
+                        made.ChildNodes()
+                            .OfType<ArgumentListSyntax>()
+                            .Sum(arguments => arguments.Arguments.Count),
+                        home
+                    ).Select(declared => declared.Class)
+                        .ToList()
+                )
+            ).Select(made =>
+                new Condition(
+                    made.Name,
+                    // a case answers with the value its envelope is handed last
+                    made.Classes
+                        .SelectMany(declared =>
+                            declared.ChildNodes()
+                                .OfType<BaseListSyntax>()
+                        ).SelectMany(list => list.Types)
+                        .OfType<PrimaryConstructorBaseTypeSyntax>()
+                        .Take(1)
+                        .SelectMany(envelope => envelope.ArgumentList.Arguments.TakeLast(1))
+                        .SelectMany(argument =>
+                            argument.ChildNodes()
+                                .OfType<ObjectCreationExpressionSyntax>()
+                        ).Select(answer =>
+                            answer.Type.ToString()
+                                .Split('<')[0]
+                                .Split('.')[^1]
+                        ).FirstOrDefault(""),
+                    made.Classes
+                        .SelectMany(declared => new SummaryWords(declared))
+                        .FirstOrDefault("")
+                )
+            ).ToList();
+
+    // the class of the given name made with the given number of arguments, the one nearest the given namespace
+    // first; none where the sources hold no such class
+    private IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> Class(string name, int arguments, string home) =>
+        classes.Value[name]
+            .Where(declared => declared.Parameters.Parameters.Count == arguments)
+            .OrderByDescending(declared =>
+                Shared(
+                    new NamespaceText(declared.Class)
+                        .Text(),
+                    home
+                )
+            ).Take(1);
+
+    // how many leading parts two namespaces share
+    private static int Shared(string one, string other) =>
+        one.Split('.')
+            .Zip(
+                other.Split('.')
+            ).TakeWhile(pair => pair.First == pair.Second)
+            .Count();
+
+    // what the given class does with the parameter at the given position, where its source tells
+    private IEnumerable<string> How(IEnumerable<(ClassDeclarationSyntax Class, ParameterListSyntax Parameters)> classes, int at, int depth) =>
+        classes.Where(_ => depth <= 4)
+            .Where(each => at < each.Parameters.Parameters.Count)
+            .SelectMany(each => Deeds(each.Class, each.Parameters.Parameters[at].Identifier.Text, depth))
+            .OrderByDescending(Strength)
+            .Take(1);
+
+    // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
+    private IEnumerable<string> Deeds(ClassDeclarationSyntax declared, string parameter, int depth) =>
+        declared.DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .SelectMany(call =>
+                call.ChildNodes()
+                    .OfType<MemberAccessExpressionSyntax>()
+            ).Where(access =>
+                access.ChildNodes()
+                    .Take(1)
+                    .OfType<IdentifierNameSyntax>()
+                    .Any(target => target.Identifier.Text == parameter)
+            ).Select(access => Deed(access.Name.Identifier.Text))
+            .Concat(
+                declared.DescendantNodes()
+                    .SelectMany(Creations)
+                    .SelectMany(creation =>
+                        creation.Arguments.Arguments.SelectMany((argument, position) =>
+                            argument.ChildNodes()
+                                .OfType<IdentifierNameSyntax>()
+                                .Where(handed => handed.Identifier.Text == parameter)
+                                .SelectMany(_ =>
+                                    How(
+                                        Class(
+                                            new MadeClassAnswer()
+                                                .Of(creation.Made.Type),
+                                            creation.Arguments.Arguments.Count,
+                                            new NamespaceText(declared)
+                                                .Text()
+                                        ),
+                                        position,
+                                        depth + 1
+                                    )
+                                )
+                        )
+                    )
+            );
+
+    // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
+    private static string Plain(string className) =>
+        !Memory(className) ? "takes" : Bare(className) == "IRecall" ? "reads" : "uses";
+
+    private static bool Memory(string className) =>
+        Bare(className) is "IRecall" or "IBranch" or "IMemory" or "IMemorizing";
+
+    // what a call on the memory does, by the name of the method; any other call reads
+    private static string Deed(string method) =>
+        method switch
+        {
+            "Save" or "Delete" => "stages",
+            "Commit" => "commits",
+            _ => "reads"
+        };
+
+    // how much a ring does with a parameter, the least first
+    private static int Strength(string how) =>
+        how switch
+        {
+            "takes" => 0,
+            "uses" => 1,
+            "reads" => 2,
+            "stages" => 3,
+            "commits" => 4,
+            _ => -1
+        };
+
+    private static string Bare(string className) =>
+        className.Split('<')[0]
+            .Split('.')[^1];
+}

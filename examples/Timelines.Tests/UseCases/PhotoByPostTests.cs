@@ -1,7 +1,7 @@
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.Test.Shared.Seeding;
+using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Photos.ByPost;
@@ -19,17 +19,19 @@ public sealed class PhotoByPostTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived")
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is no such photo for a post without one");
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 0), memory.Recall())
                 .Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
+            )
         );
     }
 
@@ -40,11 +42,13 @@ public sealed class PhotoByPostTests
         Assert.True(
             (await new PhotoByPost(
                 new(Guid.NewGuid(), Guid.NewGuid(), 0),
-                new StandInMemory(TimelinesIds.Of)
+                new StandInMemory(new BlueprintIdentity())
                     .Recall()
+            ).Yield()
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
             )
-                .Yield()
-            ).IsT1
         );
     }
 
@@ -53,7 +57,7 @@ public sealed class PhotoByPostTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        var memory = new StandInMemory(TimelinesIds.Of);
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
             new BelongingPost(
@@ -61,13 +65,15 @@ public sealed class PhotoByPostTests
                 "Sunset",
                 new BelongingPhoto(Guid.NewGuid(), 0, "sunset")
             )
-        )
-            .Plant(memory);
+        ).Plant(memory);
         using var picture = new Pictured("Is no such photo beyond the last one");
         Assert.True(
             (await new PhotoByPost(new(travel.OwnerId, postId, 1), memory.Recall())
                 .Yield()
-            ).IsT1
+            ).Match(
+                _ => false,
+                noSuchPhoto => true
+            )
         );
     }
 }

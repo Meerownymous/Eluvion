@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -5,23 +6,21 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV4, reported for every branch that builds a chain inside itself: an <c>if</c>, a
-/// <c>switch</c> or a conditional expression holding a call that yields one of the library's
-/// own interfaces.
+/// ELV4, reported for every <c>if</c>, <c>switch</c> or conditional expression that holds a call
+/// yielding a chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedBranchedChain() : FlaggedSyntax(
-    Elv4,
-    HoldsChainCall,
+public sealed class FlaggedBranchedChain(IPrimitives primitives) : FlaggedSyntax(
+    context => HoldsChainCall(context, primitives),
     SyntaxKind.IfStatement,
     SyntaxKind.SwitchStatement,
     SyntaxKind.SwitchExpression,
     SyntaxKind.ConditionalExpression
 )
 {
-    // A field, not an argument built in place: release tracking reads the descriptors
-    // off the analyzer's fields, and RS2002 asks for every tracked rule to turn up there.
-    private static readonly DiagnosticDescriptor Elv4 =
+    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
+    // and RS2002 asks for every tracked rule to turn up there.
+    private readonly DiagnosticDescriptor elv4 =
         new DiagnosticDescriptor(
             id: "ELV4",
             title: "No control flow deciding a chain's shape",
@@ -38,37 +37,50 @@ public sealed class FlaggedBranchedChain() : FlaggedSyntax(
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/DESIGN_GUIDE.md#composing-a-use-case"
         );
 
-    /// <summary>
-    /// The library's own interfaces a chain is assembled out of. A call that yields one of them,
-    /// or a type that implements one, hands back a chain whichever type answered it: every
-    /// chaining method of the interfaces, every Settled, and every smart that wraps them.
-    /// </summary>
-    private static readonly Primitives ChainedPrimitives = new Primitives(
-        "Eluvion.ISeed`1",
-        "Eluvion.ICraft`2",
-        "Eluvion.IEffect`1",
-        "Eluvion.IFlow`1",
-        "Eluvion.ITrigger",
-        "Eluvion.IReversible`2",
-        "Eluvion.IReversibleSeed`2"
-    );
+    /// <summary>ELV4 over the library's own interfaces a chain is assembled out of.</summary>
+    public FlaggedBranchedChain() : this(
+        // A call that yields one of them, or a class that implements one, hands back a chain
+        // whichever class answered it: every chaining method of the interfaces, every Settled,
+        // and every smart that wraps them.
+        new MetadataNamedPrimitives(
+            "Eluvion.ISeed`1",
+            "Eluvion.ICraft`2",
+            "Eluvion.IEffect`1",
+            "Eluvion.IFlow`1",
+            "Eluvion.ITrigger",
+            "Eluvion.IReversible`2",
+            "Eluvion.IReversibleSeed`2"
+        )
+    )
+    { }
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
+        ImmutableArray.Create(elv4);
 
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
-    private static bool HoldsChainCall(SyntaxNodeAnalysisContext context) =>
+    private static bool HoldsChainCall(SyntaxNodeAnalysisContext context, IPrimitives primitives) =>
         context.Node
             .DescendantNodes()
             .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
-            .Any(call => YieldsChain(context, call));
+            .Any(call => YieldsChain(context, primitives, call));
 
     /// <summary>Whether the call hands back a chain.</summary>
-    private static bool YieldsChain(SyntaxNodeAnalysisContext context, SyntaxNode call)
-    {
+    private static bool YieldsChain(SyntaxNodeAnalysisContext context, IPrimitives primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes: ELV4 in the design guide.
-        ITypeSymbol? yielded = context.SemanticModel.GetTypeInfo(call, context.CancellationToken).Type;
-        // A call the model cannot name a type for yields no chain - see Null At The Boundary.
-        if (yielded is null)
-            return false;
-        return ChainedPrimitives.Holds(context.Compilation, yielded)
-            || yielded.AllInterfaces.Any(implemented => ChainedPrimitives.Holds(context.Compilation, implemented));
-    }
+        Bound(
+            context.SemanticModel
+                .GetTypeInfo(call, context.CancellationToken)
+                .Type
+        ).Any(yielded =>
+            primitives.Holds(context.Compilation, yielded)
+            || yielded.AllInterfaces.Any(implemented => primitives.Holds(context.Compilation, implemented))
+        );
+
+    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
+    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
+        // Roslyn's SemanticModel answers null for a call it names no type for, and such a call
+        // yields no chain - see Null At The Boundary.
+#pragma warning disable STRICT1016
+        symbol is null ? [] : [symbol];
+#pragma warning restore STRICT1016
 }

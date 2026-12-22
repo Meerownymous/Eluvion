@@ -7,7 +7,8 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
 /// <summary>The id of every member whom the member follows.</summary>
 public sealed class FollowedIds(IRecall recall, Guid memberId) : SeedEnvelope<IReadOnlyCollection<Guid>>(async () =>
-    await recall.Matching<Follow>(follow => follow.FollowerId == memberId)
+    await recall.Entities<Follow>()
+        .Matching(follow => follow.FollowerId == memberId)
         .Select(follow => follow.FollowedId)
         .ToListAsync()
 );

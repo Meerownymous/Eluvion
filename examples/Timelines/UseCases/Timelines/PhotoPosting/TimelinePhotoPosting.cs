@@ -8,10 +8,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.PhotoPosting;
 
-/// <summary>
-/// Posts the given pictures into a timeline of the person, its caption as the post and the pictures as its photos, in
-/// the order they are given. Each picture names the media type of its raw data.
-/// </summary>
+/// <summary>The posting of pictures into a timeline of the person, in order, as the photos of one captioned post.</summary>
 public sealed class TimelinePhotoPosting(
     TimelinePhotoPosting.Wish wish, IBranch branch, Func<DateTime> now, IReadOnlyList<IBlob<string>> pictures
 )
@@ -21,14 +18,11 @@ public sealed class TimelinePhotoPosting(
                 new UnknownTimeline(branch, wish.TimelineId),
                 new NoPicture(pictures),
                 new NoImage(pictures)
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Post>(branch)
-            )
-            .Effect(
+            ).Effect(
                 new PhotosInBranch(branch, pictures)
-            )
-            .Craft(
+            ).Craft(
                 new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
             )
     )

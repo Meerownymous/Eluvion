@@ -7,7 +7,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one; one member follows another once.</summary>
+/// <summary>The creation of a follow of one member by another; one member follows another once.</summary>
 public sealed class FollowCreation(FollowCreation.Wish wish, IBranch socialGraph)
     : SeedEnvelope<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
         new AsSeed<Wish>(wish)
@@ -15,11 +15,9 @@ public sealed class FollowCreation(FollowCreation.Wish wish, IBranch socialGraph
                 new UnknownMember(socialGraph),
                 new SelfFollow(),
                 new FollowedBefore(socialGraph)
-            )
-            .Craft(
+            ).Craft(
                 new WishedFollow()
-            )
-            .Effect(
+            ).Effect(
                 new InBranch<Follow>(socialGraph)
             )
             // A member stays once registered, so a stale commit met the same follow from elsewhere.

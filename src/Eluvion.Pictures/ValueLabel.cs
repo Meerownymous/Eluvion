@@ -1,9 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// A value as a picture writes it: a union by the value it holds, a collection by how many it holds and of what, a
-/// generic value that writes nothing of its own by its name and its types, and everything else by its text.
-/// </summary>
+/// <summary>A value as a picture writes it: a union by what it holds, a collection by its count, anything else by its name or text.</summary>
 public sealed class ValueLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
@@ -13,6 +10,5 @@ public sealed class ValueLabel : ILabel
             new CountLabel(),
             new GenericLabel(),
             new ReadableLabel()
-        )
-            .Written(value);
+        ).Written(value);
 }

@@ -17,8 +17,7 @@
         </PackageReference>
     </ItemGroup>
 
-    <!-- No analyzer here: the stand-in memory plays Apia's backend, which is not use case code
-         and keeps its entities as objects of any type. -->
+    <!-- Timelines, the stand-in memory its tests run against, and the pictures of its use cases. -->
     <ItemGroup>
         <ProjectReference Include="..\Timelines\Timelines.csproj" />
         <ProjectReference Include="..\Apia.StandIn\Apia.StandIn.csproj" />
@@ -31,8 +30,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- The C# rules of Strictify warn here. The package serves this project alone. -->
-        <PackageReference Include="Strictify.Tolerant" Version="0.1.0-preview.1" PrivateAssets="all" />
+        <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>

@@ -11,5 +11,6 @@ public sealed class TagsByPostsQuery(IReadOnlyCollection<Guid> postIds) : Aggreg
 {
     /// <summary>The tags on the posts, each asked of the ids at a constant cost.</summary>
     private static IAsyncEnumerable<Tag> Tags(IRecall recall, HashSet<Guid> ids) =>
-        recall.Matching<Tag>(tag => ids.Contains(tag.PostId));
+        recall.Entities<Tag>()
+            .Matching(tag => ids.Contains(tag.PostId));
 }

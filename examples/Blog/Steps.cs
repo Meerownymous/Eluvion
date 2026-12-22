@@ -7,22 +7,41 @@ using Eluvion.Trigger;
 
 namespace Blog;
 
-// The world of the README, small: its records name themselves the way the pictures show them.
-public sealed record UserId(string Id) { public override string ToString() => "UserId"; }
-public sealed record User(string Id) { public override string ToString() => "User"; }
-public sealed record CreatePostCommand(string Title, string Text) { public override string ToString() => "Command"; }
-public sealed record AuthoredCommand(CreatePostCommand Command, User Author) { public override string ToString() => "Authored command"; }
-public sealed record Post(int No, string Title, string Author) { public override string ToString() => No > 0 ? $"Post {No}" : "Post"; }
+// The world of the README, small.
+/// <summary>The id of a user.</summary>
+public sealed record UserId(string Id);
+/// <summary>A user.</summary>
+public sealed record User(string Id);
+/// <summary>The wish to create a post.</summary>
+public sealed record CreatePostCommand(string Title, string Text);
+/// <summary>A command with its author.</summary>
+public sealed record AuthoredCommand(CreatePostCommand Command, User Author);
+/// <summary>A post.</summary>
+public sealed record Post(int No, string Title, string Author);
+/// <summary>The event that a post was created.</summary>
 public sealed record PostCreated(Post Post);
-public sealed record OrderId(int Id) { public override string ToString() => "OrderId"; }
-public sealed record Order(int Id, bool Approved) { public override string ToString() => Approved ? "Approved order" : "Order"; }
+/// <summary>The id of an order.</summary>
+public sealed record OrderId(int Id);
+/// <summary>An order.</summary>
+public sealed record Order(int Id, bool Approved);
+/// <summary>The event that an order was approved.</summary>
 public sealed record OrderApproved(int Id);
-/// <summary>A list of the given items, broken where it is told so.</summary>
-public sealed class Store<T> { public List<T> Items = new(); public bool Broken; }
+/// <summary>A list of items, broken where it is told so.</summary>
+public sealed record Store<T>
+{
+    /// <summary>The items.</summary>
+    public List<T> Items { get; } = new();
+    /// <summary>Whether a write fails.</summary>
+    public bool Broken { get; init; }
+}
 /// <summary>Lines written one after another.</summary>
-public sealed class Log { public List<string> Lines = new(); }
+public sealed record Log
+{
+    /// <summary>The lines.</summary>
+    public List<string> Lines { get; } = new();
+}
 
-/// <summary>The given command together with the user that the given id names in the given users.</summary>
+/// <summary>The given command together with the user that its id names among the users.</summary>
 public sealed class WithAuthor(string userId, Store<User> users) : CraftEnvelope<CreatePostCommand, AuthoredCommand>(
     cmd =>
         new AuthoredCommand(
@@ -34,9 +53,9 @@ public sealed class WithAuthor(string userId, Store<User> users) : CraftEnvelope
 public sealed class AsPost() : CraftEnvelope<AuthoredCommand, Post>(a => new Post(0, a.Command.Title, a.Author.Id));
 /// <summary>An effect that adds the value it is given to the given repo.</summary>
 public sealed class InRepo<T>(Store<T> repo) : EffectEnvelope<T>(x => repo.Items.Add(x));
-/// <summary>An effect that adds the post it is given to the given index.</summary>
+/// <summary>An effect that adds the post it is given to the index.</summary>
 public sealed class InSearchIndex(Store<Post> index) : EffectEnvelope<Post>(p => index.Items.Add(p));
-/// <summary>A trigger that announces the given event on the given bus.</summary>
+/// <summary>A trigger that announces the event on the given bus.</summary>
 public sealed class Published<T>(Log bus, string what = "") : TriggerEnvelope(() => bus.Lines.Add(typeof(T).Name + what));
 /// <summary>The posts the given repo holds, for the user it is given.</summary>
 public sealed class RecentPosts(Store<Post> posts) : CraftEnvelope<UserId, IEnumerable<Post>>(_ => posts.Items.ToList());
@@ -58,8 +77,8 @@ public sealed class ReleasedStock(Log ledger) : EffectEnvelope<Order>(o => ledge
 public sealed class ChargedPayment(Log psp) : EffectEnvelope<Order>(o => psp.Lines.Add("charged"));
 /// <summary>An effect that refunds the order it is given through the given payment provider.</summary>
 public sealed class RefundedPayment(Log psp) : EffectEnvelope<Order>(o => psp.Lines.Add("refunded"));
-/// <summary>The order it is given, approved by the given approver.</summary>
-public sealed class AsApproved(string approver) : CraftEnvelope<Order, Order>(o => o with { Approved = true });
+/// <summary>The order it is given, approved.</summary>
+public sealed class AsApproved() : CraftEnvelope<Order, Order>(o => o with { Approved = true });
 /// <summary>An effect that adds the order it is given to the given orders, and throws while they are broken.</summary>
 public sealed class InOrderRepo(Store<Order> orders) : EffectEnvelope<Order>(o =>
 {

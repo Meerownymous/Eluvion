@@ -1,11 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- A memory kept in the process, for the examples' tests: no backend of Apia's. No analyzer here: it plays
-         Apia's backend, which is not use case code and keeps its entities as objects of any type. -->
+    <!-- A memory kept in the process, for the examples' tests: no backend of Apia's. It plays Apia's backend and
+         keeps its entities as objects of any type.
+         It holds what the tests of both examples share: Apia's seeding and the days they post on.
+         The analyzers below check it as they check the use cases. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
 
@@ -19,8 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- The C# rules of Strictify warn here. The package serves this project alone. -->
-        <PackageReference Include="Strictify.Tolerant" Version="0.1.0-preview.1" PrivateAssets="all" />
+        <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>

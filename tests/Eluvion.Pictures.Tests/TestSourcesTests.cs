@@ -6,48 +6,21 @@ namespace Eluvion.Pictures.Tests;
 
 public sealed class TestSourcesTests
 {
-    private const string TESTS = """
-        public sealed class PostTaggingTests
-        {
-            [Fact]
-            public async Task IsStaleWhereTheCommitIsStale()
-                => Assert.True((await new PostTagging(wish, branch).Pictured("Is stale where the commit is stale").Yield()).IsT3);
-        }
-
-        public sealed class PostDeletionTests
-        {
-            [Fact]
-            public async Task IsStaleWhereTheCommitIsStale()
-            {
-                var memory = new StandInMemory();
-                Assert.True((await new Pictured<Deleted>("Is stale where the commit is stale", new PostDeletion(wish, branch)).Yield()).IsT2);
-            }
-        }
-        """;
-
     [Fact]
-    public void ReadsTheTestThatPicturesTheUseCase() =>
+    public async Task ReadsTheTestThatPicturesTheUseCase() =>
         Assert.Equal(
             ["[Fact]\npublic async Task IsStaleWhereTheCommitIsStale()\n    => Assert.True((await new PostTagging(wish, branch).Pictured(\"Is stale where the commit is stale\").Yield()).IsT3);"],
-            new TestSources(
-                [
-                    CSharpSyntaxTree.ParseText(TESTS)
-                ]
-            )
-                .Of("PostTagging", "Is stale where the commit is stale")
+            await new StaleCommitTestSources("PostTagging", "Is stale where the commit is stale")
+                .Yield()
         );
 
     [Fact]
-    public void TellsTestsOfTheSameTitleApartByTheirUseCase() =>
+    public async Task TellsTestsOfTheSameTitleApartByTheirUseCase() =>
         Assert.Contains(
             "var memory = new StandInMemory();",
             string.Concat(
-            new TestSources(
-                [
-                    CSharpSyntaxTree.ParseText(TESTS)
-                ]
-            )
-                .Of("PostDeletion", "Is stale where the commit is stale")
+                await new StaleCommitTestSources("PostDeletion", "Is stale where the commit is stale")
+                    .Yield()
             )
         );
 
@@ -56,24 +29,23 @@ public sealed class TestSourcesTests
         Assert.Contains(
             "using (new Pictured(\"Keeps the tag\"))",
             string.Concat(
-            new TestSources(
-                [
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        public sealed class PostTaggingTests
-                        {
-                            [Fact]
-                            public async Task KeepsTheTag()
+                new TestSources(
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            """
+                            public sealed class PostTaggingTests
                             {
-                                using (new Pictured("Keeps the tag"))
-                                    await new PostTagging(wish, branch).Yield();
+                                [Fact]
+                                public async Task KeepsTheTag()
+                                {
+                                    using (new Pictured("Keeps the tag"))
+                                        await new PostTagging(wish, branch).Yield();
+                                }
                             }
-                        }
-                        """
-                    )
-                ]
-            )
-                .Of("PostTagging", "Keeps the tag")
+                            """
+                        )
+                    ]
+                ).Of("PostTagging", "Keeps the tag")
             )
         );
 
@@ -82,31 +54,30 @@ public sealed class TestSourcesTests
         Assert.Contains(
             "new PostDeletion(",
             string.Concat(
-            new TestSources(
-                [
-                    CSharpSyntaxTree.ParseText(
-                        """
-                        public sealed class Tests
-                        {
-                            [Fact]
-                            public async Task IsStale()
+                new TestSources(
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            """
+                            public sealed class Tests
                             {
-                                using var picture = new Pictured("Is stale");
-                                await new PostTagging(wish, branch).Yield();
-                            }
+                                [Fact]
+                                public async Task IsStale()
+                                {
+                                    using var picture = new Pictured("Is stale");
+                                    await new PostTagging(wish, branch).Yield();
+                                }
 
-                            [Fact]
-                            public async Task IsStaleToo()
-                            {
-                                using var picture = new Pictured("Is stale");
-                                await new PostDeletion(wish, branch).Yield();
+                                [Fact]
+                                public async Task IsStaleToo()
+                                {
+                                    using var picture = new Pictured("Is stale");
+                                    await new PostDeletion(wish, branch).Yield();
+                                }
                             }
-                        }
-                        """
-                    )
-                ]
-            )
-                .Of("PostDeletion", "Is stale")
+                            """
+                        )
+                    ]
+                ).Of("PostDeletion", "Is stale")
             )
         );
 
@@ -123,7 +94,7 @@ public sealed class TestSourcesTests
                             [Fact]
                             public async Task IsStale()
                             {
-                                var branch = new StaleBranches(memory);
+                                var branch = new StaleAnsweringMemorizing(memory);
                                 using var picture = new Pictured("Is stale");
                                 Assert.True(
                                     (await new PostTagging(wish, branch).Yield()).IsT3
@@ -133,8 +104,7 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Stretch("PostTagging", "Is stale")
+            ).Stretch("PostTagging", "Is stale")
         );
 
     [Fact]
@@ -159,18 +129,13 @@ public sealed class TestSourcesTests
                         """
                     )
                 ]
-            )
-                .Stretch("Approval", "Fails")
+            ).Stretch("Approval", "Fails")
         );
 
     [Fact]
-    public void HasNoTestForATitleNoTestPictures() =>
+    public async Task HasNoTestForATitleNoTestPictures() =>
         Assert.Empty(
-            new TestSources(
-                [
-                    CSharpSyntaxTree.ParseText(TESTS)
-                ]
-            )
-                .Of("PostTagging", "Keeps the tag")
+            await new StaleCommitTestSources("PostTagging", "Keeps the tag")
+                .Yield()
         );
 }

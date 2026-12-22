@@ -26,11 +26,10 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
     private static async Task<IReadOnlyCollection<Guid>> PostIds(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
-        )
-            .Select(post => post.PostId)
+        ).Select(post => post.PostId)
             .ToListAsync();
 
-    /// <summary>Deletes each of the posts, then every tag and every photo of any of them.</summary>
+    /// <summary>The posts staged as deleted in the branch, with every tag and every photo of any of them.</summary>
     private static async Task PostsGone(IBranch branch, IReadOnlyCollection<Guid> postIds)
     {
         foreach (var postId in postIds)
@@ -43,12 +42,12 @@ public sealed class TimelineGone(IBranch branch) : EffectEnvelope<Deleted>(async
             await branch.Delete<Tag>(tag.TagId);
         await foreach (var photo in
             branch.Aggregate(
-                new PostPhotosByPostsQuery(postIds)
+                new PostPhotosQuery(postIds)
             )
         )
         {
             await branch.Delete<PostPhoto>(photo.PhotoId);
-            await branch.Delete<AsBlob<Photo>>(photo.PhotoId);
+            await branch.Delete<IBlob<Photo>>(photo.PhotoId);
         }
     }
 }

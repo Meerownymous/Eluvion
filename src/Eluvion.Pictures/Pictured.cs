@@ -1,29 +1,22 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Eluvion.Effect;
 using Eluvion.Seed;
 using Eluvion.Watch;
 
 namespace Eluvion.Pictures;
 
-/// <summary>
-/// A seed yielding what the given use case yields, that writes the given title, the use case, what
-/// its steps did and what came out as one JSON file into the given folder. With an empty folder it
-/// writes nothing.
-/// </summary>
+/// <summary>A seed that yields what the given use case yields and writes a picture of the run into a folder, where one is named.</summary>
 public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) : SeedEnvelope<T>(
     () => folder.Length == 0 ? useCase.Yield() : Drawn(title, useCase, folder)
 )
 {
-    /// <summary>The folder named in this environment variable takes the pictures.</summary>
-    public const string FOLDER_VARIABLE = "ELUVION_PICTURES";
-
     /// <summary>A seed yielding what the given use case yields, pictured into the folder that ELUVION_PICTURES names.</summary>
     public Pictured(string title, ISeed<T> useCase)
         : this(
             title,
             useCase,
-            Environment.GetEnvironmentVariable(FOLDER_VARIABLE) is { } named ? named : ""
+            new PicturesFolderScalar()
+                .Value()
         )
     { }
 
@@ -33,22 +26,17 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         var picture = new JsonObject
         {
             ["title"] = title,
-            ["useCase"] = new ClassName(useCase)
-                .Text(),
+            ["useCase"] = new ClassLabel()
+                .Written(useCase)
+                .First(),
             ["passages"] = passages
         };
         try
         {
             var value = await new Watched<T>(
                 useCase,
-                new AsEffect<Passage>(passage =>
-                    passages.Add(
-                        new NotedPassage(passage)
-                            .Json()
-                    )
-                )
-            )
-                .Yield();
+                new InPicture(passages)
+            ).Yield();
             picture["result"] = new ValueLabel()
                 .Written(value)
                 .First();
@@ -56,8 +44,9 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
         }
         catch (Exception cause)
         {
-            picture["escaped"] = new ClassName(cause)
-                .Short();
+            picture["escaped"] = new BareLabel()
+                .Written(cause)
+                .First();
             throw;
         }
         finally
@@ -71,11 +60,7 @@ public sealed class Pictured<T>(string title, ISeed<T> useCase, string folder) :
     }
 }
 
-/// <summary>
-/// A picture of the run made while it stands, from its making until it is disposed, written under the given title as
-/// one JSON file into the given folder as it is disposed: the title and what the steps of the run did. With an empty
-/// folder it watches nothing and writes nothing.
-/// </summary>
+/// <summary>A picture of the steps that run from its making until it is disposed, written into a folder, where one is named.</summary>
 /// <example>
 /// <code>
 /// using (new Pictured("Keeps the moment of posting"))
@@ -93,7 +78,8 @@ public sealed class Pictured : IDisposable
     public Pictured(string title)
         : this(
             title,
-            Environment.GetEnvironmentVariable(Pictured<object>.FOLDER_VARIABLE) is { } named ? named : ""
+            new PicturesFolderScalar()
+                .Value()
         )
     { }
 
@@ -105,12 +91,7 @@ public sealed class Pictured : IDisposable
         watching = folder.Length == 0
             ? new Unwatched()
             : Watching.Over(
-                new AsEffect<Passage>(passage =>
-                    passages.Add(
-                        new NotedPassage(passage)
-                            .Json()
-                    )
-                )
+                new InPicture(passages)
             );
     }
 

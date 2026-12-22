@@ -5,78 +5,98 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-public sealed class MadeClassTests
+public sealed class MadeClassAnswerTests
 {
     [Fact]
-    public void NamesAGenericClassWithoutItsTypes() =>
+    public void NamesAGenericClassWithoutWhatItIsOf() =>
         Assert.Equal(
             "CommittedBranch",
-            new MadeClass()
+            new MadeClassAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("Apia.CommittedBranch<Post>")
                 )
         );
 
     [Fact]
-    public void WritesAnyOtherTypeAsItStands() =>
+    public void WritesAnythingElseAsItStands() =>
         Assert.Equal(
             "int[]",
-            new MadeClass()
+            new MadeClassAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("int[]")
                 )
         );
 }
 
-public sealed class WrittenTypeTests
+public sealed class WrittenAnswerTests
 {
     [Fact]
     public void WritesAListAsWhatItHolds() =>
         Assert.Equal(
             "Comment[]",
-            new WrittenType()
+            new WrittenAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("IReadOnlyList<Discussion.Comment>")
                 )
         );
 
     [Fact]
-    public void WritesAGenericTypeWithWhatItIsOf() =>
+    public void WritesAGenericNameWithWhatItIsOf() =>
         Assert.Equal(
             "OneOf<Post, Stale>",
-            new WrittenType()
+            new WrittenAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("OneOf<Post, Apia.Stale>")
                 )
         );
 }
 
-public sealed class DocWordsTests
+public sealed class SummaryWordsTests
 {
     [Fact]
-    public void WritesAReferenceByTheLastPartOfItsName() =>
+    public void ReadsTheWordsOfTheSummary() =>
         Assert.Equal(
             "A seed of a Post.",
-            Docs.Summary(
+            new SummaryWords(
                 CSharpSyntaxTree.ParseText(
                     """
                     /// <summary>A seed of a <see cref="Blog.Post"/>.</summary>
                     public sealed class Posted;
                     """
-                )
-                    .GetRoot()
+                ).GetRoot()
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
                     .Single()
-            )
-                .Single()
+            ).Single()
+        );
+
+}
+
+public sealed class DocWordsAnswerTests
+{
+    [Fact]
+    public void WritesAReferenceByTheLastPartOfItsName() =>
+        Assert.Equal(
+            "Post",
+            new DocWordsAnswer()
+                .Of(
+                    CSharpSyntaxTree.ParseText(
+                        """
+                        /// <see cref="Blog.Post"/>
+                        public sealed class Posted;
+                        """
+                    ).GetRoot()
+                        .DescendantNodes(descendIntoTrivia: true)
+                        .OfType<XmlEmptyElementSyntax>()
+                        .Single()
+                )
         );
 
     [Fact]
     public void HasNoWordsForAnythingElse() =>
         Assert.Equal(
             "",
-            new DocWords()
+            new DocWordsAnswer()
                 .Of(
                     SyntaxFactory.ParseTypeName("Post")
                 )
@@ -90,9 +110,18 @@ public sealed class PageJsonTests
         Assert.Equal(
             """{"n":"InRepo","k":"effect","c":".Effect(new InRepo(repo))"}""",
             new PageJson<Ring>(
-                new Ring("InRepo", "effect", ".Effect(new InRepo(repo))")
-            )
-                .Node()
+                new Ring("InRepo", "effect", ".Effect(new InRepo(repo))", new Doc(), new Doc(), [], [], [], [])
+            ).Node()
+                ?.ToJsonString()
+        );
+
+    [Fact]
+    public void LeavesOutAnEmptyPropertyThatIsIgnoredOnlyAtItsDefault() =>
+        Assert.Equal(
+            """{"Title":"Draft"}""",
+            new PageJson<TaggedPost>(
+                new TaggedPost("Draft", [])
+            ).Node()
                 ?.ToJsonString()
         );
 }
