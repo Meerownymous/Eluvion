@@ -7,11 +7,11 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The doc of each class by its bare name, empty where it has none, and of the AsSeed that the smarts document first.</summary>
-public sealed class ClassDocs(IEnumerable<SyntaxTree> smarts, Compilation sources) : MapEnvelope<string, Doc>(
+/// <summary>The doc of each class of the given sources by its bare name, and an empty doc for a class that has none.</summary>
+public sealed class ClassDocs(Compilation sources) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
         new FirstPairMap<string, Doc>(() =>
-            Smarts(smarts)
+            Smarts(sources.SyntaxTrees)
                 .Concat(
                     Classes(sources)
                 )
@@ -20,10 +20,6 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> smarts, Compilation source
     )
 )
 {
-    /// <summary>The doc of each class of the given sources, and of the smart among them that makes a seed.</summary>
-    public ClassDocs(Compilation sources) : this(sources.SyntaxTrees, sources)
-    { }
-
     private static IEnumerable<IPair<string, Doc>> Classes(Compilation sources) =>
         new SourceNodes<TypeDeclarationSyntax>(sources.SyntaxTrees)
             .AsMapped(declared =>

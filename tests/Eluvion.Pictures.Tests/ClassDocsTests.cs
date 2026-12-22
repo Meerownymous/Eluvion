@@ -84,22 +84,4 @@ public sealed class ClassDocsTests
                 ).Value()
             )[name]
         );
-
-    [Fact]
-    public void DescribesASeedByTheFirstOfTheGivenSmarts() =>
-        Assert.Equal(
-            "The seed of the app.",
-            new ClassDocs(
-                new ParsedSources(
-                    [
-                        "public static class PostSmarts { /// <summary>The seed of the app.</summary>\npublic static ISeed<Post> AsSeed(this Post post) => new PostSeed(post); }"
-                    ]
-                ),
-                new SourceCompilation(
-                    "Eluvion",
-                    new ParsedSources()
-                ).Value()
-            )[".AsSeed()"]
-                .Txt
-        );
 }
