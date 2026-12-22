@@ -11,12 +11,7 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>The doc of the class that a name means, plain or with its arguments, and an empty doc for a class that has none.</summary>
 public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
-        new FirstPairMap<string, Doc>(() =>
-            Classes(declarations)
-                .Concat(
-                    Smarts(trees)
-                )
-        ),
+        new FirstPairMap<string, Doc>(() => Smarts(trees)),
         written =>
             new DeclarationDoc(
                 new NearestClassAnswer(declarations)
@@ -40,22 +35,6 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IMap<string, IEnume
     /// <summary>The docs of the given sources as code outside of every namespace means them.</summary>
     public ClassDocs(IEnumerable<SyntaxTree> trees) : this(trees, "")
     { }
-
-    // the class of each name that carries a doc, which is read when it is asked for
-    private static IEnumerable<IPair<string, Doc>> Classes(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations) =>
-        declarations.Keys()
-            .AsMapped(name =>
-                (
-                    Name: name,
-                    Class: new NearestClassAnswer(declarations)
-                        .Of(
-                            SyntaxFactory.IdentifierName(name)
-                        )
-                )
-            ).AsFiltered(named =>
-                new SummaryWords(named.Class)
-                    .Any()
-            ).AsMapped(named => new AsPair<string, Doc>(named.Name, new DeclarationDoc(named.Class).Value));
 
     // the smart that makes a seed of a value stands for the seed it makes
     private static IEnumerable<IPair<string, Doc>> Smarts(IEnumerable<SyntaxTree> trees) =>

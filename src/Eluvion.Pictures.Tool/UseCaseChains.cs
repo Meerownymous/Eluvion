@@ -9,7 +9,7 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>Every use case in the given sources, a class that hands its chain to UseCaseEnvelope, as the rings of that chain.</summary>
 public sealed class UseCaseChains(
     IEnumerable<SyntaxTree> trees,
-    IEnumerable<SyntaxTree> documentedTrees,
+    Func<string, IMap<string, Doc>> namespaceAsDocs,
     IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
 ) : MapEnvelope<string, Chain>(
     new FirstPairMap<string, Chain>(() =>
@@ -20,7 +20,7 @@ public sealed class UseCaseChains(
                         // the rings of a use case are read when it is asked for
                         new AsPair<string, Chain>(
                             useCase.Identifier.Text,
-                            () => Read(useCase, chain, documentedTrees, declarations)
+                            () => DescribedChain(useCase, chain, namespaceAsDocs, declarations)
                         )
                     )
             )
@@ -28,14 +28,18 @@ public sealed class UseCaseChains(
 )
 {
     /// <summary>Every use case in the given sources, its docs and what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees) : this(trees, trees, new SourceDeclarations(trees))
+    public UseCaseChains(IEnumerable<SyntaxTree> trees) : this(
+        trees,
+        codeNamespace => new ClassDocs(trees, codeNamespace),
+        new SourceDeclarations(trees)
+    )
     { }
 
     // the use case, each class that it names being the one nearest to it
-    private static Chain Read(
+    private static Chain DescribedChain(
         ClassDeclarationSyntax useCase,
         InvocationExpressionSyntax chain,
-        IEnumerable<SyntaxTree> documentedTrees,
+        Func<string, IMap<string, Doc>> namespaceAsDocs,
         IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations
     )
     {
@@ -44,7 +48,7 @@ public sealed class UseCaseChains(
         return new UseCaseChain(
             useCase,
             chain,
-            new ClassDocs(documentedTrees, useCaseNamespace),
+            namespaceAsDocs(useCaseNamespace),
             new NearestDeclarations(declarations, useCaseNamespace)
         ).Value();
     }

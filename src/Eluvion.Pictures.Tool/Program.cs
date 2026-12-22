@@ -73,9 +73,17 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     var documentedTrees = trees.Concat(steps)
         .Concat(new ParsedSources())
         .ToList();
+    // made once, for each use case takes its docs from them
+    var documented = new SourceDeclarations(documentedTrees);
+    // the docs as code in the given namespace means them, the nearest class first
+    ClassDocs NearestDocs(string codeNamespace) =>
+        new(
+            documentedTrees,
+            new NearestDeclarations(documented, codeNamespace)
+        );
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChains(trees, documentedTrees, declarations)
+        new UseCaseChains(trees, NearestDocs, declarations)
     );
     // the tests, for every run to show the test it comes from
     var tests = new PicturingTests(
@@ -121,7 +129,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .ToList();
         if (runs.Count == 0) continue;
         // each class by the declaration nearest to the use case
-        var docs = new ClassDocs(documentedTrees, chain.Namespace);
+        var docs = NearestDocs(chain.Namespace);
         var cases = new JsonObject();
         foreach (var picture in runs)
         {
