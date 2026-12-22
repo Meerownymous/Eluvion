@@ -244,4 +244,64 @@ public sealed class ParsedSourcesTests
             new ParsedSources(folder.Value().FullName)
         );
     }
+
+    [Fact]
+    public void GivesTheUsingsOfAProjectToTheSourcesBelowIt()
+    {
+        using var folder = new TempDirectory();
+        var app = folder.Value()
+            .CreateSubdirectory("App");
+        File.WriteAllText(
+            Path.Combine(app.FullName, "App.csproj"),
+            """<Project><ItemGroup><Using Include="Media.Photos" /></ItemGroup></Project>"""
+        );
+        File.WriteAllText(
+            Path.Combine(
+                app.CreateSubdirectory("Posts")
+                    .FullName,
+                "Gone.cs"
+            ),
+            "// Gone"
+        );
+        File.WriteAllText(
+            Path.Combine(
+                folder.Value()
+                    .CreateSubdirectory("Application")
+                    .FullName,
+                "Kept.cs"
+            ),
+            "// Kept"
+        );
+        Assert.Equal(
+            ["using Media.Photos;// Gone", "// Kept"],
+            new ParsedSources(folder.Value().FullName)
+                .Select(tree => $"{tree}")
+        );
+    }
+
+    [Theory]
+    [InlineData("bin")]
+    [InlineData("obj")]
+    public void LeavesOutAProjectThatABuildWrites(string built)
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(
+                folder.Value()
+                    .CreateSubdirectory(built)
+                    .FullName,
+                "App.csproj"
+            ),
+            """<Project><ItemGroup><Using Include="Media.Photos" /></ItemGroup></Project>"""
+        );
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "Gone.cs"),
+            "// Gone"
+        );
+        Assert.Equal(
+            ["// Gone"],
+            new ParsedSources(folder.Value().FullName)
+                .Select(tree => $"{tree}")
+        );
+    }
 }

@@ -7,10 +7,10 @@ namespace Eluvion.Pictures.Tests;
 public sealed class ProjectUsingsTests
 {
     [Theory]
-    [InlineData("""Include="App.Posts" """, new[] { "global using App.Posts;" })]
-    [InlineData("""Include="App.Posts; App.Photos" """, new[] { "global using App.Posts;", "global using App.Photos;" })]
-    [InlineData("""Include="App.Posts.Post" Alias="Entry" """, new[] { "global using Entry = App.Posts.Post;" })]
-    [InlineData("""Include="App.Posts.Labels" Static="true" """, new[] { "global using static App.Posts.Labels;" })]
+    [InlineData("""Include="App.Posts" """, new[] { "using App.Posts;" })]
+    [InlineData("""Include="App.Posts; App.Photos" """, new[] { "using App.Posts;", "using App.Photos;" })]
+    [InlineData("""Include="App.Posts.Post" Alias="Entry" """, new[] { "using Entry = App.Posts.Post;" })]
+    [InlineData("""Include="App.Posts.Labels" Static="true" """, new[] { "using static App.Posts.Labels;" })]
     [InlineData("""Remove="System.IO" """, new string[0])]
     public void WritesAUsingOfTheProjectFileAsCSharpDoes(string stated, string[] written)
     {
@@ -40,7 +40,7 @@ public sealed class ProjectUsingsTests
             """<Project><ItemGroup><Using Include="Nearer" /></ItemGroup></Project>"""
         );
         Assert.Equal(
-            ["global using Nearer;"],
+            ["using Nearer;"],
             new ProjectUsings(
                 nearer.CreateSubdirectory("App")
                     .FullName

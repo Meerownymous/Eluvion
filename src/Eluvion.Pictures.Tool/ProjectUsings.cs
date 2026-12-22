@@ -1,12 +1,14 @@
 using System.Xml.Linq;
 using Tonga.Enumerable;
+using Tonga.IO;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The global usings that the project file of a folder and the Directory.Build.props around it state, each as C# writes it.</summary>
+/// <summary>The usings that the project file of a folder and the Directory.Build.props around it state, each as C# writes it.</summary>
 public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(() =>
-    Directory.GetFiles(folder, "*.csproj")
+    new DirectoryContent(folder)
+        .AsFiltered(path => path.EndsWith(".csproj"))
         .Concat(
             Shared(
                 new DirectoryInfo(folder)
@@ -21,8 +23,8 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     // the props that MSBuild reads into the project by itself, the nearest one first
     private static IEnumerable<string> Shared(DirectoryInfo folder) =>
         Around(folder)
-            .SelectMany(each => each.GetFiles("Directory.Build.props"))
-            .AsMapped(file => file.FullName);
+            .AsMapped(each => Path.Combine(each.FullName, "Directory.Build.props"))
+            .AsFiltered(File.Exists);
 
     // the folder and every folder above it, from the inside out
     private static IEnumerable<DirectoryInfo> Around(DirectoryInfo folder) =>
@@ -35,7 +37,7 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     private static IEnumerable<string> Written(XElement stated) =>
         Stated(stated, "Include")
             .SelectMany(names => new Split(names, ";"))
-            .AsMapped(name => $"global using {Kind(stated)}{new Trimmed(name).Str()};");
+            .AsMapped(name => $"using {Kind(stated)}{new Trimmed(name).Str()};");
 
     // what stands ahead of the name: "static ", the alias, or nothing
     private static string Kind(XElement stated) =>
