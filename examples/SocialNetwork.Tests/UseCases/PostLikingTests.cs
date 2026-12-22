@@ -53,7 +53,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers already liked when the member likes the post again")
                 .Yield(new(memberId, postId))
-            ).Match(_ => false, _ => false, alreadyLiked => true)
+            ).Match(_ => false, _ => false, alreadyLiked => alreadyLiked.PostId == postId)
         );
     }
 
@@ -148,7 +148,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers already liked where another run committed the like first")
                 .Yield(new(Guid.NewGuid(), postId))
-            ).Match(_ => false, _ => false, alreadyLiked => true)
+            ).Match(_ => false, _ => false, alreadyLiked => alreadyLiked.PostId == postId)
         );
     }
 }

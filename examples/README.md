@@ -83,7 +83,7 @@ follow one another, post, comment and like, and read a feed of whom they follow.
 | `SocialNetwork.Tests/` | The tests, which run the use cases against `StandInMemory`. |
 
 A stale commit means that another run took what this run read as free: the same like, the same follow, the same
-username. The use case then answers with that refusal, as Apia's version does:
+username. The use case then answers with that refusal, made from the like it took, as Apia's version does:
 
 ```csharp
 seed
@@ -92,7 +92,10 @@ seed
         new UnknownPost(discussion),
         new LikedBefore(discussion)
     ).Effect(new InBranch<Like>(discussion))
-    .CraftOrElse(new Committed<Like>(discussion), new AlreadyLiked())
+    .CraftOrElse(
+        new Committed<Like>(discussion),
+        like => new AlreadyLiked(like.PostId)
+    )
 ```
 
 Apia's tests run races against its backends, and these tests leave them out. The stand-in memory commits one run at

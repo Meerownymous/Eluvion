@@ -58,7 +58,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, usernameTaken => true)
+            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
         );
     }
 
@@ -76,7 +76,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it in other capitals")
                 .Yield(new("GRACE"))
-            ).Match(_ => false, _ => false, usernameTaken => true)
+            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "GRACE")
         );
     }
 
@@ -94,7 +94,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it in other capitals of another alphabet")
                 .Yield(new("ÖDÖN"))
-            ).Match(_ => false, _ => false, usernameTaken => true)
+            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "ÖDÖN")
         );
     }
 
@@ -112,7 +112,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers username taken when a member holds it without the blanks around")
                 .Yield(new(" grace  "))
-            ).Match(_ => false, _ => false, usernameTaken => true)
+            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
         );
     }
 
@@ -197,7 +197,7 @@ public sealed class MemberRegistrationTests
                 ).NewBranch()
             ).Pictured("Answers username taken where another run committed the username first")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, usernameTaken => true)
+            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
         );
     }
 }

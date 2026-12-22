@@ -20,5 +20,5 @@ public sealed class FollowedBefore(IBranch branch)
                                 .Of(wish)
                         )
                 ),
-        _ => new AlreadyFollowed()
+        wish => new AlreadyFollowed(wish.FollowedId)
     );

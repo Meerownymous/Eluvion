@@ -81,7 +81,7 @@ public sealed class UseCaseChainsTests
             ["wish", "VerifiedAgainst", "WishAsFollow", "Committed"],
             new UseCaseChains(
                 [
-                    CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : UseCaseEnvelope<Follow>(wish.AsSeed().VerifiedAgainst(new SelfFollow(wish)).Craft(new WishAsFollow()).CraftOrElse(new Committed<Follow>(graph), new AlreadyFollowed(wish.FollowedId)));")
+                    CSharpSyntaxTree.ParseText("public sealed class Following(Wish wish) : UseCaseEnvelope<Follow>(wish.AsSeed().VerifiedAgainst(new SelfFollow(wish)).Craft(new WishAsFollow()).CraftOrElse(new Committed<Follow>(graph), follow => new AlreadyFollowed(follow.FollowedId)));")
                 ],
                 new SourceClassDocs([])
             )["Following"]

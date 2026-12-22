@@ -23,6 +23,3 @@ dotnet_diagnostic.STRICT1022.severity = none
 # Yield is the edge where a caller runs a use case, as AnsweredOutcome is where it answers an outcome.
 [src/Eluvion/UseCase/UseCaseSmarts.cs]
 dotnet_diagnostic.ELV14.severity = none
-# A stale commit answers a fixed outcome through CraftOrElse, which holds nothing of the wish.
-[examples/SocialNetwork/**.cs]
-strictify.empty_types = AlreadyLiked, UsernameTaken, AlreadyFollowed

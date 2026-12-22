@@ -185,7 +185,7 @@ A craft case sees the value and may ask the world outside about it, as `ShortSto
 | --- | --- |
 | `.Settled()` | finishes the section; `UseCaseEnvelope` does it itself where it takes one |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
-| `.CraftOrElse(craft, answer)` | runs a step that may turn out otherwise on its own, such as a write that another run beat, and puts the answer for its other case into the outcome |
+| `.CraftOrElse(craft, answer)` | runs a step that may turn out otherwise on its own, such as a write that another run beat, and puts the answer to the value it took into the outcome for its other case |
 
 ## A reversible section takes its writes back
 

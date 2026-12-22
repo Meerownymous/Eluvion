@@ -15,7 +15,7 @@ public sealed class PostLiking(IBranch discussion)
             .VerifiedAgainst(new UnknownPost(discussion), new LikedBefore(discussion))
             .Effect(new InBranch<Like>(discussion))
             // A post stays as it was posted, so a stale commit met the same like from elsewhere.
-            .CraftOrElse(new Committed<Like>(discussion), new AlreadyLiked())
+            .CraftOrElse(new Committed<Like>(discussion), like => new AlreadyLiked(like.PostId))
     )
 {
     /// <summary>A member's wish to like a post.</summary>
