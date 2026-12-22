@@ -74,7 +74,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .Value()
     );
     var classes = new ClassPartsAnswer(models);
-    var values = new SeedValueAnswer(models);
+    var values = new YieldedValueAnswer(models);
     var docs = new ClassDocs(eluvion.SyntaxTrees, classes);
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(

@@ -4,8 +4,8 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What the seed that a node makes holds, written without its namespaces; none where the compiler cannot tell.</summary>
-public sealed class SeedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : IAnswer<IEnumerable<string>>
+/// <summary>The value that the seed or the section a node makes yields in the end, without its namespaces; none where the compiler cannot tell.</summary>
+public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : IAnswer<IEnumerable<string>>
 {
     public IEnumerable<string> Of(SyntaxNode node) =>
         models[node.SyntaxTree]
@@ -13,9 +13,10 @@ public sealed class SeedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel
             .OfType<ITypeSymbol>()
             .SelectMany(made => made.AllInterfaces.Append(made))
             .OfType<INamedTypeSymbol>()
-            .AsFiltered(made => made.Name == "ISeed")
-            .SelectMany(seed => seed.TypeArguments)
+            // ISeed<Post> yields a Post, and ISection<Post, Stale> is finished into a seed of Stale
+            .AsFiltered(made => made.Name is "ISeed" or "ISection")
             .Take(1)
+            .AsMapped(made => made.TypeArguments[^1])
             .AsMapped(value => value.ToDisplayParts(Written()))
             .AsFiltered(parts => !parts.Any(IsOpen))
             .AsMapped(parts => parts.ToDisplayString());

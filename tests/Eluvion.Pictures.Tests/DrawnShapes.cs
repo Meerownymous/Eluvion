@@ -17,7 +17,7 @@ public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources,
         var classes = new ClassPartsAnswer(models);
         return new ShapesDrawing(
             classes,
-            new SeedValueAnswer(models),
+            new YieldedValueAnswer(models),
             library,
             new UseCaseChains(compiled.SyntaxTrees, classes)[useCase].Calls,
             new ClassDocs(library.SyntaxTrees, classes)

@@ -5,8 +5,8 @@ using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The CraftSwitch that a posting runs its refusals in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
-public sealed class PostingSwitch(string ahead, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string?>>(
+/// <summary>The CraftSwitch that a posting runs some refusals in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
+public sealed class PostingSwitch(string ahead, string refusals, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string?>>(
     new WrittenSwitch(
         "Posting",
         new ParsedSources(
@@ -42,12 +42,15 @@ public sealed class PostingSwitch(string ahead, IScalar<Compilation> eluvion) : 
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Post>>(_ => { });
                 public sealed class Noticed() : TriggerEnvelope(() => { });
                 public sealed class Refused() : CaseEnvelope<Stale>(() => true, () => new Stale());
+                public sealed class Unwanted<TOut>(TOut outcome) : CaseEnvelope<Post, TOut>(_ => true, _ => outcome);
+                public sealed class Removed() : Eluvion.Craft.CaseEnvelope<Post, Stale>(_ => true, _ => new Stale());
+                public sealed class Withdrawn() : CraftEnvelope<Post, IOptional<Stale>>(new AsCase<Post, Stale>(_ => true, _ => new Stale()));
                 public static class PostSmarts
                 {
                     public static ISeed<Like> Liked(this ISeed<Post> origin) => origin.Craft(new PostAsLike());
                 }
-                public sealed class Posting(ICraft<Post, Like> craft, IEffect<Post> effect, ITrigger trigger)
-                    : UseCaseEnvelope<Posting.Wish, Stale>(seed => seed{{ahead}}.VerifiedAgainst(new Refused()).Craft(new PostAsStale()))
+                public sealed class Posting(ICraft<Post, Like> craft, IEffect<Post> effect, ITrigger trigger, ICraft<Post, IOptional<Stale>> refusal)
+                    : UseCaseEnvelope<Posting.Wish, Stale>(seed => seed{{ahead}}.VerifiedAgainst({{refusals}}).Craft(new PostAsStale()))
                 {
                     public sealed record Wish(string Title);
                 }
@@ -56,4 +59,9 @@ public sealed class PostingSwitch(string ahead, IScalar<Compilation> eluvion) : 
         ),
         eluvion
     )
-);
+)
+{
+    /// <summary>The CraftSwitch that a posting runs one refusal in behind the given calls, compiled against Eluvion and written with what it is of.</summary>
+    public PostingSwitch(string ahead, IScalar<Compilation> eluvion) : this(ahead, "new Refused()", eluvion)
+    { }
+}

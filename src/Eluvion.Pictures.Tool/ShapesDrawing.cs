@@ -130,34 +130,35 @@ public sealed class ShapesDrawing(
             ).ToDictionary();
 
     // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
-    // of the outcome that the first refusal answers with; none where the chain verifies nothing
+    // of the outcome that its refusals answer with, each open where nothing tells it; none where the chain verifies
+    // nothing
     private IEnumerable<Shape> Switches() =>
         calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
-            .SelectMany(call =>
-                Outcomes(call)
-                    .Take(1)
-                    .AsMapped(outcome =>
-                        Switch(
-                            outcome,
-                            values.Of(call.On)
-                                .Concat(
-                                    NamedValue()
-                                ).Append("TIn")
-                                .First()
-                        )
-                    )
+            .AsMapped(call =>
+                Switch(
+                    values.Of(call.Call)
+                        .Concat(
+                            NamedOutcome(call)
+                        ).Append("TOut")
+                        .First(),
+                    values.Of(call.On)
+                        .Concat(
+                            NamedValue()
+                        ).Append("TIn")
+                        .First()
+                )
             );
 
-    // the outcome that each refusal the call is handed answers with, as its CaseEnvelope names it
-    private IEnumerable<string> Outcomes(MemberCall call) =>
-        Creations(call.Call.ArgumentList)
-            .AsMapped(made => classes.Of(made.Type))
-            .SelectMany(parts => new ClassBases(parts))
-            .AsMapped(listed => listed.Type)
+    // the outcome that the refusals handed to the call answer with, by the first one made in place whose class tells
+    // it, for a chain that the compiler cannot follow: a refusal yields an IOptional of it
+    private IEnumerable<string> NamedOutcome(MemberCall call) =>
+        new HandedExpressions(call)
+            .SelectMany(refusal => Yielded([refusal]))
+            .AsMapped(answer => SyntaxFactory.ParseTypeName(answer))
             .OfType<GenericNameSyntax>()
-            .AsFiltered(generic => generic.Identifier.Text == "CaseEnvelope")
-            .AsMapped(envelope => $"{envelope.TypeArgumentList.Arguments[^1]}");
+            .AsFiltered(answer => answer.Identifier.Text == "IOptional")
+            .AsMapped(answer => $"{answer.TypeArgumentList.Arguments[0]}");
 
     // the CraftSwitch of the given outcome and value
     private Shape Switch(string outcome, string value)
@@ -205,10 +206,25 @@ public sealed class ShapesDrawing(
     private IEnumerable<string> Yielded(IEnumerable<ExpressionSyntax> steps) =>
         steps.OfType<ObjectCreationExpressionSyntax>()
             .Take(1)
-            .SelectMany(made => Shapes(made.Type))
-            .AsMapped(shape => SyntaxFactory.ParseTypeName(shape.TypedInterface))
-            .OfType<GenericNameSyntax>()
-            .AsMapped(shape => $"{shape.TypeArgumentList.Arguments[^1]}");
+            .SelectMany(made =>
+                Envelope(
+                    classes.Of(made.Type)
+                ).AsMapped(envelope =>
+                    Closed(
+                        Yielded(envelope),
+                        Arguments(
+                            classes.Of(made.Type),
+                            made.Type
+                        )
+                    )
+                )
+            );
+
+    // what a step in the given envelope yields: CaseEnvelope<Post, Stale> an IOptional<Stale>
+    private static string Yielded(GenericNameSyntax envelope) =>
+        envelope.Identifier.Text == "CaseEnvelope"
+            ? $"IOptional<{envelope.TypeArgumentList.Arguments[^1]}>"
+            : $"{envelope.TypeArgumentList.Arguments[^1]}";
 
     // what the given code makes in place
     private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>
@@ -217,14 +233,19 @@ public sealed class ShapesDrawing(
 
     // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
     private static string Typed(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
+        Envelope(parts)
+            .AsMapped(envelope => $"{iface}{envelope.TypeArgumentList}")
+            .FirstOrDefault(iface);
+
+    // the envelope of Eluvion that the class wears, with what it is of; none where it wears none or one of nothing
+    private static IEnumerable<GenericNameSyntax> Envelope(IEnumerable<TypeDeclarationSyntax> parts) =>
         new ClassBases(parts)
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic =>
                 Enveloped(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
                     .Any()
-            ).AsMapped(generic => $"{iface}{generic.TypeArgumentList}")
-            .FirstOrDefault(iface);
+            ).Take(1);
 
     // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
     // where it wears no envelope

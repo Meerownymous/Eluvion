@@ -310,6 +310,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [Theory]
     [InlineData(".Craft(new FromPackage()).Craft(new PostAsLike())", "Like")]
     [InlineData(".FromPackage().Craft(new PostAsLike())", "Like")]
+    [InlineData(".FromPackage().Craft(new LikedPost())", "IOptional<Like>")]
     [InlineData(".Craft(new WishAsPost()).Effect(new FromPackage())", "Post")]
     [InlineData(".Craft(new WishAsPackage())", "Package")]
     [InlineData(".Craft(new WishAsPackages()).Spread().FirstSpawned()", "IOptional<Package>")]
@@ -317,6 +318,36 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
             await new PostingSwitch(ahead, eluvion)
+                .Yield()
+        );
+
+    [Theory]
+    [InlineData("new Unwanted<Stale>(new Stale())")]
+    [InlineData("new Removed()")]
+    [InlineData("new Withdrawn()")]
+    [InlineData("refusal")]
+    [InlineData("new AsCase<Post, Stale>(_ => true, _ => new Stale())")]
+    [InlineData("refusal, new Unwanted<Stale>(new Stale())")]
+    public async Task WritesTheSwitchOfTheOutcomeThatItsRefusalsAnswerWith(string refusals) =>
+        Assert.Equal(
+            ["CraftSwitch<Post, Stale>", "ICraft<Post, Stale>"],
+            await new PostingSwitch(".Craft(new WishAsPost())", refusals, eluvion)
+                .Yield()
+        );
+
+    [Theory]
+    [InlineData("new Unwanted<Stale>(new Stale())", "Stale")]
+    [InlineData("new Withdrawn()", "Stale")]
+    [InlineData("new AsCase<Post, Stale>(_ => true, _ => new Stale())", "Stale")]
+    [InlineData("new FromPackage(), new Refused()", "Stale")]
+    [InlineData("new FromPackage()", "TOut")]
+    [InlineData("new FromPackage(new LikedPost())", "TOut")]
+    [InlineData("new Removed()", "TOut")]
+    [InlineData("refusal", "TOut")]
+    public async Task WritesTheOutcomeBehindAPackageOutOfReachWhereARefusalNamesIt(string refusals, string outcome) =>
+        Assert.Equal(
+            [$"CraftSwitch<Post, {outcome}>", $"ICraft<Post, {outcome}>"],
+            await new PostingSwitch(".FromPackage().Craft(new WishAsPost())", refusals, eluvion)
                 .Yield()
         );
 
