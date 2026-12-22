@@ -145,7 +145,7 @@ public sealed class ShapesDrawing(
                     cases.AsFiltered(arguments => arguments.Count == 2)
                         .AsMapped(arguments => arguments[0])
                         .Concat(
-                            Verified()
+                            VerifiedValue()
                         ).Append("TIn")
                         .First()
                 )
@@ -183,16 +183,26 @@ public sealed class ShapesDrawing(
         );
     }
 
-    // the value that VerifiedAgainst sees: what the last ring ahead of it yields, the seed being the first
-    private IEnumerable<string> Verified() =>
-        calls.Take(1)
+    // the value that VerifiedAgainst sees: what the last ring ahead of it yields, the seed being the first; it travels
+    // on through an effect or a trigger that names none, and any other ring that names none leaves it open
+    private IEnumerable<string> VerifiedValue()
+    {
+        var rings = new StepRings(docs, classes);
+        return calls.Take(1)
             .AsMapped(call => Seeded(call.On))
             .Concat(
                 new RingCalls(
                     calls.TakeWhile(call => call.Name != "VerifiedAgainst"),
-                    new StepRings(docs, classes)
-                ).AsMapped(call => Yielded(new HandedExpressions(call)))
+                    rings
+                ).AsMapped(call =>
+                    (
+                        rings[call.Name](call).Kind,
+                        Value: Yielded(new HandedExpressions(call))
+                    )
+                ).AsFiltered(ring => ring.Kind is not ("effect" or "trigger") || ring.Value.Any())
+                    .AsMapped(ring => ring.Value)
             ).Last();
+    }
 
     // the value that the given seed holds: new Deleted(wish.PostId).AsSeed() makes a seed of a value
     private IEnumerable<string> Seeded(ExpressionSyntax seed) =>

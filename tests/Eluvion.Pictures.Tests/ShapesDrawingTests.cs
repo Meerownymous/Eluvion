@@ -57,16 +57,19 @@ public sealed class ShapesDrawingTests
                 )
         );
 
-    [Fact]
-    public async Task WritesTheSwitchOfARefusalOfTheValueOfTheSeedAndTheOutcome() =>
+    [Theory]
+    [InlineData("")]
+    [InlineData(".Trigger(new Noticed())")]
+    public async Task WritesTheSwitchOfARefusalOfTheValueOfTheSeedAndTheOutcome(string between) =>
         Assert.Equal(
             ["CraftSwitch<Tag, OneOf<Tag, Unacceptable>>", "ICraft<Tag, OneOf<Tag, Unacceptable>>"],
             await new WrittenSwitch(
                 "Tagging",
-                """
+                $"""
                 public sealed class TagOfWish(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
+                public sealed class Noticed() : TriggerEnvelope(() => default);
                 public sealed class UnlabelledTag(Wish wish) : CaseEnvelope<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable());
-                public sealed class Tagging(Wish wish) : UseCaseEnvelope<OneOf<Tag, Unacceptable>>(new TagOfWish(wish).VerifiedAgainst(new UnlabelledTag(wish)));
+                public sealed class Tagging(Wish wish) : UseCaseEnvelope<OneOf<Tag, Unacceptable>>(new TagOfWish(wish){between}.VerifiedAgainst(new UnlabelledTag(wish)));
                 """
             ).Yield()
         );
@@ -192,17 +195,23 @@ public sealed class ShapesDrawingTests
     [InlineData("")]
     [InlineData(".Reversible(new InBucket())")]
     [InlineData(".Reversible(new InBucket()).Effect(new InRepo<Post>(repo)).Settled()")]
-    public async Task WritesTheSwitchOfTheValueOfTheLastRingAheadOfIt(string between) =>
+    [InlineData(".Trigger(new Noticed())")]
+    [InlineData(".Effect(effect)")]
+    [InlineData(".Effect(effect).Trigger(trigger)")]
+    [InlineData(".Craft(craft)", "TIn")]
+    [InlineData(".Craft(craft).Trigger(new Noticed())", "TIn")]
+    public async Task WritesTheSwitchOfTheLastValueNamedAheadOfIt(string between, string value = "Post") =>
         Assert.Equal(
-            ["CraftSwitch<Post, OneOf<Post, Refusal>>", "ICraft<Post, OneOf<Post, Refusal>>"],
+            [$"CraftSwitch<{value}, OneOf<Post, Refusal>>", $"ICraft<{value}, OneOf<Post, Refusal>>"],
             await new WrittenSwitch(
                 "Posting",
                 $"""
                 public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Wish>>(_ => default);
                 public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => default);
+                public sealed class Noticed() : TriggerEnvelope(() => default);
                 public sealed class BlankPost(Wish wish) : CaseEnvelope<OneOf<Post, Refusal>>(() => true, () => new Refusal());
-                public sealed class Posting(Wish wish, Store repo) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
+                public sealed class Posting(Wish wish, Store repo, ICraft<Post, Post> craft, IEffect<Post> effect, ITrigger trigger) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
                 """
             ).Yield()
         );
