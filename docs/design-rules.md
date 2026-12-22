@@ -209,13 +209,13 @@ seed
     )
 ```
 
-The exception that a chain names belongs to the domain, for the use case knows no HTTP and no database. The step that talks to the service translates: `PaidPrice` catches what its client throws, a timeout included, and throws a `BankDownException`.
+The exception that a chain names belongs to the domain, for the use case knows no HTTP and no database. The service stands behind an interface of the domain, so `PaidPrice` takes an `IBank`. The implementation over HTTP translates: it catches what its client throws, a timeout included, and throws a `BankDownException`.
 
 | Before we take it | What it means |
 | --- | --- |
 | a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
 | a fallback | it swallows the exception, so no caller learns of the failure |
-| a retry or a fallback | an `OperationCanceledException` passes through, so a step whose client throws its timeout as one translates it first |
+| a retry or a fallback | an `OperationCanceledException` passes through, so an implementation whose client throws its timeout as one translates it first |
 
 A seed and a section have these calls. Elsewhere, such as in a reversible section or on a flow, the decorator takes the step, and one decorator takes another:
 
