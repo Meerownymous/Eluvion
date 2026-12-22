@@ -75,7 +75,12 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         new AppCompilation(trees, steps, eluvion)
             .Value()
     );
-    var docs = new ClassDocs(eluvion);
+    // a smart of the app that makes a seed goes ahead of the one of Eluvion
+    var docs = new ClassDocs(
+        trees.Concat(steps)
+            .Concat(eluvion.SyntaxTrees),
+        eluvion
+    );
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
         new UseCaseChains(trees, docs, classes)
