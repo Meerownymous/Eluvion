@@ -145,7 +145,7 @@ public sealed class ShapesDrawing(
                     cases.AsFiltered(arguments => arguments.Count == 2)
                         .AsMapped(arguments => arguments[0])
                         .Concat(
-                            VerifiedValue()
+                            SwitchInput()
                         ).Append("TIn")
                         .First()
                 )
@@ -185,7 +185,7 @@ public sealed class ShapesDrawing(
 
     // the value that VerifiedAgainst sees: what the last ring ahead of it yields, the seed being the first; it travels
     // on through an effect or a trigger that names none, and any other ring that names none leaves it open
-    private IEnumerable<string> VerifiedValue()
+    private IEnumerable<string> SwitchInput()
     {
         var rings = new StepRings(docs, classes);
         return calls.Take(1)

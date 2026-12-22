@@ -61,8 +61,8 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             );
     }
 
-    // the source with the given usings right behind its own ones, or at its start where it has none, without a line
-    // break, so every line keeps its number
+    // the source with the given usings behind those at its top, or at its start where it has none there; no line break
+    // comes with them, so every line keeps its number
     private static SyntaxTree WithUsings(SyntaxTree source, IEnumerable<string> usings) =>
         source.WithRootAndOptions(
             source.GetCompilationUnitRoot()

@@ -32,8 +32,8 @@ public sealed class RingTouches(
         ExpressionSyntax expression,
         IReadOnlyDictionary<string, TypeSyntax> parameters
     ) =>
-        new ClassCreations([expression])
-            .AsMapped(creation => Handed(classes, creation.Made, creation.Arguments, parameters))
+        new ObjectCreations([expression])
+            .AsMapped(creation => Handed(classes, creation.Expression, creation.Arguments, parameters))
             .DefaultIfEmpty(
                 Used(expression, parameters)
                     .AsMapped(name => (name, Plain(parameters[name])))
@@ -100,7 +100,7 @@ public sealed class RingTouches(
         ).AsFiltered(call => call.On.ToString() == parameter)
             .AsMapped(call => Deed(call.Name))
             .Concat(
-                new ClassCreations(
+                new ObjectCreations(
                     parts.SelectMany(part => part.DescendantNodes())
                 ).SelectMany(creation =>
                     creation.Arguments.Arguments.SelectMany(argument =>
@@ -110,7 +110,7 @@ public sealed class RingTouches(
                             .SelectMany(_ =>
                                 How(
                                     classes,
-                                    classes.Of(creation.Made),
+                                    classes.Of(creation.Expression),
                                     argument,
                                     depth + 1
                                 )

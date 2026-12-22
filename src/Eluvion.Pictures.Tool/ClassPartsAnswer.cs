@@ -12,7 +12,7 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         Takes(
             Of(node.Type),
-            new ClassCreations([node])
+            new ObjectCreations([node])
                 .SelectMany(creation => creation.Arguments.Arguments)
                 .ToList()
         )
