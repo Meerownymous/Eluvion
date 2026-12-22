@@ -6,7 +6,7 @@ using Eluvion.Craft;
 using OneOf;
 using Timelines.UseCases.Posts;
 
-namespace Timelines.UseCases.Timelines.Posting;
+namespace Timelines.UseCases.Timelines;
 
 /// <summary>NoSuchTimeline, where the branch holds no timeline the post goes into, read by id for the commit to protect it.</summary>
 public sealed class UnknownTimeline(IBranch branch)

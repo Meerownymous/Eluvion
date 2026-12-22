@@ -9,6 +9,7 @@ using Timelines.UseCases.Photos;
 using Timelines.UseCases.Photos.ByPost;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.PhotoPosting;
+using Tonga.Text;
 using Xunit;
 
 namespace Timelines.Tests.UseCases;
@@ -33,12 +34,12 @@ public sealed class TimelinePhotoPostingTests
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             "sunset",
-            await new StreamReader(
+            new AsText(
                 await (await new PhotoByPost(memory.Recall())
                     .Pictured("Keeps the picture under the post")
                     .Yield(new(travel.OwnerId, postId, 0))
                 ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
-            ).ReadToEndAsync()
+            ).Str()
         );
     }
 
@@ -61,12 +62,12 @@ public sealed class TimelinePhotoPostingTests
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
         Assert.Equal(
             "beach",
-            await new StreamReader(
+            new AsText(
                 await (await new PhotoByPost(memory.Recall())
                     .Pictured("Keeps every picture at its position")
                     .Yield(new(travel.OwnerId, postId, 1))
                 ).Match(photo => photo.Stream(), _ => Task.FromResult(Stream.Null))
-            ).ReadToEndAsync()
+            ).Str()
         );
     }
 
