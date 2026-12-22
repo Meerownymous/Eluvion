@@ -44,22 +44,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             "The post gone.",
             (
-                await new ReadChain(
-                    "PostDeletion",
-                    """
-                    namespace App.Photos
-                    {
-                        /// <summary>The photo gone.</summary>
-                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
-                    }
-                    namespace App.Posts
-                    {
-                        /// <summary>The post gone.</summary>
-                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
-                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
-                    }
-                    """
-                ).Yield()
+                await new PostDeletionChain("/// <summary>The post gone.</summary>")
+                    .Yield()
             ).Rings[1]
                 .Doc
                 .Txt
@@ -70,21 +56,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             new Doc(),
             (
-                await new ReadChain(
-                    "PostDeletion",
-                    """
-                    namespace App.Photos
-                    {
-                        /// <summary>The photo gone.</summary>
-                        public sealed class Gone(Store repo) : EffectEnvelope<Photo>(_ => { });
-                    }
-                    namespace App.Posts
-                    {
-                        public sealed class Gone(Store repo) : EffectEnvelope<Post>(_ => { });
-                        public sealed class PostDeletion(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Gone(repo)));
-                    }
-                    """
-                ).Yield()
+                await new PostDeletionChain("")
+                    .Yield()
             ).Rings[1]
                 .Doc
         );
@@ -136,10 +109,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "VerifiedAgainst", "InRepo"],
             (
-                await new ReadChain(
-                    "Posting",
-                    "public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));"
-                ).Yield()
+                await new VerifiedPostingChain()
+                    .Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -186,10 +157,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["WishAsPost", "BlankPost", "HeldTitle", "InRepo"],
             (
-                await new ReadChain(
-                    "Posting",
-                    "public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()).VerifiedAgainst(new BlankPost(wish), new HeldTitle(wish)).Effect(new InRepo<Post>(repo)));"
-                ).Yield()
+                await new VerifiedPostingChain()
+                    .Yield()
             ).Uses
         );
 
@@ -211,10 +180,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "InRepo"],
             (
-                await new ReadChain(
-                    "Posting",
-                    "public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }"
-                ).Yield()
+                await new WishedPostingChain()
+                    .Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -224,10 +191,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish Wish string Text"],
             (
-                await new ReadChain(
-                    "Posting",
-                    "public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }"
-                ).Yield()
+                await new WishedPostingChain()
+                    .Yield()
             ).Rings[0]
                 .Parts
                 .Select(part => $"{part.Parameter} {part.ClassName} {new Joined(", ", part.Fields).Str()}")
@@ -238,10 +203,8 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish takes"],
             (
-                await new ReadChain(
-                    "Posting",
-                    "public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed => seed.Craft(new WishAsPost()).Effect(new InRepo<Post>(repo))) { public sealed record Wish(string Text); }"
-                ).Yield()
+                await new WishedPostingChain()
+                    .Yield()
             ).Rings[0]
                 .Touches
                 .Select(touch => $"{touch.Parameter} {touch.How}")
@@ -380,5 +343,17 @@ public sealed class UseCaseChainsTests
                 ).Yield()
             ).Rings[1]
                 .Doc
+        );
+
+    [Fact]
+    public async Task NamesTheNamespaceOfTheUseCase() =>
+        Assert.Equal(
+            "App.Posts",
+            (
+                await new ReadChain(
+                    "Posting",
+                    "namespace App.Posts; public sealed class Posting(Wish wish) : UseCaseEnvelope<Post>(wish.AsSeed().Craft(new WishAsPost()));"
+                ).Yield()
+            ).Namespace
         );
 }
