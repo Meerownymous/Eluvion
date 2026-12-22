@@ -15,7 +15,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             [declared],
             (
-                await new KeptParts($"namespace Steps {{ {declared} }}", $"namespace Steps {{ {ofLibrary} }}")
+                await new PartsOfKept($"namespace Steps {{ {declared} }}", $"namespace Steps {{ {ofLibrary} }}")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -25,7 +25,7 @@ public sealed class ClassPartsAnswerTests
         Assert.Equal(
             ["public sealed class Kept(Store repo);"],
             (
-                await new KeptParts("namespace Steps { public sealed class Lost; }", "namespace Steps { public sealed class Kept(Store repo); }")
+                await new PartsOfKept("namespace Steps { public sealed class Lost; }", "namespace Steps { public sealed class Kept(Store repo); }")
                     .Yield()
             ).AsMapped(part => $"{part}")
         );
@@ -56,7 +56,7 @@ public sealed class ClassPartsAnswerTests
     [Fact]
     public async Task HasNoPartOfAClassThatNoSourceDeclares() =>
         Assert.Empty(
-            await new KeptParts("namespace Steps { public sealed class Lost; }", "namespace Other { public sealed class Kept(Store repo); }")
+            await new PartsOfKept("namespace Steps { public sealed class Lost; }", "namespace Other { public sealed class Kept(Store repo); }")
                 .Yield()
         );
 }

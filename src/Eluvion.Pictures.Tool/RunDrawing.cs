@@ -103,8 +103,8 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                 }
                 if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{FactAnswer(ring, "does not hold")}, {value} stays here";
-                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactAnswer(ring, "holds")}, {value} travels on";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{FactSentence(ring, "does not hold")}, {value} stays here";
+                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactSentence(ring, "holds")}, {value} travels on";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
@@ -210,7 +210,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
     }
 
     // what the fact of the given Matching answers, with what the fact is
-    private static string FactAnswer(Ring matching, string answer) =>
+    private static string FactSentence(Ring matching, string answer) =>
         $"{matching.Fact.Name} {answer} ({new StepDescription(matching.Fact.Txt, matching.Fact.Name).Str()})";
 
     // the ring as the page reads it, with the branch the run picked where it picked one

@@ -41,7 +41,7 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
-    public async Task DescribesARingByTheClassNearestTheUseCase() =>
+    public async Task DescribesARingByTheClassThatTheUseCaseMeans() =>
         Assert.Equal(
             "The post gone.",
             (
@@ -53,7 +53,7 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
-    public async Task LeavesARingWithoutADocWhereTheNearestClassHasNone() =>
+    public async Task LeavesARingWithoutADocWhereTheClassItMeansHasNone() =>
         Assert.Equal(
             new Doc(),
             (
@@ -500,7 +500,7 @@ public sealed class UseCaseChainsTests
             (
                 await new ReadChain(
                     "Posting",
-                    new PartialInRepoSources()
+                    new PartialClassSources()
                 ).Yield()
             ).Rings[1]
                 .Doc

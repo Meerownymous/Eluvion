@@ -61,7 +61,7 @@ public sealed class ClassDocsTests
             new ClassDocs(
                 new SourceCompilation(
                     "App",
-                    new PartialInRepoSources()
+                    new PartialClassSources()
                 ).Value()
             )["InRepo"]
                 .Sig

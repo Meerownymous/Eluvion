@@ -17,7 +17,7 @@ public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
             ("Spread", call => NamedRing(call, "flow", docs)),
             ("Drained", call => NamedRing(call, "flow", docs)),
             ("Matching", call => MatchingRing(call, docs, sources)),
-            ("VerifiedAgainst", call => VerifiedRing(call, docs, sources)),
+            ("VerifiedAgainst", call => ConditionsRing(call, docs, sources)),
             ("AtLeast", call => GateRing(call, docs))
         )
     )
@@ -78,7 +78,7 @@ public sealed class StepRings(IMap<string, Doc> docs, Compilation sources)
     }
 
     // the refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that
-    private static Ring VerifiedRing(MemberCall call, IMap<string, Doc> docs, Compilation sources) =>
+    private static Ring ConditionsRing(MemberCall call, IMap<string, Doc> docs, Compilation sources) =>
         NamedRing(call, "craft", docs) with
         {
             Step = "CraftSwitch",

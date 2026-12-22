@@ -50,7 +50,7 @@ public sealed class RingTouchesTests
         );
 
     [Fact]
-    public async Task TakesTheClassNearestTheUseCaseWhereSeveralShareAName() =>
+    public async Task TakesTheClassThatTheUseCaseMeansWhereSeveralShareAName() =>
         Assert.Equal(
             ["branch reads"],
             (
@@ -94,7 +94,7 @@ public sealed class RingTouchesTests
         );
 
     [Fact]
-    public async Task TakesTheNearestClassWhateverItsNumberOfParameters() =>
+    public async Task TakesTheClassThatTheUseCaseMeansWhateverItsParameters() =>
         Assert.Equal(
             ["branch uses"],
             (

@@ -112,7 +112,7 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
-    public async Task DescribesOfClassesOfOneNameTheOneNearestTheUseCase() =>
+    public async Task DescribesOfClassesOfOneNameTheOneThatTheUseCaseMeans() =>
         Assert.Equal(
             "NoSuchPost, where no post is there to like.",
             (string?)(
@@ -152,7 +152,7 @@ public sealed class ShapesDrawingTests
             (
                 await new DrawnShapes(
                     "Posting",
-                    new PartialInRepoSources()
+                    new PartialClassSources()
                 ).Yield()
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[1])

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The parts of the class that new Kept(repo) means in code using Steps, among the given source and a library.</summary>
-public sealed class KeptParts(string source, string library) : SeedEnvelope<IReadOnlyList<TypeDeclarationSyntax>>(
+public sealed class PartsOfKept(string source, string library) : SeedEnvelope<IReadOnlyList<TypeDeclarationSyntax>>(
     new AsSeed<IReadOnlyList<TypeDeclarationSyntax>>(() =>
     {
         var compiled = new SourceCompilation(
