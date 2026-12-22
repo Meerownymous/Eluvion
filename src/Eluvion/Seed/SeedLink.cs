@@ -6,15 +6,11 @@ namespace Eluvion.Seed;
 public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueAsAct) : ISeed<TSeed>
 {
     /// <summary>A seed that fires the given trigger after yielding.</summary>
-    public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(
-        inner, async _ => await trigger.Fire()
-    )
+    public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
     { }
 
     /// <summary>A seed that applies the given effect to its value after yielding.</summary>
-    public SeedLink(ISeed<TSeed> inner, IEffect<TSeed> effect) : this(
-        inner, async seed => await effect.Act(seed)
-    )
+    public SeedLink(ISeed<TSeed> inner, IEffect<TSeed> effect) : this(inner, async seed => await effect.Act(seed))
     { }
 
     public async Task<TSeed> Yield()

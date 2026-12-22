@@ -7,9 +7,7 @@ public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsAct)
     : FlowEnvelope<T>(ct => Acted(inner, valueAsAct, ct))
 {
     /// <summary>A flow firing the given trigger after every spawned value.</summary>
-    public FlowLink(IFlow<T> inner, ITrigger trigger) : this(
-        inner, async _ => await trigger.Fire()
-    )
+    public FlowLink(IFlow<T> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
     { }
 
     /// <summary>A flow applying the given effect to every spawned value.</summary>

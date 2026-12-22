@@ -7,15 +7,11 @@ namespace Eluvion.Trigger;
 public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
 {
     /// <summary>A trigger delegating to the given synchronous action.</summary>
-    public TriggerEnvelope(Action act) : this(
-        new AsTrigger(act)
-    )
+    public TriggerEnvelope(Action act) : this(new AsTrigger(act))
     { }
 
     /// <summary>A trigger delegating to the given async action.</summary>
-    public TriggerEnvelope(Func<Task> act) : this(
-        new AsTrigger(act)
-    )
+    public TriggerEnvelope(Func<Task> act) : this(new AsTrigger(act))
     { }
 
     public Task Fire() => inner.Fire();

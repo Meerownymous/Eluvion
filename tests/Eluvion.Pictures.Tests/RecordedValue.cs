@@ -4,9 +4,7 @@ using Eluvion.Extend;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The given value as a picture writes it, recorded as what a step yielded.</summary>
-public sealed class RecordedValue(object value) : SeedEnvelope<string>(
-    new AsSeed<string>(() => Written(value))
-)
+public sealed class RecordedValue(object value) : SeedEnvelope<string>(new AsSeed<string>(() => Written(value)))
 {
     private static async Task<string> Written(object value)
     {

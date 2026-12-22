@@ -6,9 +6,7 @@ namespace Eluvion.Effect;
 public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
 {
     /// <summary>An effect delegating to the given async function.</summary>
-    public EffectEnvelope(Func<TIn, Task> valueAsAct) : this(
-        new AsEffect<TIn>(async value => await valueAsAct(value))
-    )
+    public EffectEnvelope(Func<TIn, Task> valueAsAct) : this(new AsEffect<TIn>(async value => await valueAsAct(value)))
     { }
 
     /// <summary>An effect delegating to the given synchronous action.</summary>

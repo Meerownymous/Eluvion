@@ -9,11 +9,7 @@ namespace Eluvion.Pictures.Tool;
 public sealed class UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs, ILookup<string, TypeDeclarationSyntax> declarations) : IReadOnlyDictionary<string, Chain>
 {
     /// <summary>Every use case in the given sources, what its rings take from outside read from the same sources.</summary>
-    public UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : this(
-        trees,
-        docs,
-        new SourceDeclarations(trees)
-    )
+    public UseCaseChains(IEnumerable<SyntaxTree> trees, IReadOnlyDictionary<string, Doc> docs) : this(trees, docs, new SourceDeclarations(trees))
     { }
 
     private sealed record Declared(ClassDeclarationSyntax Class, InvocationExpressionSyntax Chain);

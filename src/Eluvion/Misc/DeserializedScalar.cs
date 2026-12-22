@@ -15,8 +15,6 @@ public sealed class DeserializedScalar<TResult>(TextMorph json) : ScalarEnvelope
 ) where TResult : notnull
 {
     /// <summary>A scalar whose value is the given text interpreted as JSON and deserialized as <typeparamref name="TResult"/>.</summary>
-    public DeserializedScalar(IText text) : this(
-        new TextMorph(text)
-    )
+    public DeserializedScalar(IText text) : this(new TextMorph(text))
     { }
 }
