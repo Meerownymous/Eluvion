@@ -4,6 +4,8 @@ using Apia.Steps;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
+using Timelines.UseCases.Photos;
+using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
@@ -14,10 +16,10 @@ public sealed class PostDeletion(IBranch branch)
             .Craft(new WishAsDeleted())
             .VerifiedAgainst(new UnknownPost(branch))
             .Effect(new PostGone(branch))
-            .Effect(new TagsGone(branch))
+            .Effect(new TagsGone<Deleted>(branch, gone => [gone.Id]))
             // The pictures are found through the post's photos, so they go first.
-            .Effect(new PhotosGone(branch))
-            .Effect(new PostPhotosGone(branch))
+            .Effect(new PhotosGone<Deleted>(branch, gone => [gone.Id]))
+            .Effect(new PostPhotosGone<Deleted>(branch, gone => [gone.Id]))
             .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {
