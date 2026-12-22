@@ -9,7 +9,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources, IEnumerable<SyntaxTree> eluvion) : SeedEnvelope<JsonNode>(
     new AsSeed<JsonNode>(() =>
     {
-        var library = new SourceCompilation("Eluvion", eluvion)
+        var library = new SourceCompilation("Eluvion", eluvion, new RuntimeLibraries())
             .Value();
         var compiled = new SourceCompilation("App", sources, library)
             .Value();

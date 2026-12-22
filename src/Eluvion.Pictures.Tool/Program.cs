@@ -68,7 +68,8 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         : [];
     var eluvion = new SourceCompilation(
         "Eluvion",
-        new ParsedSources()
+        new ParsedSources(),
+        new RuntimeLibraries()
     ).Value();
     // compiled once, so a name in the app means the class that C# takes it for
     var classes = new ClassPartsAnswer(
