@@ -89,7 +89,7 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
 | --- | --- | --- | --- |
 | Commit message | an order that begins with its verb | 20 words | `prose-check commit` on the title of each commit that a pull request brings, which turns down an article or a plural as the first word; a review, the verb |
 | Issue title, pull request title | an order that begins with its verb | 15 words | `prose-check title`, which turns down an article or a plural as the first word; a review, the verb |
-| Issue | Situation, `## Why`, `## Wish` with its goal first, `## Done when` | 150 words | `prose-check issue`; a review, the situation and the goal |
+| Issue | `**Goal:**` in a line of its own, `## Why`, `## Today`, `## Done when` | 150 words | `prose-check issue`, which wants the goal in the first line; a review, whether the why speaks of the goal |
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words | `prose-check adr`; a review, `## Rejected` |
 | README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code | `prose-check readme`; `GuideCodeBlocksTests`, which finds each C# block of a guide in the code, its whitespace aside, so a block may break a line that the code keeps whole |
