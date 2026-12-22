@@ -56,15 +56,7 @@ public sealed class ClassDocsTests
         Assert.Equal(
             "InRepo(Store repo)",
             new ClassDocs(
-                new ParsedSources(
-                    [
-                        """
-                        public sealed partial class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
-                        /// <summary>The post kept in the repo.</summary>
-                        public sealed partial class InRepo;
-                        """
-                    ]
-                )
+                new PartialInRepoSources()
             )["InRepo"]
                 .Sig
         );

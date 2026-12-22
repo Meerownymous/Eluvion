@@ -156,15 +156,7 @@ public sealed class ShapesDrawingTests
             ["IEffect"],
             (
                 await new DrawnShapes(
-                    new ParsedSources(
-                        [
-                            """
-                            public sealed partial class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
-                            /// <summary>The post kept in the repo.</summary>
-                            public sealed partial class InRepo;
-                            """
-                        ]
-                    ),
+                    new PartialInRepoSources(),
                     "",
                     ["InRepo"]
                 ).Yield()
