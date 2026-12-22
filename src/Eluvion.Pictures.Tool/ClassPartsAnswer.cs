@@ -78,13 +78,13 @@ public sealed class ClassPartsAnswer(Compilation sources) : NodeAnswer<IReadOnly
         new FilledParameters(parts, arguments)
             .Count() == arguments.Count
         && new ClassParameters(parts)
-            .AsFiltered(parameter => !MayStayEmpty(parameter))
+            .AsFiltered(parameter => !CanBeLeftOut(parameter))
             .Except(
                 new FilledParameters(parts, arguments)
             ).Any() is false;
 
     // whether a creation may leave the parameter out: it has a default, or it is a params one
-    private static bool MayStayEmpty(ParameterSyntax parameter) =>
+    private static bool CanBeLeftOut(ParameterSyntax parameter) =>
         parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
         || parameter.ChildNodes()
             .OfType<EqualsValueClauseSyntax>()
