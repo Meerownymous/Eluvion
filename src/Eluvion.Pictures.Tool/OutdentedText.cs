@@ -20,7 +20,7 @@ public sealed class OutdentedText(IText text, IText margin) : TextEnvelope(() =>
     { }
 
     private static IEnumerable<string> Outdented(IEnumerable<string> lines, int indent) =>
-        lines.Select(line =>
+        lines.AsMapped(line =>
             line[
                 Math.Min(
                     indent,
@@ -32,11 +32,16 @@ public sealed class OutdentedText(IText text, IText margin) : TextEnvelope(() =>
     // the least indentation of the lines that hold words; none where no line does
     private static int Margin(IText text) =>
         new Lines(text)
-            .Where(line => !string.IsNullOrWhiteSpace(line))
-            .Select(Indentation)
+            .AsFiltered(line =>
+                new IsBlank(line)
+                    .IsFalse()
+            ).AsMapped(Indentation)
             .DefaultIfEmpty(0)
             .Min();
 
     private static int Indentation(string line) =>
-        line.Length - line.TrimStart().Length;
+        line.Length
+        - new TrimmedLeft(line)
+            .Str()
+            .Length;
 }
