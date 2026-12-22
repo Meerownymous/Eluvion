@@ -1,3 +1,4 @@
+using Eluvion.Pictures.Tool;
 using Orders.Tests.Readme;
 using Xunit;
 
@@ -18,7 +19,12 @@ public sealed class PictureLabelsTests
     [Theory]
     [ClassData(typeof(PictureTestTitles))]
     public void NamesAPicturedRun(string title) =>
-        Assert.Contains(title, new PicturedTitles());
+        Assert.Contains(
+            title,
+            new PicturedTitles(
+                new ResourceTexts("Orders.Tests")
+            )
+        );
 
     [Theory]
     [ClassData(typeof(PictureOutcomes))]
@@ -26,6 +32,10 @@ public sealed class PictureLabelsTests
         Assert.Contains(
             outcome,
             new UseCaseOutcomes()
-                .Concat(new TestExceptions())
+                .Concat(
+                    new TestExceptions(
+                        new ResourceTexts("Orders.Tests")
+                    )
+                )
         );
 }

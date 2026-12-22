@@ -1,3 +1,4 @@
+using Eluvion.Pictures.Tool;
 using Orders.Tests.Readme;
 using Xunit;
 
@@ -9,7 +10,7 @@ public sealed class GuideCodeBlocksTests
     [ClassData(typeof(GuideCodeBlocks))]
     public void StandsInTheSources(string block) =>
         Assert.True(
-            new StandsInSources(new OrdersSources())
+            new StandsInSources(new ResourceTexts("Orders"))
                 .Holds(block)
         );
 }

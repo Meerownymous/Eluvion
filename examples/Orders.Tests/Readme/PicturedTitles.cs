@@ -1,18 +1,8 @@
-using System.Text.RegularExpressions;
 using Tonga.Enumerable;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The titles of the pictured runs in the tests of Orders.</summary>
-public sealed class PicturedTitles() : EnumerableEnvelope<string>(() =>
-    typeof(PicturedTitles).Assembly
-        .GetManifestResourceNames()
-        .Where(name => name.StartsWith("Orders.Tests/"))
-        .SelectMany(name =>
-            Regex.Matches(
-                new EmbeddedText(name)
-                    .Str(),
-                """\.Pictured\("([^"]+)"\)"""
-            )
-        ).Select(title => title.Groups[1].Value)
+/// <summary>The titles of the runs that the given sources of tests picture.</summary>
+public sealed class PicturedTitles(IEnumerable<string> sources) : EnumerableEnvelope<string>(
+    new CapturedTexts("""\.Pictured\("([^"]+)"\)""", sources)
 );
