@@ -74,19 +74,16 @@ public sealed class SeedPartsTests
         Assert.Equal(
             ["string Label"],
             new SeedParts(
-                new NearestDeclarations(
-                    new SourceDeclarations(
-                        new ParsedSources(
-                            [
-                                """
-                                public sealed partial record Wish(string Label);
-                                /// <summary>The tag wished for.</summary>
-                                public sealed partial record Wish;
-                                """
-                            ]
-                        )
-                    ),
-                    ""
+                new SourceDeclarations(
+                    new ParsedSources(
+                        [
+                            """
+                            public sealed partial record Wish(string Label);
+                            /// <summary>The tag wished for.</summary>
+                            public sealed partial record Wish;
+                            """
+                        ]
+                    )
                 ),
                 SyntaxFactory.ParseExpression("wish.AsSeed()"),
                 new Dictionary<string, string> { ["wish"] = "Wish" }
