@@ -22,9 +22,9 @@ As a customer, I want to see my order again.
 
 As a developer, I want to name each step that finds the order.
 
-![The id as the seed, FoundOrder as the ring around it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
+![The id of the order is the seed, and FoundOrder turns it into the order or NoSuchOrder](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
 
-The seed in the middle is where the chain starts, here the id of the order. The craft `FoundOrder` lies around it as a ring and turns the id into the order.
+The seed at the top is where the chain starts, here the id of the order. The craft `FoundOrder` stands below it and turns the id into the order.
 
 The shop keeps its orders behind an interface of its own:
 
@@ -104,9 +104,9 @@ As a customer, I want to hear why the shop turns my order down.
 
 As a developer, I want each refusal as an object, and no `if` in the chain.
 
-![The order passes EmptyOrder and ShortStock, or ends in their outcome](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-refuse.svg)
+![The order passes EmptyOrder, ShortStock refuses it, and the run ends in OutOfStock](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-refuse.svg)
 
-The order passes two refusals before anything is written. Where one of them holds, the use case ends with its outcome, and the rings beyond it stay still.
+The order passes two refusals before anything is written. Where one of them holds, the use case ends with its outcome, and the steps below it stay still.
 
 ```csharp
 public sealed class OrderPlacement(
@@ -167,9 +167,9 @@ As a customer, I want no pieces reserved for an order the shop failed to save.
 
 As a developer, I want each write paired with the step that takes it back.
 
-![The run goes out to InOrders, breaks there and comes back through RemovedOrder and ReleasedPieces](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-take-back.svg)
+![The run goes down to InOrders, breaks there and comes back up through RemovedOrder and ReleasedPieces](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-take-back.svg)
 
-The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break inwards.
+The run reaches `InOrders`, and the save throws. It then comes back through `RemovedOrder` and `ReleasedPieces`, the reversals, from the break upwards.
 
 ```csharp
 .Reversible(failureBucket)
@@ -196,7 +196,7 @@ As a customer, I want every answer of the shop to work.
 
 As a developer, I want the pictures drawn from the tests I write anyway.
 
-![The outcomes of OrderById and OrderPlacement, each with the tests that reach it](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
+![The steps of OrderById and OrderPlacement, with the outcomes that leave them and the tests that reach each](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-test.svg)
 
 The picture shows at a glance which outcome of the two use cases lacks a test.
 
@@ -227,7 +227,7 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
     --out pictures
 ```
 
-The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings of the index and a flow page.
+The tool writes three pages for each use case into `pictures`: its shapes, its depth and its flow. An `index.html` lists the use cases and marks each outcome a test reaches. The tool draws these pages from the tests, and the pictures above are hand-made drawings in the look of its flow page.
 
 [ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md) says how a recorded run reaches its steps: an extending decorates the seed the use case hands its chain.
 

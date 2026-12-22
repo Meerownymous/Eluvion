@@ -1,53 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="title desc">
-<title id="title">The writes of OrderPlacement, as a disc</title>
-<desc id="desc">The order is the value in the middle. The effects ReservedPieces and InOrders of OrderPlacement are rings around it. The order passes both and comes out unchanged.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="title desc">
+<title id="title">The writes of OrderPlacement as a flow</title>
+<desc id="desc">The order passes the effects ReservedPieces and InOrders of OrderPlacement. Each writes, and the order goes on unchanged.</desc>
 <style>
-  .in{fill:#b9e4d3}.out{fill:#ffd9a3}
-  text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  .title{font-size:20px;font-weight:800;fill:#15132b}
-  .side{font-size:13px;font-weight:700;fill:#15132b;opacity:.55}
-  .note{font-size:12px;fill:#15132b;opacity:.75}
-  .seed{fill:#ffc61a}
-  .ring{fill:none}
-  .craft{stroke:#1b3fd0}.effect{stroke:#d62a16}.case{stroke:#6a35c9}.rev{stroke:#8b0f4a}
-  .edge{fill:none;stroke:#fff;stroke-width:1.5}
-  .step{font-size:12px;font-weight:700;fill:#fff;letter-spacing:.2px}
-  .core .step,.value{font-size:13px;font-weight:800;fill:#15132b}
-  .box{fill:#fff;stroke:#15132b;stroke-width:1.5}
-  .outcome{font-size:12px;font-weight:700;fill:#15132b}
-  .test{font-size:11px;fill:#15132b}
-  .dot{fill:#15132b;stroke:#fff;stroke-width:2}
-  .glow{fill:none;stroke:#fff}
-  .mark{fill:#ffffff;stroke:#15132b;stroke-width:1.5}
-  .bad{fill:#e0001b}
-  .tick{fill:none;stroke:#007a5a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-  .axis{stroke:#15132b;stroke-width:1.5;opacity:.35}
-  @media (prefers-color-scheme:dark){
-    .in{fill:#0a2c25}.out{fill:#40280a}
-    .title,.side,.note,.outcome,.test,.core .step,.value{fill:#f3f0ff}
-    .box,.mark{fill:#17172a;stroke:#f3f0ff}
-    .dot{fill:#f3f0ff;stroke:#0d0d17}
-    .edge{stroke:#0d0d17}
-    .axis{stroke:#f3f0ff}
-    .tick{stroke:#36cfc4}
-  }
-@keyframes run{0%{transform:translate(-260px,0px);opacity:0}5%{transform:translate(-260px,0px);opacity:1}25%{transform:translate(0px,0px)}40%{transform:translate(72px,0px)}48%{transform:translate(72px,0px)}62%{transform:translate(124px,0px)}70%{transform:translate(124px,0px)}82%{transform:translate(208px,0px)}94%{transform:translate(208px,0px);opacity:1}100%{transform:translate(208px,0px);opacity:0}}.dot{animation:run 6s ease-in-out infinite}@keyframes flash1{0%{stroke-opacity:1}40%{stroke-opacity:1}44%{stroke-opacity:.55}48%{stroke-opacity:1}100%{stroke-opacity:1}}@keyframes flash2{0%{stroke-opacity:1}62%{stroke-opacity:1}66%{stroke-opacity:.55}70%{stroke-opacity:1}100%{stroke-opacity:1}}.w1{animation:flash1 6s infinite}.w2{animation:flash2 6s infinite}@keyframes lit{0%{opacity:.45}80%{opacity:.45}82%{opacity:1}96%{opacity:1}100%{opacity:.45}}.o1{animation:lit 6s infinite}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+svg{--bg:#f7f7fa;--ink:#15132b;--card:#fff;--rule:#d9d8e4;--seed:#ffc61a;--craft:#1b3fd0;--effect:#d62a16;--good:#108a3a}
+@media (prefers-color-scheme:dark){svg{--bg:#0e1116;--ink:#f3f0ff;--card:#17172a;--rule:#33324d;--seed:#ffd84d;--craft:#7f9dff;--effect:#ff7660;--good:#3ccf6a}}
+text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:var(--ink)}
+.bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--rule)}.edge{stroke-width:1}
+.ink{fill:var(--ink)}.seed{fill:var(--seed)}.craft{fill:var(--craft)}.effect{fill:var(--effect)}.chip{fill-opacity:.18}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.5px}.doc{font-size:15px;opacity:.72}
+.run,.src,.kind,.o,.tp{text-anchor:middle}
+.run{font-size:14px;font-weight:700;fill:var(--bg)}
+.h3{font-size:20px;font-weight:800}.end{font-size:17px}.kind{font-size:12px;font-weight:700}
+.src{font-size:12.5px;opacity:.8}.if{font-size:14px}.b{font-weight:800}
+.parts,.o,.tp,.val{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}.parts{font-size:13px;opacity:.8}
+.o{font-size:13px;opacity:.75}.o.on{fill:var(--card);font-weight:700;opacity:1}
+.tp{font-size:14px;font-weight:700;fill:var(--card)}.val{font-size:13px}
+.dash{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-dasharray:3 3}
+.mk{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-dasharray:3 2}.ok{fill:var(--good)}
+.tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.line,.dots{stroke:var(--ink);stroke-width:2;opacity:.7}.dots{stroke-dasharray:2 4;opacity:.28}
+.glow{fill:none;stroke-width:3;opacity:0}.glow.last{opacity:1}.seeds{stroke:var(--seed)}.crafts{stroke:var(--craft)}.effects{stroke:var(--effect)}.ends{stroke:var(--ink);stroke-opacity:.45}
+.pk{fill:var(--bg)}.pale{fill-opacity:.18}
+.still{opacity:.28}.back{font-size:14px;font-weight:700}.gone{fill:var(--ink)}.pre{opacity:0}
+@keyframes k1{0%,18.9%{opacity:0}21.7%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k1{animation:k1 9s infinite}
+@keyframes k2{0%,5.6%{opacity:.28}8.3%,91.1%{opacity:1}96.7%,100%{opacity:.28}}.k2{animation:k2 9s infinite}
+@keyframes k3{0%,5.6%{opacity:0}7.8%,18.9%{opacity:1}21.1%,100%{opacity:0}}.k3{animation:k3 9s infinite}
+@keyframes k4{0%,10%{opacity:0}12.8%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k4{animation:k4 9s infinite}
+@keyframes k5{0%,37.8%{opacity:0}40.6%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k5{animation:k5 9s infinite}
+@keyframes k6{0%,24.4%{opacity:.28}27.2%,91.1%{opacity:1}96.7%,100%{opacity:.28}}.k6{animation:k6 9s infinite}
+@keyframes k7{0%,24.4%{opacity:0}26.7%,37.8%{opacity:1}40%,100%{opacity:0}}.k7{animation:k7 9s infinite}
+@keyframes k8{0%,28.9%{opacity:0}31.7%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k8{animation:k8 9s infinite}
+@keyframes k9{0%,56.7%{opacity:0}59.4%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k9{animation:k9 9s infinite}
+@keyframes k10{0%,43.3%{opacity:.28}46.1%,91.1%{opacity:1}96.7%,100%{opacity:.28}}.k10{animation:k10 9s infinite}
+@keyframes k11{0%,43.3%{opacity:0}45.6%,56.7%{opacity:1}58.9%,100%{opacity:0}}.k11{animation:k11 9s infinite}
+@keyframes k12{0%,47.8%{opacity:0}50.6%,91.1%{opacity:1}96.7%,100%{opacity:0}}.k12{animation:k12 9s infinite}
+@keyframes k13{0%,62.2%{opacity:.28}65%,91.1%{opacity:1}96.7%,100%{opacity:.28}}.k13{animation:k13 9s infinite}
+@keyframes k14{0%,62.2%{opacity:0}64.4%,91.1%{opacity:1}93.3%,100%{opacity:0}}.k14{animation:k14 9s infinite}
+@keyframes k15{0%,18.9%{transform:translateY(98px)}23.9%,37.8%{transform:translateY(198px)}42.8%,56.7%{transform:translateY(298px)}61.7%,100%{transform:translateY(398px)}}.k15{animation:k15 9s infinite}
+@keyframes k16{0%,2.2%{opacity:0}4.4%,91.1%{opacity:1}93.3%,100%{opacity:0}}.k16{animation:k16 9s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<rect class="in" x="0" y="0" width="300" height="400"/><rect class="out" x="300" y="0" width="420" height="400"/><text class="side" x="286" y="30" text-anchor="end">in</text><text class="side" x="314" y="30">out</text>
-<text class="title" x="24" y="34">OrderPlacement</text>
-<line class="axis" x1="24" y1="215" x2="450" y2="215"/>
-<circle class="ring effect w2" cx="300" cy="215" r="124.0" stroke-width="52"/>
-<circle class="ring effect w1" cx="300" cy="215" r="72.0" stroke-width="52"/>
-<circle class="edge" cx="300" cy="215" r="46"/><circle class="edge" cx="300" cy="215" r="98"/><circle class="edge" cx="300" cy="215" r="150"/>
-<path id="r1" d="M 228.0 215 A 72.0 72.0 0 0 1 372.0 215" fill="none"/>
-<path id="r2" d="M 176.0 215 A 124.0 124.0 0 0 1 424.0 215" fill="none"/>
-<text class="step" dy="0.36em"><textPath href="#r1" startOffset="50%" text-anchor="middle">ReservedPieces</textPath></text>
-<text class="step" dy="0.36em"><textPath href="#r2" startOffset="50%" text-anchor="middle">InOrders</textPath></text>
-<circle class="seed" cx="300" cy="215" r="46"/>
-<text class="value" x="300" y="220" text-anchor="middle">order</text>
-<line class="axis" x1="450" y1="215" x2="520" y2="215"/>
-<g class="o1"><rect class="box" x="520" y="202" width="59.0" height="26" rx="13"/><text class="outcome" x="549.5" y="219" text-anchor="middle">Order</text></g>
-<text class="note" x="24" y="380">Each effect writes as the order passes, and the order goes on unchanged.</text>
-<g transform="translate(300 215)"><circle class="dot" r="8"/></g>
+<defs><g id="g"><circle cy="-9" r="9"/><circle class="pale" cx="9" r="9"/><circle class="pale" cy="9" r="9"/><circle class="pale" cx="-9" r="9"/><circle class="pk" r="6"/></g></defs>
+<rect class="bg" width="760" height="560"/><text class="h1" x="24" y="44">OrderPlacement</text><text class="doc" x="24" y="70">Its two writes, once the refusals let the order pass.</text>
+<rect class="ink" x="536" y="22" width="200" height="32" rx="10"/><text class="run" x="636" y="43">Saves the placed order</text>
+<path class="dots" d="M194 174v22"/><path class="line k1" d="M194 174v22"/>
+<g class="k2"><rect class="glow seeds k3" x="165" y="93" width="394" height="84" rx="17"/><rect class="card" x="168" y="96" width="388" height="78" rx="14"/><path class="seed" d="M174 98.5A14 14 0 0 0 168 110V160A14 14 0 0 0 174 171.5Z"/><text class="h3" x="190" y="126">order</text><rect class="seed chip" x="256" y="109" width="54" height="20" rx="10"/><text class="kind" x="283" y="123">value</text><use href="#g" class="seed" x="522" y="128"/><rect class="dash" x="190" y="140" width="57" height="22" rx="11"/><text class="o" x="218.5" y="155.5">Order</text><g class="k4"><rect class="ink" x="190" y="140" width="57" height="22" rx="11"/><text class="o on" x="218.5" y="155.5">Order</text></g></g>
+<path class="dots" d="M194 274v22"/><path class="line k5" d="M194 274v22"/>
+<g class="k6"><rect class="glow effects k7" x="165" y="193" width="394" height="84" rx="17"/><rect class="card" x="168" y="196" width="388" height="78" rx="14"/><path class="effect" d="M174 198.5A14 14 0 0 0 168 210V260A14 14 0 0 0 174 271.5Z"/><text class="h3" x="190" y="226">ReservedPieces</text><rect class="effect chip" x="364" y="209" width="61" height="20" rx="10"/><text class="kind" x="394.5" y="223">effect</text><use href="#g" class="effect" x="522" y="228"/><rect class="dash" x="190" y="240" width="57" height="22" rx="11"/><text class="o" x="218.5" y="255.5">Order</text><g class="k8"><rect class="ink" x="190" y="240" width="57" height="22" rx="11"/><text class="o on" x="218.5" y="255.5">Order</text></g></g>
+<path class="dots" d="M194 374v22"/><path class="line k9" d="M194 374v22"/>
+<g class="k10"><rect class="glow effects k11" x="165" y="293" width="394" height="84" rx="17"/><rect class="card" x="168" y="296" width="388" height="78" rx="14"/><path class="effect" d="M174 298.5A14 14 0 0 0 168 310V360A14 14 0 0 0 174 371.5Z"/><text class="h3" x="190" y="326">InOrders</text><rect class="effect chip" x="292" y="309" width="61" height="20" rx="10"/><text class="kind" x="322.5" y="323">effect</text><use href="#g" class="effect" x="522" y="328"/><rect class="dash" x="190" y="340" width="57" height="22" rx="11"/><text class="o" x="218.5" y="355.5">Order</text><g class="k12"><rect class="ink" x="190" y="340" width="57" height="22" rx="11"/><text class="o on" x="218.5" y="355.5">Order</text></g></g>
+<g class="k13"><rect class="glow ends last k14" x="165" y="393" width="394" height="54" rx="17"/><rect class="card" x="168" y="396" width="388" height="48" rx="14"/><text class="h3 end" x="184" y="426">On goes the same Order</text></g>
+<g class="k15" style="transform:translateY(398px)"><g class="k16"><rect class="ink" x="576" y="0" width="66" height="26" rx="13"/><text class="tp" x="609" y="18">Order</text><rect class="card edge" x="576" y="32" width="168" height="108" rx="10"/><text class="val" y="54" xml:space="preserve"><tspan x="587" dy="0">Order {</tspan><tspan x="587" dy="18">  OrderId = e3c1…,</tspan><tspan x="587" dy="18">  Product = Tea,</tspan><tspan x="587" dy="18">  Count = 2</tspan><tspan x="587" dy="18">}</tspan></text></g></g>
 </svg>
