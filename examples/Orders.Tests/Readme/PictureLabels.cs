@@ -7,13 +7,13 @@ namespace Orders.Tests.Readme;
 
 /// <summary>The names on the labels of one kind among the given elements of pictures.</summary>
 public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) : EnumerableEnvelope<string>(
-    elements.Where(element =>
+    elements.AsFiltered(element =>
         element.Attributes("class")
             .Any(kinds =>
                 new Split(kinds.Value, " ")
                     .Contains(kind)
             )
-    ).Select(label => label.Value)
+    ).AsMapped(label => label.Value)
         .AsDistinct()
 )
 {
@@ -21,7 +21,7 @@ public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) :
     public PictureLabels(string kind) : this(
         kind,
         new XmlElements(
-            new ResourceTexts("Images", typeof(PictureLabels))
+            new ResourceTexts("Images")
         )
     )
     { }

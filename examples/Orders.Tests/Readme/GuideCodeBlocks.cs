@@ -11,6 +11,6 @@ namespace Orders.Tests.Readme;
 public sealed class GuideCodeBlocks() : TheoryData<string>(
     new CapturedTexts(
         "(?s)```csharp\n(.*?)```",
-        new ResourceTexts("Guides", typeof(GuideCodeBlocks))
+        new ResourceTexts("Guides")
     ).AsDistinct()
 );

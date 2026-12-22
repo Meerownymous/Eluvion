@@ -13,8 +13,8 @@ public sealed class GuideCodeBlocksTests
         Assert.True(
             new StandsInSources(
                 new Joined<string>(
-                    new ResourceTexts("Sources", typeof(GuideCodeBlocksTests)),
-                    new ResourceTexts("Tests", typeof(GuideCodeBlocksTests))
+                    new ResourceTexts("Sources"),
+                    new ResourceTexts("Tests")
                 )
             ).Holds(block)
         );
