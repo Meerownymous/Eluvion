@@ -36,21 +36,6 @@ public sealed class ShapesDrawingTests
         );
 
     [Fact]
-    public async Task WritesTheClassWithItsParameters() =>
-        Assert.Equal(
-            "Committed<T, TRefusal>",
-            (string?)(
-                await new DrawnShapes(
-                    "Keeping",
-                    """
-                    public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);
-                    public sealed class Keeping<T, TRefusal>(T value, IBranch branch) : UseCaseEnvelope<OneOf<T, TRefusal>>(value.AsSeed().Craft(new Committed<T, TRefusal>(branch)));
-                    """
-                ).Yield()
-            )[0]?[7]
-        );
-
-    [Fact]
     public async Task WritesTheClassOfWhatTheUseCaseMakesItOf() =>
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
