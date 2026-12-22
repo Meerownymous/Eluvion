@@ -186,4 +186,23 @@ public sealed class ShapesDrawingTests
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[0])
         );
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(".Reversible(new InBucket())")]
+    [InlineData(".Reversible(new InBucket()).Effect(new InRepo<Post>(repo)).Settled()")]
+    public async Task WritesTheSwitchOfTheValueOfTheLastRingAheadOfIt(string between) =>
+        Assert.Equal(
+            ["CraftSwitch<Post, OneOf<Post, Refusal>>", "ICraft<Post, OneOf<Post, Refusal>>"],
+            await new WrittenSwitch(
+                "Posting",
+                $"""
+                public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
+                public sealed class InBucket() : EffectEnvelope<ReversalFailure<Wish>>(_ => default);
+                public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => default);
+                public sealed class BlankPost(Wish wish) : CaseEnvelope<OneOf<Post, Refusal>>(() => true, () => new Refusal());
+                public sealed class Posting(Wish wish, Store repo) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
+                """
+            ).Yield()
+        );
 }

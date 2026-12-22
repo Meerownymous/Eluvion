@@ -14,7 +14,7 @@ public sealed class DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources)
         return new ShapesDrawing(
             new ClassPartsAnswer(compiled),
             new UseCaseChains(compiled)[useCase].Calls,
-            new Doc()
+            new ClassDocs(compiled)
         ).Json();
     })
 )

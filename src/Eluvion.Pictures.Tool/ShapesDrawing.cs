@@ -3,13 +3,14 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Tonga;
 using Tonga.Enumerable;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The shapes of the classes that the given calls of a chain make, a class without an envelope of Eluvion left out.</summary>
-public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IReadOnlyList<MemberCall> calls, Doc switchDoc) : IDrawing
+public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IReadOnlyList<MemberCall> calls, IMap<string, Doc> docs) : IDrawing
 {
     public JsonNode Json() =>
         new JsonArray(
@@ -121,15 +122,11 @@ public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> 
     private IEnumerable<Shape> Switches() =>
         calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
-            .SelectMany(call =>
-                Switches(
-                    Cases(call),
-                    call.On
-                )
-            );
+            .AsMapped(Cases)
+            .SelectMany(Switched);
 
-    // the CraftSwitch of the given cases, each as what its CaseEnvelope is of, behind the given chain; none without a case
-    private IEnumerable<Shape> Switches(IReadOnlyList<IReadOnlyList<string>> cases, ExpressionSyntax before) =>
+    // the CraftSwitch of the given cases, each as what its CaseEnvelope is of; none without a case
+    private IEnumerable<Shape> Switched(IReadOnlyList<IReadOnlyList<string>> cases) =>
         cases.Take(1)
             .AsMapped(first =>
                 Switch(
@@ -137,7 +134,7 @@ public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> 
                     cases.AsFiltered(arguments => arguments.Count == 2)
                         .AsMapped(arguments => arguments[0])
                         .Concat(
-                            Yielded(before)
+                            Verified()
                         ).Append("TIn")
                         .First()
                 )
@@ -169,32 +166,44 @@ public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> 
                 Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases", arguments),
                 Closed("ICraft<TIn, TOut> otherwise", arguments)
             ],
-            switchDoc.Txt,
+            docs["CraftSwitch"].Txt,
             Closed("CraftSwitch<TIn, TOut>", arguments),
             Closed("ICraft<TIn, TOut>", arguments)
         );
     }
 
-    // what the last step of the given chain yields: the value a seed holds, what a craft turns its value into
-    private IEnumerable<string> Yielded(ExpressionSyntax chain) =>
-        // new Deleted(wish.PostId).AsSeed(): a value as a seed
-        new MemberCalls([chain])
+    // the value that VerifiedAgainst sees: what the last ring ahead of it yields, the seed being the first
+    private IEnumerable<string> Verified() =>
+        calls.Take(1)
+            .AsMapped(call => Seeded(call.On))
+            .Concat(
+                calls.TakeWhile(call => call.Name != "VerifiedAgainst")
+                    .AsFiltered(call =>
+                        new StepRings(docs, classes)
+                            .Keys()
+                            .Contains(call.Name)
+                    ).AsMapped(call => Yielded(new HandedExpressions(call)))
+            ).Last();
+
+    // the value that the given seed holds: new Deleted(wish.PostId).AsSeed() makes a seed of a value
+    private IEnumerable<string> Seeded(ExpressionSyntax seed) =>
+        new MemberCalls([seed])
             .AsFiltered(call => call.Name == "AsSeed")
             .AsMapped(call => call.On)
             .OfType<ObjectCreationExpressionSyntax>()
             .AsMapped(new MadeClassAnswer().Of)
             .Concat(
-                new MemberCalls([chain])
-                    .AsFiltered(call => call.Name != "AsSeed")
-                    .SelectMany(call => new HandedExpressions(call))
-                    .Append(chain)
-                    .OfType<ObjectCreationExpressionSyntax>()
-                    .Take(1)
-                    .SelectMany(made => Shapes(made.Type))
-                    .AsMapped(shape => SyntaxFactory.ParseTypeName(shape.TypedInterface))
-                    .OfType<GenericNameSyntax>()
-                    .AsMapped(shape => $"{shape.TypeArgumentList.Arguments[^1]}")
+                Yielded([seed])
             );
+
+    // what the first step that is made among the given expressions yields: what a craft turns its value into
+    private IEnumerable<string> Yielded(IEnumerable<ExpressionSyntax> steps) =>
+        steps.OfType<ObjectCreationExpressionSyntax>()
+            .Take(1)
+            .SelectMany(made => Shapes(made.Type))
+            .AsMapped(shape => SyntaxFactory.ParseTypeName(shape.TypedInterface))
+            .OfType<GenericNameSyntax>()
+            .AsMapped(shape => $"{shape.TypeArgumentList.Arguments[^1]}");
 
     // what the given code makes in place
     private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>

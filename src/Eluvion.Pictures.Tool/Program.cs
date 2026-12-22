@@ -148,7 +148,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         var uses = new ShapesDrawing(
             classes,
             chain.Calls,
-            docs["CraftSwitch"]
+            docs
         ).Json()
             .AsArray();
         File.WriteAllText(
