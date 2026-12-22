@@ -7,19 +7,28 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The usings that the project file of a folder and the Directory.Build.props around it state, each as C# writes it.</summary>
 public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(() =>
-    new DirectoryContent(folder)
-        .AsFiltered(path => path.EndsWith(".csproj"))
-        .Concat(
-            Shared(
-                new DirectoryInfo(folder)
-            ).Take(1)
-        ).SelectMany(path =>
-            XDocument.Load(path)
-                .Descendants()
-        ).AsFiltered(element => element.Name.LocalName == "Using")
-        .SelectMany(Written)
+    Remaining(
+        new DirectoryContent(folder)
+            .AsFiltered(path => path.EndsWith(".csproj"))
+            .Concat(
+                Shared(
+                    new DirectoryInfo(folder)
+                ).Take(1)
+            ).SelectMany(path =>
+                XDocument.Load(path)
+                    .Descendants()
+            ).ToList()
+    )
 )
 {
+    // the usings that the elements state, each once, without those that one of them removes
+    private static IEnumerable<string> Remaining(IReadOnlyList<XElement> stated) =>
+        stated.SelectMany(Written)
+            .Except(
+                stated.AsFiltered(each => each.Name.LocalName == "Using")
+                    .SelectMany(each => Listed(each, "Remove"))
+            );
+
     // the props that MSBuild reads into the project by itself, the nearest one first
     private static IEnumerable<string> Shared(DirectoryInfo folder) =>
         Around(folder)
@@ -33,9 +42,22 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
             .SelectMany(Around)
             .Prepend(folder);
 
-    // <Using Include="App.Posts;App.Photos" />: a using for each namespace it lists
+    // the usings that the element states, none where it is about something else
     private static IEnumerable<string> Written(XElement stated) =>
-        Stated(stated, "Include")
+        stated.Name.LocalName switch
+        {
+            "Using" => Listed(stated, "Include"),
+            "ImplicitUsings" => new ImplicitUsings()
+                .AsFiltered(_ =>
+                    new[] { "enable", "true" }
+                        .Contains(stated.Value, StringComparer.OrdinalIgnoreCase)
+                ),
+            _ => []
+        };
+
+    // <Using Include="App.Posts;App.Photos" />: a using for each namespace that the attribute lists
+    private static IEnumerable<string> Listed(XElement stated, string attribute) =>
+        Stated(stated, attribute)
             .SelectMany(names => new Split(names, ";"))
             .AsMapped(name => $"using {Kind(stated)}{new Trimmed(name).Str()};");
 

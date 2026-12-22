@@ -28,7 +28,16 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
     { }
 
     /// <summary>The sources of Eluvion itself.</summary>
-    public ParsedSources() : this(new ResourceTexts("Eluvion"))
+    public ParsedSources() : this(
+        new ResourceTexts("Eluvion")
+            .Append(
+                new Joined(
+                    "",
+                    new ImplicitUsings()
+                        .AsMapped(each => $"global {each}")
+                ).Str()
+            )
+    )
     { }
 
     // the sources among the given files, each with the usings of the projects it lies below, or of the folder without one

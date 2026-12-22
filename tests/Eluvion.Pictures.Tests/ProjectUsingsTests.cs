@@ -26,6 +26,38 @@ public sealed class ProjectUsingsTests
     }
 
     [Fact]
+    public void LeavesOutAUsingOfTheSdkThatTheProjectRemoves()
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "App.csproj"),
+            """<Project><PropertyGroup><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><Using Remove="System.IO" /></ItemGroup></Project>"""
+        );
+        Assert.DoesNotContain(
+            "using System.IO;",
+            new ProjectUsings(folder.Value().FullName)
+        );
+    }
+
+    [Theory]
+    [InlineData("enable", "using System.Collections.Generic;")]
+    [InlineData("true", "using System.Collections.Generic;")]
+    [InlineData("disable")]
+    public void WritesTheUsingsThatTheSdkAddsWhereTheProjectAsksForThem(string stated, params string[] written)
+    {
+        using var folder = new TempDirectory();
+        File.WriteAllText(
+            Path.Combine(folder.Value().FullName, "App.csproj"),
+            $"<Project><PropertyGroup><ImplicitUsings>{stated}</ImplicitUsings></PropertyGroup></Project>"
+        );
+        Assert.Equal(
+            written,
+            new ProjectUsings(folder.Value().FullName)
+                .Where(each => each.Contains("Generic"))
+        );
+    }
+
+    [Fact]
     public void ReadsTheNearestPropsAboveTheFolderAlone()
     {
         using var folder = new TempDirectory();
