@@ -12,7 +12,7 @@ public sealed class SeedPartsTests
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
             new SeedParts(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(
                         [
                             """
@@ -37,7 +37,7 @@ public sealed class SeedPartsTests
         Assert.Equal(
             "wish: Wish { Guid PostId, string Label }",
             new SeedParts(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(
                         [
                             """

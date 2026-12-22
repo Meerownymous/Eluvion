@@ -8,7 +8,7 @@ namespace Eluvion.Pictures.Tests;
 public sealed class StepTouches(string made) : SeedEnvelope<IEnumerable<Touch>>(
     new AsSeed<IEnumerable<Touch>>(() =>
         new RingTouches(
-            new SourceDeclarationMap(
+            new SourceDeclarations(
                 new ParsedSources([STEPS])
             ),
             [

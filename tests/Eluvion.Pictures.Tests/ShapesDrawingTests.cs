@@ -40,10 +40,10 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "Committed<T, TRefusal>",
             (string?)new ShapesDrawing(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(["public sealed class Committed<T, TRefusal>(IBranch branch) : CraftEnvelope<T, OneOf<T, TRefusal>>(_ => default);"])
                 ),
-                new ClassDocMap([]),
+                new ClassDocs([]),
                 ["Committed"]
             ).Json()[0]?[7]
         );
@@ -53,7 +53,7 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             ["Committed<Post, NoSuchPost, Unacceptable>", "ICraft<Post, OneOf<Post, NoSuchPost, Unacceptable>>"],
             new ShapesDrawing(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(
                         [
                             """
@@ -63,7 +63,7 @@ public sealed class ShapesDrawingTests
                         ]
                     )
                 ),
-                new ClassDocMap([]),
+                new ClassDocs([]),
                 ["Committed"],
                 ["await new Wished(wish)", ".Craft(new Committed<Post, NoSuchPost, Unacceptable>(branch))"]
             ).Json()
@@ -106,11 +106,11 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "ISeed<OneOf<Like, NoSuchPost>>",
             (string?)new ShapesDrawing(
-                new NearestDeclarationMap(
-                    new SourceDeclarationMap(new LikingSources()),
+                new NearestDeclarations(
+                    new SourceDeclarations(new LikingSources()),
                     "Discussion.Liking"
                 ),
-                new ClassDocMap([]),
+                new ClassDocs([]),
                 ["UnknownPost"]
             ).Json()[0]?[8]
         );
@@ -120,11 +120,11 @@ public sealed class ShapesDrawingTests
         Assert.Equal(
             "NoSuchPost, where no post is there to like.",
             (string?)new ShapesDrawing(
-                new NearestDeclarationMap(
-                    new SourceDeclarationMap(new LikingSources()),
+                new NearestDeclarations(
+                    new SourceDeclarations(new LikingSources()),
                     "Discussion.Liking"
                 ),
-                new ClassDocMap([]),
+                new ClassDocs([]),
                 ["UnknownPost"]
             ).Json()[0]?[4]
         );

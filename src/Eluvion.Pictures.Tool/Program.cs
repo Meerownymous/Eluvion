@@ -46,10 +46,10 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             ]
         );
         test.Environment[
-            new FolderVariableText()
+            new FolderVariable()
                 .Str()
         ] = passages;
-        using var run = new ArrivedScalar<Process>(() => Process.Start(test))
+        using var run = new Arrived<Process>(() => Process.Start(test))
             .Value();
         await run.WaitForExitAsync();
         if (run.ExitCode != 0) Console.Error.WriteLine($"The tests failed (exit {run.ExitCode}); the pictures show the runs they made.");
@@ -66,7 +66,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
                 )
             ).ToList()
         : [];
-    var declarations = new SourceDeclarationMap(
+    var declarations = new SourceDeclarations(
         trees.Concat(steps)
     );
     // the sources of the app ahead of those of Eluvion, for a use case that is as far from both
@@ -75,15 +75,15 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         .ToList();
     // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChainMap(trees, documentedTrees, declarations)
+        new UseCaseChains(trees, documentedTrees, declarations)
     );
     // the tests, for every run to show the test it comes from
-    var tests = new PicturingTestMap(
+    var tests = new PicturingTests(
         options.TryGetValue("tests", out var testProject)
             ? new ParsedSources(
                 Directory.Exists(testProject)
                     ? Path.GetFullPath(testProject)
-                    : new ArrivedScalar<string>(() =>
+                    : new Arrived<string>(() =>
                         Path.GetDirectoryName(
                             Path.GetFullPath(testProject)
                         )
@@ -97,7 +97,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .OrderBy(File.GetLastWriteTimeUtc)
             .SelectMany(path =>
                 new Stretched(
-                    new DeserializedScalar<Picture>(
+                    new Deserialized<Picture>(
                         File.ReadAllText(path)
                     ).Value(),
                     useCases.Keys
@@ -121,7 +121,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             .ToList();
         if (runs.Count == 0) continue;
         // each class by the declaration nearest to the use case
-        var docs = new ClassDocMap(documentedTrees, chain.Namespace);
+        var docs = new ClassDocs(documentedTrees, chain.Namespace);
         var cases = new JsonObject();
         foreach (var picture in runs)
         {
@@ -145,7 +145,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         }
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
-            new NearestDeclarationMap(declarations, chain.Namespace),
+            new NearestDeclarations(declarations, chain.Namespace),
             docs,
             chain.Uses,
             chain.Rings.AsMapped(ring => ring.Code)

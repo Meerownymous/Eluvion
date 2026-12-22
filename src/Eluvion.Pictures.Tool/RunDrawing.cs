@@ -24,7 +24,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
         // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
         string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
         string FactDeed(string fact) =>
-            new StepText(
+            new StepDeed(
                 docs[fact].Txt,
                 fact
             ).Str();
@@ -100,7 +100,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             {
                 var (i, value, note) = (e.Ring, e.Value, e.Note);
                 var ring = rings[i];
-                var does = new StepText(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
+                var does = new StepDeed(ring.Doc.Txt, ring.Kind is "effect" ? "acts" : ring.Kind is "trigger" ? "fires" : "yields")
                     .Str();
                 if (e.Kind == "end")
                 {
@@ -170,7 +170,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             var says = new JsonArray();
             if (ui == 0)
                 says.Add(
-                    new InboundYieldText()
+                    new InboundYield()
                         .Str()
                 );
             says.Add(lead + say);
@@ -183,7 +183,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
         {
             var back = new JsonObject();
             foreach (var e in revs)
-                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepText(rings[e.Ring].BackDoc.Txt, "takes it back").Str()}";
+                back[$"{e.Ring}"] = $"{rings[e.Ring].Back} {new StepDeed(rings[e.Ring].BackDoc.Txt, "takes it back").Str()}";
             outs.Add(
                 new JsonObject
                 {
@@ -205,7 +205,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                     )
                 ).ToArray()
             ),
-            ["end"] = new EndText(picture)
+            ["end"] = new RunEnd(picture)
                 .Str(),
             ["runs"] = outs
         };

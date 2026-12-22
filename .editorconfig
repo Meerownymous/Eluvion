@@ -6,8 +6,8 @@ dotnet_diagnostic.ELV1.severity = error
 dotnet_diagnostic.ELV4.severity = error
 dotnet_diagnostic.ELV14.severity = error
 
-# A step is named for its result, a fact for what holds, a use case for what happens, and an extending for the steps it gives back.
-strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending
+# A step is named for its result, a fact for what holds, a use case for what happens, an extending for the steps it gives back, and an object of Tonga as Tonga names its own.
+strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending, IText, IScalar, IMap
 # The words of the chain: seed.Craft(…).Effect(…).Trigger(…)
 strictify.echoing_methods = Craft, Effect, Trigger
 # The remarks teach how to design a step.

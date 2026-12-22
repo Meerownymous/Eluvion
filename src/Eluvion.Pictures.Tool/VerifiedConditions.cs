@@ -33,7 +33,7 @@ public sealed class VerifiedConditions(IMap<string, IEnumerable<TypeDeclarationS
                     new MadeClassAnswer()
                         .Of(answer)
                 ).FirstOrDefault(""),
-            new DocScalar(declared)
+            new DeclarationDoc(declared)
                 .Value()
                 .Txt
         );

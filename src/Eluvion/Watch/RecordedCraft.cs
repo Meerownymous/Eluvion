@@ -16,7 +16,7 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
                 new Passage(
                     step,
                     Deed.Took,
-                    new BoxedScalar<TIn>(value)
+                    new Boxed<TIn>(value)
                         .Value()
                 )
             );
@@ -34,7 +34,7 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
                 new Passage(
                     step,
                     Deed.Yielded,
-                    new BoxedScalar<TOut>(crafted)
+                    new Boxed<TOut>(crafted)
                         .Value()
                 )
             );

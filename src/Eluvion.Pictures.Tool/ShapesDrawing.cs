@@ -87,7 +87,7 @@ public sealed class ShapesDrawing(
                     new ClassParameters(declared)
                         .AsMapped(parameter => $"{parameter.Type} {parameter.Identifier}")
                         .ToList(),
-                    new DocScalar(declared)
+                    new DeclarationDoc(declared)
                         .Value()
                         .Txt,
                     Closed($"{written.Identifier}{declared.TypeParameterList}", declared, written),

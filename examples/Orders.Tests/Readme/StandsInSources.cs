@@ -6,10 +6,10 @@ namespace Orders.Tests.Readme;
 public sealed class StandsInSources(IEnumerable<string> sources) : FactEnvelope<string>(
     block =>
         sources.Any(source =>
-            new TokenSpacedText(source)
+            new SpacedTokens(source)
                 .Str()
                 .Contains(
-                    new TokenSpacedText(block)
+                    new SpacedTokens(block)
                         .Str()
                 )
         ),

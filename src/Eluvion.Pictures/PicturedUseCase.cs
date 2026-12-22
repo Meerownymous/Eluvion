@@ -42,7 +42,7 @@ public sealed class PicturedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> o
             new Passage(
                 useCase,
                 Deed.Yielded,
-                new BoxedScalar<TOutcome>(outcome)
+                new Boxed<TOutcome>(outcome)
                     .Value()
             )
         );

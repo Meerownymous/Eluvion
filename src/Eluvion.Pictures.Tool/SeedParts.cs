@@ -22,7 +22,7 @@ public sealed class SeedParts(
         ).AsMapped(parameter =>
             new Part(
                 parameter.Name,
-                new BareClassText(parameter.Type)
+                new BareClassName(parameter.Type)
                     .Str(),
                 Fields(declarations, parameter.Type)
                     .ToList()
@@ -48,7 +48,7 @@ public sealed class SeedParts(
     // the fields of the record of the given type, as type and name, the one nested in the type's qualifier first
     private static IEnumerable<string> Fields(IMap<string, IEnumerable<TypeDeclarationSyntax>> declarations, string className) =>
         declarations[
-            new BareClassText(className)
+            new BareClassName(className)
                 .Str()
         ].OfType<RecordDeclarationSyntax>()
             .OrderByDescending(record =>

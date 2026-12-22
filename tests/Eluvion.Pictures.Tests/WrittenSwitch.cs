@@ -8,10 +8,10 @@ namespace Eluvion.Pictures.Tests;
 public sealed class WrittenSwitch(string sources, string[] code) : SeedEnvelope<IEnumerable<string?>>(
     new AsSeed<IEnumerable<string?>>(() =>
         new ShapesDrawing(
-            new SourceDeclarationMap(
+            new SourceDeclarations(
                 new ParsedSources([sources])
             ),
-            new ClassDocMap([]),
+            new ClassDocs([]),
             [],
             code
         ).Json()

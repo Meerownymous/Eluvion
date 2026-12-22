@@ -23,7 +23,7 @@ public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)
                 new Passage(
                     step,
                     Deed.Spawned,
-                    new BoxedScalar<T>(spawned)
+                    new Boxed<T>(spawned)
                         .Value()
                 )
             );

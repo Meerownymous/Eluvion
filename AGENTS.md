@@ -12,22 +12,22 @@ The code follows the rules it teaches. It leaves them where the table says, with
 
 | Where | What passes | Why |
 | --- | --- | --- |
-| `STRICT4001`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase` or `IExtending` without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), and a form of `IExtending` for the steps it gives back |
+| `STRICT4001`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending` or of `IText`, `IScalar`, `IMap` of Tonga without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` for the steps it gives back, and Tonga names its own texts `Trimmed` and `Joined` |
 | `STRICT4006`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
 | `STRICT4008`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | a member that implements an interface has its comment there |
 | `RecordedCraft`, `RecordedEffect`, `RecordedTrigger` and `RecordedFlow` of `src/Eluvion/Watch`, and `PicturedUseCase` of the pictures, in `.editorconfig` | `STRICT1022` on `GetType()` of the step or the use case they wrap, read once as they are built | [ADR 0006](docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md): the passage keeps the class of the step, which the object alone knows; it names the step and decides nothing by it |
-| `BoxedScalar` | one `is { }` on a recorded value | the compiler holds a value of an open `T` possibly null |
+| `Boxed` | one `is { }` on a recorded value | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
-| `ArrivedScalar` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
+| `Arrived` | `STRICT1016` around one comparison | it is the one class of `src/Eluvion` that takes a value from a third party: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `Bound` in each rule of `src/Eluvion.Rules` | `STRICT1016` around one comparison | Roslyn answers null where a lambda has no type or `nameof` no method; the rule then stays silent, for an analyzer must not throw |
-| `PicturesFolderScalar`, `NodeAnswer` and `AsDrawing` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
+| `PicturesFolder`, `NodeAnswer` and `AsDrawing` of the pictures | `STRICT1016` around one comparison each | `Environment`, the visit of Roslyn and System.Text.Json answer null where nothing is there: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
 | `StandInBranch` of the examples | `STRICT1016` around one comparison | the `IBranch` of Apia hands over an entity of an open `T`: [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) |
 | `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a passage hands its value on as `object`, so the object alone knows its class, which the label writes without deciding anything by it |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
-The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `ArrivedScalar`, and its absence stops the tool.
+The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `Arrived`, and its absence stops the tool.
 
 A new rule adds a method that breaks it to `tests/Eluvion.Canary`, and its id to the list of the CI step `Prove The Analyzer Runs`. The canary stays out of `Eluvion.sln`, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists.
 

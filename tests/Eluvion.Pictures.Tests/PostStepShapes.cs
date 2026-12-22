@@ -8,10 +8,10 @@ namespace Eluvion.Pictures.Tests;
 public sealed class PostStepShapes(params string[] names) : SeedEnvelope<JsonNode>(
     new AsSeed<JsonNode>(() =>
         new ShapesDrawing(
-            new SourceDeclarationMap(
+            new SourceDeclarations(
                 new ParsedSources([SOURCES])
             ),
-            new ClassDocMap([]),
+            new ClassDocs([]),
             names
         ).Json()
     )

@@ -14,8 +14,8 @@ public sealed class VerifiedConditionsTests
                 ("BlankLabel", "Unacceptable", "Unacceptable, where the label is blank")
             ],
             new VerifiedConditions(
-                new NearestDeclarationMap(
-                    new SourceDeclarationMap(
+                new NearestDeclarations(
+                    new SourceDeclarations(
                         new ParsedSources(
                             [
                                 """
@@ -45,7 +45,7 @@ public sealed class VerifiedConditionsTests
         Assert.Equal(
             "BlankLabel",
             new VerifiedConditions(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(
                         [
                             """

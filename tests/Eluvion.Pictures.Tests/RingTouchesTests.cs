@@ -51,8 +51,8 @@ public sealed class RingTouchesTests
         Assert.Equal(
             ["branch reads"],
             new RingTouches(
-                new NearestDeclarationMap(
-                    new SourceDeclarationMap(
+                new NearestDeclarations(
+                    new SourceDeclarations(
                         new ParsedSources(
                             [
                                 """
@@ -87,7 +87,7 @@ public sealed class RingTouchesTests
         Assert.Equal(
             [true],
             new RingTouches(
-                new SourceDeclarationMap(
+                new SourceDeclarations(
                     new ParsedSources(
                         [
                             "public sealed class OpenedBranch(IMemorizing memorizing) : SeedEnvelope<IBranch>(memorizing.NewBranch());"

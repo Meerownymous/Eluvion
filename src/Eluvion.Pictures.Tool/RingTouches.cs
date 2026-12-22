@@ -136,9 +136,9 @@ public sealed class RingTouches(
         ObjectCreationExpressionSyntax made
     ) =>
         new NearestClassAnswer(
-            new NearestDeclarationMap(
+            new NearestDeclarations(
                 declarations,
-                new NamespaceText(declared)
+                new DeclaredNamespace(declared)
                     .Str()
             )
         ).Of(made);
@@ -172,6 +172,6 @@ public sealed class RingTouches(
         };
 
     private static string Bare(string className) =>
-        new BareClassText(className)
+        new BareClassName(className)
             .Str();
 }

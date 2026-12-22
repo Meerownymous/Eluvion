@@ -25,7 +25,7 @@ public sealed class RecordedEffect<T>(IEffect<T> origin, IRecording recording)
                 new Passage(
                     step,
                     Deed.Acted,
-                    new BoxedScalar<T>(value)
+                    new Boxed<T>(value)
                         .Value()
                 )
             );

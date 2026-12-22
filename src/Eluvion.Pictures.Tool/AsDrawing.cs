@@ -19,7 +19,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     };
 
     public JsonNode Json() =>
-        new ArrivedScalar<JsonNode>(() =>
+        new Arrived<JsonNode>(() =>
             JsonSerializer.SerializeToNode(value, options)
         ).Value();
 

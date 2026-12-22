@@ -7,7 +7,7 @@ namespace Eluvion.Pictures.Tests;
 /// <summary>The tests of two use cases that picture a stale commit under one title, by the run each pictures.</summary>
 public sealed class StaleCommitTestSources() : SeedEnvelope<IMap<TitledRun, PicturingTest>>(
     new AsSeed<IMap<TitledRun, PicturingTest>>(() =>
-        new PicturingTestMap(
+        new PicturingTests(
             new ParsedSources([TESTS])
         )
     )

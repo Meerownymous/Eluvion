@@ -15,11 +15,11 @@ public sealed class PostDeletion(IBranch branch)
         seed
             .Craft(new WishAsDeleted())
             .VerifiedAgainst(new UnknownPost(branch))
-            .Effect(new PostGone(branch))
-            .Effect(new TagsGone<Deleted>(branch, gone => [gone.Id]))
+            .Effect(new DeletedPost(branch))
+            .Effect(new DeletedTags<Deleted>(branch, gone => [gone.Id]))
             // The pictures are found through the post's photos, so they go first.
-            .Effect(new PhotosGone<Deleted>(branch, gone => [gone.Id]))
-            .Effect(new PostPhotosGone<Deleted>(branch, gone => [gone.Id]))
+            .Effect(new DeletedPictures<Deleted>(branch, gone => [gone.Id]))
+            .Effect(new DeletedPostPhotos<Deleted>(branch, gone => [gone.Id]))
             .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {

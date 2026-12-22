@@ -12,7 +12,7 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
         var at = Array.IndexOf(folders, "UseCases");
         var reached = runs.Select(run =>
             Brief(
-                new EndText(run)
+                new RunEnd(run)
                     .Str()
             )
         ).ToList();

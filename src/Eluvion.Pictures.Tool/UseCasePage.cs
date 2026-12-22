@@ -26,9 +26,9 @@ public sealed class UseCasePage(string template, string title, string footer, Js
             ).AsReplaced(
                 "/*CASES*/",
                 "const st=(n,k,c,x={})=>({n,k,c,...x});\n"
-                + $"const NOTHING={new ScriptText(JsonValue.Create(new InboundYieldText().Str())).Str()};\n"
-                + $"const CASES={new ScriptText(cases).Str()};\n"
-                + $"const USES={new ScriptText(uses).Str()};\n"
+                + $"const NOTHING={new ScriptSafeJson(JsonValue.Create(new InboundYield().Str())).Str()};\n"
+                + $"const CASES={new ScriptSafeJson(cases).Str()};\n"
+                + $"const USES={new ScriptSafeJson(uses).Str()};\n"
                 + "if(typeof CLS!=='undefined')CLS.unshift(...USES);\n"
             ).Str();
 }

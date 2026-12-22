@@ -14,6 +14,6 @@ public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
             .AsReplaced(
                 "{{TITLE}}",
                 WebUtility.HtmlEncode(title)
-            ).AsReplaced("/*OVERVIEW*/", $"const OVERVIEW={new ScriptText(apps).Str()};")
+            ).AsReplaced("/*OVERVIEW*/", $"const OVERVIEW={new ScriptSafeJson(apps).Str()};")
             .Str();
 }
