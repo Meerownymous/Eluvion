@@ -34,7 +34,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
                 new Joined(
                     "",
                     new ImplicitUsings()
-                        .AsMapped(each => $"global {each}")
+                        .AsMapped(name => $"global using {name};")
                 ).Str()
             )
     )
