@@ -146,11 +146,11 @@ public sealed class RingTouchesTests
         );
 
     [Theory]
-    [InlineData("new Kept(wish.PostId, branch: branch)")]
-    [InlineData("new Kept(branch: branch, id: wish.PostId)")]
-    public async Task ReadsWhatAStepDoesWithAnArgumentThatNamesItsParameter(string made) =>
-        Assert.Contains(
-            "branch commits",
+    [InlineData("new Kept(wish.PostId, branch: branch)", "wish takes", "branch commits")]
+    [InlineData("new Kept(branch: branch, id: wish.PostId)", "branch commits", "wish takes")]
+    public async Task ReadsWhatAStepDoesWithAnArgumentThatNamesItsParameter(string made, params string[] touches) =>
+        Assert.Equal(
+            touches,
             (
                 await new StepTouches(
                     "namespace App { public sealed class Kept(Guid id, IRecall recall = default, IBranch branch = default) : TriggerEnvelope(() => { recall.Post(id); branch.Commit(); }); }",
