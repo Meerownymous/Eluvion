@@ -147,6 +147,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
             classes,
+            eluvion,
             chain.Calls,
             docs
         ).Json()

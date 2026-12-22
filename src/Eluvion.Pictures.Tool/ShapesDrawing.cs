@@ -9,8 +9,13 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The shapes of the classes that the given calls of a chain make, a class without an envelope of Eluvion left out.</summary>
-public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IReadOnlyList<MemberCall> calls, IMap<string, Doc> docs) : IDrawing
+/// <summary>The shapes of the classes that the given calls of a chain make, those of Eluvion and those without an envelope left out.</summary>
+public sealed class ShapesDrawing(
+    IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
+    Compilation eluvion,
+    IReadOnlyList<MemberCall> calls,
+    IMap<string, Doc> docs
+) : IDrawing
 {
     public JsonNode Json() =>
         new JsonArray(
@@ -48,11 +53,17 @@ public sealed class ShapesDrawing(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> 
     private IEnumerable<Shape> Shapes() =>
         calls.TakeLast(1)
             .SelectMany(call => Creations(call.Call))
+            .AsFiltered(made => !IsOfEluvion(made.Type))
             .DistinctBy(new MadeClassAnswer().Of)
             .SelectMany(made => Shapes(made.Type))
             .Concat(
                 Switches()
             );
+
+    // whether the name means a class that Eluvion itself declares, a pure helper such as Validated
+    private bool IsOfEluvion(TypeSyntax written) =>
+        classes.Of(written)
+            .Any(part => eluvion.ContainsSyntaxTree(part.SyntaxTree));
 
     // the class that the given name means, each of its type parameters as what the name makes it of; none where the
     // class wears no envelope

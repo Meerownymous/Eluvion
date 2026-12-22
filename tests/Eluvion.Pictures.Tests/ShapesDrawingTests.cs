@@ -1,3 +1,4 @@
+using Eluvion.Pictures.Tool;
 using Tonga.Enumerable;
 using Xunit;
 
@@ -204,5 +205,27 @@ public sealed class ShapesDrawingTests
                 public sealed class Posting(Wish wish, Store repo) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
                 """
             ).Yield()
+        );
+
+    [Fact]
+    public async Task LeavesOutTheClassesOfEluvion() =>
+        Assert.Equal(
+            ["InRepo"],
+            (
+                await new DrawnShapes(
+                    "Posting",
+                    new ParsedSources(
+                        [
+                            """
+                            using Eluvion.Effect;
+                            public sealed class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
+                            public sealed class Posting(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Validated<Post>(held)).Effect(new InRepo(repo)));
+                            """
+                        ]
+                    ),
+                    new ParsedSources()
+                ).Yield()
+            ).AsArray()
+                .AsMapped(shape => (string?)shape?[0])
         );
 }
