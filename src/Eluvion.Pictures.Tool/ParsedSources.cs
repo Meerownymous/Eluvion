@@ -49,7 +49,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             );
         return files.AsFiltered(path => path.EndsWith(".cs"))
             .AsMapped(path =>
-                Using(
+                WithUsings(
                     // the conduit of Tonga opens a file for writing too, and leaves it open
                     CSharpSyntaxTree.ParseText(
                         File.ReadAllText(path)
@@ -61,8 +61,9 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             );
     }
 
-    // the source with the given usings behind its own, on the line of its first member, so every line keeps its number
-    private static SyntaxTree Using(SyntaxTree source, IEnumerable<string> usings) =>
+    // the source with the given usings right behind its own ones, or at its start where it has none, without a line
+    // break, so every line keeps its number
+    private static SyntaxTree WithUsings(SyntaxTree source, IEnumerable<string> usings) =>
         source.WithRootAndOptions(
             source.GetCompilationUnitRoot()
                 .AddUsings(
