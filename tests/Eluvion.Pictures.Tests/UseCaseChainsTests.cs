@@ -178,6 +178,42 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public void DescribesTheSeedOfAWishByEluvionAlone()
+    {
+        var eluvion = new SourceCompilation(
+            "Eluvion",
+            new ParsedSources()
+        ).Value();
+        var app = new SourceCompilation(
+            "App",
+            new ParsedSources(
+                [
+                    """
+                    public static class PostSmarts
+                    {
+                        /// <summary>The seed of a post.</summary>
+                        public static ISeed<Post> AsSeed(this Post post) => new PostSeed(post);
+                    }
+                    public sealed class Posting() : UseCaseEnvelope<Wish, Post>(seed => seed.Craft(new WishAsPost()));
+                    """
+                ]
+            ),
+            eluvion
+        ).Value();
+        Assert.Equal(
+            "A seed holding this value.",
+            new UseCaseChains(
+                app.SyntaxTrees,
+                new ClassDocs(eluvion),
+                new ClassPartsAnswer(app)
+            )["Posting"]
+                .Rings[0]
+                .Doc
+                .Txt
+        );
+    }
+
+    [Fact]
     public async Task BuildsTheFirstRingOfAChainOnTheSeedFromTheFieldsOfTheWish() =>
         Assert.Equal(
             ["wish Wish string Text"],
