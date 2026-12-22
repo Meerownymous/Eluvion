@@ -188,12 +188,10 @@ public sealed class ShapesDrawing(
         calls.Take(1)
             .AsMapped(call => Seeded(call.On))
             .Concat(
-                calls.TakeWhile(call => call.Name != "VerifiedAgainst")
-                    .AsFiltered(call =>
-                        new StepRings(docs, classes)
-                            .Keys()
-                            .Contains(call.Name)
-                    ).AsMapped(call => Yielded(new HandedExpressions(call)))
+                new RingCalls(
+                    calls.TakeWhile(call => call.Name != "VerifiedAgainst"),
+                    new StepRings(docs, classes)
+                ).AsMapped(call => Yielded(new HandedExpressions(call)))
             ).Last();
 
     // the value that the given seed holds: new Deleted(wish.PostId).AsSeed() makes a seed of a value

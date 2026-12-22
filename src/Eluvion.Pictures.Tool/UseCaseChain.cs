@@ -112,18 +112,18 @@ public sealed class UseCaseChain(
                 Touches = new RingTouches(classes, made, parameters)
                     .ToList()
             };
-        return calls.Index()
-            .AsFiltered(call => IsRing(call.Item, rings))
+        return new RingCalls(calls, rings)
             .AsMapped(call =>
                 Touching(
-                    rings[call.Item.Name](call.Item) with
+                    rings[call.Name](call) with
                     {
                         After = Bracket(
-                            calls.Skip(call.Index + 1),
+                            calls.SkipWhile(each => each != call)
+                                .Skip(1),
                             rings
                         )
                     },
-                    new HandedExpressions(call.Item)
+                    new HandedExpressions(call)
                 )
             ).Prepend(
                 Touching(
@@ -147,15 +147,12 @@ public sealed class UseCaseChain(
                     .Value()
             );
 
-    // whether the call adds a ring; Reversible and Settled are brackets around rings, and any other call adds none
-    private static bool IsRing(MemberCall call, IMap<string, Func<MemberCall, Ring>> rings) =>
-        rings.Keys()
-            .Contains(call.Name);
-
     // the code of the last bracket among the given calls ahead of the next ring; an empty text where none stands there
     private static string Bracket(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings) =>
-        calls.TakeWhile(call => !IsRing(call, rings))
-            .AsFiltered(call => call.Name is "Reversible" or "Settled")
+        calls.TakeWhile(call =>
+            !new RingCalls([call], rings)
+                .Any()
+        ).AsFiltered(call => call.Name is "Reversible" or "Settled")
             .AsMapped(call =>
                 new UnindentedCode(call.Call, call.Dot)
                     .Str()
@@ -169,7 +166,8 @@ public sealed class UseCaseChain(
         var ringCount = 1;
         foreach (var call in calls)
         {
-            if (IsRing(call, rings)) ringCount++;
+            ringCount += new RingCalls([call], rings)
+                .Count();
             if (call.Name == "Reversible") section.Add(ringCount);
             // a Settled without an open Reversible finishes a verified section, which is no reversible one
             if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(ringCount - 1);
