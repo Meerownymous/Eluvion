@@ -81,6 +81,19 @@ dotnet run --project src/Eluvion.Pictures.Tool -- \
     --app <app folder> --tests <test project> --out pictures
 ```
 
+## Publish
+
+The maintainer tags a commit of `main` with the version, such as `0.3.0`, and pushes the tag. That starts the job `publish` of `ci-cd.yml`, which pushes the packages in `PROJECTS_TO_PACK` to NuGet.
+
+The job stores no key, for nuget.org trusts it through a policy under Trusted Publishing:
+
+| Setting | Value |
+| --- | --- |
+| Repository owner | `Meerownymous` |
+| Repository | `Eluvion` |
+| Workflow file | `ci-cd.yml` |
+| Secret `NUGET_USER` of the repository | the profile name of the nuget.org account that owns the policy |
+
 ## Texts
 
 `scripts/prose-check` holds a text to its form, in the workflow `prose` or by hand, and a review holds the rest. Each of its modes but `title` and `commit` holds a sentence to twenty-five words.
