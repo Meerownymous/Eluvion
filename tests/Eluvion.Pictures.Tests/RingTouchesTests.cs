@@ -1,5 +1,6 @@
 using Eluvion.Pictures.Tool;
 using Microsoft.CodeAnalysis.CSharp;
+using Tonga.Enumerable;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -99,5 +100,56 @@ public sealed class RingTouchesTests
                 ],
                 new Dictionary<string, string> { ["memorizing"] = "IMemorizing" }
             ).Select(touch => touch.Memory)
+        );
+
+    [Fact]
+    public void TakesTheNearestClassWhateverItsNumberOfParameters() =>
+        Assert.Equal(
+            ["branch uses"],
+            new RingTouches(
+                new NearestDeclarations(
+                    new SourceDeclarations(
+                        new ParsedSources(
+                            [
+                                """
+                                namespace App.Listing { public sealed class UnknownTimeline(IBranch branch, Guid id) : SeedEnvelope<int>(branch.Save(id)); }
+                                namespace App.Posting { public sealed class UnknownTimeline(IBranch branch) : SeedEnvelope<int>(branch.Recall()); }
+                                """
+                            ]
+                        )
+                    ),
+                    "App.Posting"
+                ),
+                [
+                    SyntaxFactory.ParseExpression("new UnknownTimeline(branch, wish.TimelineId)")
+                ],
+                new Dictionary<string, string> { ["branch"] = "IBranch" }
+            ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
+        );
+
+    [Fact]
+    public void TakesInsideOfAStepTheClassNearerTheUseCaseOfTwoAsFarFromTheStep() =>
+        Assert.Equal(
+            ["branch commits"],
+            new RingTouches(
+                new NearestDeclarations(
+                    new SourceDeclarations(
+                        new ParsedSources(
+                            [
+                                """
+                                namespace Steps { public sealed class Kept(IBranch branch) : TriggerEnvelope(new Written(branch)); }
+                                namespace App.Listing { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Save()); }
+                                namespace App.Posting { public sealed class Written(IBranch branch) : TriggerEnvelope(() => branch.Commit()); }
+                                """
+                            ]
+                        )
+                    ),
+                    "App.Posting"
+                ),
+                [
+                    SyntaxFactory.ParseExpression("new Kept(branch)")
+                ],
+                new Dictionary<string, string> { ["branch"] = "IBranch" }
+            ).AsMapped(touch => $"{touch.Parameter} {touch.How}")
         );
 }
