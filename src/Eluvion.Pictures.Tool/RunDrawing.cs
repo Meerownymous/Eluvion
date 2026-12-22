@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga;
 
 namespace Eluvion.Pictures.Tool;
@@ -21,12 +22,27 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             ).Where(j => Name(j) == "Drained")
                 .DefaultIfEmpty(i)
                 .First();
-        // .Matching(new PostedIn(…)), its argument on a line of its own where the source lays it out so
-        string Fact(int i) => Regex.Replace(rings[i].Code, @"^.*?\(\s*new (\w+).*$", "$1", RegexOptions.Singleline);
-        string FactDescription(string fact) =>
+        // the fact that a Matching is handed: the PostedIn of .Matching(new PostedIn(…))
+        ExpressionSyntax Fact(int i) =>
+            SyntaxFactory.ParseExpression($"x{rings[i].Code}")
+                .DescendantNodes()
+                .OfType<ArgumentSyntax>()
+                .First()
+                .Expression;
+        string FactName(int i) =>
+            new MadeClassAnswer()
+                .Of(
+                    Fact(i)
+                );
+        string FactDescription(int i) =>
             new StepDescription(
-                docs[fact].Txt,
-                fact
+                docs[
+                    new WrittenClassAnswer()
+                        .Of(
+                            Fact(i)
+                        )
+                ].Txt,
+                FactName(i)
             ).Str();
         var result = picture.Result;
         var picks = new Dictionary<int, int>();
@@ -48,12 +64,7 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
             var tail = placed[^1];
             if (k < runs.Count - 1 && tail.Kind == "out" && tail.Ring + 1 < n && Name(tail.Ring + 1) == "Matching")
                 placed.Add(
-                    new PlacedPassage(
-                        tail.Ring + 1,
-                        "stays",
-                        tail.Value,
-                        Fact(tail.Ring + 1)
-                    )
+                    new PlacedPassage(tail.Ring + 1, "stays", tail.Value)
                 );
             // a Spread the run passed without a value spawned none
             runs[k] = placed.SelectMany((a, at) =>
@@ -117,8 +128,8 @@ public sealed class RunDrawing(Chain chain, Picture picture, IMap<string, Doc> d
                 }
                 if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
-                else if (e.Kind == "stays") said[$"{i}"] = $"{note} does not hold ({FactDescription(note)}), {value} stays here";
-                else if (Name(i) == "Matching") said[$"{i}"] = $"{Fact(i)} holds ({FactDescription(Fact(i))}), {value} travels on";
+                else if (e.Kind == "stays") said[$"{i}"] = $"{FactName(i)} does not hold ({FactDescription(i)}), {value} stays here";
+                else if (Name(i) == "Matching") said[$"{i}"] = $"{FactName(i)} holds ({FactDescription(i)}), {value} travels on";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
                 else if (Name(i) == "VerifiedAgainst") said[$"{i}"] = $"a refusal answers: {value}";
                 else if (ring.Branches.Count > 0)
