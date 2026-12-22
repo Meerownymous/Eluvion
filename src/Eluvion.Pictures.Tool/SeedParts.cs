@@ -30,9 +30,7 @@ public sealed class SeedParts(
 {
     // the parameter of the use case that the given expression makes a seed, as in wish.AsSeed(), with its type
     private static IEnumerable<(string Name, TypeSyntax Written)> MadeSeeds(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
-        new MemberCalls([expression])
-            .AsFiltered(call => call.Name == "AsSeed")
-            .AsMapped(call => call.On)
+        new SeededValues(expression)
             .OfType<IdentifierNameSyntax>()
             .AsMapped(made => made.Identifier.Text)
             .AsFiltered(parameters.ContainsKey)

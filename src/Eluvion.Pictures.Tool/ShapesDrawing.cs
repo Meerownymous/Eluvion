@@ -198,9 +198,7 @@ public sealed class ShapesDrawing(
 
     // the value that the given seed holds: new Deleted(wish.PostId).AsSeed() makes a seed of a value
     private IEnumerable<string> Seeded(ExpressionSyntax seed) =>
-        new MemberCalls([seed])
-            .AsFiltered(call => call.Name == "AsSeed")
-            .AsMapped(call => call.On)
+        new SeededValues(seed)
             .OfType<ObjectCreationExpressionSyntax>()
             .AsMapped(new MadeClassAnswer().Of)
             .Concat(
