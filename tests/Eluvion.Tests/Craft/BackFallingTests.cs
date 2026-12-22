@@ -31,6 +31,16 @@ public sealed class BackFallingTests
         );
 
     [Fact]
+    public async Task FallsBackAfterATimeout() =>
+        Assert.Equal(
+            14,
+            await new BackFalling<int, int>(
+                new AfterFailures(1, new LateAnswerException()),
+                new Doubled()
+            ).Yield(7)
+        );
+
+    [Fact]
     public async Task LeavesACancellationAlone() => await
         Assert.ThrowsAsync<OperationCanceledException>(() =>
             new BackFalling<int, int>(

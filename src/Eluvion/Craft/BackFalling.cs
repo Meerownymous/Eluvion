@@ -1,3 +1,5 @@
+using Eluvion.Fact;
+
 namespace Eluvion.Craft;
 
 /// <summary>A craft that yields through its fallback where the given craft throws anything but a cancellation.</summary>
@@ -15,7 +17,10 @@ public sealed class BackFalling<TIn, TOut>(ICraft<TIn, TOut> craft, ICraft<TIn, 
         {
             crafted = await craft.Yield(value);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException cancellation) when (
+            new IsCalledOff()
+                .Holds(cancellation)
+        )
         {
             // a run that was called off asks for no other answer
             throw;
