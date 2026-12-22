@@ -210,6 +210,7 @@ public sealed class TimelinePostingTests
     [InlineData("image/jpeg", AttachmentKind.Photo)]
     [InlineData("IMAGE/PNG", AttachmentKind.Photo)]
     [InlineData("application/pdf", AttachmentKind.File)]
+    [InlineData("video/mp4", AttachmentKind.File)]
     public async Task TellsAPhotoFromAFile(string mediaType, AttachmentKind kind)
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

@@ -6,8 +6,8 @@
 ## Timelines
 
 The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage abstraction for .NET, has its use
-cases written here as Eluvion chains. A person keeps timelines of places, links and texts, adds attachments to any
-post in them, and tags the posts.
+cases written here as Eluvion chains. A person keeps timelines of places, links and texts, each with attachments if
+they like, and tags the posts.
 
 | Folder | What it holds |
 | --- | --- |

@@ -11,7 +11,7 @@ public sealed class AttachmentsInBranch(IBranch branch, IReadOnlyList<IBlob<stri
 {
     foreach (var (position, attachment) in attachments.Index())
     {
-        var attachmentId = new AttachmentPlaceIdentity()
+        var attachmentId = new AttachmentPositionIdentity()
             .Of((post.PostId, position));
         await branch.Save<IBlob<Attachment>>(new AttachmentBlob(attachmentId, attachment));
         await branch.Save(new PostAttachment(attachmentId, post.PostId, position));

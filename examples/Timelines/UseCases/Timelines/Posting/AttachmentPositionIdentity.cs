@@ -3,8 +3,8 @@ using Apia.Identity;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>The identity of an attachment's place, one for each post and position.</summary>
-public sealed class AttachmentPlaceIdentity() : IdentityEnvelope<(Guid PostId, int Position)>(
+/// <summary>The identity of an attachment by its position, one for each post and position.</summary>
+public sealed class AttachmentPositionIdentity() : IdentityEnvelope<(Guid PostId, int Position)>(
     new AsIdentity<(Guid PostId, int Position)>(place =>
         new BytesIdentity()
             .Of(
