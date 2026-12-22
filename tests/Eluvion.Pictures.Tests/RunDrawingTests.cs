@@ -155,6 +155,75 @@ public sealed class RunDrawingTests
         );
 
     [Fact]
+    public async Task KeepsTheDecoratorOfACallApartFromARingOfItsName() =>
+        Assert.Equal(
+            "Every ring does its part, and out comes Text.",
+            (string?)(
+                await new DrawnRun(
+                    "Creation",
+                    """
+                    [
+                        {"step":"Retrying","deed":"Took","value":"Post"},
+                        {"step":"PostText","deed":"Took","value":"Post"},
+                        {"step":"PostText","deed":"Yielded","value":"Text"},
+                        {"step":"Retrying","deed":"Yielded","value":"Text"},
+                        {"step":"Retrying","deed":"Acted","value":"Text"},
+                        {"step":"Creation","deed":"Yielded","value":"Text"}
+                    ]
+                    """,
+                    new Ring("post", "seed", "await post.AsSeed()"),
+                    new Ring("PostText", "craft", ".CraftOrRetry(new PostText(), 3)"),
+                    new Ring("Retrying", "effect", ".Effect(new Retrying<Text>(new InRepo(repo), 3))")
+                ).Yield()
+            )["runs"]?[0]?["say"]?[1]
+        );
+
+    [Fact]
+    public async Task ShowsWhatTheLastAttemptThrew() =>
+        Assert.Equal(
+            "throws TimeoutException: late",
+            (string?)(
+                await new DrawnRun(
+                    "Creation",
+                    """
+                    [
+                        {"step":"InRepo","deed":"Threw","value":"IOException: down"},
+                        {"step":"InRepo","deed":"Threw","value":"TimeoutException: late"},
+                        {"step":"Retrying","deed":"Threw","value":"TimeoutException: late"},
+                        {"step":"Creation","deed":"Threw","value":"TimeoutException"}
+                    ]
+                    """,
+                    new Ring("post", "seed", "await post.AsSeed()"),
+                    new Ring("InRepo", "effect", ".EffectOrRetry(new InRepo(repo), 2)")
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
+    public async Task ShowsWhatTheFallbackThrew() =>
+        Assert.Equal(
+            "throws TimeoutException: late",
+            (string?)(
+                await new DrawnRun(
+                    "Creation",
+                    """
+                    [
+                        {"step":"BackFalling","deed":"Took","value":"Post"},
+                        {"step":"PostText","deed":"Took","value":"Post"},
+                        {"step":"PostText","deed":"Threw","value":"IOException: down"},
+                        {"step":"CachedText","deed":"Took","value":"Post"},
+                        {"step":"CachedText","deed":"Threw","value":"TimeoutException: late"},
+                        {"step":"BackFalling","deed":"Threw","value":"TimeoutException: late"},
+                        {"step":"Creation","deed":"Threw","value":"TimeoutException"}
+                    ]
+                    """,
+                    new Ring("post", "seed", "await post.AsSeed()"),
+                    new Ring("PostText", "craft", ".CraftOrFallback(new PostText(), new CachedText())")
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
     public async Task LetsTheSeedHandOutWhatTheFirstStepTook() =>
         Assert.Equal(
             "Post",

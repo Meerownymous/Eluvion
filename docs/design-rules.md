@@ -231,7 +231,7 @@ A seed and a section have these calls. Elsewhere, such as in a reversible sectio
 )
 ```
 
-`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run shows each attempt of a step that such a call takes. A decorator handed in as a step shows as one step.
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run keeps each attempt of a step that such a call takes, and a picture draws the last one. A decorator handed in as a step shows as one step.
 
 ## A reversible section takes its writes back
 
