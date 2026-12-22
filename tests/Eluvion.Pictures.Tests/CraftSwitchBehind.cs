@@ -27,30 +27,31 @@ public sealed class CraftSwitchBehind(string ahead, string refusals, IScalar<Com
                 public sealed record Post(string Title);
                 public sealed record Like(string Title);
                 public sealed record Stale();
-                public sealed class WishAsPost() : CraftEnvelope<Posting.Wish, Post>(_ => default);
-                public sealed class WishAsPosts() : CraftEnvelope<Posting.Wish, IEnumerable<Post>>(_ => default);
-                public sealed class WishAsOutcome() : CraftEnvelope<Posting.Wish, OneOf<Post, Stale>>(_ => default);
-                public sealed class WishAsPackage() : CraftEnvelope<Posting.Wish, Package>(_ => default);
-                public sealed class WishAsPackages() : CraftEnvelope<Posting.Wish, IEnumerable<Package>>(_ => default);
-                public sealed class PostAsLike() : CraftEnvelope<Post, Like>(_ => default);
-                public sealed class PostAsPosts() : CraftEnvelope<Post, IEnumerable<Post>>(_ => default);
-                public sealed class LikeAsPost() : CraftEnvelope<Like, Post>(_ => default);
-                public sealed class FoundAsOutcome() : CraftEnvelope<IOptional<Post>, OneOf<Post, Stale>>(_ => default);
-                public sealed class LikedPost() : CaseEnvelope<Post, Like>(_ => true, _ => default);
+                public sealed class WishAsPost() : CraftEnvelope<Posting.Wish, Post>(wish => new Post(wish.Title));
+                public sealed class WishAsPosts() : CraftEnvelope<Posting.Wish, IEnumerable<Post>>(wish => new[] { new Post(wish.Title) });
+                public sealed class WishAsOutcome() : CraftEnvelope<Posting.Wish, OneOf<Post, Stale>>(_ => new Stale());
+                public sealed class WishAsPackage() : CraftEnvelope<Posting.Wish, Package>(_ => new Package());
+                public sealed class WishAsPackages() : CraftEnvelope<Posting.Wish, IEnumerable<Package>>(_ => new[] { new Package() });
+                public sealed class PostAsLike() : CraftEnvelope<Post, Like>(post => new Like(post.Title));
+                public sealed class PostAsPosts() : CraftEnvelope<Post, IEnumerable<Post>>(post => new[] { post });
+                public sealed class LikeAsPost() : CraftEnvelope<Like, Post>(like => new Post(like.Title));
+                public sealed class FoundAsOutcome() : CraftEnvelope<IOptional<Post>, OneOf<Post, Stale>>(_ => new Stale());
+                public sealed class LikedPost() : CaseEnvelope<Post, Like>(_ => true, post => new Like(post.Title));
                 public sealed class InRepo() : EffectEnvelope<Post>(_ => { });
                 public sealed class InArchive() : EffectEnvelope<IEnumerable<Post>>(_ => { });
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Post>>(_ => { });
                 public sealed class Noticed() : TriggerEnvelope(() => { });
-                public sealed class Refused() : CaseEnvelope<Stale>(() => true, () => new Stale());
+                public sealed class Refused() : CaseEnvelope<Stale>(() => true, new Stale());
                 public sealed class Unwanted<TOut>(TOut outcome) : CaseEnvelope<Post, TOut>(_ => true, _ => outcome);
                 public sealed class Removed() : Eluvion.Craft.CaseEnvelope<Post, Stale>(_ => true, _ => new Stale());
                 public sealed class Withdrawn() : CraftEnvelope<Post, IOptional<Stale>>(new AsCase<Post, Stale>(_ => true, _ => new Stale()));
                 public static class PostSmarts
                 {
                     public static ISeed<Like> Liked(this ISeed<Post> origin) => origin.Craft(new PostAsLike());
+                    public static ISeed<Stale> SettledAsStale<T>(this ISection<T, Stale> section) => section.Settled(new AsCraft<T, Stale>(_ => new Stale()));
                 }
                 public sealed class Posting(ICraft<Post, Like> craft, IEffect<Post> effect, ITrigger trigger, ICraft<Post, IOptional<Stale>> refusal)
-                    : UseCaseEnvelope<Posting.Wish, Stale>(seed => seed{{ahead}}.VerifiedAgainst({{refusals}}).Craft(new PostAsStale()))
+                    : UseCaseEnvelope<Posting.Wish, Stale>(seed => seed{{ahead}}.VerifiedAgainst({{refusals}}).SettledAsStale())
                 {
                     public sealed record Wish(string Title);
                 }

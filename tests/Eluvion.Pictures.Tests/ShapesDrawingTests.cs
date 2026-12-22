@@ -351,6 +351,16 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 .Yield()
         );
 
+    [Theory]
+    [InlineData(".Craft(new WishAsPots())", "new Refused()")]
+    [InlineData(".Craft(new WishAsPost())", "new Refusd()")]
+    [InlineData(".Craft(new FromPackage()).Trigger(triger)", "new Refused()")]
+    public async Task RejectsACaseWithATypo(string ahead, string refusals) => await
+        Assert.ThrowsAsync<InvalidOperationException>(() =>
+            new CraftSwitchBehind(ahead, refusals, eluvion)
+                .Yield()
+        );
+
     [Fact]
     public async Task WritesTheSwitchOfTheValueThatAUseCaseOfAnyValueIsOf() =>
         Assert.Equal(
@@ -360,11 +370,12 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 new ParsedSources(
                     [
                         """
+                        using Eluvion.Craft;
                         using Eluvion.Seed;
                         using Eluvion.UseCase;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, () => new Refusal());
-                        public sealed class Keeping<T>() : UseCaseEnvelope<T, Refusal>(seed => seed.VerifiedAgainst(new Unwanted()));
+                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, new Refusal());
+                        public sealed class Keeping<T>() : UseCaseEnvelope<T, Refusal>(seed => seed.VerifiedAgainst(new Unwanted()).Settled(new AsCraft<T, Refusal>(_ => new Refusal())));
                         """
                     ]
                 ),
@@ -381,11 +392,12 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 new ParsedSources(
                     [
                         """
+                        using Eluvion.Craft;
                         using Eluvion.Seed;
                         using Eluvion.UseCase;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, () => new Refusal());
-                        public sealed class Counting() : UseCaseEnvelope<string, Refusal>(_ => new AsSeed<int>(1).VerifiedAgainst(new Unwanted()));
+                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, new Refusal());
+                        public sealed class Counting() : UseCaseEnvelope<string, Refusal>(_ => new AsSeed<int>(1).VerifiedAgainst(new Unwanted()).Settled(new AsCraft<int, Refusal>(_ => new Refusal())));
                         """
                     ]
                 ),
@@ -417,9 +429,13 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                     new ParsedSources(
                         [
                             """
+                            using Eluvion;
                             using Eluvion.Effect;
+                            using Eluvion.UseCase;
+                            public sealed record Post(string Title);
+                            public sealed record Store(string Folder);
                             public sealed class InRepo(Store repo) : EffectEnvelope<Post>(_ => { });
-                            public sealed class Posting(Post post, Store repo) : UseCaseEnvelope<Post>(post.AsSeed().Effect(new Validated<Post>(held)).Effect(new InRepo(repo)));
+                            public sealed class Posting(IFact<Post> held, Store repo) : UseCaseEnvelope<Post, Post>(seed => seed.Effect(new Validated<Post>(held)).Effect(new InRepo(repo)));
                             """
                         ]
                     ),
