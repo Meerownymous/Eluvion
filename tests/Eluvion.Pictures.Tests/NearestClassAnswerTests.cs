@@ -11,7 +11,7 @@ public sealed class NearestClassAnswerTests
         Assert.Equal(
             "(string Label)",
             new NearestClassAnswer(
-                new SourceDeclarations(new TwoWishes())
+                new SourceDeclarations(new WishSources())
             ).Of(
                 SyntaxFactory.ParseTypeName("PostTagging.Wish")
             ).ParameterList
@@ -24,7 +24,7 @@ public sealed class NearestClassAnswerTests
             "(string Label)",
             new NearestClassAnswer(
                 new NearestDeclarations(
-                    new SourceDeclarations(new TwoWishes()),
+                    new SourceDeclarations(new WishSources()),
                     "App.Deletion"
                 )
             ).Of(
@@ -38,7 +38,7 @@ public sealed class NearestClassAnswerTests
         Assert.Equal(
             "(Guid PostId)",
             new NearestClassAnswer(
-                new SourceDeclarations(new TwoWishes())
+                new SourceDeclarations(new WishSources())
             ).Of(
                 SyntaxFactory.ParseTypeName("Apia.Wish")
             ).ParameterList

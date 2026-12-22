@@ -108,7 +108,7 @@ public sealed class ShapesDrawingTests
             "ISeed<OneOf<Like, NoSuchPost>>",
             (string?)(
                 await new DrawnShapes(
-                    new PostLikingSources(),
+                    new UnknownPostSources(),
                     "Discussion.Liking",
                     ["UnknownPost"]
                 ).Yield()
@@ -121,7 +121,7 @@ public sealed class ShapesDrawingTests
             "NoSuchPost, where no post is there to like.",
             (string?)(
                 await new DrawnShapes(
-                    new PostLikingSources(),
+                    new UnknownPostSources(),
                     "Discussion.Liking",
                     ["UnknownPost"]
                 ).Yield()

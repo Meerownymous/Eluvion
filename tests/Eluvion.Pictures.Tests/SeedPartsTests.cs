@@ -62,7 +62,7 @@ public sealed class SeedPartsTests
         Assert.Equal(
             ["string Label"],
             new SeedParts(
-                new SourceDeclarations(new TwoWishes()),
+                new SourceDeclarations(new WishSources()),
                 SyntaxFactory.ParseExpression("wish.AsSeed()"),
                 new Dictionary<string, string> { ["wish"] = "PostTagging.Wish?" }
             ).Single()

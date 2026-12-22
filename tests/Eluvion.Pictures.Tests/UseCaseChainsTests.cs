@@ -109,7 +109,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "VerifiedAgainst", "InRepo"],
             (
-                await new VerifiedPostingChain()
+                await new ChainWithConditions()
                     .Yield()
             ).Rings
                 .Select(ring => ring.Name)
@@ -157,7 +157,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["WishAsPost", "BlankPost", "HeldTitle", "InRepo"],
             (
-                await new VerifiedPostingChain()
+                await new ChainWithConditions()
                     .Yield()
             ).Uses
         );
@@ -180,7 +180,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "InRepo"],
             (
-                await new WishedPostingChain()
+                await new ChainFromWish()
                     .Yield()
             ).Rings
                 .Select(ring => ring.Name)
@@ -191,7 +191,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish Wish string Text"],
             (
-                await new WishedPostingChain()
+                await new ChainFromWish()
                     .Yield()
             ).Rings[0]
                 .Parts
@@ -203,7 +203,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish takes"],
             (
-                await new WishedPostingChain()
+                await new ChainFromWish()
                     .Yield()
             ).Rings[0]
                 .Touches

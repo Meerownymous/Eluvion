@@ -4,7 +4,7 @@ using Eluvion.Seed;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The chain of a posting that begins at the seed of its wish.</summary>
-public sealed class WishedPostingChain() : SeedEnvelope<Chain>(
+public sealed class ChainFromWish() : SeedEnvelope<Chain>(
     new ReadChain("Posting", USE_CASE)
 )
 {

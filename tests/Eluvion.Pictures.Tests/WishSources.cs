@@ -5,7 +5,7 @@ using Tonga.Enumerable;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>The sources of a post deletion and a post tagging, each with a Wish of its own.</summary>
-public sealed class TwoWishes() : EnumerableEnvelope<SyntaxTree>(
+public sealed class WishSources() : EnumerableEnvelope<SyntaxTree>(
     new ParsedSources([DELETION, TAGGING])
 )
 {
