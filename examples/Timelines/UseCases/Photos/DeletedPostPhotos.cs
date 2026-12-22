@@ -12,9 +12,9 @@ public sealed class DeletedPostPhotos<TValue>(IBranch branch, Func<TValue, IRead
         branch,
         value =>
             branch.Aggregate(
-                new PostPhotosQuery(
+                new PostPhotoIdsQuery(
                     valueAsPostIds(value)
                 )
-            ).Select(photo => photo.PhotoId)
+            )
     )
 );
