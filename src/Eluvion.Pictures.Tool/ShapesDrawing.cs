@@ -77,8 +77,8 @@ public sealed class ShapesDrawing(Compilation sources, IReadOnlyList<MemberCall>
             name,
             iface,
             "1",
-            new ClassParameters(parts)
-                .AsMapped(parameter => $"{parameter.Type} {parameter.Identifier}")
+            new WrittenParameters(parts)
+                .AsMapped(parameter => $"{parameter.Written} {parameter.Name}")
                 .ToList(),
             new DeclarationDoc(parts)
                 .Value()

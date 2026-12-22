@@ -69,12 +69,7 @@ public sealed class UseCaseChain(
         Wished(declared)
             .AsMapped(wish => (Name: "wish", Written: wish))
             .Concat(
-                new ClassParameters([declared])
-                    .SelectMany(parameter =>
-                        parameter.ChildNodes()
-                            .OfType<TypeSyntax>()
-                            .AsMapped(written => (Name: parameter.Identifier.Text, Written: written))
-                    )
+                new WrittenParameters([declared])
             ).DistinctBy(parameter => parameter.Name)
             .ToDictionary();
 

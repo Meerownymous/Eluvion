@@ -13,14 +13,10 @@ public sealed class SeedParts(
     new[] { seed }
         .OfType<ObjectCreationExpressionSyntax>()
         .SelectMany(made =>
-            new ClassParameters(
+            new WrittenParameters(
                 new ClassPartsAnswer(sources)
                     .Of(made)
             )
-        ).SelectMany(parameter =>
-            parameter.ChildNodes()
-                .OfType<TypeSyntax>()
-                .AsMapped(written => (Name: parameter.Identifier.Text, Written: written))
         ).Concat(
             MadeSeeds(seed, parameters)
         ).AsMapped(parameter =>
@@ -46,9 +42,9 @@ public sealed class SeedParts(
 
     // the fields of the record that the given name means, as type and name; none where it means no record
     private static IEnumerable<string> Fields(Compilation sources, TypeSyntax written) =>
-        new ClassParameters(
+        new WrittenParameters(
             new ClassPartsAnswer(sources)
                 .Of(written)
                 .OfType<RecordDeclarationSyntax>()
-        ).AsMapped(field => $"{field.Type} {field.Identifier}");
+        ).AsMapped(field => $"{field.Written} {field.Name}");
 }
