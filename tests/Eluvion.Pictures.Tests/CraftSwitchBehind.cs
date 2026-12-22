@@ -24,7 +24,7 @@ public sealed class CraftSwitchBehind(string ahead, string refusals, IScalar<Com
                 using System.Collections.Generic;
                 using Tonga;
 
-                public sealed record Post(string Title);
+                public sealed record Post(string Title, string? Nickname = null);
                 public sealed record Like(string Title);
                 public sealed record Stale();
                 public sealed class WishAsPost() : CraftEnvelope<Posting.Wish, Post>(wish => new Post(wish.Title));

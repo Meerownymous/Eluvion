@@ -252,6 +252,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [InlineData(".Craft(new WishAsPost())", ".Craft(craft)", "Like")]
     [InlineData(".Craft(new WishAsPost())", ".Craft(post => new Like(post.Title))", "Like")]
     [InlineData(".Craft(new WishAsPost())", ".Craft(post => post.Title)", "string")]
+    [InlineData(".Craft(new WishAsPost())", ".Craft(post => post.Nickname)", "string?")]
     [InlineData(".Craft(new WishAsPost())", ".Switch([new LikedPost()], new PostAsLike())", "Like")]
     [InlineData(".Craft(new WishAsPost())", ".Branch(() => true, new PostAsLike(), new PostAsLike())", "Like")]
     [InlineData(".Craft(new WishAsPost())", ".Reversible(new InBucket()).Craft(new PostAsLike()).Settled()", "Like")]
