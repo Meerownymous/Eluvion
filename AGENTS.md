@@ -21,6 +21,7 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
 | `NullFallback` | `STRICT1016` around one comparison | a third-party API answers null, and this class alone takes it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
+| `NullFallback` and `NoNull` | `STRICT1026` on the value they take | a third-party API answers null, and these two alone take it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a passage hands its value on as `object`, so the object alone knows its class, which the label writes without deciding anything by it |
 | `ShapesDrawingTests` of the pictures | `STRICT1019` and `STRICT5001` around its constructor | xunit hands a fixture to a constructor alone and knows it by its class; it compiles Eluvion once for all cases: [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md#what-a-fixture-does) |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
