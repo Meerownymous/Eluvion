@@ -23,7 +23,6 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `NullFallback` and `NoNull` | `STRICT1026` on the value they take | a third-party API answers null, and these two alone take it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `STRICT1022` around one question for the class of a value | a label writes values of any class by design, and a passage hands its value on as `object` |
 | `EntityScopes` and `JoinedIdentity` of `examples/Apia.StandIn` | `STRICT1022` around one question for the entity | the method takes any entity by design, and the class handles one |
-| `ShapesDrawingTests` of the pictures | `STRICT1019` and `STRICT5001` around its constructor | xunit hands a fixture to a constructor alone and knows it by its class; it compiles Eluvion once for all cases: [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md#what-a-fixture-does) |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
 The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `NoNull`, whose absence stops the tool, or through `NullFallback`.

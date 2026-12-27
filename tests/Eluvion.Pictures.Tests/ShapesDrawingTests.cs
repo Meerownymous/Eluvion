@@ -4,10 +4,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-// xunit hands a fixture to a constructor alone and knows it by its class, and Eluvion is compiled once for all cases.
-#pragma warning disable STRICT1019, STRICT5001
-public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixture<EluvionCompilation>
-#pragma warning restore STRICT1019, STRICT5001
+public sealed class ShapesDrawingTests
 {
     [Fact]
     public async Task ShapesAClassByTheEnvelopeItWears() =>
@@ -274,7 +271,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
         Assert.Equal(
             Enumerable.Repeat(new[] { $"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>" }, 3)
                 .SelectMany(written => written),
-            await new CraftSwitchesBehindChange(ahead, changing, eluvion)
+            await new CraftSwitchesBehindChange(ahead, changing, new EluvionCompilation())
                 .Yield()
         );
 
@@ -289,7 +286,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -305,7 +302,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task LeavesTheValueOpenWhereItComesFromAPackageOutOfReach(string ahead) =>
         Assert.Equal(
             ["CraftSwitch<TIn, Stale>", "ICraft<TIn, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -319,7 +316,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfAValueKnownBesideAPackageOutOfReach(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -333,7 +330,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheOutcomeThatItsRefusalsAnswerWith(string refusals) =>
         Assert.Equal(
             ["CraftSwitch<Post, Stale>", "ICraft<Post, Stale>"],
-            await new CraftSwitchBehind(".Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".Craft(new WishAsPost())", refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -349,7 +346,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheOutcomeBehindAPackageOutOfReachWhereARefusalNamesIt(string refusals, string outcome) =>
         Assert.Equal(
             [$"CraftSwitch<Post, {outcome}>", $"ICraft<Post, {outcome}>"],
-            await new CraftSwitchBehind(".FromPackage().Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".FromPackage().Craft(new WishAsPost())", refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -359,7 +356,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [InlineData(".Craft(new FromPackage()).Trigger(triger)", "new Refused()")]
     public async Task RejectsACaseWithATypo(string ahead, string refusals) => await
         Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new CraftSwitchBehind(ahead, refusals, eluvion)
+            new CraftSwitchBehind(ahead, refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -382,7 +379,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                         """
                     ]
                 ),
-                eluvion
+                new EluvionCompilation()
             ).Yield()
         );
 
@@ -405,7 +402,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                         """
                     ]
                 ),
-                eluvion
+                new EluvionCompilation()
             ).Yield()
         );
 
@@ -443,7 +440,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                             """
                         ]
                     ),
-                    eluvion
+                    new EluvionCompilation()
                 ).Yield()
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[0])
