@@ -14,9 +14,15 @@ namespace Eluvion.Rules;
 public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : FlaggedSyntax(
     compilation =>
         RunsInSmart(
-            compilation.Resolved(primitives),
-            runningMethods.Select(run => (run.Method, compilation.Resolved(run.On)))
-                .ToArray()
+            new ResolvedSymbols(compilation, primitives)
+                .ToImmutableHashSet(SymbolEqualityComparer.Default),
+            runningMethods.Select(run =>
+                (
+                    run.Method,
+                    new ResolvedSymbols(compilation, run.On)
+                        .ToImmutableHashSet(SymbolEqualityComparer.Default)
+                )
+            ).ToArray()
         ),
     SyntaxKind.InvocationExpression,
     SyntaxKind.AwaitExpression

@@ -13,7 +13,8 @@ namespace Eluvion.Rules;
 public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
     compilation =>
         CarriesBool(
-            compilation.Resolved(primitives)
+            new ResolvedSymbols(compilation, primitives)
+                .ToImmutableHashSet(SymbolEqualityComparer.Default)
         ),
     SyntaxKind.GenericName,
     // A step built in place names its value on itself, and the compiler names no type for the

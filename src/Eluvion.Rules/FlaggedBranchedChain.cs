@@ -13,7 +13,8 @@ namespace Eluvion.Rules;
 public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
     compilation =>
         HoldsChainCall(
-            compilation.Resolved(primitives)
+            new ResolvedSymbols(compilation, primitives)
+                .ToImmutableHashSet(SymbolEqualityComparer.Default)
         ),
     SyntaxKind.IfStatement,
     SyntaxKind.SwitchStatement,
