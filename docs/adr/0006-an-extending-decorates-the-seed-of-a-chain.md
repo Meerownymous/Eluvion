@@ -36,7 +36,7 @@ We want no static state, and no use case written for its test. Recording is one 
 - An unrecorded run holds no recording code.
 - A class that implements `ISeed`, `ISection` or `IFlow` adds `Opened`, a break for a seed of 0.2.0. It answers
   `opening.Opened(this, new Unextending())`.
-- `Passage.Step` is a text, a break for 0.3.0.
+- `Passage.Step` is text, a break for 0.3.0.
 - A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs no bridge.
 - The steps behind `Drained`, `FirstSpawned`, `LastSpawned` and either `Spread` stay extended.
 - `Pictured(…)` records the outcome of the use case itself.
