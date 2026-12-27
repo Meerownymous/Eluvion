@@ -3,7 +3,7 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Craft;
 
-/// <summary>A craft beside a branch, whose way the condition picks at every yield.</summary>
+/// <summary>A craft made of a step and the branch after it, whose way the condition picks at every yield.</summary>
 public sealed class BranchCraft<TIn, TOut> : CraftEnvelope<TIn, TOut>
 {
     /// <summary>A craft with one of two effects applied to its output.</summary>

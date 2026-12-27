@@ -7,11 +7,11 @@ public sealed class EffectFlow<T>(IFlow<T> origin, IEffect<T> effect) : FlowEnve
     origin.Effect(effect)
 )
 {
-    /// <summary>A flow with an action applied to its value.</summary>
+    /// <summary>A flow with an action applied to every value.</summary>
     public EffectFlow(IFlow<T> origin, Action<T> valueAsAct) : this(origin, new AsEffect<T>(valueAsAct))
     { }
 
-    /// <summary>A flow with an async function applied to its value.</summary>
+    /// <summary>A flow with an async function applied to every value.</summary>
     public EffectFlow(IFlow<T> origin, Func<T, Task> valueAsAct) : this(origin, new AsEffect<T>(valueAsAct))
     { }
 }

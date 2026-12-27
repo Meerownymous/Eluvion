@@ -5,7 +5,7 @@ public sealed class AnsweredSeed<TOutcome, TAnswer>(ISeed<TOutcome> origin, ICra
     origin.Craft(answer)
 )
 {
-    /// <summary>A finished section with its outcome answered.</summary>
+    /// <summary>A section settled, with its outcome answered.</summary>
     public AnsweredSeed(ISection<TOutcome, TOutcome> section, ICraft<TOutcome, TAnswer> answer) : this(new SettledSeed<TOutcome>(section), answer)
     { }
 }

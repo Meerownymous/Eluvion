@@ -1,6 +1,6 @@
 namespace Eluvion.Seed;
 
-/// <summary>A seed of many values with one of two effects applied, picked by whether they reach the bound.</summary>
+/// <summary>A seed of many values with one of two effects applied, picked by whether it holds the bound of values or more.</summary>
 public sealed class AtLeastSeed<T>(
     ISeed<IEnumerable<T>> origin,
     int bound,

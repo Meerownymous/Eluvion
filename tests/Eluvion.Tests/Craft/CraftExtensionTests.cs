@@ -1,4 +1,5 @@
 using Eluvion.Craft;
+using Eluvion.Tests.Examples;
 using Xunit;
 
 namespace Eluvion.Tests.Craft;
@@ -76,4 +77,13 @@ public sealed class CraftExtensionTests
                 .Yield(1)
         );
     }
+
+    [Fact]
+    public async Task Craft_WithAFunction_AsksTheCraftItExtends() =>
+        Assert.Equal(
+            102,
+            await new HundredRaising()
+                .Craft(number => number + 1)
+                .Yield(1)
+        );
 }

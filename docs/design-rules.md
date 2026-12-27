@@ -416,7 +416,7 @@ public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
     new AsSeed<T>(scalar.Value());
 ```
 
-[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) goes one step further: a smart makes one new object of a class that begins with its name. Our smarts have the noun of what they give behind it: `.Craft(…)` on a seed is a `CraftSeed`, `.Branch(…)` on a flow a `BranchFlow`.
+[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) goes one step further: a smart makes one new object of a class that begins with its name. Most of our classes end in the noun of what they give: `.Craft(…)` on a seed is a `CraftSeed`, `.Branch(…)` on a flow a `BranchFlow`.
 
 A smart of our own puts its step into such a class, which wears the envelope of what it gives. A decision in it is a branch step:
 
@@ -432,9 +432,9 @@ public static ISeed<Invoice> Invoiced(
     new InvoicedSeed(origin);
 ```
 
-`SeedEnvelope`, `SectionEnvelope` and `FlowEnvelope` hand each further step to what they wrap, so a recorded chain records the steps behind the smart too. [ADR 0007](adr/0007-a-smart-makes-an-object-of-its-name.md) says why.
+`SeedEnvelope`, `SectionEnvelope` and `FlowEnvelope` hand each further step to what they wrap, so a recorded chain records the steps behind the smart too. One made of a function starts anew, and the steps behind it go unrecorded. [ADR 0007](adr/0007-a-smart-makes-an-object-of-its-name.md) says why.
 
-`.Yield(…)` is excepted, on a use case and with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
+`.Yield(…)` is excepted, for it is the edge where a caller runs the chain: on a use case, and with one answer for each case of a `OneOf` outcome, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
 ## A use case holds one chain
 

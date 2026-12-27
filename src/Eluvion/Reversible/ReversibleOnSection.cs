@@ -1,7 +1,7 @@
 namespace Eluvion.Reversible;
 
 /// <summary>A reversible section on a section, its failed reversals going to the failure bucket.</summary>
-public sealed class ReversibleSectionWithBucket<T, TOutcome>(
+public sealed class ReversibleOnSection<T, TOutcome>(
     ISection<T, TOutcome> origin,
     IEffect<ReversalFailure<T>> failureBucket
 ) : ReversibleSectionEnvelope<T, T, TOutcome>(

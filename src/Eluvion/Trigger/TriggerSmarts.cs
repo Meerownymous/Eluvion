@@ -8,51 +8,33 @@ public static partial class TriggerSmarts
 {
     /// <summary>This trigger with an action fired after itself.</summary>
     public static ITrigger Trigger(this ITrigger origin, Action act) =>
-        new TriggerLink(
-            origin,
-            new AsTrigger(act)
-        );
+        new TriggerAfterTrigger(origin, act);
 
     /// <summary>This trigger with an async action fired after itself.</summary>
     public static ITrigger Trigger(this ITrigger origin, Func<Task> act) =>
-        new TriggerLink(
-            origin,
-            new AsTrigger(act)
-        );
+        new TriggerAfterTrigger(origin, act);
 
     /// <summary>An effect that fires this trigger before an action takes its input.</summary>
     public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> valueAsAct) =>
-        new EffectLink<TInput>(
-            new AsEffect<TInput>(origin),
-            new AsEffect<TInput>(valueAsAct)
-        );
+        new EffectAfterTrigger<TInput>(origin, valueAsAct);
 
     /// <summary>An effect that fires this trigger before an async function takes its input.</summary>
     public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> valueAsAct) =>
-        new EffectLink<TInput>(
-            new AsEffect<TInput>(origin),
-            new AsEffect<TInput>(valueAsAct)
-        );
+        new EffectAfterTrigger<TInput>(origin, valueAsAct);
 
     /// <summary>A craft that fires this trigger before a function crafts its input.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this ITrigger origin,
         Func<TInput, TCrafted> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TInput, TCrafted>(
-            new Unchanged<TInput>(origin),
-            new AsCraft<TInput, TCrafted>(valueAsCrafted)
-        );
+        new CraftAfterTrigger<TInput, TCrafted>(origin, valueAsCrafted);
 
     /// <summary>A craft that fires this trigger before an async function crafts its input.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this ITrigger origin,
         Func<TInput, Task<TCrafted>> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TInput, TCrafted>(
-            new Unchanged<TInput>(origin),
-            new AsCraft<TInput, TCrafted>(valueAsCrafted)
-        );
+        new CraftAfterTrigger<TInput, TCrafted>(origin, valueAsCrafted);
 
     /// <summary>An effect firing this trigger and then acting through one of two reactions, the one the condition picks at every yield.</summary>
     public static IEffect<TInput> Branch<TInput>(

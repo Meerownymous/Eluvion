@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Eluvion.Seed;
 
-/// <summary>A section with its value crafted, or answered from that value where the craft makes its other case.</summary>
+/// <summary>A section with its value crafted, or answered from the value it had before where the craft makes its other case.</summary>
 public sealed class CraftOrElseSection<T, TFailed, TCase, TOutcome>(
     ISection<T, TOutcome> section,
     ICraft<T, OneOf<T, TFailed>> craft,

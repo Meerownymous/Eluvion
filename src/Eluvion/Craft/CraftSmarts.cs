@@ -31,19 +31,13 @@ public static partial class CraftSmarts
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TCrafted, TCraftedFurther>(
-            origin,
-            new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted)
-        );
+        new CraftAfterCraft<TInput, TCrafted, TCraftedFurther>(origin, valueAsCrafted);
 
     /// <summary>This craft with its output crafted further by an async function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TCrafted, TCraftedFurther>(
-            origin,
-            new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted)
-        );
+        new CraftAfterCraft<TInput, TCrafted, TCraftedFurther>(origin, valueAsCrafted);
 
     /// <summary>This craft with one of two reactions acting on its output, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(

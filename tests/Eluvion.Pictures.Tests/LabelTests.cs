@@ -17,6 +17,19 @@ public sealed class UnionLabelTests
         );
 
     [Fact]
+    public void WritesAUnionOfNothingAsAnEmptyText() =>
+        Assert.Equal(
+            [""],
+            new UnionLabel(new ReadableLabel())
+                .Written(
+                    OneOf.OneOf<Like?, int>.FromT0(
+                        Array.Empty<Like>()
+                            .FirstOrDefault()
+                    )
+                )
+        );
+
+    [Fact]
     public void WritesNothingThatIsNoUnion() =>
         Assert.Empty(
             new UnionLabel(new ReadableLabel())

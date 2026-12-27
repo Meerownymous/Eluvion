@@ -19,13 +19,15 @@ would drop the extending of
 
 ## Consequences
 
-- STRICT1025 holds the build to it, in an app with Strictify too.
+- STRICT1025 holds the build to it.
 - One `CraftOrElseSection` serves the 36 overloads for a craft with another case, and one the 36 for an exception.
 - `.Yield(…)` runs the chain and gives a `Task`, so it stays an exception.
-- A chain makes one object more for each such smart.
-- A seed made of a function picks its seed at yield, so its further steps join outside of it.
+- Each smart makes one object more.
+- An envelope made of a function starts anew: the steps behind it go unrecorded.
+- A step composed by a smart is recorded under its new class: `EffectCraft`, where `CraftLink` stood.
+- `CraftedSeed` is the bare link of two steps and drops the extending. `CraftSeed` calls `origin.Craft(…)` and keeps it.
 
 ## Rejected
 
 - An option in Strictify that lets a smart call `Craft`: the part stays without a class.
-- Names such as `CraftedSeed`: the search from the smart to its class ends nowhere.
+- Participles as names, such as `BranchedFlow`: the search from the smart to its class ends nowhere.

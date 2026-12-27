@@ -24,40 +24,28 @@ public static partial class EffectSmarts
         this IEffect<TInput> origin,
         Action<TInput> valueAsAct
     ) =>
-        new EffectLink<TInput>(
-            origin,
-            new AsEffect<TInput>(valueAsAct)
-        );
+        new EffectAfterEffect<TInput>(origin, valueAsAct);
 
     /// <summary>This effect with an async function applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
         this IEffect<TInput> origin,
         Func<TInput, Task> valueAsAct
     ) =>
-        new EffectLink<TInput>(
-            origin,
-            new AsEffect<TInput>(valueAsAct)
-        );
+        new EffectAfterEffect<TInput>(origin, valueAsAct);
 
     /// <summary>A craft that applies this effect to its input before a function crafts it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this IEffect<TInput> origin,
         Func<TInput, TCrafted> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TInput, TCrafted>(
-            new Unchanged<TInput>(origin),
-            new AsCraft<TInput, TCrafted>(valueAsCrafted)
-        );
+        new CraftAfterEffect<TInput, TCrafted>(origin, valueAsCrafted);
 
     /// <summary>A craft that applies this effect to its input before an async function crafts it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this IEffect<TInput> origin,
         Func<TInput, Task<TCrafted>> valueAsCrafted
     ) =>
-        new CraftLink<TInput, TInput, TCrafted>(
-            new Unchanged<TInput>(origin),
-            new AsCraft<TInput, TCrafted>(valueAsCrafted)
-        );
+        new CraftAfterEffect<TInput, TCrafted>(origin, valueAsCrafted);
 
     /// <summary>This effect with one of two reactions acting on the same input after it, the one the condition picks at every yield.</summary>
     public static IEffect<TInput> Branch<TInput>(

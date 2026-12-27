@@ -315,4 +315,19 @@ public sealed class ExtendedUseCaseTests
         ).Yield([3]);
         Assert.Equal("NumberAsText Yielded 6", $"{passages[^1].Step.Name} {passages[^1].Deed} {passages[^1].Value}");
     }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterASelection()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IEnumerable<string>>(seed =>
+            seed.Spread()
+                .Matching(number => number > 3)
+                .Craft(new NumberAsText())
+                .Drained()
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield([3, 4]);
+        Assert.Equal("NumberAsText Yielded 4", $"{passages[^1].Step.Name} {passages[^1].Deed} {passages[^1].Value}");
+    }
 }
