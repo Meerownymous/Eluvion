@@ -221,10 +221,10 @@ public static partial class SeedSmarts
             )
         );
 
-    // The one place a smart runs what it wraps, and ELV14 is switched off around it alone: .Yield with an
+    // The one place a smart runs what it wraps, and ELV14 and STRICT1025 are off around it alone: .Yield with an
     // answer for each case is .Answered(...).Yield() said at once, for the edge that turns an outcome into
     // its reply. ADR 0002, docs/adr/0002-the-rules-ship-as-their-own-package.md, records why.
-#pragma warning disable ELV14
+#pragma warning disable ELV14, STRICT1025
 
     /// <summary>This seed yielded, its outcome of 2 cases answered by the function of the case that matches it.</summary>
     public static Task<TAnswer> Yield<T0, T1, TAnswer>(
@@ -425,5 +425,5 @@ public static partial class SeedSmarts
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer, case8AsAnswer)
             .Yield();
-#pragma warning restore ELV14
+#pragma warning restore ELV14, STRICT1025
 }
