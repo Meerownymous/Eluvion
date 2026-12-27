@@ -7,11 +7,15 @@ using Tonga.Enumerable;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The parts of the class a node means; none where no source declares it or a creation hands other arguments than its head takes.</summary>
-public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : NodeAnswer<IReadOnlyList<TypeDeclarationSyntax>>
+public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : CSharpSyntaxVisitor<IReadOnlyList<TypeDeclarationSyntax>>, IAnswer<IReadOnlyList<TypeDeclarationSyntax>>
 {
     /// <summary>The parts of the class a node of the given sources means.</summary>
     public ClassPartsAnswer(Compilation sources) : this(new SourceModels(sources))
     { }
+
+    public IReadOnlyList<TypeDeclarationSyntax> Of(SyntaxNode node) =>
+        new VisitedAnswer<IReadOnlyList<TypeDeclarationSyntax>>(this)
+            .Of(node);
 
     // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>

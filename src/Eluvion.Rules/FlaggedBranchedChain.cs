@@ -10,18 +10,20 @@ namespace Eluvion.Rules;
 /// yielding a chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
-    compilation =>
-        HoldsChainCall(
-            new ResolvedSymbols(compilation, primitives)
-                .ToImmutableHashSet(SymbolEqualityComparer.Default)
-        ),
-    SyntaxKind.IfStatement,
-    SyntaxKind.SwitchStatement,
-    SyntaxKind.SwitchExpression,
-    SyntaxKind.ConditionalExpression
-)
+public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            HoldsChainCall(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default)
+            ),
+        SyntaxKind.IfStatement,
+        SyntaxKind.SwitchStatement,
+        SyntaxKind.SwitchExpression,
+        SyntaxKind.ConditionalExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv4 =
@@ -63,6 +65,13 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv4);
+
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv4);
+    }
 
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>

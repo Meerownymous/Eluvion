@@ -1,11 +1,16 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>What is left of a node without its lambdas, its awaits and its outer Yield.</summary>
-public sealed class UnwrappedAnswer : NodeAnswer<SyntaxNode>
+public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<SyntaxNode>
 {
+    public SyntaxNode Of(SyntaxNode node) =>
+        new VisitedAnswer<SyntaxNode>(this)
+            .Of(node);
+
     public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => Of(node.Body);
 
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => Of(node.Body);

@@ -11,23 +11,25 @@ namespace Eluvion.Rules;
 /// fires or asks, and every <c>await</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : FlaggedSyntax(
-    compilation =>
-        RunsInSmart(
-            new ResolvedSymbols(compilation, primitives)
-                .ToImmutableHashSet(SymbolEqualityComparer.Default),
-            runningMethods.Select(run =>
-                (
-                    run.Method,
-                    new ResolvedSymbols(compilation, run.On)
-                        .ToImmutableHashSet(SymbolEqualityComparer.Default)
-                )
-            ).ToArray()
-        ),
-    SyntaxKind.InvocationExpression,
-    SyntaxKind.AwaitExpression
-)
+public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            RunsInSmart(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default),
+                runningMethods.Select(run =>
+                    (
+                        run.Method,
+                        new ResolvedSymbols(compilation, run.On)
+                            .ToImmutableHashSet(SymbolEqualityComparer.Default)
+                    )
+                ).ToArray()
+            ),
+        SyntaxKind.InvocationExpression,
+        SyntaxKind.AwaitExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv14 =
@@ -77,6 +79,13 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv14);
+
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv14);
+    }
 
     /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>

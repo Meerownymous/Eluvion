@@ -1,11 +1,16 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The cases of a OneOf, or none for any other node.</summary>
-public sealed class UnionCasesAnswer : NodeAnswer<IReadOnlyList<TypeSyntax>>
+public sealed class UnionCasesAnswer : CSharpSyntaxVisitor<IReadOnlyList<TypeSyntax>>, IAnswer<IReadOnlyList<TypeSyntax>>
 {
+    public IReadOnlyList<TypeSyntax> Of(SyntaxNode node) =>
+        new VisitedAnswer<IReadOnlyList<TypeSyntax>>(this)
+            .Of(node);
+
     public override IReadOnlyList<TypeSyntax> VisitGenericName(GenericNameSyntax node) =>
         node.Identifier.Text == "OneOf" ? node.TypeArgumentList.Arguments : [];
 

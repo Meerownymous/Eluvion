@@ -10,18 +10,20 @@ namespace Eluvion.Rules;
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
-    compilation =>
-        CarriesBool(
-            new ResolvedSymbols(compilation, primitives)
-                .ToImmutableHashSet(SymbolEqualityComparer.Default)
-        ),
-    SyntaxKind.GenericName,
-    // A step built in place names its value on itself, and the compiler names no type for the
-    // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
-    SyntaxKind.ObjectCreationExpression
-)
+public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            CarriesBool(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default)
+            ),
+        SyntaxKind.GenericName,
+        // A step built in place names its value on itself, and the compiler names no type for the
+        // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
+        SyntaxKind.ObjectCreationExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv1 =
@@ -61,6 +63,13 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv1);
+
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv1);
+    }
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
