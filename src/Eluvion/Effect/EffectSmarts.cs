@@ -10,14 +10,14 @@ public static partial class EffectSmarts
         this IEffect<TInput> origin,
         Action act
     ) =>
-        new TriggerEffect<TInput>(origin, act);
+        new TriggerAfterEffect<TInput>(origin, act);
 
     /// <summary>This effect with an async action fired after acting.</summary>
     public static IEffect<TInput> Trigger<TInput>(
         this IEffect<TInput> origin,
         Func<Task> act
     ) =>
-        new TriggerEffect<TInput>(origin, act);
+        new TriggerAfterEffect<TInput>(origin, act);
 
     /// <summary>This effect with an action applied to the same input after it.</summary>
     public static IEffect<TInput> Effect<TInput>(
@@ -51,7 +51,7 @@ public static partial class EffectSmarts
     public static IEffect<TInput> Branch<TInput>(
         this IEffect<TInput> origin, Func<bool> condition, IEffect<TInput> onTrue, IEffect<TInput> onFalse
     ) =>
-        new BranchEffect<TInput>(origin, condition, onTrue, onFalse);
+        new BranchAfterEffect<TInput>(origin, condition, onTrue, onFalse);
 
     /// <summary>This effect with its input crafted by one of two crafts after acting, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
@@ -60,11 +60,11 @@ public static partial class EffectSmarts
         ICraft<TInput, TCrafted> onTrue,
         ICraft<TInput, TCrafted> onFalse
     ) =>
-        new BranchCraft<TInput, TCrafted>(origin, condition, onTrue, onFalse);
+        new BranchAfterEffect<TInput, TCrafted>(origin, condition, onTrue, onFalse);
 
     /// <summary>This effect with one of two triggers fired after acting, the one the condition picks at every yield.</summary>
     public static IEffect<TInput> Branch<TInput>(
         this IEffect<TInput> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        new BranchEffect<TInput>(origin, condition, onTrue, onFalse);
+        new BranchAfterEffect<TInput>(origin, condition, onTrue, onFalse);
 }

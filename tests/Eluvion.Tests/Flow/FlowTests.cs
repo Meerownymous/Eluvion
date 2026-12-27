@@ -14,7 +14,7 @@ public sealed class FlowTests
     public async Task AsFlow_SpawnsEveryValue() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(new OneToThree())
+            await new DrainedSeed<int>(new OneToThree())
                 .Yield()
         );
 
@@ -22,7 +22,7 @@ public sealed class FlowTests
     public async Task CraftedFlow_TransformsEveryValue() =>
         Assert.Equal(
             ["1", "2", "3"],
-            await new Drained<string>(
+            await new DrainedSeed<string>(
                 new OneToThree()
                     .Craft(new AsCraft<int, string>(x => x.ToString()))
             ).Yield()
@@ -32,7 +32,7 @@ public sealed class FlowTests
     public async Task FlowLink_AppliesEffectToEveryValue()
     {
         var seen = new List<int>();
-        await new Drained<int>(
+        await new DrainedSeed<int>(
             new OneToThree()
                 .Effect(new AsEffect<int>(seen.Add))
         ).Yield();
@@ -43,7 +43,7 @@ public sealed class FlowTests
     public async Task FlowLink_PassesValuesOnUnchanged() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new OneToThree()
                     .Effect(new AsEffect<int>(_ => { }))
             ).Yield()
@@ -53,7 +53,7 @@ public sealed class FlowTests
     public async Task FlowLink_FiresTriggerPerValue()
     {
         var count = 0;
-        await new Drained<int>(
+        await new DrainedSeed<int>(
             new OneToThree()
                 .Trigger(new AsTrigger(() => count++))
         ).Yield();
@@ -64,7 +64,7 @@ public sealed class FlowTests
     public async Task Effect_ActsOnCraftedValue()
     {
         var seen = new List<string>();
-        await new Drained<string>(
+        await new DrainedSeed<string>(
             new OneToThree()
                 .Craft(new AsCraft<int, string>(x => $"item-{x}"))
                 .Effect(new AsEffect<string>(seen.Add))
@@ -76,7 +76,7 @@ public sealed class FlowTests
     public async Task Craft_ThatKeepsTheValue_LetsEveryValueOnInOrder() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new OneToThree()
                     .Craft(new AsCraft<int, int>(value => value))
             ).Yield()
@@ -86,7 +86,7 @@ public sealed class FlowTests
     public async Task Spread_TurnsASeedOfManyIntoAFlow() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new Spread<int>(new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 }))
             ).Yield()
         );
@@ -95,7 +95,7 @@ public sealed class FlowTests
     public async Task Spread_CraftsEveryItem() =>
         Assert.Equal(
             [2, 3, 4],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new Spread<int>(new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 }))
                     .Craft(new AsCraft<int, int>(x => x + 1))
             ).Yield()
@@ -120,7 +120,7 @@ public sealed class FlowTests
     [Fact]
     public async Task LastSpawned_HoldsTheLastValue()
     {
-        var last = await new LastSpawned<int>(new OneToThree())
+        var last = await new LastSpawnedSeed<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 3), (last.Has(), last.Value()));
     }
@@ -129,7 +129,7 @@ public sealed class FlowTests
     public async Task LastSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new LastSpawned<int>(
+                await new LastSpawnedSeed<int>(
                     new AsFlow<int>(new AsAsync<int>([]))
                 ).Yield()
             ).Has()
@@ -138,7 +138,7 @@ public sealed class FlowTests
     [Fact]
     public async Task FirstSpawned_HoldsTheFirstValue()
     {
-        var first = await new FirstSpawned<int>(new OneToThree())
+        var first = await new FirstSpawnedSeed<int>(new OneToThree())
             .Yield();
         Assert.Equal((true, 1), (first.Has(), first.Value()));
     }
@@ -147,7 +147,7 @@ public sealed class FlowTests
     public async Task FirstSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new FirstSpawned<int>(
+                await new FirstSpawnedSeed<int>(
                     new AsFlow<int>(new AsAsync<int>([]))
                 ).Yield()
             ).Has()
@@ -157,7 +157,7 @@ public sealed class FlowTests
     public async Task FirstSpawned_StopsAfterTheFirstValue()
     {
         var seen = 0;
-        await new FirstSpawned<int>(
+        await new FirstSpawnedSeed<int>(
             new OneToThree()
                 .Effect(new AsEffect<int>(_ => seen++))
         ).Yield();
@@ -167,7 +167,7 @@ public sealed class FlowTests
     [Fact]
     public async Task Drained_IsEmptyOnAnEmptyFlow() =>
         Assert.Empty(
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new AsFlow<int>(new AsAsync<int>([]))
             ).Yield()
         );

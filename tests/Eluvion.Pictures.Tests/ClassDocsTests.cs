@@ -84,7 +84,7 @@ public sealed class ClassDocsTests
     [InlineData(".AsSeed()")]
     [InlineData("AtLeast")]
     [InlineData("CraftSwitch")]
-    [InlineData("Drained")]
+    [InlineData("DrainedSeed")]
     [InlineData("Matching")]
     [InlineData("Spread")]
     public void AnswersTheDocOfWhatACallOfEluvionStandsFor(string name) =>

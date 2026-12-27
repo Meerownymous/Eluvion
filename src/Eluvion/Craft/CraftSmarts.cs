@@ -7,25 +7,25 @@ public static partial class CraftSmarts
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action act
     ) =>
-        new TriggerCraft<TInput, TCrafted>(origin, act);
+        new TriggerAfterCraft<TInput, TCrafted>(origin, act);
 
     /// <summary>This craft with an async action fired after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<Task> act
     ) =>
-        new TriggerCraft<TInput, TCrafted>(origin, act);
+        new TriggerAfterCraft<TInput, TCrafted>(origin, act);
 
     /// <summary>This craft with an action applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action<TCrafted> valueAsAct
     ) =>
-        new EffectCraft<TInput, TCrafted>(origin, valueAsAct);
+        new EffectAfterCraft<TInput, TCrafted>(origin, valueAsAct);
 
     /// <summary>This craft with an async function applied to its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task> valueAsAct
     ) =>
-        new EffectCraft<TInput, TCrafted>(origin, valueAsAct);
+        new EffectAfterCraft<TInput, TCrafted>(origin, valueAsAct);
 
     /// <summary>This craft with its output crafted further by a function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
@@ -46,7 +46,7 @@ public static partial class CraftSmarts
         IEffect<TCrafted> onTrue,
         IEffect<TCrafted> onFalse
     ) =>
-        new BranchCraft<TInput, TCrafted>(origin, condition, onTrue, onFalse);
+        new BranchAfterCraft<TInput, TCrafted>(origin, condition, onTrue, onFalse);
 
     /// <summary>This craft with its output crafted further by one of two crafts, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCraftedFurther> Branch<TInput, TCrafted, TCraftedFurther>(
@@ -55,11 +55,11 @@ public static partial class CraftSmarts
         ICraft<TCrafted, TCraftedFurther> onTrue,
         ICraft<TCrafted, TCraftedFurther> onFalse
     ) =>
-        new BranchCraft<TInput, TCrafted, TCraftedFurther>(origin, condition, onTrue, onFalse);
+        new BranchAfterCraft<TInput, TCrafted, TCraftedFurther>(origin, condition, onTrue, onFalse);
 
     /// <summary>This craft with one of two triggers fired after transforming, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        new BranchCraft<TInput, TCrafted>(origin, condition, onTrue, onFalse);
+        new BranchAfterCraft<TInput, TCrafted>(origin, condition, onTrue, onFalse);
 }

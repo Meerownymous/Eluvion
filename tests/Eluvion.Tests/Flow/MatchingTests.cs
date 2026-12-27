@@ -13,7 +13,7 @@ public sealed class MatchingTests
     public async Task SpawnsEveryValueTheFactHoldsFor() =>
         Assert.Equal(
             [2, 4],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new AsFlow<int>(new AsAsync<int>([1, 2, 3, 4]))
                     .Matching(number => number % 2 == 0)
             ).Yield()
@@ -23,7 +23,7 @@ public sealed class MatchingTests
     public async Task TakesAFactObjectWithoutACastAtTheCallSite() =>
         Assert.Equal(
             [1, 2],
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new AsFlow<int>(new AsAsync<int>([-1, 1, 0, 2]))
                     .Matching(new Positive())
             ).Yield()
@@ -32,7 +32,7 @@ public sealed class MatchingTests
     [Fact]
     public async Task SpawnsNothingWhereTheFactHoldsForNoValue() =>
         Assert.Empty(
-            await new Drained<int>(
+            await new DrainedSeed<int>(
                 new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
                     .Matching(number => number > 3)
             ).Yield()
@@ -42,7 +42,7 @@ public sealed class MatchingTests
     public async Task AsksNoFactBeyondTheValueTheChainTookFirst()
     {
         var asked = new List<int>();
-        await new FirstSpawned<int>(
+        await new FirstSpawnedSeed<int>(
             new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
                 .Matching(new AsFact<int>(number => { asked.Add(number); return true; }))
         ).Yield();
@@ -53,7 +53,7 @@ public sealed class MatchingTests
     public async Task AsksTheFactOncePerSpawnedValue()
     {
         var asked = new List<int>();
-        await new Drained<int>(
+        await new DrainedSeed<int>(
             new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
                 .Matching(new AsFact<int>(number => { asked.Add(number); return false; }))
         ).Yield();
@@ -64,7 +64,7 @@ public sealed class MatchingTests
     public async Task LetsALaterStepActOnTheMatchingValuesOnly()
     {
         var seen = new List<int>();
-        await new Drained<int>(
+        await new DrainedSeed<int>(
             new Spread<int>(new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3, 4 }))
                 .Matching(number => number % 2 == 0)
                 .Effect(new AsEffect<int>(seen.Add))

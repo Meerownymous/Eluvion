@@ -19,7 +19,7 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
             ("EffectOrRetry", call => StepRing(call, "effect", classes)),
             ("Trigger", call => StepRing(call, "trigger", classes)),
             ("Spread", call => NamedRing(call, "flow", docs)),
-            ("Drained", call => NamedRing(call, "flow", docs)),
+            ("Drained", call => NamedRing(call, "flow", docs) with { Doc = docs["DrainedSeed"] }),
             ("Matching", call => MatchingRing(call, docs, classes)),
             ("VerifiedAgainst", call => ConditionsRing(call, docs, classes)),
             ("AtLeast", call => GateRing(call, docs))

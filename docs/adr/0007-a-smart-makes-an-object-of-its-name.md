@@ -24,7 +24,7 @@ would drop the extending of
 - `.Yield(…)` runs the chain and gives a `Task`, so it stays an exception.
 - Each smart makes one object more.
 - An envelope made of a function starts anew: the steps behind it go unrecorded.
-- A step composed by a smart is recorded under its new class: `EffectCraft`, where `CraftLink` stood.
+- A step composed by a smart is recorded under its new class: `EffectAfterCraft`, where `CraftLink` stood.
 - `CraftedSeed` is the bare link of two steps and drops the extending. `CraftSeed` calls `origin.Craft(…)` and keeps it.
 
 ## Rejected

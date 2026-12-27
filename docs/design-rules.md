@@ -146,7 +146,7 @@ A branch has two ways, and more cases take a switch:
 
 | Step | Picks |
 | --- | --- |
-| `SeedSwitch` | the first origin whose condition holds |
+| `FirstHoldingSeed` | the first origin whose condition holds |
 | `CraftSwitch`, `.Switch(…)` | the first case that answers for the value, and its `otherwise` craft where none does |
 
 A case is a Select onto `0..1`, an `AsCase` or a class wearing `CaseEnvelope`. It is named for the situation it answers.
@@ -335,7 +335,7 @@ A class of an interface in the table below needs no noun of its interface, which
 
 A project that builds objects of Tonga adds `IText, IScalar, IMap` to the line that [the build holds three rules](#the-build-holds-three-rules) shows.
 
-A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, as is `Recording : IExtending` beside `IRecording`, and `Drained : ISeed` names the intent alone.
+A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, as is `Recording : IExtending` beside `IRecording`.
 
 A family of steps keeps its word across several interfaces:
 
@@ -343,8 +343,9 @@ A family of steps keeps its word across several interfaces:
 | --- | --- |
 | Link | `CraftLink`, `SeedLink` |
 | Branch | `CraftBranch`, `EffectBranch` |
-| Switch | `CraftSwitch`, `SeedSwitch` |
 | Morph | `CraftMorph`, `TriggerMorph` |
+| XSeed, XFlow | `CraftSeed`, `SwitchSeed`, `BranchFlow` |
+| XAfterY | `CraftAfterEffect`, `BranchAfterCraft` |
 | Crafted… | `CraftedSeed`, `CraftedFlow` |
 | AsX | `AsCraft`, `AsSeed` |
 | XEnvelope | `CraftEnvelope`, `FactEnvelope` |
@@ -416,7 +417,7 @@ public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
     new AsSeed<T>(scalar.Value());
 ```
 
-[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) goes one step further: a smart makes one new object of a class that begins with its name. Most of our classes end in the noun of what they give: `.Craft(…)` on a seed is a `CraftSeed`, `.Branch(…)` on a flow a `BranchFlow`.
+[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) goes one step further: a smart makes one new object of a class that begins with its name. Most of our classes end in the noun of what they give: `.Craft(…)` on a seed is a `CraftSeed`, `.Branch(…)` on a flow a `BranchFlow`. On a single step the class names the step ahead of it: `.Branch(…)` on a craft is a `BranchAfterCraft`.
 
 A smart of our own puts its step into such a class, which wears the envelope of what it gives. A decision in it is a branch step:
 

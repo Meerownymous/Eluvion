@@ -7,7 +7,7 @@ namespace Eluvion.Craft;
 /// none does.
 /// </summary>
 /// <remarks>
-/// Where <see cref="Seed.SeedSwitch{TSeed}"/> picks an origin by conditions that know nothing of a value, this one picks
+/// Where <see cref="Seed.FirstHoldingSeed{TSeed}"/> picks an origin by conditions that know nothing of a value, this one picks
 /// by the value itself.
 /// </remarks>
 public sealed class CraftSwitch<TIn, TOut>(
@@ -43,5 +43,5 @@ public static partial class CraftSmarts
         IEnumerable<ICraft<TCrafted, IOptional<TCraftedFurther>>> cases,
         ICraft<TCrafted, TCraftedFurther> otherwise
     ) =>
-        new SwitchCraft<TInput, TCrafted, TCraftedFurther>(origin, cases, otherwise);
+        new SwitchAfterCraft<TInput, TCrafted, TCraftedFurther>(origin, cases, otherwise);
 }
