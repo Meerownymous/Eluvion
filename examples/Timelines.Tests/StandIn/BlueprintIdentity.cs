@@ -11,11 +11,11 @@ namespace Timelines.Tests.StandIn;
 /// <summary>The identity of every entity of Timelines, as its blueprint names it.</summary>
 public sealed class BlueprintIdentity() : IdentityEnvelope<object>(
     new EmptyIdentity()
-        .With<Timeline>(new TimelineIdentity().Of)
-        .With<Post>(new PostIdentity().Of)
-        .With<Tag>(new TagIdentity().Of)
-        .With<PostAttachment>(new PostAttachmentIdentity().Of)
-        .With<IBlob<Attachment>>(attachment =>
+        .Joined<Timeline>(new TimelineIdentity().Of)
+        .Joined<Post>(new PostIdentity().Of)
+        .Joined<Tag>(new TagIdentity().Of)
+        .Joined<PostAttachment>(new PostAttachmentIdentity().Of)
+        .Joined<IBlob<Attachment>>(attachment =>
             new AttachmentIdentity()
                 .Of(attachment.Details())
         )

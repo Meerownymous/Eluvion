@@ -19,12 +19,19 @@ public sealed class PostCreationTests
         await new PostCreation(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Pictured("Posts the text of the member at this moment")
             .Yield(new(author, "Hello"));
         Assert.Equal(
             [
-                (author, "Hello", 2.AtNoon())
+                (
+                    author,
+                    "Hello",
+                    new JanuaryNoon(2)
+                        .Value()
+                )
             ],
             await memory.Entities<Post>()
                 .All()
@@ -41,12 +48,16 @@ public sealed class PostCreationTests
         await new PostCreation(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Yield(new(authorId, "Hello"));
         await new PostCreation(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Pictured("Posts one text twice when the member wishes it twice")
             .Yield(new(authorId, "Hello"));
         Assert.Equal(
@@ -65,7 +76,9 @@ public sealed class PostCreationTests
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Is unacceptable when the text is blank")
                 .Yield(new(Guid.NewGuid(), " "))
             ).Match(_ => false, unacceptable => true, _ => false)
@@ -79,7 +92,9 @@ public sealed class PostCreationTests
         await new PostCreation(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Pictured("Leaves no post when the text is blank")
             .Yield(new(Guid.NewGuid(), " "));
         Assert.Empty(
@@ -98,7 +113,9 @@ public sealed class PostCreationTests
                     new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(Guid.NewGuid(), "Hello"))
             ).Match(_ => false, _ => false, stale => true)

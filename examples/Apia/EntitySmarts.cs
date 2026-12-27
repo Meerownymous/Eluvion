@@ -8,13 +8,16 @@ namespace Apia;
 public static class EntitySmarts
 {
     /// <summary>The entities that this branch reads.</summary>
-    public static IEntities<T> Entities<T>(this IBranch branch) => new BranchEntities<T>(branch);
+    public static IEntities<T> Entities<T>(this IBranch branch) => new EntitiesOfBranch<T>(branch);
 
     /// <summary>The entities that this memory reads.</summary>
-    public static IEntities<T> Entities<T>(this IMemory memory) => new MemoryEntities<T>(memory);
+    public static IEntities<T> Entities<T>(this IMemory memory) => new EntitiesOfMemory<T>(memory);
 
     /// <summary>The entity with the given id; an id that holds nothing throws <see cref="KeyNotFoundException"/>.</summary>
+    // It answers a Task, which no class of ours is.
+#pragma warning disable STRICT1025
     public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
         entities.Entity(id)
             .Match(entity => entity, missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}."));
+#pragma warning restore STRICT1025
 }

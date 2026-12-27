@@ -8,6 +8,9 @@ namespace Apia;
 /// </summary>
 public static class OutcomeSmarts
 {
+    // They answer a Task, which no class of ours is.
+#pragma warning disable STRICT1025
+
     /// <summary>The next step, taken once this one is done.</summary>
     public static async Task Then(this Task done, Func<Task> next)
     {
@@ -58,4 +61,6 @@ public static class OutcomeSmarts
     /// <summary>Acts on the case the outcome arrives as.</summary>
     public static async Task Switch<T0, T1>(this Task<OneOf<T0, T1>> outcome, Action<T0> first, Action<T1> second) =>
         (await outcome).Switch(first, second);
+
+#pragma warning restore STRICT1025
 }

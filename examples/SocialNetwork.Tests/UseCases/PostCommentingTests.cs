@@ -24,7 +24,9 @@ public sealed class PostCommentingTests
         await new PostCommenting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Pictured("Puts the comment of the member under the post")
             .Yield(new(author, postId, "Hi"));
         Assert.Equal(
@@ -44,7 +46,9 @@ public sealed class PostCommentingTests
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Answers no such post when there is none")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"))
             ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
@@ -58,7 +62,9 @@ public sealed class PostCommentingTests
         await new PostCommenting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 2.AtNoon()
+            () =>
+                new JanuaryNoon(2)
+                    .Value()
         ).Pictured("Leaves no comment when there is no post")
             .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"));
         Assert.Empty(
@@ -79,7 +85,9 @@ public sealed class PostCommentingTests
             (await new PostCommenting(
                 memory.Memorizing()
                     .NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Is unacceptable when the text is blank")
                 .Yield(new(Guid.NewGuid(), postId, " "))
             ).Match(_ => false, _ => false, unacceptable => true, _ => false)
@@ -94,7 +102,9 @@ public sealed class PostCommentingTests
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Names the missing post before the blank text")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), " "))
             ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
@@ -112,7 +122,9 @@ public sealed class PostCommentingTests
             (await new PostCommenting(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
-                () => 2.AtNoon()
+                () =>
+                    new JanuaryNoon(2)
+                        .Value()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(Guid.NewGuid(), postId, "Hi"))
             ).Match(_ => false, _ => false, _ => false, stale => true)

@@ -25,8 +25,27 @@ public sealed class CommentsByPostTests
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new GreetingPost(postId, new BelongingComment("later", 3.AtNoon()), new BelongingComment("sooner", 2.AtNoon())),
-            new GreetingPost(Guid.NewGuid(), new BelongingComment("elsewhere", 2.AtNoon()))
+            new GreetingPost(
+                postId,
+                new BelongingComment(
+                    "later",
+                    new JanuaryNoon(3)
+                        .Value()
+                ),
+                new BelongingComment(
+                    "sooner",
+                    new JanuaryNoon(2)
+                        .Value()
+                )
+            ),
+            new GreetingPost(
+                Guid.NewGuid(),
+                new BelongingComment(
+                    "elsewhere",
+                    new JanuaryNoon(2)
+                        .Value()
+                )
+            )
         ).Plant(memory);
         Assert.Equal(
             ["sooner", "later"],
@@ -104,8 +123,24 @@ public sealed class FeedByMemberTests
         await new Scenario(
             new Seed<Follow>(new Follow(Guid.NewGuid(), reader, ada)),
             new Seed<Follow>(new Follow(Guid.NewGuid(), reader, grace)),
-            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", 2.AtNoon())),
-            new Seed<Post>(new Post(Guid.NewGuid(), grace, "grace's", 3.AtNoon()))
+            new Seed<Post>(
+                new Post(
+                    Guid.NewGuid(),
+                    ada,
+                    "ada's",
+                    new JanuaryNoon(2)
+                        .Value()
+                )
+            ),
+            new Seed<Post>(
+                new Post(
+                    Guid.NewGuid(),
+                    grace,
+                    "grace's",
+                    new JanuaryNoon(3)
+                        .Value()
+                )
+            )
         ).Plant(memory);
         Assert.Equal(
             ["grace's", "ada's"],
@@ -121,8 +156,15 @@ public sealed class FeedByMemberTests
     {
         var reader = Guid.NewGuid();
 var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "other's", 2.AtNoon()))
-            .Plant(memory);
+        await new Seed<Post>(
+            new Post(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                "other's",
+                new JanuaryNoon(2)
+                    .Value()
+            )
+        ).Plant(memory);
         Assert.Empty(
             await new FeedByMember(memory.Recall())
                 .Pictured("Leaves out the posts of everyone else")
@@ -138,7 +180,15 @@ var memory = new StandInMemory(new BlueprintIdentity());
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new Seed<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
-            new Seed<Post>(new Post(Guid.NewGuid(), ada, "ada's", 2.AtNoon()))
+            new Seed<Post>(
+                new Post(
+                    Guid.NewGuid(),
+                    ada,
+                    "ada's",
+                    new JanuaryNoon(2)
+                        .Value()
+                )
+            )
         ).Plant(memory);
         Assert.Empty(
             await new FeedByMember(memory.Recall())

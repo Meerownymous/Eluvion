@@ -1,20 +1,18 @@
-using Apia.Memory.Branch;
-
 namespace Apia.Memory.Entities;
 
-/// <summary>The entities that the given branch reads.</summary>
-public sealed class BranchEntities<T>(IBranch branch)
+/// <summary>The entities that the given memory reads.</summary>
+public sealed class EntitiesOfMemory<T>(IMemory memory)
     : EntitiesEnvelope<T>(
         id =>
-            branch.Recall()
+            memory.Recall()
                 .Entities<T>()
                 .Entity(id),
         () =>
-            branch.Recall()
+            memory.Recall()
                 .Entities<T>()
                 .All(),
         conditions =>
-            branch.Recall()
+            memory.Recall()
                 .Entities<T>()
                 .Matching(conditions)
     );
