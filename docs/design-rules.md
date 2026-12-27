@@ -416,16 +416,25 @@ public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
     new AsSeed<T>(scalar.Value());
 ```
 
-A call of `Craft`, `Effect` or `Trigger` is wrapping too, for each builds a link and returns it. A smart of our own follows the rule, and a decision in it is a branch step:
+[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) goes one step further: a smart makes one new object of a class that begins with its name. Our smarts have the noun of what they give behind it: `.Craft(…)` on a seed is a `CraftSeed`, `.Branch(…)` on a flow a `BranchFlow`.
+
+A smart of our own puts its step into such a class, which wears the envelope of what it gives. A decision in it is a branch step:
 
 ```csharp
+public sealed class InvoicedSeed(ISeed<Order> origin)
+    : SeedEnvelope<Invoice>(
+        origin.Craft(new OrderAsInvoice())
+    );
+
 public static ISeed<Invoice> Invoiced(
     this ISeed<Order> origin
 ) =>
-    origin.Craft(new OrderAsInvoice());
+    new InvoicedSeed(origin);
 ```
 
-One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
+`SeedEnvelope`, `SectionEnvelope` and `FlowEnvelope` hand each further step to what they wrap, so a recorded chain records the steps behind the smart too. [ADR 0007](adr/0007-a-smart-makes-an-object-of-its-name.md) says why.
+
+`.Yield(…)` is excepted, on a use case and with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
 ## A use case holds one chain
 

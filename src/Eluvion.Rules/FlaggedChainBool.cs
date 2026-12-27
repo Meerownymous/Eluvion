@@ -13,7 +13,7 @@ namespace Eluvion.Rules;
 public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
     compilation =>
         CarriesBool(
-            compilation.Resolved(primitives)
+            new ResolvedSymbols(compilation, primitives)
         ),
     SyntaxKind.GenericName,
     // A step built in place names its value on itself, and the compiler names no type for the
@@ -62,19 +62,18 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
         ImmutableArray.Create(elv1);
 
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
-    private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
+    private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ISet<ISymbol> primitives) =>
         context =>
-            Bound(
-                context.SemanticModel
-                    .GetTypeInfo(context.Node, context.CancellationToken)
-                    .Type
-            ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
+            context.SemanticModel
+                .GetTypeInfo(context.Node, context.CancellationToken)
+                .Type is { } symbol
+            && CarriedValues(context, primitives, symbol)
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
     /// The values a chain would carry where the symbol is one of the given interfaces, or implements one.
     /// </summary>
-    private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
+    private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, ISet<ISymbol> primitives, ITypeSymbol symbol) =>
         // A step written as an envelope names the value on the envelope, and the interface behind
         // it carries it on.
         primitives.Contains(symbol.OriginalDefinition)
@@ -90,19 +89,9 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
         context.Node
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())
-            .SelectMany(argument =>
-                Bound(
-                    context.SemanticModel
-                        .GetTypeInfo(argument, context.CancellationToken)
-                        .Type
-                )
-            );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null where the syntax names nothing, and then there is no
-        // chain to report - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
+            .Select(argument =>
+                context.SemanticModel
+                    .GetTypeInfo(argument, context.CancellationToken)
+                    .Type
+            ).OfType<ITypeSymbol>();
 }

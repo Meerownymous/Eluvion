@@ -13,7 +13,7 @@ namespace Eluvion.Rules;
 public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
     compilation =>
         HoldsChainCall(
-            compilation.Resolved(primitives)
+            new ResolvedSymbols(compilation, primitives)
         ),
     SyntaxKind.IfStatement,
     SyntaxKind.SwitchStatement,
@@ -64,7 +64,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
         ImmutableArray.Create(elv4);
 
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
-    private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
+    private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ISet<ISymbol> primitives) =>
         context =>
             context.Node
                 .DescendantNodes()
@@ -72,23 +72,14 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
                 .Any(call => YieldsChain(context, primitives, call));
 
     /// <summary>Whether the call hands back a chain.</summary>
-    private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
+    private static bool YieldsChain(SyntaxNodeAnalysisContext context, ISet<ISymbol> primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes.
         // The README of Eluvion.Rules names this gap of ELV4.
-        Bound(
-            context.SemanticModel
-                .GetTypeInfo(call, context.CancellationToken)
-                .Type
-        ).Any(yielded =>
+        context.SemanticModel
+            .GetTypeInfo(call, context.CancellationToken)
+            .Type is { } yielded
+        && (
             primitives.Contains(yielded.OriginalDefinition)
             || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
         );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a call it names no type for, and such a call
-        // yields no chain - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

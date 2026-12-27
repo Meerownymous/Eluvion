@@ -5,7 +5,7 @@ namespace Eluvion.Pictures;
 /// <summary>Any value, written as its text made readable: a union by its value, an id by four digits, a list by the class it holds.</summary>
 public sealed class ReadableLabel : ILabel
 {
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         [
             Regex.Replace(
                 Regex.Replace(

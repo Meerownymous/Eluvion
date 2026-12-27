@@ -7,7 +7,7 @@ public sealed class ClassLabel(Func<Type, string> classAsText) : ILabel
     public ClassLabel() : this(named => named.ToString())
     { }
 
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         new[] { value }
             .OfType<object>()
             .Select(named =>

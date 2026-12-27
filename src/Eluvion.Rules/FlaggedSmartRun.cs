@@ -14,8 +14,8 @@ namespace Eluvion.Rules;
 public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : FlaggedSyntax(
     compilation =>
         RunsInSmart(
-            compilation.Resolved(primitives),
-            runningMethods.Select(run => (run.Method, compilation.Resolved(run.On)))
+            new ResolvedSymbols(compilation, primitives),
+            runningMethods.Select<(string Method, string[] On), (string Method, ISet<ISymbol> On)>(run => (run.Method, new ResolvedSymbols(compilation, run.On)))
                 .ToArray()
         ),
     SyntaxKind.InvocationExpression,
@@ -73,7 +73,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         ImmutableArray.Create(elv14);
 
     /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
-    private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>
+    private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ISet<ISymbol> primitives, (string Method, ISet<ISymbol> On)[] runningMethods) =>
         // An await is reported where what it awaits is no run of its own, so a run awaited is
         // reported once.
         context =>
@@ -93,7 +93,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             );
 
     /// <summary>Whether the node stands in the body of a smart itself.</summary>
-    private static bool InASmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives) =>
+    private static bool InASmart(SyntaxNodeAnalysisContext context, ISet<ISymbol> primitives) =>
         // A lambda, an anonymous method and a local function inside a smart run when the chain
         // does, so a node inside them is none of the smart's own doing.
         context.Node
@@ -110,19 +110,15 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         || around.IsKind(SyntaxKind.LocalFunctionStatement);
 
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
-    private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
+    private static bool IsSmart(SyntaxNodeAnalysisContext context, ISet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
-        Bound(
-            context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
-        ).Any(method =>
-            method.IsExtensionMethod
-            && (
-                IsPrimitive(primitives, method.Parameters[0].Type)
-                || IsPrimitive(primitives, method.ReturnType)
-            )
+        context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is { IsExtensionMethod: true } method
+        && (
+            IsPrimitive(primitives, method.Parameters[0].Type)
+            || IsPrimitive(primitives, method.ReturnType)
         );
 
-    private static bool IsPrimitive(ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
+    private static bool IsPrimitive(ISet<ISymbol> primitives, ITypeSymbol symbol) =>
         primitives.Contains(symbol.OriginalDefinition)
         || symbol.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition));
 
@@ -130,36 +126,32 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     /// Whether the call is one of the running methods, on a value of an interface it runs or of a
     /// class implementing one.
     /// </summary>
-    private static bool Runs(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call) =>
+    private static bool Runs(SyntaxNodeAnalysisContext context, (string Method, ISet<ISymbol> On)[] runningMethods, SyntaxNode call) =>
         // An extension of that name runs too, and a call or a receiver the model cannot name runs
         // nothing it can tell.
         call.IsKind(SyntaxKind.InvocationExpression)
         && call.ChildNodes()
             .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
-            .SelectMany(invoked =>
-                Bound(
-                    context.SemanticModel
-                        .GetTypeInfo(
-                            invoked.ChildNodes()
-                                .First(),
-                            context.CancellationToken
-                        ).Type
-                )
-            ).Any(receiver => RunsOn(context, runningMethods, call, receiver));
+            .Select(invoked =>
+                context.SemanticModel
+                    .GetTypeInfo(
+                        invoked.ChildNodes()
+                            .First(),
+                        context.CancellationToken
+                    ).Type
+            ).OfType<ITypeSymbol>()
+            .Any(receiver => RunsOn(context, runningMethods, call, receiver));
 
     /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
-    private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
-        Bound(
-            context.SemanticModel
-                .GetSymbolInfo(call, context.CancellationToken)
-                .Symbol
-        ).Any(called =>
-            runningMethods.Any(run =>
-                run.Method == called.Name
-                && (
-                    run.On.Contains(receiver.OriginalDefinition)
-                    || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
-                )
+    private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ISet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
+        context.SemanticModel
+            .GetSymbolInfo(call, context.CancellationToken)
+            .Symbol is { } called
+        && runningMethods.Any(run =>
+            run.Method == called.Name
+            && (
+                run.On.Contains(receiver.OriginalDefinition)
+                || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
             )
         );
 
@@ -171,12 +163,4 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
                     .First()
             )
             : expression;
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a declaration, a call or a receiver it cannot
-        // name, and then nothing runs that the rule can tell - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

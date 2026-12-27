@@ -53,7 +53,7 @@ public static partial class SeedSmarts
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
     ) =>
-        origin.Opened(new VerifiedOpening<TSeed, TOutcome>(refusals));
+        new VerifiedAgainstSection<TSeed, TOutcome>(origin, refusals);
 
     /// <summary>
     /// A section whose outcome is what the first refusal answers, asked without this seed's value, and whose steps run
@@ -62,13 +62,9 @@ public static partial class SeedSmarts
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ISeed<IOptional<TOutcome>>[] refusals
     ) =>
-        origin.VerifiedAgainst(
-            refusals
-                .Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>(_ => refusal.Yield()))
-                .ToArray<ICraft<TSeed, IOptional<TOutcome>>>()
-        );
+        new VerifiedAgainstSection<TSeed, TOutcome>(origin, refusals);
 
     /// <summary>This section finished, where its value is the outcome already.</summary>
     public static ISeed<TOutcome> Settled<TOutcome>(this ISection<TOutcome, TOutcome> section) =>
-        section.Settled(new AsCraft<TOutcome, TOutcome>(outcome => outcome));
+        new SettledSeed<TOutcome>(section);
 }

@@ -43,5 +43,5 @@ public static partial class CraftSmarts
         IEnumerable<ICraft<TCrafted, IOptional<TCraftedFurther>>> cases,
         ICraft<TCrafted, TCraftedFurther> otherwise
     ) =>
-        origin.Craft(new CraftSwitch<TCrafted, TCraftedFurther>(cases, otherwise));
+        new SwitchCraft<TInput, TCrafted, TCraftedFurther>(origin, cases, otherwise);
 }

@@ -9,7 +9,7 @@ public sealed class NamedLabel(ILabel inner) : ILabel
     public NamedLabel() : this(new ClassLabel())
     { }
 
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         inner.Written(value)
             .Select(Named);
 

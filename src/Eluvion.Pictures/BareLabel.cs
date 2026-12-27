@@ -9,7 +9,7 @@ public sealed class BareLabel(ILabel inner) : ILabel
     public BareLabel() : this(new ClassLabel())
     { }
 
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         inner.Written(value)
             .Select(Bare);
 

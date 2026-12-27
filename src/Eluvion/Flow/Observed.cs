@@ -29,5 +29,5 @@ public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => E
 public static partial class FlowSmarts
 {
     /// <summary>A flow spawning everything this observable emits.</summary>
-    public static IFlow<T> AsFlow<T>(this IObservable<T> source) => new Observed<T>(source);
+    public static IFlow<T> AsFlow<T>(this IObservable<T> source) => new AsFlow<T>(source);
 }

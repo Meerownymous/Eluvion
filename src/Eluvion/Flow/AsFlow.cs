@@ -1,11 +1,28 @@
+using Eluvion.Watch;
+
 namespace Eluvion.Flow;
 
 /// <summary>A flow over the given async sequence.</summary>
-public sealed class AsFlow<T>(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : FlowEnvelope<T>(tokenAsValues)
+public sealed class AsFlow<T>(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : IFlow<T>
 {
     /// <summary>A flow spawning the values of the given async sequence.</summary>
     public AsFlow(IAsyncEnumerable<T> source) : this(_ => source)
     { }
+
+    /// <summary>A flow spawning every value the given observable emits.</summary>
+    public AsFlow(IObservable<T> source) : this(new Observed<T>(source).Yield)
+    { }
+
+    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => tokenAsValues(ct);
+
+    public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
+
+    public IFlow<T> Effect(IEffect<T> effect) => new FlowLink<T>(this, effect);
+
+    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
+        new CraftedFlow<T, TNewSpawn>(this, craft);
+
+    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => opening.Opened(this, new Unextending());
 }
 
 public static partial class FlowSmarts

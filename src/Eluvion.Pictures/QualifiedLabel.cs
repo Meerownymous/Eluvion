@@ -7,7 +7,7 @@ public sealed class QualifiedLabel(ILabel inner) : ILabel
     public QualifiedLabel() : this(new ClassLabel())
     { }
 
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         inner.Written(value)
             .Select(text => text.Split('`')[0]);
 }
