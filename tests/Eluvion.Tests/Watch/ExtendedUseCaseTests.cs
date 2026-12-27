@@ -160,7 +160,7 @@ public sealed class ExtendedUseCaseTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
         Assert.Equal(
-            [$"{typeof(InList<int>)} Acted", $"{typeof(EffectBranch<int>)} Acted"],
+            [$"{typeof(InList<int>)} Acted", $"{typeof(BranchAsEffect<int>)} Acted"],
             passages.Select(passage => $"{passage.Step} {passage.Deed}")
         );
     }

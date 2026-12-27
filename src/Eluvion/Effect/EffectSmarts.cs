@@ -52,7 +52,7 @@ public static partial class EffectSmarts
     public static IEffect<TInput> Branch<TInput>(
         this IEffect<TInput> origin, Func<bool> condition, IEffect<TInput> onTrue, IEffect<TInput> onFalse
     ) =>
-        origin.Effect(new EffectBranch<TInput>(condition, onTrue, onFalse));
+        origin.Effect(new BranchAsEffect<TInput>(condition, onTrue, onFalse));
 
     /// <summary>This effect with its input crafted by one of two crafts after acting, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
@@ -61,11 +61,11 @@ public static partial class EffectSmarts
         ICraft<TInput, TCrafted> onTrue,
         ICraft<TInput, TCrafted> onFalse
     ) =>
-        origin.Craft(new CraftBranch<TInput, TCrafted>(condition, onTrue, onFalse));
+        origin.Craft(new BranchAsCraft<TInput, TCrafted>(condition, onTrue, onFalse));
 
     /// <summary>This effect with one of two triggers fired after acting, the one the condition picks at every yield.</summary>
     public static IEffect<TInput> Branch<TInput>(
         this IEffect<TInput> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        origin.Trigger(new TriggerBranch(condition, onTrue, onFalse));
+        origin.Trigger(new BranchAsTrigger(condition, onTrue, onFalse));
 }

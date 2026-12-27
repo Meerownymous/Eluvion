@@ -40,7 +40,7 @@ return seed.Craft(step);
 ```
 
 So does `seed.Craft(draft ? new Drafted() : new Published())`, and so does a step or a chain built with `new` inside
-the branch. A branching step of the library is written that way, as `CraftBranch` shows:
+the branch. A branching step of the library is written that way, as `BranchAsCraft` shows:
 
 ```csharp
 (condition() ? onTrue : onFalse).Yield(value)

@@ -138,7 +138,7 @@ seed.Branch(
 )
 ```
 
-`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch` and two triggers a `TriggerBranch`, which keep the value, and two crafts of one result type a `CraftBranch`.
+`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make a `BranchAsEffect` and two triggers a `BranchAsTrigger`, which keep the value, and two crafts of one result type a `BranchAsCraft`.
 
 The branch asks its condition at every yield, so a chain built on a changing condition follows the change.
 
@@ -351,7 +351,7 @@ A family of steps keeps its word across several interfaces:
 | Family | Members |
 | --- | --- |
 | Link | `CraftLink`, `SeedLink` |
-| Branch | `CraftBranch`, `EffectBranch` |
+| Branch | `BranchAsCraft`, `BranchAsEffect` |
 | Switch | `CraftSwitch`, `SeedSwitch` |
 | Morph | `CraftMorph`, `TriggerMorph` |
 | Crafted… | `CraftedSeed`, `CraftedFlow` |

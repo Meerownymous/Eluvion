@@ -56,8 +56,8 @@ _Avoid_: filter, where, query
 **Branch**:
 A **Step** that takes a condition and both of its two paths, so that a **Chain** cannot
 lack one. The condition is a **Fact** the **Step** asks at every yield, and the **Chain**
-stays linear whichever path ran. There is one per primitive: CraftBranch, EffectBranch,
-TriggerBranch.
+stays linear whichever path ran. There is one per primitive: BranchAsCraft, BranchAsEffect,
+BranchAsTrigger.
 _Avoid_: fork, ternary, conditional, if/else
 
 **Gate**:

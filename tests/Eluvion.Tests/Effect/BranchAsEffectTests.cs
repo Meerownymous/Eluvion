@@ -8,13 +8,13 @@ using Xunit;
 
 namespace Eluvion.Tests.Effect;
 
-public sealed class EffectBranchTests
+public sealed class BranchAsEffectTests
 {
     [Fact]
     public async Task ActsThroughTheReactionTheConditionPicks()
     {
         var acted = new List<string>();
-        await new EffectBranch<int>(() => true, new InOrder<int>(acted, "true"), new InOrder<int>(acted, "false"))
+        await new BranchAsEffect<int>(() => true, new InOrder<int>(acted, "true"), new InOrder<int>(acted, "false"))
             .Act(1);
         Assert.Equal(["true"], acted);
     }
@@ -23,7 +23,7 @@ public sealed class EffectBranchTests
     public async Task ActsThroughTheOtherReactionWhereItDoesNot()
     {
         var acted = new List<string>();
-        await new EffectBranch<int>(() => false, new InOrder<int>(acted, "true"), new InOrder<int>(acted, "false"))
+        await new BranchAsEffect<int>(() => false, new InOrder<int>(acted, "true"), new InOrder<int>(acted, "false"))
             .Act(1);
         Assert.Equal(["false"], acted);
     }
@@ -32,7 +32,7 @@ public sealed class EffectBranchTests
     public async Task PicksATriggerWrappedAsAnEffect()
     {
         var acted = new List<string>();
-        await new EffectBranch<int>(
+        await new BranchAsEffect<int>(
             () => false,
             new InOrder<int>(acted, "true"),
             new AsEffect<int>(new AsTrigger(() => acted.Add("false")))

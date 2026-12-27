@@ -40,7 +40,7 @@ public static partial class TriggerSmarts
     public static IEffect<TInput> Branch<TInput>(
         this ITrigger origin, Func<bool> condition, IEffect<TInput> onTrue, IEffect<TInput> onFalse
     ) =>
-        origin.Effect(new EffectBranch<TInput>(condition, onTrue, onFalse));
+        origin.Effect(new BranchAsEffect<TInput>(condition, onTrue, onFalse));
 
     /// <summary>A craft firing this trigger and then transforming through one of two crafts, the one the condition picks at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
@@ -49,11 +49,11 @@ public static partial class TriggerSmarts
         ICraft<TInput, TCrafted> onTrue,
         ICraft<TInput, TCrafted> onFalse
     ) =>
-        origin.Craft(new CraftBranch<TInput, TCrafted>(condition, onTrue, onFalse));
+        origin.Craft(new BranchAsCraft<TInput, TCrafted>(condition, onTrue, onFalse));
 
     /// <summary>This trigger with one of two triggers fired after itself, the one the condition picks at every fire.</summary>
     public static ITrigger Branch(
         this ITrigger origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        origin.Trigger(new TriggerBranch(condition, onTrue, onFalse));
+        origin.Trigger(new BranchAsTrigger(condition, onTrue, onFalse));
 }

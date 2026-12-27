@@ -29,7 +29,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
             title: "No control flow deciding a chain's shape",
             messageFormat:
                 "Build the chain once and have a step decide at yield time - "
-                + "CraftBranch, EffectBranch and TriggerBranch take the condition and both steps, and Matching narrows a flow on a fact",
+                + "BranchAsCraft, BranchAsEffect and BranchAsTrigger take the condition and both steps, and Matching narrows a flow on a fact",
             category: "Eluvion",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,

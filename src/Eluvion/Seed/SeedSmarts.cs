@@ -50,7 +50,7 @@ public static partial class SeedSmarts
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
     ) =>
-        origin.Opened(new EffectBranchOpening<TSeed>(condition, onTrue, onFalse));
+        origin.Opened(new BranchAsEffectOpening<TSeed>(condition, onTrue, onFalse));
 
     /// <summary>This seed with its value crafted by one of two crafts, the one the condition picks at every yield.</summary>
     public static ISeed<TCrafted> Branch<TSeed, TCrafted>(
@@ -59,13 +59,13 @@ public static partial class SeedSmarts
         ICraft<TSeed, TCrafted> onTrue,
         ICraft<TSeed, TCrafted> onFalse
     ) =>
-        origin.Opened(new CraftBranchOpening<TSeed, TCrafted>(condition, onTrue, onFalse));
+        origin.Opened(new BranchAsCraftOpening<TSeed, TCrafted>(condition, onTrue, onFalse));
 
     /// <summary>This seed with one of two triggers fired after yielding, the one the condition picks at every yield.</summary>
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
-        origin.Opened(new TriggerBranchOpening<TSeed>(condition, onTrue, onFalse));
+        origin.Opened(new BranchAsTriggerOpening<TSeed>(condition, onTrue, onFalse));
 
     /// <summary>
     /// This seed with the met reaction acting where it holds at least as many values as the bound, and the short one otherwise.
