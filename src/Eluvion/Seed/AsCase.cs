@@ -5,8 +5,8 @@ namespace Eluvion.Seed;
 
 /// <summary>A case on its own: the outcome where its condition holds, and nothing where it does not.</summary>
 /// <remarks>
-/// Name a case of your own after the situation it answers, such as <c>UnknownTimeline</c>, and let it wear
-/// <see cref="CaseEnvelope{TOut}"/>.
+/// Name a case of your own after the situation it answers, such as <c>UnknownTimeline</c>, and let its
+/// <see cref="SeedEnvelope{T}"/> hold this one.
 /// </remarks>
 public sealed class AsCase<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
     : SeedEnvelope<IOptional<TOut>>(async () =>

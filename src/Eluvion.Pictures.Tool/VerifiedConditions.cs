@@ -19,15 +19,16 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
         new(
             new MadeClassAnswer()
                 .Of(made),
-            // a case answers with the value its envelope is handed last
+            // the envelope holds an AsCase, which answers with the value it is handed last
             new ClassBases(parts)
                 .OfType<PrimaryConstructorBaseTypeSyntax>()
                 .Take(1)
-                .SelectMany(envelope => envelope.ArgumentList.Arguments.TakeLast(1))
-                .SelectMany(argument =>
-                    argument.ChildNodes()
-                        .OfType<ObjectCreationExpressionSyntax>()
-                ).AsMapped(answer =>
+                .SelectMany(envelope =>
+                    new ObjectCreations(
+                        LastMade(envelope.ArgumentList)
+                    )
+                ).SelectMany(held => LastMade(held.Arguments))
+                .AsMapped(answer =>
                     new MadeClassAnswer()
                         .Of(answer)
                 ).FirstOrDefault(""),
@@ -35,4 +36,11 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
                 .Value()
                 .Txt
         );
+
+    // the object that the last argument makes in place, or none
+    private static IEnumerable<ObjectCreationExpressionSyntax> LastMade(ArgumentListSyntax arguments) =>
+        arguments.Arguments
+            .TakeLast(1)
+            .SelectMany(argument => argument.ChildNodes())
+            .OfType<ObjectCreationExpressionSyntax>();
 }

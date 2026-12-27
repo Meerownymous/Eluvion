@@ -220,11 +220,8 @@ public sealed class ShapesDrawing(
                 )
             );
 
-    // what a step in the given envelope yields: CaseEnvelope<Post, Stale> an IOptional<Stale>
-    private static string Yielded(GenericNameSyntax envelope) =>
-        envelope.Identifier.Text == "CaseEnvelope"
-            ? $"IOptional<{envelope.TypeArgumentList.Arguments[^1]}>"
-            : $"{envelope.TypeArgumentList.Arguments[^1]}";
+    // what a step in the given envelope yields: CraftEnvelope<Post, Tag> a Tag
+    private static string Yielded(GenericNameSyntax envelope) => $"{envelope.TypeArgumentList.Arguments[^1]}";
 
     // what the given code makes in place
     private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>
@@ -261,8 +258,8 @@ public sealed class ShapesDrawing(
     private static IEnumerable<string> Enveloped(string envelope, int arity) =>
         (envelope, arity) switch
         {
-            ("SeedEnvelope", 1) or ("CaseEnvelope", 1) => ["ISeed"],
-            ("CraftEnvelope", 2) or ("CaseEnvelope", 2) => ["ICraft"],
+            ("SeedEnvelope", 1) => ["ISeed"],
+            ("CraftEnvelope", 2) => ["ICraft"],
             ("EffectEnvelope", 1) => ["IEffect"],
             ("TriggerEnvelope", 0) => ["ITrigger"],
             ("FlowEnvelope", 1) => ["IFlow"],

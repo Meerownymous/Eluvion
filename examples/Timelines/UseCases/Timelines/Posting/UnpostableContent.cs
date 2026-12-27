@@ -3,17 +3,20 @@ using Apia.Memory.Branch.Commit;
 using Eluvion.Craft;
 using OneOf;
 using Timelines.UseCases.Posts;
+using Tonga;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Unacceptable, where a link has no web address, a place no words, or a text neither words nor an attachment.</summary>
 public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachments)
-    : CaseEnvelope<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-        post => !Postable(post, attachments.Count),
-        post =>
-            new Unacceptable(
-                Reason(post)
-            )
+    : CraftEnvelope<Post, IOptional<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>>(
+        new AsCase<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+            post => !Postable(post, attachments.Count),
+            post =>
+                new Unacceptable(
+                    Reason(post)
+                )
+        )
     )
 {
     /// <summary>Why the content is not what the kind remembers, in the words of the one who posts.</summary>

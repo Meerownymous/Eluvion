@@ -4,6 +4,7 @@ using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
 using SocialNetwork.UseCases;
+using Tonga;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 

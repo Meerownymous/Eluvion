@@ -31,7 +31,7 @@ We ask what a step gives, and the answer picks its kind. [A step is one of five 
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
 | Nothing, whatever the value | `TriggerEnvelope` | |
 | Nought to many values, the chain running once for each | `FlowEnvelope<T>` | |
-| A refusal where one is due, a craft | `CaseEnvelope<TIn, TOut>` | `EmptyOrder`, `ShortStock` |
+| A refusal where one is due, a craft | `CraftEnvelope<TIn, IOptional<TOut>>` around an `AsCase<TIn, TOut>`, the `IOptional` of `Tonga` | `EmptyOrder`, `ShortStock` |
 | Whether a statement holds, asked by a case or a branch | `FactEnvelope<T>` | `IsEmpty` |
 
 A write hands its value on unchanged, so it is an effect. A value that a write needs, such as a new id, comes from a craft ahead of the write.
@@ -75,10 +75,12 @@ seed
 
 ```csharp
 public sealed class ShortStock(IStock stock)
-    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
-        async order =>
-            await stock.Available(order.Product) < order.Count,
-        order => new OutOfStock(order.Product)
+    : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
+        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+            async order =>
+                await stock.Available(order.Product) < order.Count,
+            order => new OutOfStock(order.Product)
+        )
     );
 ```
 
@@ -90,8 +92,8 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `AsCase` and `CaseEnvelope` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)` and `CraftOrElse(…)` on a seed or a section |
-| `Eluvion.Craft` | `CraftEnvelope`, `CaseEnvelope` and `AsCase` of a craft case, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `AsCase` of a seed case; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)` and `CraftOrElse(…)` on a seed or a section |
+| `Eluvion.Craft` | `CraftEnvelope`, `AsCase` of a craft case, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
