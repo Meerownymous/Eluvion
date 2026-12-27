@@ -19,7 +19,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     };
 
     public JsonNode Json() =>
-        new Arrived<JsonNode>(() =>
+        new NoNull<JsonNode>(() =>
             JsonSerializer.SerializeToNode(value, options)
         ).Value();
 
@@ -41,10 +41,11 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     // the JsonIgnore attributes a property is declared with
     private static IEnumerable<JsonIgnoreAttribute> Ignorings(ICustomAttributeProvider? attributes) =>
         // System.Text.Json answers null for a property that no member of the class declares.
-#pragma warning disable STRICT1016
-        attributes == null
-#pragma warning restore STRICT1016
-            ? []
-            : attributes.GetCustomAttributes(typeof(JsonIgnoreAttribute), false)
-                .OfType<JsonIgnoreAttribute>();
+        new NullFallback<ICustomAttributeProvider, IEnumerable<JsonIgnoreAttribute>>(
+            () => attributes,
+            declared =>
+                declared.GetCustomAttributes(typeof(JsonIgnoreAttribute), false)
+                    .OfType<JsonIgnoreAttribute>(),
+            () => []
+        ).Value();
 }

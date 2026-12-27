@@ -75,7 +75,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes.
         // The README of Eluvion.Rules names this gap of ELV4.
-        Bound(
+        new BoundSymbols<ITypeSymbol>(
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)
                 .Type
@@ -83,12 +83,4 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
             primitives.Contains(yielded.OriginalDefinition)
             || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
         );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a call it names no type for, and such a call
-        // yields no chain - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

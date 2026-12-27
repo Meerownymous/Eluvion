@@ -112,7 +112,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
     private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
-        Bound(
+        new BoundSymbols<IMethodSymbol>(
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
         ).Any(method =>
             method.IsExtensionMethod
@@ -137,7 +137,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         && call.ChildNodes()
             .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
             .SelectMany(invoked =>
-                Bound(
+                new BoundSymbols<ITypeSymbol>(
                     context.SemanticModel
                         .GetTypeInfo(
                             invoked.ChildNodes()
@@ -149,7 +149,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
 
     /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
     private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
-        Bound(
+        new BoundSymbols<ISymbol>(
             context.SemanticModel
                 .GetSymbolInfo(call, context.CancellationToken)
                 .Symbol
@@ -171,12 +171,4 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
                     .First()
             )
             : expression;
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a declaration, a call or a receiver it cannot
-        // name, and then nothing runs that the rule can tell - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

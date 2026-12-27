@@ -288,14 +288,23 @@ The same facts select a flow through `Matching`, for both ask one interface. Not
 
 No `null` travels a chain (ELV2). Every project turns on nullable reference types, and [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md), [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) keep null, `??` and `!` out of the code.
 
-A third party makes no such promise. `Arrived<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
+A third party makes no such promise. `NoNull<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
 
 ```csharp
-new Arrived<Post>(() => JsonSerializer.Deserialize<Post>(body))
+new NoNull<Post>(() => JsonSerializer.Deserialize<Post>(body))
     .Value()
 ```
 
-Every value from outside goes through it, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
+`NullFallback<T>` takes a fallback along where a missing value is no failure:
+
+```csharp
+new NullFallback<string>(
+    () => Environment.GetEnvironmentVariable(FOLDER_VARIABLE),
+    () => ""
+)
+```
+
+Every value from outside goes through one of the two, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
 
 ## A step is named for its result
 
@@ -331,7 +340,7 @@ A class of an interface in the table below needs no noun of its interface, which
 | `IFact` | what holds | `IsPayable` |
 | `IUseCase` | what happens | `OrderPlacement` |
 | `IExtending` | the steps it gives back | `RecordedSteps` |
-| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `Arrived`, an `IScalar` |
+| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
 
 A project that builds objects of Tonga adds `IText, IScalar, IMap` to the line that [the build holds three rules](#the-build-holds-three-rules) shows.
 

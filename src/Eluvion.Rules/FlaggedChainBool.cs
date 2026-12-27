@@ -64,7 +64,7 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
         context =>
-            Bound(
+            new BoundSymbols<ITypeSymbol>(
                 context.SemanticModel
                     .GetTypeInfo(context.Node, context.CancellationToken)
                     .Type
@@ -91,18 +91,10 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())
             .SelectMany(argument =>
-                Bound(
+                new BoundSymbols<ITypeSymbol>(
                     context.SemanticModel
                         .GetTypeInfo(argument, context.CancellationToken)
                         .Type
                 )
             );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null where the syntax names nothing, and then there is no
-        // chain to report - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }
