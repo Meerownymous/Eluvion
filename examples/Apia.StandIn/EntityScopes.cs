@@ -10,11 +10,12 @@ public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statem
     private readonly IScope<TEntity> scope = new GivenScope(statement);
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-        new[] { scope }
-            .OfType<IScope<T>>()
-            .Select(OneOf<IScope<T>, None>.FromT0)
-            .DefaultIfEmpty(new None(typeof(T)))
-            .First();
+        // The method takes any entity and this class handles one, so only the type links the two.
+#pragma warning disable STRICT1022
+        scope is IScope<T> own
+#pragma warning restore STRICT1022
+            ? OneOf<IScope<T>, None>.FromT0(own)
+            : new None(typeof(T));
 
     /// <summary>The scope of one entity, which lets an entity be read, saved and removed where it meets the statement.</summary>
     private sealed class GivenScope(Expression<Func<TEntity, bool>> statement) : IScope<TEntity>

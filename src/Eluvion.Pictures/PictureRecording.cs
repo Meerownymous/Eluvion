@@ -54,10 +54,10 @@ public sealed class PictureRecording(string title, string folder) : IRecording
         new()
         {
             ["step"] = new BareLabel(new VerbatimTextLabel())
-                .Written($"{passage.Step}")
+                .Written(passage.Step)
                 .First(),
             ["type"] = new QualifiedLabel(new VerbatimTextLabel())
-                .Written($"{passage.Step}")
+                .Written(passage.Step)
                 .First(),
             ["deed"] = passage.Deed.ToString(),
             ["value"] = new FirstLabel(new ThrownLabel(), new ValueLabel())

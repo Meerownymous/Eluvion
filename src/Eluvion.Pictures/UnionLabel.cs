@@ -6,7 +6,8 @@ namespace Eluvion.Pictures;
 public sealed class UnionLabel(ILabel held) : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<IOneOf>()
-            .SelectMany(union => held.Written(union.Value));
+        // A recorded value comes as an object, and its class alone tells what it is.
+#pragma warning disable STRICT1022
+        value is IOneOf union ? held.Written(union.Value) : [];
+#pragma warning restore STRICT1022
 }

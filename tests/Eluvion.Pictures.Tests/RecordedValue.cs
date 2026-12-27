@@ -11,7 +11,7 @@ public sealed class RecordedValue(object value) : SeedEnvelope<string>(new AsSee
     {
         using var folder = new TempDirectory();
         await new PictureRecording("values", folder.Value().FullName)
-            .Record(new Passage(typeof(Doubled), Deed.Yielded, value));
+            .Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, value));
         return (
             await new WrittenPicture(folder.Value().FullName)
                 .Yield()

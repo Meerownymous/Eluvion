@@ -59,6 +59,6 @@ public sealed class StepOrFallbackTests
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
-        Assert.Contains(passages, passage => passage.Step == typeof(Doubled));
+        Assert.Contains(passages, passage => passage.Step == $"{typeof(Doubled)}");
     }
 }

@@ -4,11 +4,12 @@ namespace Eluvion.Pictures;
 public sealed class ThrownLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<Exception>()
-            .SelectMany(thrown =>
-                new BareLabel()
-                    .Written(thrown)
-                    .Select(name => $"{name}: {thrown.Message}")
-            );
+        // A recorded value comes as an object, and its class alone tells what it is.
+#pragma warning disable STRICT1022
+        value is Exception thrown
+#pragma warning restore STRICT1022
+            ? new BareLabel()
+                .Written(thrown)
+                .Select(name => $"{name}: {thrown.Message}")
+            : [];
 }

@@ -4,7 +4,11 @@ namespace Eluvion.Pictures;
 public sealed class TextLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<string>()
-            .SelectMany(new ReadableLabel().Written);
+        // A recorded value comes as an object, and its class alone tells what it is.
+#pragma warning disable STRICT1022
+        value is string text
+#pragma warning restore STRICT1022
+            ? new ReadableLabel()
+                .Written(text)
+            : [];
 }

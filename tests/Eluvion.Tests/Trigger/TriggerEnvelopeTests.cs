@@ -62,7 +62,7 @@ public sealed class TriggerEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(TriggerLink)],
+            [$"{typeof(TriggerLink)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );
@@ -81,7 +81,7 @@ public sealed class TriggerEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(EffectLink<int>)],
+            [$"{typeof(EffectLink<int>)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );
@@ -100,7 +100,7 @@ public sealed class TriggerEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(Triggered<int, int>)],
+            [$"{typeof(Triggered<int, int>)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );

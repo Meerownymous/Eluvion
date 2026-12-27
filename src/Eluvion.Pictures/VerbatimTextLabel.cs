@@ -4,6 +4,8 @@ namespace Eluvion.Pictures;
 public sealed class VerbatimTextLabel : ILabel
 {
     public IEnumerable<string> Written(object? value) =>
-        new[] { value }
-            .OfType<string>();
+        // A recorded value comes as an object, and its class alone tells what it is.
+#pragma warning disable STRICT1022
+        value is string text ? [text] : [];
+#pragma warning restore STRICT1022
 }

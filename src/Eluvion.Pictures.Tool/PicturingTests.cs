@@ -80,8 +80,8 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
 
     // the use case the given expression makes in place, where it makes one
     private static IEnumerable<string> Named(ExpressionSyntax expression) =>
-        new[] { expression }
-            .OfType<ObjectCreationExpressionSyntax>()
+        new MadeObjectAnswer()
+            .Of(expression)
             .AsMapped(made =>
                 new MadeClassAnswer()
                     .Of(made)

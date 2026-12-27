@@ -14,8 +14,8 @@ public sealed class MadeRing(ExpressionSyntax step, string kind, string code, IA
     )
     {
         Doc = new DeclarationDoc(
-            new[] { step }
-                .OfType<ObjectCreationExpressionSyntax>()
+            new MadeObjectAnswer()
+                .Of(step)
                 .AsMapped(made => made.Type)
                 .SelectMany(classes.Of)
                 .ToList()

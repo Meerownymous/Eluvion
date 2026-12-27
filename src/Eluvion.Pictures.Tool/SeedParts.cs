@@ -9,8 +9,8 @@ public sealed class SeedParts(
     ExpressionSyntax seed,
     IReadOnlyDictionary<string, TypeSyntax> parameters
 ) : EnumerableEnvelope<Part>(
-    new[] { seed }
-        .OfType<ObjectCreationExpressionSyntax>()
+    new MadeObjectAnswer()
+        .Of(seed)
         .SelectMany(made =>
             new WrittenParameters(
                 classes.Of(made)

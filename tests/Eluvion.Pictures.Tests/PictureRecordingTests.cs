@@ -11,7 +11,7 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         await new PictureRecording("doubles", folder.Value().FullName)
-            .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
+            .Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, 42));
         Assert.Equal(
             "doubles",
             (
@@ -26,7 +26,7 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         await new PictureRecording("doubles", folder.Value().FullName)
-            .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
+            .Record(new Passage($"{typeof(GivenScalar<int>)}", Deed.Yielded, 7));
         Assert.Equal(
             "GivenScalar",
             (
@@ -41,7 +41,7 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         await new PictureRecording("doubles", folder.Value().FullName)
-            .Record(new Passage(typeof(GivenScalar<int>), Deed.Yielded, 7));
+            .Record(new Passage($"{typeof(GivenScalar<int>)}", Deed.Yielded, 7));
         Assert.Equal(
             "Eluvion.Pictures.Tests.GivenScalar",
             (
@@ -57,7 +57,7 @@ public sealed class PictureRecordingTests
         using var folder = new TempDirectory();
         await new PictureRecording("breaks", folder.Value().FullName)
             .Record(
-                new Passage(typeof(Doubled), Deed.Threw, new InvalidOperationException("broken"))
+                new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken"))
             );
         Assert.Equal(
             "InvalidOperationException: broken",
@@ -73,8 +73,8 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         var recording = new PictureRecording("doubles", folder.Value().FullName);
-        await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
-        await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
+        await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Took, 21));
+        await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, 42));
         Assert.Equal(
             ["Took 21", "Yielded 42"],
             (
@@ -90,10 +90,10 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         var recording = new PictureRecording("doubles", folder.Value().FullName);
-        await recording.Record(new Passage(typeof(Doubled), Deed.Took, 21));
-        await recording.Record(new Passage(typeof(Doubled), Deed.Yielded, "Grüße <42>"));
+        await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Took, 21));
+        await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, "Grüße <42>"));
         await recording.Record(
-            new Passage(typeof(Doubled), Deed.Threw, new InvalidOperationException("broken"))
+            new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken"))
         );
         Assert.Equal(
             """
@@ -133,7 +133,7 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         await new PictureRecording("doubles", "")
-            .Record(new Passage(typeof(Doubled), Deed.Yielded, 42));
+            .Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, 42));
         Assert.Empty(
             Directory.GetFiles(folder.Value().FullName)
         );

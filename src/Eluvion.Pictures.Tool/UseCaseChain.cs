@@ -42,10 +42,8 @@ public sealed class UseCaseChain(
                     .TakeLast(1)
             ).Take(1)
             .SelectMany(yielded =>
-                new[] { yielded }
-                    .OfType<GenericNameSyntax>()
-                    .AsFiltered(union => union.Identifier.Text == "OneOf")
-                    .SelectMany(union => union.TypeArgumentList.Arguments)
+                new UnionCasesAnswer()
+                    .Of(yielded)
                     .DefaultIfEmpty(yielded)
             ).AsMapped(each =>
                 new WrittenAnswer()

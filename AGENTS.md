@@ -16,13 +16,13 @@ The code follows the rules it teaches. It leaves them where the table says, with
 | `STRICT4006`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
 | `STRICT4008`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | a member that implements an interface has its comment there |
-| `RecordedCraft`, `RecordedEffect`, `RecordedTrigger` and `RecordedFlow` of `src/Eluvion/Watch`, and `PicturedUseCase` of the pictures, in `.editorconfig` | `STRICT1022` on `GetType()` of the step or the use case they wrap, read once as they are built | [ADR 0006](docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md): the passage keeps the class of the step, which the object alone knows; it names the step and decides nothing by it |
 | `Boxed` | one `is { }` on a recorded value | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
 | `NullFallback` | `STRICT1016` around one comparison | a third-party API answers null, and this class alone takes it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `STRICT1026` on the value they take | a third-party API answers null, and these two alone take it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
-| `ClassLabel` of the pictures | `STRICT1022` around one call of `GetType()` | a passage hands its value on as `object`, so the object alone knows its class, which the label writes without deciding anything by it |
+| `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `STRICT1022` around one question for the class of a value | a label writes values of any class by design, and a passage hands its value on as `object` |
+| `EntityScopes` and `IdentityWith` of `examples/Apia.StandIn` | `STRICT1022` around one question for the entity | the method takes any entity by design, and the class handles one |
 | `ShapesDrawingTests` of the pictures | `STRICT1019` and `STRICT5001` around its constructor | xunit hands a fixture to a constructor alone and knows it by its class; it compiles Eluvion once for all cases: [STRICT5001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT5001.md#what-a-fixture-does) |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
