@@ -20,7 +20,7 @@
 
     <ItemGroup>
         <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
-        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.2" PrivateAssets="all" />
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.3" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>
