@@ -18,9 +18,13 @@ public static partial class FlowSmarts
 {
     /// <summary>This flow narrowed to the values the given fact holds for.</summary>
     public static IFlow<T> Matching<T>(this IFlow<T> origin, IFact<T> fact) =>
-        new Matching<T>(origin, fact);
+        origin.Opened(new MatchingOpening<T>(fact));
 
     /// <summary>This flow narrowed to the values the given condition holds for.</summary>
     public static IFlow<T> Matching<T>(this IFlow<T> origin, Func<T, bool> holds) =>
-        new Matching<T>(origin, holds);
+        origin.Opened(
+            new MatchingOpening<T>(
+                new AsFact<T>(holds)
+            )
+        );
 }

@@ -18,7 +18,8 @@ public sealed class VerifiedAgainstOpening<TSeed, TOutcome>(IEnumerable<ICraft<T
         new ExtendedSection<TSeed, TOutcome>(
             new VerifiedSection<TSeed, TSeed, TOutcome>(
                 origin,
-                refusals.Select(extending.Extended),
+                refusals.Select(extending.Extended)
+                    .ToArray(),
                 new AsCraft<TSeed, TSeed>(value => value)
             ),
             extending

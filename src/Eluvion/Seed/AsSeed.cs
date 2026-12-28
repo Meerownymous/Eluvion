@@ -15,14 +15,14 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
     { }
 
     /// <summary>A seed whose value the given synchronous function gives.</summary>
-    public AsSeed(Func<TSeed> value) : this(() => Task.FromResult(value()))
+    public AsSeed(Func<TSeed> value) : this(async () => await Task.FromResult(value()))
     { }
 
     /// <summary>A seed whose value the given scalar gives.</summary>
-    public AsSeed(IScalar<TSeed> scalar) : this(() => Task.FromResult(scalar.Value()))
+    public AsSeed(IScalar<TSeed> scalar) : this(async () => await Task.FromResult(scalar.Value()))
     { }
 
-    public async Task<TSeed> Yield() => await value();
+    public Task<TSeed> Yield() => value();
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
         new SeedLink<TSeed>(this, trigger);
