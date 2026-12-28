@@ -19,10 +19,8 @@ public sealed class PictureRecording(string title, string folder) : IRecording
 
     private readonly JsonSerializerOptions indented = new() { WriteIndented = true };
 
-    // the lines that close the picture, which every later passage writes anew after itself
     private readonly string end = $"{Environment.NewLine}  ]{Environment.NewLine}}}";
 
-    // the file of the picture, begun with the first passage and extended at its end by every later one
     private readonly Lazy<string> path = new(() => Path.Combine(folder, $"{Guid.NewGuid()}.json"));
 
     public Task Record(Passage passage) =>

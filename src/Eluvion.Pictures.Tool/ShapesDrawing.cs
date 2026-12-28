@@ -112,7 +112,6 @@ public sealed class ShapesDrawing(
             .OfType<TypeParameterListSyntax>()
             .SelectMany(list => list.Parameters)
             .Zip(
-                // the arguments of the last part of the name, for App.Box<T>.Wish<Tag> is a Wish
                 written.DescendantNodesAndSelf(node => !node.IsKind(SyntaxKind.TypeArgumentList))
                     .OfType<SimpleNameSyntax>()
                     .TakeLast(1)
@@ -141,7 +140,6 @@ public sealed class ShapesDrawing(
             );
 
     private IEnumerable<string> OutcomeOfMadeRefusals(MemberCall call) =>
-        // The compiler cannot follow every chain, so the first refusal made in place tells it.
         new HandedExpressions(call)
             .SelectMany(refusal => YieldOfFirstMade([refusal]))
             .AsMapped(answer => SyntaxFactory.ParseTypeName(answer))
@@ -167,7 +165,6 @@ public sealed class ShapesDrawing(
     }
 
     private IEnumerable<string> ValueBeforeVerification() =>
-        // The compiler cannot follow every chain, such as one through a package the tool lacks.
         calls.Take(1)
             .AsMapped(call => YieldOfFirstMade([call.On]))
             .Concat(
@@ -176,7 +173,6 @@ public sealed class ShapesDrawing(
             ).Last();
 
     private IEnumerable<IEnumerable<string>> ValueAfterCall(MemberCall call) =>
-        // No value where it travels on unchanged, and an empty one where the call may change it.
         call.Name switch
         {
             "Craft" =>
@@ -207,7 +203,6 @@ public sealed class ShapesDrawing(
             );
 
     private static string LastArgument(GenericNameSyntax envelope) =>
-        // CraftEnvelope<Post, Tag> yields a Tag.
         $"{envelope.TypeArgumentList.Arguments[^1]}";
 
     private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>
@@ -215,7 +210,6 @@ public sealed class ShapesDrawing(
             .OfType<ObjectCreationExpressionSyntax>();
 
     private static string WithEnvelopeArguments(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
-        // CraftEnvelope<Post, Tag> makes ICraft an ICraft<Post, Tag>.
         GenericEluvionEnvelope(parts)
             .AsMapped(envelope => $"{iface}{envelope.TypeArgumentList}")
             .FirstOrDefault(iface);

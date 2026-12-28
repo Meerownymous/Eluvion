@@ -38,7 +38,6 @@ public sealed class AsDrawing<T>(T value) : IDrawing
             .Any(ignoring => ignoring.Condition == JsonIgnoreCondition.Never);
 
     private static IEnumerable<JsonIgnoreAttribute> DeclaredIgnores(JsonPropertyInfo property) =>
-        // System.Text.Json answers null for a property that no member of the class declares.
         new NullFallback<ICustomAttributeProvider, IEnumerable<JsonIgnoreAttribute>>(
             () => property.AttributeProvider,
             declared =>

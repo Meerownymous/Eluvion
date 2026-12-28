@@ -14,7 +14,6 @@ public sealed class ArrivalLabel : ILabel
             ).Select(items => $"{items}, as they come");
 
     private static string AsyncSequenceOrEmpty(Type made) =>
-        // The interface names its item where the class itself does not: IAsyncEnumerable`1[Post].
         string.Concat(
             made.GetInterfaces()
                 .Where(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IAsyncEnumerable<>))

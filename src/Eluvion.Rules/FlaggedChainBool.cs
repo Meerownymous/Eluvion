@@ -19,13 +19,9 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                     .ToImmutableHashSet(SymbolEqualityComparer.Default)
             ),
         SyntaxKind.GenericName,
-        // A step built in place names its value on itself, and the compiler names no type for the
-        // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
         SyntaxKind.ObjectCreationExpression
     );
 
-    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
-    // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv1 =
         new DiagnosticDescriptor(
             id: "ELV1",
@@ -44,9 +40,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
 
     /// <summary>ELV1 over the library's own interfaces that carry a chain's value.</summary>
     public FlaggedChainBool() : this(
-        // Inside a step's own computation a bool is ordinary language, and a chain that does carry
-        // a bool is reported at the interface carrying it. IFact<T> is none of them, for a fact is
-        // asked about a value and carries none.
         [
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
@@ -83,8 +76,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
-        // A step written as an envelope names the value on the envelope, and the interface behind
-        // it carries it on.
         primitives.Contains(symbol.OriginalDefinition)
             ? WrittenArguments(context)
             : symbol.AllInterfaces
@@ -92,8 +83,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                 .SelectMany(implemented => implemented.TypeArguments);
 
     private static IEnumerable<ITypeSymbol> WrittenArguments(SyntaxNodeAnalysisContext context) =>
-        // A generic name's child nodes are the list of arguments it carries, and that list's own
-        // children are the arguments themselves.
         context.Node
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())

@@ -19,7 +19,6 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
         new(
             new MadeClassAnswer()
                 .Of(made),
-            // the envelope holds an AsCase, which answers with the value it is handed last
             new ClassBases(parts)
                 .OfType<PrimaryConstructorBaseTypeSyntax>()
                 .Take(1)

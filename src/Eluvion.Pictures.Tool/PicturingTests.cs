@@ -10,7 +10,6 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
 public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
     new FirstPairMap<TitledRun, PicturingTest>(() =>
-        // new TimelinePosting(…).Pictured("Keeps the moment of posting")
         new MemberCalls(
             new SourceNodes<SyntaxNode>(trees)
         ).AsFiltered(call => call.Name == "Pictured")

@@ -27,7 +27,6 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
 {
     var app = Path.GetFullPath(options["app"]);
     var output = Directory.CreateDirectory(options["out"]).FullName;
-    // made where the options name no folder for the passages, and gone once they are drawn
     using var temporary = new TempDirectory();
     var passages = options.TryGetValue("passages", out var given)
         ? Path.GetFullPath(given)
@@ -55,7 +54,6 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
 
     var trees = new ParsedSources(app)
         .ToList();
-    // folders whose steps the app's use cases make, such as shared steps: read for their classes, not for use cases
     var steps = options.TryGetValue("with", out var with)
         ? new Split(with, ",")
             .SelectMany(folder =>
@@ -66,7 +64,6 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
         : [];
     var eluvion = new EluvionCompilation()
         .Value();
-    // compiled once, so a name in the app means the class that C# takes it for
     var models = new SourceModels(
         new AppCompilation(trees, steps, eluvion)
             .Value()
@@ -74,11 +71,9 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
     var classes = new ClassPartsAnswer(models);
     var values = new YieldedValueAnswer(models);
     var docs = new ClassDocs(eluvion.SyntaxTrees, classes);
-    // every use case of the app, each read once, for each is drawn
     var useCases = new AsDictionary<string, Chain>(
         new UseCaseChains(trees, docs, classes)
     );
-    // the tests, for every run to show the test it comes from
     var tests = new PicturingTests(
         options.TryGetValue("tests", out var testProject)
             ? new ParsedSources(
@@ -92,7 +87,6 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
             )
             : []
     );
-    // a picture becomes the run of the use case it recorded, cut where the use case yielded or threw
     var pictures = Directory.Exists(passages)
         ? Directory.GetFiles(passages, "*.json")
             .OrderBy(File.GetLastWriteTimeUtc)
@@ -110,11 +104,9 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
             .Str()
     );
     var drawn = new List<string>();
-    // every drawn use case as the overview shows it
     var cards = new JsonArray();
     foreach (var (name, chain) in useCases.AsSortedBy(useCase => useCase.Key))
     {
-        // the runs that went as planned first, each side in the order the tests ran
         var runs = pictures
             .AsFiltered(picture => ClassOfUseCase(picture) == name)
             .OrderBy(picture => picture.Escaped.Length > 0)
@@ -137,12 +129,10 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
                 drawnCase["test"] = test.Source;
                 drawnCase["lit"] = new JsonArray(test.Lines.From, test.Lines.To);
             }
-            // every value the use case can yield, for the pages to show which the tests reach
             drawnCase["yields"] = new AsDrawing<IReadOnlyList<string>>(chain.Yields)
                 .Json();
             cases[$"c{cases.Count}"] = drawnCase;
         }
-        // the classes of the use case, as the shapes page draws them
         var uses = new ShapesDrawing(
             classes,
             values,
@@ -225,7 +215,6 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
 }
 
 static string FoldersOfNamespace(string codeNamespace, string app) =>
-    // By the convention of C#, a namespace names the folders below the app.
     new Joined(
         ".",
         new Split(codeNamespace, @"\.")

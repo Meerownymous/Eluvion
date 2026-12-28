@@ -17,7 +17,6 @@ public sealed class UseCaseChains(
             .SelectMany(useCase =>
                 ChainOfUseCase(useCase)
                     .AsMapped(chain =>
-                        // the rings of a use case are read when it is asked for
                         new AsPair<string, Chain>(
                             useCase.Identifier.Text,
                             new UseCaseChain(useCase, chain, docs, classes).Value

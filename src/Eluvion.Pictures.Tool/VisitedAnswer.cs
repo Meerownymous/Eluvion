@@ -8,7 +8,6 @@ namespace Eluvion.Pictures.Tool;
 public sealed class VisitedAnswer<T>(CSharpSyntaxVisitor<T> visitor) : IAnswer<T> where T : notnull
 {
     public T Of(SyntaxNode node) =>
-        // Roslyn's visit answers with nothing only where it is handed no node.
         new NoNull<T>(() => visitor.Visit(node))
             .Value();
 }

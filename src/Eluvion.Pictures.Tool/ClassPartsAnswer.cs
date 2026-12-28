@@ -18,7 +18,6 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
             .Of(node);
 
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
-        // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
         HeadTakesArguments(
             Of(node.Type),
             new ObjectCreations([node])
@@ -70,7 +69,6 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
             .SelectMany(declared => declared.DeclaringSyntaxReferences)
             .AsMapped(part => part.GetSyntax())
             .OfType<TypeDeclarationSyntax>()
-            // a source that is read twice declares its class once
             .DistinctBy(part => part.ToFullString())
             .ToList();
 

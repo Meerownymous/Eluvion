@@ -27,7 +27,6 @@ public sealed class MadeClassAnswer : CSharpSyntaxVisitor<string>, IAnswer<strin
     public override string DefaultVisit(SyntaxNode node) => node.ToString();
 
     private string GenericOrMarked(TypeSyntax reference, string mark) =>
-        // A generic class goes without its arguments, so its mark goes with them.
         reference.DescendantNodesAndSelf()
             .OfType<GenericNameSyntax>()
             .AsMapped(_ => Of(reference))

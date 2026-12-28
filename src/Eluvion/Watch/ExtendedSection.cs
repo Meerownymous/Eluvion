@@ -28,7 +28,6 @@ public sealed class ExtendedSection<T, TOutcome>(ISection<T, TOutcome> origin, I
         );
 
     public ISeed<TOutcome> Settled(ICraft<T, TOutcome> outcome) =>
-        // the section was opened on an extended seed, so the seed it settles into is extended already
         origin.Settled(
             extending.Extended(outcome)
         );

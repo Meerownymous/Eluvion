@@ -23,7 +23,6 @@ public sealed record Ring(
     [property: JsonPropertyName("br")] IReadOnlyList<string> Branches,
     [property: JsonPropertyName("src")] IReadOnlyList<Touch> Touches,
     [property: JsonPropertyName("parts")] IReadOnlyList<Part> Parts,
-    // the run tells of the fact, the page reads none
     [property: JsonIgnore] Condition Fact,
     [property: JsonPropertyName("step")] string Step = "",
     [property: JsonPropertyName("back")] string Back = "",
@@ -52,7 +51,6 @@ public sealed record Touch(
 public sealed record Part(
     [property: JsonPropertyName("p")] string Parameter,
     [property: JsonPropertyName("t")] string ClassName,
-    // A seed built from a record of no fields shows that it has none.
     [property: JsonPropertyName("f"), JsonIgnore(Condition = JsonIgnoreCondition.Never)] IReadOnlyList<string> Fields
 );
 

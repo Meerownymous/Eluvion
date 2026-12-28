@@ -35,13 +35,11 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         for (var k = 0; k < runs.Count; k++)
         {
             var placed = runs[k];
-            // a value that came out of a ring and not out of the Matching above it stayed there
             var tail = placed[^1];
             if (k < runs.Count - 1 && tail.Kind == "out" && tail.Ring + 1 < n && Name(tail.Ring + 1) == "Matching")
                 placed.Add(
                     new PlacedPassage(tail.Ring + 1, "stays", tail.Value)
                 );
-            // a Spread the run passed without a value spawned none
             runs[k] = placed.SelectMany((a, at) =>
                 new[] { a }
                     .Concat(
@@ -55,7 +53,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         }
 
         var outs = new JsonArray();
-        // the ring each run starts from: the outside for the first, the ring the run before it went back up to after
         var froms = new List<int>();
         var up = n;
         for (var ui = 0; ui < runs.Count; ui++)
@@ -63,7 +60,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             var placed = runs[ui];
             var (first, last, final) = (placed[0], placed[^1], ui == runs.Count - 1);
             var v = new JsonObject();
-            // the values v writes, each at its ring
             var held = new Dictionary<int, string>();
             var said = new JsonObject();
             var pulled = new JsonObject();
@@ -71,7 +67,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             var from = up;
             froms.Add(from);
             var u = new JsonObject { ["from"] = from, ["to"] = first.Ring, ["v"] = v, ["out"] = said, ["in"] = pulled, ["idle"] = idle };
-            // the rings above a Spread that spawned nothing, up to the next ring that acts, get no value
             var idling = new List<int>();
             for (var at = 0; at + 1 < placed.Count; at++)
                 if (placed[at].Kind == "end")
@@ -80,7 +75,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                         idle[$"{j}"] = "does not run, for no value arrives";
                         idling.Add(j);
                     }
-            // the values the run carried, the one it carries now last
             var carried = new List<string>();
             foreach (var e in placed)
             {
@@ -127,7 +121,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             if (last.Kind == "throw") u[revs.Count > 0 ? "hit" : "esc"] = 1;
             if (last.Kind == "stays") u["stays"] = 1;
             u["up"] = up;
-            // the single value of a flow this run carries, where the run carries one
             var item = held.Where(entry => Name(entry.Key) == "Spread" && entry.Value != "0")
                 .OrderBy(entry => entry.Key)
                 .Select(entry => entry.Value)
@@ -200,7 +193,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         if (chain.Section.Count > 0)
             drawn["sec"] = new AsDrawing<IReadOnlyList<int>>(chain.Section)
                 .Json();
-        // a later run that a Drained pulls: the values it gathers heap up there
         foreach (var gathered in
             froms.Skip(1)
                 .Where(at => Name(at) == "Drained")
@@ -229,13 +221,9 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         var placed = new List<PlacedPassage>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
-        // a failure ahead of the last passage in which the chain went on was met inside the chain
         var lastPassed = LastUnfailedPassage(rings, backs);
-        // the ring whose failure was met, with what it threw, until a value takes the place of its own
         var met = new List<(int Ring, string Thrown)>();
-        // the ring that ran last, until the decorator its call puts around it is done too
         var ran = new List<Ring>();
-        // a ring that holds the steps after it, entered and not yet passed: the value it took
         var entered = new List<(int Ring, string Value)>();
         foreach (var (passage, at) in picture.Passages.Select((passage, at) => (passage, at)))
         {
@@ -250,14 +238,12 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             var candidates = Enumerable.Range(0, rings.Count)
                 .Where(i => RunsStep(rings[i], step))
                 .ToList();
-            // a decorator that a call puts around its step may go by the name of a ring further on, and is none
             var around = deed == "Took"
                 ? NextRing(rings, step, last)
                     .Any(ring => DecoratorOfCall(ring) == step)
                 : ran.Any(ring => DecoratorOfCall(ring) == step);
             if (around || candidates.Count == 0)
             {
-                // what escapes the decorator is what the last attempt or the fallback threw
                 if (around && deed == "Threw" && placed.Count > 0 && placed[^1].Kind == "throw")
                     placed[^1] = placed[^1] with { Note = passage.Value };
                 if (around && deed != "Took") ran = [];
@@ -270,12 +256,10 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                 }
                 continue;
             }
-            // a ring that holds the steps after it yields last; the step that yielded before it was the run's way out
             if (candidates.All(i => i < last) && rings[candidates[0]].Step.Length > 0) continue;
             var r = candidates.Where(i => i >= last)
                 .DefaultIfEmpty(candidates[0])
                 .First();
-            // a later ring runs, so no refusal answered: the value passed the holding ring
             foreach (var through in entered.Where(through => r > through.Ring))
                 placed.Add(new PlacedPassage(through.Ring, "out", through.Value, "pass"));
             entered = entered.Where(through => r <= through.Ring)
@@ -284,7 +268,6 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             if (rings[r].Step.Length > 0 && deed == "Yielded") entered = [];
             last = r;
             ran = [rings[r]];
-            // a seed that wears no envelope hands its value to the first step
             if (!seed && r > 0 && deed is "Took" or "Acted") placed.Add(new PlacedPassage(0, "out", value));
             if (r == 0 || deed is "Took" or "Acted") seed = true;
             if (deed == "Took") continue;
@@ -359,6 +342,5 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         passage is { Step: "BackFalling" or "FailureAsCase", Deed: "Yielded" };
 
     private static bool RunsStep(Ring ring, string step) =>
-        // A ring that holds the steps after it is passed as the step it runs in.
         ring.Step == step || ring.Step.Length == 0 && ring.Name == step;
 }

@@ -72,7 +72,6 @@ public sealed class UseCaseChain(
             .FirstOrDefault(chain);
 
     private static ExpressionSyntax HeadSeed(ClassDeclarationSyntax useCase, ExpressionSyntax chain) =>
-        // Yield makes the wish of a use case the seed that its chain begins with.
         WishOrNone(useCase)
             .AsMapped(_ => SyntaxFactory.ParseExpression("wish.AsSeed()"))
             .FirstOrDefault(
@@ -159,14 +158,12 @@ public sealed class UseCaseChain(
     private static IReadOnlyList<int> ReversibleSectionBounds(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings)
     {
         var section = new List<int>();
-        // the rings so far, the seed being the first
         var ringCount = 1;
         foreach (var call in calls)
         {
             ringCount += new RingCalls([call], rings)
                 .Count();
             if (call.Name == "Reversible") section.Add(ringCount);
-            // a Settled without an open Reversible finishes a verified section, which is no reversible one
             if (call.Name == "Settled" && section.Count % 2 == 1) section.Add(ringCount - 1);
         }
         return section;

@@ -11,7 +11,6 @@ public sealed class ClassLabel(Func<Type, string> classAsText) : ILabel
         new[] { value }
             .OfType<object>()
             .Select(named =>
-                // A recorded value comes as an object, and the object alone knows its class.
 #pragma warning disable STRICT1022
                 classAsText(named.GetType())
 #pragma warning restore STRICT1022

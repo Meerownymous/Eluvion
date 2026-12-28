@@ -6,7 +6,6 @@ namespace Eluvion.Pictures;
 public sealed class CountLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>
-        // A recorded value comes as an object, and its class alone tells what it is.
 #pragma warning disable STRICT1022
         value is IEnumerable items
 #pragma warning restore STRICT1022

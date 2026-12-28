@@ -10,7 +10,6 @@ public sealed class NullFallback<TValue, TResult>(Func<TValue?> value, Func<TVal
     : ScalarEnvelope<TResult>(() =>
     {
         var taken = value();
-        // A third-party API answers null where it has no value.
 #pragma warning disable STRICT1016
         return taken == null ? fallback() : valueAsResult(taken);
 #pragma warning restore STRICT1016

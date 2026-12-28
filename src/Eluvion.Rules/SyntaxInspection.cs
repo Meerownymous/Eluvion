@@ -11,7 +11,6 @@ public sealed class SyntaxInspection(
 ) : IInspection
 {
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
-        // The decision is made once for a compilation, so what it resolves there is resolved once.
         analysis.RegisterCompilationStartAction(start =>
         {
             var decided = compilationAsDecision(start.Compilation);

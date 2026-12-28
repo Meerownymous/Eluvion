@@ -22,7 +22,6 @@ public sealed class RingTouches(
         )
 )
 {
-    // how many classes deep a parameter is followed that each one hands on to the next
     private const int DEEPEST_CLASS = 4;
 
     private static IEnumerable<(string Parameter, string How)> DeedsOnParameters(

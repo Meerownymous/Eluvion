@@ -5,7 +5,6 @@ public sealed class AnsweredOpening<TOutcome, TAnswer>(ICraft<TOutcome, TAnswer>
     : IOpening<ISection<TOutcome, TOutcome>, ISeed<TAnswer>>
 {
     public ISeed<TAnswer> Opened(ISection<TOutcome, TOutcome> origin, IExtending extending) =>
-        // the seed a section settles into extends its own steps, so the answer goes in as it is
         origin.Settled()
             .Craft(answer);
 }

@@ -30,8 +30,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         SyntaxKind.AwaitExpression
     );
 
-    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
-    // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv14 =
         new DiagnosticDescriptor(
             id: "ELV14",
@@ -51,7 +49,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
 
     /// <summary>ELV14 over the library's own interfaces and the methods that run them and the scalar of Tonga.</summary>
     public FlaggedSmartRun() : this(
-        // the interfaces a smart extends or answers with
         [
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
@@ -65,7 +62,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             "Eluvion.IReversibleSection`3",
             "Eluvion.IUseCase`2"
         ],
-        // the methods that run what they are called on, each with the interfaces it runs
         [
             ("Yield", ["Eluvion.ISeed`1", "Eluvion.ICraft`2", "Eluvion.IFlow`1", "Eluvion.ISection`2", "Eluvion.IUseCase`2"]),
             ("Outcome", ["Eluvion.IUseCase`2"]),
@@ -88,8 +84,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     }
 
     private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>
-        // An await is reported where what it awaits is no run of its own, so a run awaited is
-        // reported once.
         context =>
             StandsInSmart(context, primitives)
             && (
@@ -107,8 +101,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             );
 
     private static bool StandsInSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives) =>
-        // A lambda, an anonymous method and a local function inside a smart run when the chain
-        // does, so a node inside them is none of the smart's own doing.
         context.Node
             .Ancestors()
             .TakeWhile(around => !IsInnerFunction(around))
@@ -122,7 +114,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         || around.IsKind(SyntaxKind.LocalFunctionStatement);
 
     private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
-        // A method the model cannot name is no smart.
         new[]
         {
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
@@ -140,8 +131,6 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         || symbol.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition));
 
     private static bool IsRunningCall(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call) =>
-        // An extension of that name runs too, and a call or a receiver the model cannot name runs
-        // nothing it can tell.
         call.IsKind(SyntaxKind.InvocationExpression)
         && call.ChildNodes()
             .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))

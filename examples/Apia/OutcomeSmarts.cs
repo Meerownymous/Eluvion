@@ -8,7 +8,6 @@ namespace Apia;
 /// </summary>
 public static class OutcomeSmarts
 {
-    // They answer a Task, which no class of ours is.
 #pragma warning disable STRICT1025
 
     /// <summary>The next step, taken once this one is done.</summary>

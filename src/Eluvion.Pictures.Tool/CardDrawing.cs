@@ -22,7 +22,6 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
         var plain = chain.Yields
             .AsFiltered(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
             .ToList();
-        // a run that ends in none of the plain outcomes ends in one that holds many: 2 Comments
         var many = reached.Any(end => !plain.Contains(end));
         return new JsonObject
         {

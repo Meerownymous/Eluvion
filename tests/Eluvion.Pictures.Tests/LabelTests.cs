@@ -104,7 +104,6 @@ public sealed class ReadableLabelTests
             [""],
             new ReadableLabel()
                 .Written(
-                    // a use case may yield nothing, as the first of no likes is
                     new Boxed<Like?>(
                         Array.Empty<Like>()
                             .FirstOrDefault()

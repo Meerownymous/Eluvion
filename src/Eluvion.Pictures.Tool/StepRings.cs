@@ -10,12 +10,10 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
     : MapEnvelope<string, Func<MemberCall, Ring>>(
         new AsMap<string, Func<MemberCall, Ring>>(
             ("Craft", call => StepRing(call, "craft", classes)),
-            // a craft with the answer it gives otherwise is a ring of the craft, as a plain one is
             ("CraftOrElse", call => StepRing(call, "craft", classes)),
             ("CraftOrRetry", call => StepRing(call, "craft", classes)),
             ("CraftOrFallback", call => StepRing(call, "craft", classes)),
             ("Effect", call => EffectRingWithReversal(call, classes)),
-            // the attempts behind the effect are no reversal
             ("EffectOrRetry", call => StepRing(call, "effect", classes)),
             ("Trigger", call => StepRing(call, "trigger", classes)),
             ("Spread", call => RingNamedForCall(call, "flow", docs)),
@@ -78,7 +76,6 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
     }
 
     private static Ring ConditionsRing(MemberCall call, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
-        // The refusals and the steps after them run inside one CraftSwitch, so a run passes the ring as that.
         RingNamedForCall(call, "craft", docs) with
         {
             Step = "CraftSwitch",
