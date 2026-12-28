@@ -1,22 +1,19 @@
-using Eluvion.Watch;
-
 namespace Eluvion.Flow;
 
-/// <summary>A flow spawning what a function hands out.</summary>
-public abstract class FlowEnvelope<T>(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : IFlow<T>
+/// <summary>A flow delegating to another one.</summary>
+public abstract class FlowEnvelope<T>(IFlow<T> inner) : IFlow<T>
 {
-    /// <summary>A flow delegating to the given flow.</summary>
-    public FlowEnvelope(IFlow<T> inner) : this(inner.Yield)
+    /// <summary>A flow spawning what a function hands out.</summary>
+    public FlowEnvelope(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : this(new AsFlow<T>(tokenAsValues))
     { }
 
-    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => tokenAsValues(ct);
+    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => inner.Yield(ct);
 
-    public IFlow<T> Trigger(ITrigger trigger) => new FlowLink<T>(this, trigger);
+    public IFlow<T> Trigger(ITrigger trigger) => inner.Trigger(trigger);
 
-    public IFlow<T> Effect(IEffect<T> effect) => new FlowLink<T>(this, effect);
+    public IFlow<T> Effect(IEffect<T> effect) => inner.Effect(effect);
 
-    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) =>
-        new CraftedFlow<T, TNewSpawn>(this, craft);
+    public IFlow<TNewSpawn> Craft<TNewSpawn>(ICraft<T, TNewSpawn> craft) => inner.Craft(craft);
 
-    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => opening.Opened(this, new Unextending());
+    public TOpened Opened<TOpened>(IOpening<IFlow<T>, TOpened> opening) => inner.Opened(opening);
 }

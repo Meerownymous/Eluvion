@@ -6,17 +6,20 @@ using Eluvion.Craft;
 using OneOf;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.UseCases;
+using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>NoSuchPost, where the branch holds no post the comment is on, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
-    : CaseEnvelope<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
-        async comment =>
-            new Missing<Post>()
-                .Holds(
-                    await branch.Entities<Post>()
-                        .Entity(comment.PostId)
-                ),
-        comment => new NoSuchPost(comment.PostId)
+    : CraftEnvelope<Comment, IOptional<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>>(
+        new AsCase<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
+            async comment =>
+                new Missing<Post>()
+                    .Holds(
+                        await branch.Entities<Post>()
+                            .Entity(comment.PostId)
+                    ),
+            comment => new NoSuchPost(comment.PostId)
+        )
     );

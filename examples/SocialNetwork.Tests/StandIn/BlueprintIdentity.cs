@@ -11,9 +11,9 @@ namespace SocialNetwork.Tests.StandIn;
 /// <summary>The identity of every entity of SocialNetwork, as its blueprint names it.</summary>
 public sealed class BlueprintIdentity() : IdentityEnvelope<object>(
     new EmptyIdentity()
-        .With<Post>(post => post.PostId)
-        .With<Comment>(comment => comment.CommentId)
-        .With<Like>(like => like.LikeId)
-        .With<Member>(member => member.MemberId)
-        .With<Follow>(follow => follow.FollowId)
+        .Joined<Post>(post => post.PostId)
+        .Joined<Comment>(comment => comment.CommentId)
+        .Joined<Like>(like => like.LikeId)
+        .Joined<Member>(member => member.MemberId)
+        .Joined<Follow>(follow => follow.FollowId)
 );

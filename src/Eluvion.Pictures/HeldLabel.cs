@@ -9,7 +9,7 @@ public sealed class HeldLabel(ILabel inner) : ILabel
     public HeldLabel() : this(new ClassLabel())
     { }
 
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         inner.Written(value)
             .Select(Held);
 

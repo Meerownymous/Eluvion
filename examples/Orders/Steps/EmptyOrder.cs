@@ -1,5 +1,6 @@
 using Eluvion.Craft;
 using OneOf;
+using Tonga;
 
 namespace Orders.Steps;
 
@@ -7,4 +8,9 @@ namespace Orders.Steps;
 /// An empty order, one of no piece, refused as Unacceptable.
 /// </summary>
 public sealed class EmptyOrder()
-    : CaseEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(new IsEmpty(), new Unacceptable("An order holds one piece at least."));
+    : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
+        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+            new IsEmpty(),
+            new Unacceptable("An order holds one piece at least.")
+        )
+    );

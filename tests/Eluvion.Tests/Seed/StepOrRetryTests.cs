@@ -66,7 +66,7 @@ public sealed class StepOrRetryTests
         Assert.Equal(
             [Deed.Took, Deed.Threw, Deed.Took, Deed.Threw, Deed.Took, Deed.Yielded],
             passages
-                .Where(passage => passage.Step == typeof(AfterFailures))
+                .Where(passage => passage.Step == $"{typeof(AfterFailures)}")
                 .Select(passage => passage.Deed)
         );
     }

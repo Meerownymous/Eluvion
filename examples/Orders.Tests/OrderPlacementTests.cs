@@ -116,7 +116,7 @@ public sealed class OrderPlacementTests
                 new RecordedSteps(new ListRecording(passages))
             ).Yield(new("Tea", 2));
         Assert.Equal(
-            [typeof(ReservedPieces), typeof(InOrders)],
+            [$"{typeof(ReservedPieces)}", $"{typeof(InOrders)}"],
             passages.Where(passage => passage.Deed == Deed.Acted)
                 .Select(passage => passage.Step)
         );

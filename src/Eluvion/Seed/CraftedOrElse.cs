@@ -1,4 +1,3 @@
-using Eluvion.Craft;
 using OneOf;
 
 namespace Eluvion.Seed;
@@ -15,13 +14,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1>>(
                 craft,
                 OneOf<T, T1>.FromT0,
-                value =>
-                    OneOf<T, T1>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1>.FromT1
             )
         );
 
@@ -35,13 +32,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2>>(
                 craft,
                 OneOf<T, T1, T2>.FromT0,
-                value =>
-                    OneOf<T, T1, T2>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2>.FromT1
             )
         );
 
@@ -55,13 +50,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2>>(
                 craft,
                 OneOf<T, T1, T2>.FromT0,
-                value =>
-                    OneOf<T, T1, T2>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2>.FromT2
             )
         );
 
@@ -75,13 +68,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3>>(
                 craft,
                 OneOf<T, T1, T2, T3>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3>.FromT1
             )
         );
 
@@ -95,13 +86,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3>>(
                 craft,
                 OneOf<T, T1, T2, T3>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3>.FromT2
             )
         );
 
@@ -115,13 +104,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3>>(
                 craft,
                 OneOf<T, T1, T2, T3>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3>.FromT3
             )
         );
 
@@ -135,13 +122,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4>.FromT1
             )
         );
 
@@ -155,13 +140,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4>.FromT2
             )
         );
 
@@ -175,13 +158,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4>.FromT3
             )
         );
 
@@ -195,13 +176,11 @@ public static partial class SeedSmarts
         Func<T, T4> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4>>(
+            new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4>.FromT4(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4>.FromT4
             )
         );
 
@@ -215,13 +194,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5>.FromT1
             )
         );
 
@@ -235,13 +212,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5>.FromT2
             )
         );
 
@@ -255,13 +230,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5>.FromT3
             )
         );
 
@@ -275,13 +248,11 @@ public static partial class SeedSmarts
         Func<T, T4> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5>>(
+            new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5>.FromT4(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5>.FromT4
             )
         );
 
@@ -295,13 +266,11 @@ public static partial class SeedSmarts
         Func<T, T5> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5>>(
+            new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5>.FromT5(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5>.FromT5
             )
         );
 
@@ -315,13 +284,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT1
             )
         );
 
@@ -335,13 +302,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT2
             )
         );
 
@@ -355,13 +320,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT3
             )
         );
 
@@ -375,13 +338,11 @@ public static partial class SeedSmarts
         Func<T, T4> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT4(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT4
             )
         );
 
@@ -395,13 +356,11 @@ public static partial class SeedSmarts
         Func<T, T5> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT5(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT5
             )
         );
 
@@ -415,13 +374,11 @@ public static partial class SeedSmarts
         Func<T, T6> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6>>(
+            new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6>.FromT6(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6>.FromT6
             )
         );
 
@@ -435,13 +392,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT1
             )
         );
 
@@ -455,13 +410,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT2
             )
         );
 
@@ -475,13 +428,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT3
             )
         );
 
@@ -495,13 +446,11 @@ public static partial class SeedSmarts
         Func<T, T4> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT4(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT4
             )
         );
 
@@ -515,13 +464,11 @@ public static partial class SeedSmarts
         Func<T, T5> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT5(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT5
             )
         );
 
@@ -535,13 +482,11 @@ public static partial class SeedSmarts
         Func<T, T6> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT6(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT6
             )
         );
 
@@ -555,13 +500,11 @@ public static partial class SeedSmarts
         Func<T, T7> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
+            new CraftOrElseOpening<T, TFailed, T7, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT7(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7>.FromT7
             )
         );
 
@@ -575,13 +518,11 @@ public static partial class SeedSmarts
         Func<T, T1> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1
             )
         );
 
@@ -595,13 +536,11 @@ public static partial class SeedSmarts
         Func<T, T2> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2
             )
         );
 
@@ -615,13 +554,11 @@ public static partial class SeedSmarts
         Func<T, T3> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3
             )
         );
 
@@ -635,13 +572,11 @@ public static partial class SeedSmarts
         Func<T, T4> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4
             )
         );
 
@@ -655,13 +590,11 @@ public static partial class SeedSmarts
         Func<T, T5> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5
             )
         );
 
@@ -675,13 +608,11 @@ public static partial class SeedSmarts
         Func<T, T6> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6
             )
         );
 
@@ -695,13 +626,11 @@ public static partial class SeedSmarts
         Func<T, T7> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T7, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7
             )
         );
 
@@ -715,13 +644,11 @@ public static partial class SeedSmarts
         Func<T, T8> answer
     ) =>
         section.Opened(
-            new CraftedOrElseOpening<T, TFailed, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
+            new CraftOrElseOpening<T, TFailed, T8, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
                 craft,
                 OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                value =>
-                    OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8(
-                        answer(value)
-                    )
+                answer,
+                OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8
             )
         );
 
@@ -732,16 +659,7 @@ public static partial class SeedSmarts
         Func<TException, TCase> failureAsCase
     ) where TException : Exception =>
         origin.Opened(
-            new SeedCraftOpening<T, OneOf<TCrafted, TCase>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, TCase>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, TCase>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, TCase>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
-            )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, TCase>(craft, failureAsCase)
         );
 
     /// <summary>
@@ -753,15 +671,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1>, OneOf<TCrafted, T1>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1>>(
+                craft,
+                OneOf<TCrafted, T1>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1>.FromT1
             )
         );
 
@@ -774,15 +688,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2>, OneOf<TCrafted, T1, T2>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2>>(
+                craft,
+                OneOf<TCrafted, T1, T2>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2>.FromT1
             )
         );
 
@@ -795,15 +705,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2>, OneOf<TCrafted, T1, T2>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2>>(
+                craft,
+                OneOf<TCrafted, T1, T2>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2>.FromT2
             )
         );
 
@@ -816,15 +722,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3>.FromT1
             )
         );
 
@@ -837,15 +739,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3>.FromT2
             )
         );
 
@@ -858,15 +756,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3>.FromT3
             )
         );
 
@@ -879,15 +773,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3, T4>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT1
             )
         );
 
@@ -900,15 +790,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3, T4>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT2
             )
         );
 
@@ -921,15 +807,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3, T4>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT3
             )
         );
 
@@ -942,15 +824,11 @@ public static partial class SeedSmarts
         Func<TException, T4> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4>.FromT4(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T4, OneOf<TCrafted, T1, T2, T3, T4>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4>.FromT4
             )
         );
 
@@ -963,15 +841,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT1
             )
         );
 
@@ -984,15 +858,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT2
             )
         );
 
@@ -1005,15 +875,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT3
             )
         );
 
@@ -1026,15 +892,11 @@ public static partial class SeedSmarts
         Func<TException, T4> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT4(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T4, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT4
             )
         );
 
@@ -1047,15 +909,11 @@ public static partial class SeedSmarts
         Func<TException, T5> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT5(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T5, OneOf<TCrafted, T1, T2, T3, T4, T5>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5>.FromT5
             )
         );
 
@@ -1068,15 +926,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT1
             )
         );
 
@@ -1089,15 +943,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT2
             )
         );
 
@@ -1110,15 +960,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT3
             )
         );
 
@@ -1131,15 +977,11 @@ public static partial class SeedSmarts
         Func<TException, T4> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT4(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T4, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT4
             )
         );
 
@@ -1152,15 +994,11 @@ public static partial class SeedSmarts
         Func<TException, T5> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT5(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T5, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT5
             )
         );
 
@@ -1173,15 +1011,11 @@ public static partial class SeedSmarts
         Func<TException, T6> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT6(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T6, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6>.FromT6
             )
         );
 
@@ -1194,15 +1028,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT1
             )
         );
 
@@ -1215,15 +1045,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT2
             )
         );
 
@@ -1236,15 +1062,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT3
             )
         );
 
@@ -1257,15 +1079,11 @@ public static partial class SeedSmarts
         Func<TException, T4> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT4(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T4, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT4
             )
         );
 
@@ -1278,15 +1096,11 @@ public static partial class SeedSmarts
         Func<TException, T5> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT5(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T5, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT5
             )
         );
 
@@ -1299,15 +1113,11 @@ public static partial class SeedSmarts
         Func<TException, T6> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT6(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T6, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT6
             )
         );
 
@@ -1320,15 +1130,11 @@ public static partial class SeedSmarts
         Func<TException, T7> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT7(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T7, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>.FromT7
             )
         );
 
@@ -1341,15 +1147,11 @@ public static partial class SeedSmarts
         Func<TException, T1> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T1, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT1
             )
         );
 
@@ -1362,15 +1164,11 @@ public static partial class SeedSmarts
         Func<TException, T2> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T2, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT2
             )
         );
 
@@ -1383,15 +1181,11 @@ public static partial class SeedSmarts
         Func<TException, T3> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T3, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT3
             )
         );
 
@@ -1404,15 +1198,11 @@ public static partial class SeedSmarts
         Func<TException, T4> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T4, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT4
             )
         );
 
@@ -1425,15 +1215,11 @@ public static partial class SeedSmarts
         Func<TException, T5> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T5, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT5
             )
         );
 
@@ -1446,15 +1232,11 @@ public static partial class SeedSmarts
         Func<TException, T6> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T6, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT6
             )
         );
 
@@ -1467,15 +1249,11 @@ public static partial class SeedSmarts
         Func<TException, T7> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T7, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT7
             )
         );
 
@@ -1488,15 +1266,11 @@ public static partial class SeedSmarts
         Func<TException, T8> failureAsCase
     ) where TException : Exception =>
         section.Opened(
-            new SectionCraftOpening<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(extending =>
-                new FailureAsCase<T, TCrafted, TException, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
-                    extending.Extended(craft),
-                    OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
-                    failure =>
-                        OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8(
-                            failureAsCase(failure)
-                        )
-                )
+            new Failure.CraftOrElseOpening<T, TCrafted, TException, T8, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>>(
+                craft,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT0,
+                failureAsCase,
+                OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>.FromT8
             )
         );
 }

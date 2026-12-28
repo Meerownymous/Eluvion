@@ -61,7 +61,7 @@ public sealed class CraftEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(CraftLink<int, int, int>)],
+            [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );
@@ -80,7 +80,7 @@ public sealed class CraftEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(CraftLink<int, int, int>)],
+            [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );
@@ -99,7 +99,7 @@ public sealed class CraftEnvelopeTests
             new RecordedSteps(new ListRecording(passages))
         ).Yield(21);
         Assert.Equal(
-            [typeof(CraftLink<int, int, int>)],
+            [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)
                 .Distinct()
         );

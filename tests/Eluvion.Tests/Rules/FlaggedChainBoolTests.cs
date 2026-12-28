@@ -59,7 +59,7 @@ public sealed class FlaggedChainBoolTests
                 "class Used { Eluvion.ICraft<string, string> Built("
                     + "System.Func<bool> condition, Eluvion.ICraft<string, string> onTrue, "
                     + "Eluvion.ICraft<string, string> onFalse"
-                    + ") => new Eluvion.Craft.CraftBranch<string, string>(condition, onTrue, onFalse); }"
+                    + ") => new Eluvion.Craft.BranchAsCraft<string, string>(condition, onTrue, onFalse); }"
             ).Yield()
         );
 

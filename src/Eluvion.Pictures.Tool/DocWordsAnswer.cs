@@ -1,12 +1,17 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>The words of a part of a doc comment: a text as it stands, an element on one line, a reference by its last name.</summary>
-public sealed class DocWordsAnswer : NodeAnswer<string>
+public sealed class DocWordsAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
+    public string Of(SyntaxNode node) =>
+        new VisitedAnswer<string>(this)
+            .Of(node);
+
     public override string VisitXmlText(XmlTextSyntax node) =>
         string.Concat(
             node.TextTokens.Select(token => token.Text)

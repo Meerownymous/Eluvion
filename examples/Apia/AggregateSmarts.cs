@@ -9,9 +9,9 @@ public static class AggregateSmarts
 {
     /// <summary>The results of the query, as this branch gives them.</summary>
     public static IAsyncEnumerable<T> Aggregate<T>(this IBranch branch, IAggregateQuery<T> query) =>
-        new BranchAggregate<T>(branch, query);
+        new AggregateOfBranch<T>(branch, query);
 
     /// <summary>The results of the query, as this memory gives them.</summary>
     public static IAsyncEnumerable<T> Aggregate<T>(this IMemory memory, IAggregateQuery<T> query) =>
-        new MemoryAggregate<T>(memory, query);
+        new AggregateOfMemory<T>(memory, query);
 }

@@ -3,6 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
+using Eluvion.Misc;
 using OneOf;
 
 namespace Apia.StandIn;
@@ -30,7 +31,11 @@ public sealed class StandInBranch(
         )
             throw new UnauthorizedAccessException($"Cannot save {typeof(T).Name}: the scopes in force do not permit writing it.");
         staged.Add(
-            ((typeof(T), id), Present(entity))
+            (
+                (typeof(T), id),
+                new NoNull<object>(() => entity)
+                    .Value()
+            )
         );
         return Task.CompletedTask;
     }
@@ -50,7 +55,8 @@ public sealed class StandInBranch(
 
     public Guid Id<T>(T entity) =>
         identity.Of(
-            Present(entity)
+            new NoNull<object>(() => entity)
+                .Value()
         );
 
     public Task<OneOf<Committed, Stale>> Commit()
@@ -92,11 +98,4 @@ public sealed class StandInBranch(
             change.Entity.Switch(entity => entries[change.Key] = entity, _ => entries.Remove(change.Key));
         return entries;
     }
-
-    /// <summary>The entity, which a branch of Apia never saves as nothing.</summary>
-    private static object Present<T>(T entity) =>
-        // Apia's IBranch hands Save and Id an entity of an open T, which the compiler holds possibly null.
-#pragma warning disable STRICT1016
-        entity == null ? throw new ArgumentNullException(nameof(entity)) : entity;
-#pragma warning restore STRICT1016
 }

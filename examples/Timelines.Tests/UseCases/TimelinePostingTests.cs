@@ -28,7 +28,9 @@ public sealed class TimelinePostingTests
         await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon()
+            () =>
+                new JanuaryNoon(1)
+                    .Value()
         ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
         Assert.Equal(
             ["Café Central, Vienna"],
@@ -47,11 +49,14 @@ public sealed class TimelinePostingTests
         await new Seed<Timeline>(travel)
             .Plant(memory);
         Assert.Equal(
-            3.AtNoon(),
+            new JanuaryNoon(3)
+                .Value(),
             (await new TimelinePosting(
                 memory.Memorizing()
                     .NewBranch(),
-                () => 3.AtNoon()
+                () =>
+                    new JanuaryNoon(3)
+                        .Value()
             ).Pictured("Keeps the moment of posting")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
             ).Match(post => post.PostedAt, _ => DateTime.MinValue, _ => DateTime.MinValue, _ => DateTime.MinValue)
@@ -66,7 +71,9 @@ public sealed class TimelinePostingTests
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => 1.AtNoon()
+                () =>
+                    new JanuaryNoon(1)
+                        .Value()
             ).Pictured("Is no such timeline for an unknown timeline")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Text, "Arrived"))
             ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
@@ -85,7 +92,9 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 memory.Memorizing()
                     .NewBranch(),
-                () => 1.AtNoon()
+                () =>
+                    new JanuaryNoon(1)
+                        .Value()
             ).Pictured("Is unacceptable for a link that is no web address")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"))
             ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
@@ -100,7 +109,9 @@ public sealed class TimelinePostingTests
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch(),
-                () => 1.AtNoon()
+                () =>
+                    new JanuaryNoon(1)
+                        .Value()
             ).Pictured("Names the missing timeline before the unacceptable content")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), PostKind.Link, "not a link"))
             ).Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
@@ -118,7 +129,9 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch(),
-                () => 1.AtNoon()
+                () =>
+                    new JanuaryNoon(1)
+                        .Value()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"))
             ).Match(_ => false, _ => false, _ => false, stale => true)
@@ -139,7 +152,9 @@ public sealed class TimelinePostingTests
         var postId = (await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon(),
+            () =>
+                new JanuaryNoon(1)
+                    .Value(),
             new JpegBlob("sunset")
         ).Yield(new(travel.OwnerId, travel.TimelineId, kind, content))
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
@@ -163,7 +178,9 @@ public sealed class TimelinePostingTests
         var postId = (await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon(),
+            () =>
+                new JanuaryNoon(1)
+                    .Value(),
             new JpegBlob("sunset"),
             new JpegBlob("beach")
         ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
@@ -189,7 +206,9 @@ public sealed class TimelinePostingTests
         var postId = (await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon(),
+            () =>
+                new JanuaryNoon(1)
+                    .Value(),
             new JpegBlob("sunset"),
             new JpegBlob("beach"),
             new AsBlob<string>("application/pdf", new TextContent("map"))
@@ -220,7 +239,9 @@ public sealed class TimelinePostingTests
         var postId = (await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon(),
+            () =>
+                new JanuaryNoon(1)
+                    .Value(),
             new AsBlob<string>(mediaType, new TextContent("coast"))
         ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
@@ -247,7 +268,9 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 memory.Memorizing()
                     .NewBranch(),
-                () => 1.AtNoon()
+                () =>
+                    new JanuaryNoon(1)
+                        .Value()
             ).Pictured("Is unacceptable for an empty text alone")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "))
             ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
@@ -268,7 +291,9 @@ public sealed class TimelinePostingTests
             (await new TimelinePosting(
                 memory.Memorizing()
                     .NewBranch(),
-                () => 1.AtNoon(),
+                () =>
+                    new JanuaryNoon(1)
+                        .Value(),
                 new JpegBlob("sunset")
             ).Yield(new(travel.OwnerId, travel.TimelineId, kind, ""))
             ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
@@ -285,7 +310,9 @@ public sealed class TimelinePostingTests
         await new TimelinePosting(
             memory.Memorizing()
                 .NewBranch(),
-            () => 1.AtNoon(),
+            () =>
+                new JanuaryNoon(1)
+                    .Value(),
             new JpegBlob("sunset")
         ).Pictured("Keeps nothing of an unacceptable post")
             .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"));

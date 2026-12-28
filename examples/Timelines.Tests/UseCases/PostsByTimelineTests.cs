@@ -21,8 +21,17 @@ public sealed class PostsByTimelineTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(1.AtNoon(), "Arrived", new BelongingTags("vienna", "austria")),
-            new BelongingPost(5.AtNoon(), "Left")
+            new BelongingPost(
+                new JanuaryNoon(1)
+                    .Value(),
+                "Arrived",
+                new BelongingTags("vienna", "austria")
+            ),
+            new BelongingPost(
+                new JanuaryNoon(5)
+                    .Value(),
+                "Left"
+            )
         ).Plant(memory);
         Assert.Equal(
             ["Left: ", "Arrived: austria, vienna"],

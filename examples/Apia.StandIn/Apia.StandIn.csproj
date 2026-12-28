@@ -14,6 +14,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Apia\Apia.csproj" />
+        <ProjectReference Include="..\..\src\Eluvion\Eluvion.csproj" />
         <!-- The design rules fail the build here as they do in the library. -->
         <ProjectReference Include="..\..\src\Eluvion.Rules\Eluvion.Rules.csproj"
                           OutputItemType="Analyzer"
@@ -23,7 +24,7 @@
 
     <ItemGroup>
         <!-- A breach of Strictify's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
-        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.6" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>

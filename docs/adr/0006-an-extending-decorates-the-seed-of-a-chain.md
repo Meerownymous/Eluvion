@@ -3,7 +3,7 @@
 ## Decision
 
 `useCase.Extended(extending)` hands the chain of a use case an `ExtendedSeed`. The extended seed passes each step through the
-`IExtending`. It answers an extended seed, section or flow again.
+`IExtending`. It answers an extended one again.
 
 `IExtending` has one member for each kind of step:
 
@@ -15,7 +15,7 @@ IFlow<T> Extended<T>(IFlow<T> flow);
 ```
 
 `Unextending` answers each step unchanged. `RecordedSteps` wraps each step in a decorator that hands an `IRecording` a
-passage for each deed. `TimedSteps`, `RetriedSteps` and `LoggedSteps` would be further forms.
+passage for each deed. `TimedSteps` would be a further form.
 
 A part that a seed, a section or a flow opens comes as an `IOpening`, with one member:
 
@@ -36,7 +36,7 @@ We want no static state, and no use case written for its test. Recording is one 
 - An unrecorded run holds no recording code.
 - A class that implements `ISeed`, `ISection` or `IFlow` adds `Opened`, a break for a seed of 0.2.0. It answers
   `opening.Opened(this, new Unextending())`.
-- `Passage.Step` is a type.
+- `Passage.Step` is text, a break for 0.3.0.
 - A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs no bridge.
 - The steps behind `Drained`, `FirstSpawned`, `LastSpawned` and either `Spread` stay extended.
 - `Pictured(…)` records the outcome of the use case itself.

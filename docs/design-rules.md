@@ -138,7 +138,7 @@ seed.Branch(
 )
 ```
 
-`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make an `EffectBranch` and two triggers a `TriggerBranch`, which keep the value, and two crafts of one result type a `CraftBranch`.
+`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make a `BranchAsEffect` and two triggers a `BranchAsTrigger`, which keep the value, and two crafts of one result type a `BranchAsCraft`.
 
 The branch asks its condition at every yield, so a chain built on a changing condition follows the change.
 
@@ -149,7 +149,7 @@ A branch has two ways, and more cases take a switch:
 | `SeedSwitch` | the first origin whose condition holds |
 | `CraftSwitch`, `.Switch(…)` | the first case that answers for the value, and its `otherwise` craft where none does |
 
-A case is a Select onto `0..1`, an `AsCase` or a class wearing `CaseEnvelope`. It is named for the situation it answers.
+A case is a Select onto `0..1`, an `AsCase` or a class whose envelope holds one. It is named for the situation it answers.
 
 Where two paths yield types of their own, the result is a union, and `Cases` gives each case its own effect. Each effect then takes its concrete type and is tested alone:
 
@@ -179,7 +179,7 @@ seed
     .Craft(new OrderAsPlaced())
 ```
 
-A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase` or its `CaseEnvelope`, asks what it was built with.
+A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase`, asks what it was built with.
 
 | Step | What it does |
 | --- | --- |
@@ -288,14 +288,23 @@ The same facts select a flow through `Matching`, for both ask one interface. Not
 
 No `null` travels a chain (ELV2). Every project turns on nullable reference types, and [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md), [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) keep null, `??` and `!` out of the code.
 
-A third party makes no such promise. `Arrived<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
+A third party makes no such promise. `NoNull<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
 
 ```csharp
-new Arrived<Post>(() => JsonSerializer.Deserialize<Post>(body))
+new NoNull<Post>(() => JsonSerializer.Deserialize<Post>(body))
     .Value()
 ```
 
-Every value from outside goes through it, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
+`NullFallback<T>` takes a fallback along where a missing value is no failure:
+
+```csharp
+new NullFallback<string>(
+    () => Environment.GetEnvironmentVariable(FOLDER_VARIABLE),
+    () => ""
+)
+```
+
+Every value from outside goes through one of the two, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
 
 ## A step is named for its result
 
@@ -331,7 +340,7 @@ A class of an interface in the table below needs no noun of its interface, which
 | `IFact` | what holds | `IsPayable` |
 | `IUseCase` | what happens | `OrderPlacement` |
 | `IExtending` | the steps it gives back | `RecordedSteps` |
-| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `Arrived`, an `IScalar` |
+| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
 
 A project that builds objects of Tonga adds `IText, IScalar, IMap` to the line that [the build holds three rules](#the-build-holds-three-rules) shows.
 
@@ -342,7 +351,7 @@ A family of steps keeps its word across several interfaces:
 | Family | Members |
 | --- | --- |
 | Link | `CraftLink`, `SeedLink` |
-| Branch | `CraftBranch`, `EffectBranch` |
+| Branch | `BranchAsCraft`, `BranchAsEffect` |
 | Switch | `CraftSwitch`, `SeedSwitch` |
 | Morph | `CraftMorph`, `TriggerMorph` |
 | Crafted… | `CraftedSeed`, `CraftedFlow` |

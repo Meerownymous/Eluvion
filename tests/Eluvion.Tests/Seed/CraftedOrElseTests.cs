@@ -71,7 +71,7 @@ public sealed class CraftedOrElseTests
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
-        Assert.Contains(passages, passage => passage.Step == typeof(Halved));
+        Assert.Contains(passages, passage => passage.Step == $"{typeof(Halved)}");
     }
 
     [Fact]
@@ -497,6 +497,6 @@ public sealed class CraftedOrElseTests
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
         ).Yield(3);
-        Assert.Contains(passages, passage => passage.Step == typeof(AfterFailures));
+        Assert.Contains(passages, passage => passage.Step == $"{typeof(AfterFailures)}");
     }
 }

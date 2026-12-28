@@ -10,17 +10,20 @@ namespace Eluvion.Rules;
 /// yielding a chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
-    compilation =>
-        HoldsChainCall(
-            compilation.Resolved(primitives)
-        ),
-    SyntaxKind.IfStatement,
-    SyntaxKind.SwitchStatement,
-    SyntaxKind.SwitchExpression,
-    SyntaxKind.ConditionalExpression
-)
+public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            HoldsChainCall(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default)
+            ),
+        SyntaxKind.IfStatement,
+        SyntaxKind.SwitchStatement,
+        SyntaxKind.SwitchExpression,
+        SyntaxKind.ConditionalExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv4 =
@@ -29,7 +32,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
             title: "No control flow deciding a chain's shape",
             messageFormat:
                 "Build the chain once and have a step decide at yield time - "
-                + "CraftBranch, EffectBranch and TriggerBranch take the condition and both steps, and Matching narrows a flow on a fact",
+                + "BranchAsCraft, BranchAsEffect and BranchAsTrigger take the condition and both steps, and Matching narrows a flow on a fact",
             category: "Eluvion",
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
@@ -63,6 +66,13 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv4);
 
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv4);
+    }
+
     /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
         context =>
@@ -75,20 +85,14 @@ public sealed class FlaggedBranchedChain(string[] primitives) : FlaggedSyntax(
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes.
         // The README of Eluvion.Rules names this gap of ELV4.
-        Bound(
+        new[]
+        {
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)
                 .Type
-        ).Any(yielded =>
-            primitives.Contains(yielded.OriginalDefinition)
-            || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
-        );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a call it names no type for, and such a call
-        // yields no chain - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
+        }.OfType<ITypeSymbol>()
+            .Any(yielded =>
+                primitives.Contains(yielded.OriginalDefinition)
+                || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
+            );
 }

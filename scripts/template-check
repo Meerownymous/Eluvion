@@ -22,7 +22,7 @@ export NUGET_PACKAGES="$work/cache"
 
 # A copy of the sources keeps the restore and the build of this check out of the folders of the repo.
 mkdir "$work/sources"
-tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig README.md src/Eluvion src/Eluvion.Rules \
+tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig strictify.exceptions README.md src/Eluvion src/Eluvion.Rules \
     src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates |
     tar -C "$work/sources" -xf -
 for project in src/Eluvion src/Eluvion.Rules src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates/Eluvion.Templates.csproj; do

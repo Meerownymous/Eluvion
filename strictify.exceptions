@@ -1,0 +1,16 @@
+# The maintainer alone approves a line: rule, file, reason.
+STRICT1016  src/Eluvion/Misc/NullFallback.cs  a third-party API answers null, and this class alone takes it
+STRICT1026  src/Eluvion/Misc/NullFallback.cs  a third-party API answers null, and this class takes it
+STRICT1026  src/Eluvion/Misc/NoNull.cs  a third-party API answers null, and this class takes it
+STRICT1022  src/Eluvion.Pictures/ClassLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  src/Eluvion.Pictures/CountLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  src/Eluvion.Pictures/TextLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  src/Eluvion.Pictures/ThrownLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  src/Eluvion.Pictures/UnionLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  src/Eluvion.Pictures/VerbatimTextLabel.cs  writes values of any class by design, which a passage hands on as an object
+STRICT1022  examples/Apia.StandIn/EntityScopes.cs  takes any entity by design and handles one, and only the type tells whether it fits
+STRICT1022  examples/Apia.StandIn/JoinedIdentity.cs  takes any entity by design and handles one, and only the type tells whether it fits
+STRICT1025  src/Eluvion/Seed/AnsweredOutcome.cs  Yield runs the chain and answers its outcome in one call, as ADR 0002 decides
+STRICT1025  src/Eluvion/UseCase/UseCaseSmarts.cs  Yield runs a use case for a wish, at the edge where a caller asks for the outcome
+STRICT1025  examples/Apia/OutcomeSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  examples/Apia/EntitySmarts.cs  answers a Task, which no class of ours is

@@ -10,17 +10,20 @@ namespace Eluvion.Rules;
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
-    compilation =>
-        CarriesBool(
-            compilation.Resolved(primitives)
-        ),
-    SyntaxKind.GenericName,
-    // A step built in place names its value on itself, and the compiler names no type for the
-    // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
-    SyntaxKind.ObjectCreationExpression
-)
+public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            CarriesBool(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default)
+            ),
+        SyntaxKind.GenericName,
+        // A step built in place names its value on itself, and the compiler names no type for the
+        // name in "new AsEffect<bool>(...)" - it names one for the whole of it.
+        SyntaxKind.ObjectCreationExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv1 =
@@ -61,14 +64,23 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv1);
 
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv1);
+    }
+
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
         context =>
-            Bound(
+            new[]
+            {
                 context.SemanticModel
                     .GetTypeInfo(context.Node, context.CancellationToken)
                     .Type
-            ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
+            }.OfType<ITypeSymbol>()
+                .SelectMany(symbol => CarriedValues(context, primitives, symbol))
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
@@ -91,18 +103,11 @@ public sealed class FlaggedChainBool(string[] primitives) : FlaggedSyntax(
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())
             .SelectMany(argument =>
-                Bound(
+                new[]
+                {
                     context.SemanticModel
                         .GetTypeInfo(argument, context.CancellationToken)
                         .Type
-                )
+                }.OfType<ITypeSymbol>()
             );
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null where the syntax names nothing, and then there is no
-        // chain to report - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

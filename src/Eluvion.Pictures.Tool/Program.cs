@@ -49,7 +49,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             new FolderVariable()
                 .Str()
         ] = passages;
-        using var run = new Arrived<Process>(() => Process.Start(test))
+        using var run = new NoNull<Process>(() => Process.Start(test))
             .Value();
         await run.WaitForExitAsync();
         if (run.ExitCode != 0) Console.Error.WriteLine($"The tests failed (exit {run.ExitCode}); the pictures show the runs they made.");
@@ -86,7 +86,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
             ? new ParsedSources(
                 Directory.Exists(testProject)
                     ? Path.GetFullPath(testProject)
-                    : new Arrived<string>(() =>
+                    : new NoNull<string>(() =>
                         Path.GetDirectoryName(
                             Path.GetFullPath(testProject)
                         )

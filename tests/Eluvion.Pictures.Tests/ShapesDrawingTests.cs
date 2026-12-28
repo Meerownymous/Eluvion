@@ -4,10 +4,7 @@ using Xunit;
 
 namespace Eluvion.Pictures.Tests;
 
-// xunit hands a fixture to a constructor alone and knows it by its class, and Eluvion is compiled once for all cases.
-#pragma warning disable STRICT1019, STRICT5001
-public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixture<EluvionCompilation>
-#pragma warning restore STRICT1019, STRICT5001
+public sealed class ShapesDrawingTests
 {
     [Fact]
     public async Task ShapesAClassByTheEnvelopeItWears() =>
@@ -32,7 +29,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [Fact]
     public async Task WritesTheInterfaceWithWhatItIsOf() =>
         Assert.Equal(
-            "ICraft<Post, Refusal>",
+            "ICraft<Post, IOptional<Refusal>>",
             (string?)(
                 await new PostStepShapes("new BlankPost(wish)")
                     .Yield()
@@ -67,7 +64,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 $"""
                 public sealed class TagOfWish(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
                 public sealed class Noticed() : TriggerEnvelope(() => default);
-                public sealed class UnlabelledTag(Wish wish) : CaseEnvelope<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable());
+                public sealed class UnlabelledTag(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new AsCase<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable()));
                 public sealed class Tagging(Wish wish) : UseCaseEnvelope<OneOf<Tag, Unacceptable>>(new TagOfWish(wish){between}.VerifiedAgainst(new UnlabelledTag(wish)));
                 """
             ).Yield()
@@ -81,7 +78,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 "Showing",
                 """
                 public sealed class WishAsPost(IRecall recall) : CraftEnvelope<Wish, OneOf<Post, NotFound>>(wish => recall.Post(wish.PostId));
-                public sealed class UnknownPost() : CaseEnvelope<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost());
+                public sealed class UnknownPost() : CraftEnvelope<OneOf<Post, NotFound>, IOptional<OneOf<Photo, NoSuchPost>>>(new AsCase<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost()));
                 public sealed class Showing(IRecall recall) : UseCaseEnvelope<Wish, OneOf<Photo, NoSuchPost>>(seed => seed.Craft(new WishAsPost(recall)).VerifiedAgainst(new UnknownPost()));
                 """
             ).Yield()
@@ -90,7 +87,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [Fact]
     public async Task TakesOfClassesOfOneNameTheOneBesideTheUseCase() =>
         Assert.Equal(
-            "ISeed<OneOf<Like, NoSuchPost>>",
+            "ISeed<IOptional<OneOf<Like, NoSuchPost>>>",
             (string?)(
                 await new DrawnShapes(
                     "PostLiking",
@@ -195,8 +192,8 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                     "Posting",
                     """
                     public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });
-                    public sealed class HeldTitle(Wish wish) : CaseEnvelope<Post>(() => true, () => new Refusal());
-                    public sealed class BlankPost(Wish wish) : CaseEnvelope<Post>(() => true, () => new Refusal());
+                    public sealed class HeldTitle(Wish wish) : SeedEnvelope<IOptional<Post>>(new AsCase<Post>(() => true, () => new Refusal()));
+                    public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<Post>>(new AsCase<Post>(() => true, () => new Refusal()));
                     public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
                     public sealed class Posting(Wish wish, Store repo, Store archive) : UseCaseEnvelope<Post>(
                         wish.AsSeed()
@@ -241,8 +238,8 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Wish>>(_ => default);
                 public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => default);
                 public sealed class Noticed() : TriggerEnvelope(() => default);
-                public sealed class HeldPost() : CaseEnvelope<Post, Post>(_ => true, post => post);
-                public sealed class BlankPost(Wish wish) : CaseEnvelope<OneOf<Post, Refusal>>(() => true, () => new Refusal());
+                public sealed class HeldPost() : CraftEnvelope<Post, IOptional<Post>>(new AsCase<Post, Post>(_ => true, post => post));
+                public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<OneOf<Post, Refusal>>>(new AsCase<OneOf<Post, Refusal>>(() => true, () => new Refusal()));
                 public sealed class Posting(Wish wish, Store repo, ICraft<Post, Post> craft, IEffect<Post> effect, ITrigger trigger) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
                 """
             ).Yield()
@@ -274,7 +271,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
         Assert.Equal(
             Enumerable.Repeat(new[] { $"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>" }, 3)
                 .SelectMany(written => written),
-            await new CraftSwitchesBehindChange(ahead, changing, eluvion)
+            await new CraftSwitchesBehindChange(ahead, changing, new EluvionCompilation())
                 .Yield()
         );
 
@@ -289,7 +286,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -305,7 +302,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task LeavesTheValueOpenWhereItComesFromAPackageOutOfReach(string ahead) =>
         Assert.Equal(
             ["CraftSwitch<TIn, Stale>", "ICraft<TIn, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -319,7 +316,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfAValueKnownBesideAPackageOutOfReach(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],
-            await new CraftSwitchBehind(ahead, eluvion)
+            await new CraftSwitchBehind(ahead, new EluvionCompilation())
                 .Yield()
         );
 
@@ -333,7 +330,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheSwitchOfTheOutcomeThatItsRefusalsAnswerWith(string refusals) =>
         Assert.Equal(
             ["CraftSwitch<Post, Stale>", "ICraft<Post, Stale>"],
-            await new CraftSwitchBehind(".Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".Craft(new WishAsPost())", refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -349,7 +346,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     public async Task WritesTheOutcomeBehindAPackageOutOfReachWhereARefusalNamesIt(string refusals, string outcome) =>
         Assert.Equal(
             [$"CraftSwitch<Post, {outcome}>", $"ICraft<Post, {outcome}>"],
-            await new CraftSwitchBehind(".FromPackage().Craft(new WishAsPost())", refusals, eluvion)
+            await new CraftSwitchBehind(".FromPackage().Craft(new WishAsPost())", refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -359,7 +356,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
     [InlineData(".Craft(new FromPackage()).Trigger(triger)", "new Refused()")]
     public async Task RejectsACaseWithATypo(string ahead, string refusals) => await
         Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new CraftSwitchBehind(ahead, refusals, eluvion)
+            new CraftSwitchBehind(ahead, refusals, new EluvionCompilation())
                 .Yield()
         );
 
@@ -375,13 +372,14 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                         using Eluvion.Craft;
                         using Eluvion.Seed;
                         using Eluvion.UseCase;
+                        using Tonga;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, new Refusal());
+                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new AsCase<Refusal>(() => true, new Refusal()));
                         public sealed class Keeping<T>() : UseCaseEnvelope<T, Refusal>(seed => seed.VerifiedAgainst(new Unwanted()).Settled(new AsCraft<T, Refusal>(_ => new Refusal())));
                         """
                     ]
                 ),
-                eluvion
+                new EluvionCompilation()
             ).Yield()
         );
 
@@ -397,13 +395,14 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                         using Eluvion.Craft;
                         using Eluvion.Seed;
                         using Eluvion.UseCase;
+                        using Tonga;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : CaseEnvelope<Refusal>(() => true, new Refusal());
+                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new AsCase<Refusal>(() => true, new Refusal()));
                         public sealed class Counting() : UseCaseEnvelope<string, Refusal>(_ => new AsSeed<int>(1).VerifiedAgainst(new Unwanted()).Settled(new AsCraft<int, Refusal>(_ => new Refusal())));
                         """
                     ]
                 ),
-                eluvion
+                new EluvionCompilation()
             ).Yield()
         );
 
@@ -415,7 +414,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                 "Posting",
                 """
                 public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
-                public sealed class Unwanted<T>() : CaseEnvelope<T, Refusal>(_ => true, _ => new Refusal());
+                public sealed class Unwanted<T>() : CraftEnvelope<T, IOptional<Refusal>>(new AsCase<T, Refusal>(_ => true, _ => new Refusal()));
                 public sealed class Posting() : UseCaseEnvelope<Wish, Refusal>(seed => seed.Craft(new WishAsPost()).VerifiedAgainst(new Unwanted<Post>()));
                 """
             ).Yield()
@@ -441,7 +440,7 @@ public sealed class ShapesDrawingTests(EluvionCompilation eluvion) : IClassFixtu
                             """
                         ]
                     ),
-                    eluvion
+                    new EluvionCompilation()
                 ).Yield()
             ).AsArray()
                 .AsMapped(shape => (string?)shape?[0])

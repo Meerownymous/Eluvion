@@ -25,6 +25,14 @@ public sealed class AsSeedTests
         );
 
     [Fact]
+    public void Yield_WithFailingSyncFunc_ReturnsAFailedTask() =>
+        Assert.True(
+            new AsSeed<int>(new Func<int>(() => throw new InvalidOperationException()))
+                .Yield()
+                .IsFaulted
+        );
+
+    [Fact]
     public async Task Yield_WithAsyncFunc_ReturnsResult() =>
         Assert.Equal(
             42,

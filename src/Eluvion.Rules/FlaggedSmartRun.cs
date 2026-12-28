@@ -11,17 +11,25 @@ namespace Eluvion.Rules;
 /// fires or asks, and every <c>await</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : FlaggedSyntax(
-    compilation =>
-        RunsInSmart(
-            compilation.Resolved(primitives),
-            runningMethods.Select(run => (run.Method, compilation.Resolved(run.On)))
-                .ToArray()
-        ),
-    SyntaxKind.InvocationExpression,
-    SyntaxKind.AwaitExpression
-)
+public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SyntaxInspection(
+        compilation =>
+            RunsInSmart(
+                new ResolvedSymbols(compilation, primitives)
+                    .ToImmutableHashSet(SymbolEqualityComparer.Default),
+                runningMethods.Select(run =>
+                    (
+                        run.Method,
+                        new ResolvedSymbols(compilation, run.On)
+                            .ToImmutableHashSet(SymbolEqualityComparer.Default)
+                    )
+                ).ToArray()
+            ),
+        SyntaxKind.InvocationExpression,
+        SyntaxKind.AwaitExpression
+    );
+
     // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
     // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv14 =
@@ -72,6 +80,13 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(elv14);
 
+    public override void Initialize(AnalysisContext analysis)
+    {
+        analysis.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        analysis.EnableConcurrentExecution();
+        inspection.Begin(analysis, elv14);
+    }
+
     /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>
         // An await is reported where what it awaits is no run of its own, so a run awaited is
@@ -112,15 +127,17 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
     private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
-        Bound(
+        new[]
+        {
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
-        ).Any(method =>
-            method.IsExtensionMethod
-            && (
-                IsPrimitive(primitives, method.Parameters[0].Type)
-                || IsPrimitive(primitives, method.ReturnType)
-            )
-        );
+        }.OfType<IMethodSymbol>()
+            .Any(method =>
+                method.IsExtensionMethod
+                && (
+                    IsPrimitive(primitives, method.Parameters[0].Type)
+                    || IsPrimitive(primitives, method.ReturnType)
+                )
+            );
 
     private static bool IsPrimitive(ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
         primitives.Contains(symbol.OriginalDefinition)
@@ -137,31 +154,34 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         && call.ChildNodes()
             .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
             .SelectMany(invoked =>
-                Bound(
+                new[]
+                {
                     context.SemanticModel
                         .GetTypeInfo(
                             invoked.ChildNodes()
                                 .First(),
                             context.CancellationToken
                         ).Type
-                )
+                }.OfType<ITypeSymbol>()
             ).Any(receiver => RunsOn(context, runningMethods, call, receiver));
 
     /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
     private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
-        Bound(
+        new[]
+        {
             context.SemanticModel
                 .GetSymbolInfo(call, context.CancellationToken)
                 .Symbol
-        ).Any(called =>
-            runningMethods.Any(run =>
-                run.Method == called.Name
-                && (
-                    run.On.Contains(receiver.OriginalDefinition)
-                    || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
+        }.OfType<ISymbol>()
+            .Any(called =>
+                runningMethods.Any(run =>
+                    run.Method == called.Name
+                    && (
+                        run.On.Contains(receiver.OriginalDefinition)
+                        || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
+                    )
                 )
-            )
-        );
+            );
 
     /// <summary>The expression inside any parentheses around it.</summary>
     private static SyntaxNode Unwrapped(SyntaxNode expression) =>
@@ -171,12 +191,4 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
                     .First()
             )
             : expression;
-
-    /// <summary>The symbol the compiler bound, none where it bound nothing.</summary>
-    private static IEnumerable<TSymbol> Bound<TSymbol>(TSymbol? symbol) where TSymbol : class, ISymbol =>
-        // Roslyn's SemanticModel answers null for a declaration, a call or a receiver it cannot
-        // name, and then nothing runs that the rule can tell - see Null At The Boundary.
-#pragma warning disable STRICT1016
-        symbol is null ? [] : [symbol];
-#pragma warning restore STRICT1016
 }

@@ -6,7 +6,7 @@ namespace Eluvion.Misc;
 
 /// <summary>A scalar whose value is the given JSON text deserialized as <typeparamref name="TResult"/>.</summary>
 public sealed class Deserialized<TResult>(TextMorph json) : ScalarEnvelope<TResult>(
-    new Arrived<TResult>(() =>
+    new NoNull<TResult>(() =>
         JsonSerializer.Deserialize<TResult>(json.Str(), new JsonSerializerOptions()
         {
             PropertyNameCaseInsensitive = true
