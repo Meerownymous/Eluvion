@@ -14,7 +14,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     {
         TypeInfoResolver = new DefaultJsonTypeInfoResolver
         {
-            Modifiers = { LeaveOutEmptyProperties }
+            Modifiers = { OmitEmptyProperties }
         }
     };
 
@@ -23,7 +23,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
             JsonSerializer.SerializeToNode(value, options)
         ).Value();
 
-    private static void LeaveOutEmptyProperties(JsonTypeInfo described)
+    private static void OmitEmptyProperties(JsonTypeInfo described)
     {
         foreach (var property in
             described.Properties

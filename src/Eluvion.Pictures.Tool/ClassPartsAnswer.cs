@@ -78,12 +78,12 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
         new FilledParameters(parts, arguments)
             .Count() == arguments.Count
         && new ClassParameters(parts)
-            .AsFiltered(parameter => !CanBeLeftOut(parameter))
+            .AsFiltered(parameter => !IsOptional(parameter))
             .Except(
                 new FilledParameters(parts, arguments)
             ).Any() is false;
 
-    private static bool CanBeLeftOut(ParameterSyntax parameter) =>
+    private static bool IsOptional(ParameterSyntax parameter) =>
         parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
         || parameter.ChildNodes()
             .OfType<EqualsValueClauseSyntax>()

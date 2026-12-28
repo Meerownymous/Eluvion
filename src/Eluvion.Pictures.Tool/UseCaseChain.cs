@@ -14,7 +14,7 @@ public sealed class UseCaseChain(
     IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
 ) : ScalarEnvelope<Chain>(() =>
     new Chain(
-        RingsFromSeedOutwards(useCase, chain, docs, classes),
+        RingsInOrder(useCase, chain, docs, classes),
         new ChainCalls(chain)
             .ToList(),
         ReversibleSectionBounds(
@@ -89,7 +89,7 @@ public sealed class UseCaseChain(
                 ).Str()
             );
 
-    private static IReadOnlyList<Ring> RingsFromSeedOutwards(
+    private static IReadOnlyList<Ring> RingsInOrder(
         ClassDeclarationSyntax useCase,
         InvocationExpressionSyntax chain,
         IMap<string, Doc> docs,
@@ -112,7 +112,7 @@ public sealed class UseCaseChain(
                 WithTouches(
                     rings[call.Name](call) with
                     {
-                        After = BracketAheadOfRing(
+                        After = BracketBeforeRing(
                             calls.SkipWhile(each => each != call)
                                 .Skip(1),
                             rings
@@ -131,7 +131,7 @@ public sealed class UseCaseChain(
                     {
                         Parts = new SeedParts(classes, seed, parameters)
                             .ToList(),
-                        After = BracketAheadOfRing(calls, rings)
+                        After = BracketBeforeRing(calls, rings)
                     },
                     [seed]
                 )
@@ -146,7 +146,7 @@ public sealed class UseCaseChain(
                     .Value()
             );
 
-    private static string BracketAheadOfRing(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings) =>
+    private static string BracketBeforeRing(IEnumerable<MemberCall> calls, IMap<string, Func<MemberCall, Ring>> rings) =>
         calls.TakeWhile(call =>
             !new RingCalls([call], rings)
                 .Any()

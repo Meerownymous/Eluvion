@@ -7,9 +7,9 @@ namespace Eluvion.Pictures.Tool;
 public sealed class StepDescription(string doc, string fallback) : TextEnvelope(() =>
     Phrase(
         Shortened(
-            TextAheadOf(
+            TextBefore(
                 new TrimmedRight(
-                    TextAheadOf(doc, @"(?<=\.)\s"),
+                    TextBefore(doc, @"(?<=\.)\s"),
                     ['.']
                 ).Str(),
                 ": |; "
@@ -21,13 +21,13 @@ public sealed class StepDescription(string doc, string fallback) : TextEnvelope(
 {
     private const int LONGEST_SENTENCE = 80;
 
-    private static string TextAheadOf(string text, string divider) =>
+    private static string TextBefore(string text, string divider) =>
         new Split(text, divider, false)
             .First();
 
     private static string Shortened(string sentence) =>
         sentence.Length > LONGEST_SENTENCE
-            ? TextAheadOf(sentence, ", ")
+            ? TextBefore(sentence, ", ")
             : sentence;
 
     private static string Phrase(string sentence, string fallback) =>

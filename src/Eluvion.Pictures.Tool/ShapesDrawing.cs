@@ -20,7 +20,7 @@ public sealed class ShapesDrawing(
 {
     public JsonNode Json() =>
         new JsonArray(
-            ShapesFromSeedOutwards()
+            ShapesInOrder()
                 .AsMapped(shape =>
                     new JsonArray(
                         shape.Name,
@@ -50,7 +50,7 @@ public sealed class ShapesDrawing(
         string TypedInterface
     );
 
-    private IEnumerable<Shape> ShapesFromSeedOutwards() =>
+    private IEnumerable<Shape> ShapesInOrder() =>
         calls.TakeLast(1)
             .SelectMany(call => Creations(call.Call))
             .AsFiltered(made => !IsDeclaredByEluvion(made.Type))
@@ -134,7 +134,7 @@ public sealed class ShapesDrawing(
                         .First(),
                     values.Of(call.On)
                         .Concat(
-                            ValueAheadOfVerification()
+                            ValueBeforeVerification()
                         ).Append("TIn")
                         .First()
                 )
@@ -166,16 +166,16 @@ public sealed class ShapesDrawing(
         );
     }
 
-    private IEnumerable<string> ValueAheadOfVerification() =>
+    private IEnumerable<string> ValueBeforeVerification() =>
         // The compiler cannot follow every chain, such as one through a package the tool lacks.
         calls.Take(1)
             .AsMapped(call => YieldOfFirstMade([call.On]))
             .Concat(
                 calls.TakeWhile(call => call.Name != "VerifiedAgainst")
-                    .SelectMany(ValueBehindCall)
+                    .SelectMany(ValueAfterCall)
             ).Last();
 
-    private IEnumerable<IEnumerable<string>> ValueBehindCall(MemberCall call) =>
+    private IEnumerable<IEnumerable<string>> ValueAfterCall(MemberCall call) =>
         // No value where it travels on unchanged, and an empty one where the call may change it.
         call.Name switch
         {
