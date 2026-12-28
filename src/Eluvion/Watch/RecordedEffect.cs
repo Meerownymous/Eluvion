@@ -8,7 +8,6 @@ public sealed class RecordedEffect<T>(IEffect<T> origin, IRecording recording)
         Recorded(origin, $"{origin}", recording)
     )
 {
-    // the effect that keeps a passage for each deed of the given one, the text of which it reads once, here
     private static Func<T, Task> Recorded(IEffect<T> origin, string step, IRecording recording) =>
         async value =>
         {

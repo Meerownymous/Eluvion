@@ -12,7 +12,6 @@ namespace Eluvion.Tests;
 
 public sealed class SmartsTests
 {
-    // ---- entry points ----
 
     [Fact]
     public async Task AsSeed_OnAValue() =>
@@ -122,7 +121,6 @@ public sealed class SmartsTests
                 .Yield()
         );
 
-    // ---- exits ----
 
     [Fact]
     public async Task LastSpawned_OnAFlow() =>
@@ -146,7 +144,6 @@ public sealed class SmartsTests
             ).Value()
         );
 
-    // ---- the whole chain, without a single new ----
 
     [Fact]
     public async Task AChainOfSmartsOnly_EndsInItsLastValue() =>

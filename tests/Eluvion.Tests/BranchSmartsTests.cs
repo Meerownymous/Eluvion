@@ -10,7 +10,6 @@ namespace Eluvion.Tests;
 
 public sealed class BranchSmartsTests
 {
-    // ---- from a seed ----
 
     [Fact]
     public async Task Seed_BranchesIntoACraft() =>
@@ -31,7 +30,6 @@ public sealed class BranchSmartsTests
         Assert.Equal(["false"], fired);
     }
 
-    // ---- from a craft ----
 
     [Fact]
     public async Task Craft_BranchesIntoACraft() =>
@@ -52,7 +50,6 @@ public sealed class BranchSmartsTests
         Assert.Equal(["true"], fired);
     }
 
-    // ---- from a flow ----
 
     [Fact]
     public async Task Flow_BranchesIntoACraft() =>
@@ -77,7 +74,6 @@ public sealed class BranchSmartsTests
         Assert.Equal(["false", "false"], fired);
     }
 
-    // ---- from an effect ----
 
     [Fact]
     public async Task Effect_BranchesIntoAnEffect()
@@ -108,7 +104,6 @@ public sealed class BranchSmartsTests
         Assert.Equal(["false"], fired);
     }
 
-    // ---- from a trigger ----
 
     [Fact]
     public async Task Trigger_BranchesIntoAnEffect()

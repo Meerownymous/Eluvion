@@ -8,7 +8,6 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
         Recorded(origin, $"{origin}", recording)
     )
 {
-    // the craft that keeps a passage for each deed of the given one, the text of which it reads once, here
     private static Func<TIn, Task<TOut>> Recorded(ICraft<TIn, TOut> origin, string step, IRecording recording) =>
         async value =>
         {

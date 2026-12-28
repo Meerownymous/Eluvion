@@ -4,7 +4,7 @@ namespace Eluvion.Pictures;
 public sealed class ArrivalLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>
-        new ClassLabel(AsyncSequence)
+        new ClassLabel(AsyncSequenceOrEmpty)
             .Written(value)
             .Where(sequence => sequence.Length > 0)
             .SelectMany(
@@ -13,9 +13,8 @@ public sealed class ArrivalLabel : ILabel
                 ).Written
             ).Select(items => $"{items}, as they come");
 
-    // the async sequence that the class is, which names its item where the class itself does not, a struct as well as a
-    // class: IAsyncEnumerable`1[Post]; nothing where the class is no async sequence
-    private static string AsyncSequence(Type made) =>
+    private static string AsyncSequenceOrEmpty(Type made) =>
+        // The interface names its item where the class itself does not: IAsyncEnumerable`1[Post].
         string.Concat(
             made.GetInterfaces()
                 .Where(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IAsyncEnumerable<>))

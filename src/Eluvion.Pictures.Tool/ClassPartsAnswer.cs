@@ -17,9 +17,9 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
         new VisitedAnswer<IReadOnlyList<TypeDeclarationSyntax>>(this)
             .Of(node);
 
-    // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
-        Takes(
+        // where the head of the class takes other arguments, the creation calls a constructor the head tells nothing of
+        HeadTakesArguments(
             Of(node.Type),
             new ObjectCreations([node])
                 .SelectMany(creation => creation.Arguments.Arguments)
@@ -55,11 +55,10 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
         Parts(
             models[name.SyntaxTree]
                 .AsMapped(model => model.GetSymbolInfo(name))
-                .SelectMany(Meant)
+                .SelectMany(MeantOrInaccessible)
         );
 
-    // the symbol that a name means, one that is internal to a library too
-    private static IEnumerable<ISymbol> Meant(SymbolInfo named) =>
+    private static IEnumerable<ISymbol> MeantOrInaccessible(SymbolInfo named) =>
         new[] { named.Symbol }
             .OfType<ISymbol>()
             .Concat(
@@ -75,8 +74,7 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
             .DistinctBy(part => part.ToFullString())
             .ToList();
 
-    // whether the head of the class takes the given arguments: each has a parameter, and each parameter that needs one
-    private static bool Takes(IReadOnlyList<TypeDeclarationSyntax> parts, IReadOnlyList<ArgumentSyntax> arguments) =>
+    private static bool HeadTakesArguments(IReadOnlyList<TypeDeclarationSyntax> parts, IReadOnlyList<ArgumentSyntax> arguments) =>
         new FilledParameters(parts, arguments)
             .Count() == arguments.Count
         && new ClassParameters(parts)
@@ -85,7 +83,6 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
                 new FilledParameters(parts, arguments)
             ).Any() is false;
 
-    // whether a creation may leave the parameter out: it has a default, or it is a params one
     private static bool CanBeLeftOut(ParameterSyntax parameter) =>
         parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
         || parameter.ChildNodes()

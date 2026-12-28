@@ -25,9 +25,9 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
                 .Take(1)
                 .SelectMany(envelope =>
                     new ObjectCreations(
-                        LastMade(envelope.ArgumentList)
+                        MadeByLastArgument(envelope.ArgumentList)
                     )
-                ).SelectMany(held => LastMade(held.Arguments))
+                ).SelectMany(held => MadeByLastArgument(held.Arguments))
                 .AsMapped(answer =>
                     new MadeClassAnswer()
                         .Of(answer)
@@ -37,8 +37,7 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
                 .Txt
         );
 
-    // the object that the last argument makes in place, or none
-    private static IEnumerable<ObjectCreationExpressionSyntax> LastMade(ArgumentListSyntax arguments) =>
+    private static IEnumerable<ObjectCreationExpressionSyntax> MadeByLastArgument(ArgumentListSyntax arguments) =>
         arguments.Arguments
             .TakeLast(1)
             .SelectMany(argument => argument.ChildNodes())

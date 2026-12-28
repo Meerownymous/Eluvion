@@ -15,7 +15,7 @@ public sealed class UseCaseChains(
     new FirstPairMap<string, Chain>(() =>
         new SourceNodes<ClassDeclarationSyntax>(trees)
             .SelectMany(useCase =>
-                Chained(useCase)
+                ChainOfUseCase(useCase)
                     .AsMapped(chain =>
                         // the rings of a use case are read when it is asked for
                         new AsPair<string, Chain>(
@@ -39,8 +39,7 @@ public sealed class UseCaseChains(
     )
     { }
 
-    // the chain the class hands its UseCaseEnvelope, where it is a use case
-    private static IEnumerable<InvocationExpressionSyntax> Chained(ClassDeclarationSyntax declared) =>
+    private static IEnumerable<InvocationExpressionSyntax> ChainOfUseCase(ClassDeclarationSyntax declared) =>
         new UseCaseBases(declared)
             .SelectMany(envelope =>
                 envelope.ArgumentList.Arguments

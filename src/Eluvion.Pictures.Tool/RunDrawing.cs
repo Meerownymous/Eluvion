@@ -25,7 +25,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         var runs = new List<List<PlacedPassage>>();
         var revs = new List<PlacedPassage>();
         var prev = n + 1;
-        foreach (var e in Passed(rings))
+        foreach (var e in PlacedPassages(rings))
         {
             if (e.Kind == "rev") { revs.Add(e); continue; }
             if (runs.Count == 0 || e.Ring <= prev) runs.Add([]);
@@ -186,7 +186,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             ["side"] = result.Length == 0 ? "w" : "r", ["t"] = picture.Title,
             ["s"] = new JsonArray(
                 rings.Select((ring, i) =>
-                    Picked(
+                    WithPickedBranch(
                         ring,
                         picks.Where(pick => pick.Key == i)
                     )
@@ -210,12 +210,10 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         return drawn;
     }
 
-    // what the fact of the given Matching answers, with what the fact is
     private static string FactSentence(Ring matching, string answer) =>
         $"{matching.Fact.Name} {answer} ({new StepDescription(matching.Fact.Txt, matching.Fact.Name).Str()})";
 
-    // the ring as the page reads it, with the branch the run picked where it picked one
-    private static JsonNode Picked(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)
+    private static JsonNode WithPickedBranch(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)
     {
         var drawn = new AsDrawing<Ring>(ring)
             .Json()
@@ -224,25 +222,15 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         return drawn;
     }
 
-    // the passages of the picture, each placed on its ring; steps that are no ring of the chain are left out
-    private List<PlacedPassage> Passed(IReadOnlyList<Ring> rings)
+    private List<PlacedPassage> PlacedPassages(IReadOnlyList<Ring> rings)
     {
-        var backs = new Dictionary<string, int>();
-        var branches = new Dictionary<string, (int Ring, int At)>();
-        for (var i = 0; i < rings.Count; i++)
-        {
-            if (rings[i].Back.Length > 0) backs[rings[i].Back] = i;
-            for (var j = 0; j < rings[i].Branches.Count; j++) branches[rings[i].Branches[j]] = (i, j);
-        }
+        var backs = RingsByReversal(rings);
+        var branches = PlacesByBranch(rings);
         var placed = new List<PlacedPassage>();
         var picked = new Dictionary<int, int>();
         var (seed, threw, last) = (false, false, 0);
-        // the last passage in which the chain went on: a failure ahead of it was met inside the chain
-        var lastPassed = picture.Passages
-            .Select((passage, at) => (passage, at))
-            .Where(each => Met(each.passage) || each.passage.Deed != "Threw" && !backs.ContainsKey(each.passage.Step) && rings.Any(ring => On(ring, each.passage.Step)))
-            .Select(each => each.at)
-            .LastOrDefault(-1);
+        // a failure ahead of the last passage in which the chain went on was met inside the chain
+        var lastPassed = LastUnfailedPassage(rings, backs);
         // the ring whose failure was met, with what it threw, until a value takes the place of its own
         var met = new List<(int Ring, string Thrown)>();
         // the ring that ran last, until the decorator its call puts around it is done too
@@ -260,20 +248,20 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             }
             if (branches.TryGetValue(step, out var branch)) { picked[branch.Ring] = branch.At; continue; }
             var candidates = Enumerable.Range(0, rings.Count)
-                .Where(i => On(rings[i], step))
+                .Where(i => RunsStep(rings[i], step))
                 .ToList();
             // a decorator that a call puts around its step may go by the name of a ring further on, and is none
             var around = deed == "Took"
-                ? Next(rings, step, last)
-                    .Any(ring => Decorator(ring) == step)
-                : ran.Any(ring => Decorator(ring) == step);
+                ? NextRing(rings, step, last)
+                    .Any(ring => DecoratorOfCall(ring) == step)
+                : ran.Any(ring => DecoratorOfCall(ring) == step);
             if (around || candidates.Count == 0)
             {
                 // what escapes the decorator is what the last attempt or the fallback threw
                 if (around && deed == "Threw" && placed.Count > 0 && placed[^1].Kind == "throw")
                     placed[^1] = placed[^1] with { Note = passage.Value };
                 if (around && deed != "Took") ran = [];
-                if (Met(passage))
+                if (IsYieldedByDecorator(passage))
                 {
                     placed.AddRange(
                         met.Select(failure => new PlacedPassage(failure.Ring, "out", value, $"instead of {failure.Thrown}"))
@@ -324,11 +312,33 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
         return placed;
     }
 
-    // the ring that the given step runs in next, by its own name or by that of the decorator around it
-    private static IEnumerable<Ring> Next(IReadOnlyList<Ring> rings, string step, int last)
+    private static Dictionary<string, int> RingsByReversal(IReadOnlyList<Ring> rings)
+    {
+        var backs = new Dictionary<string, int>();
+        for (var i = 0; i < rings.Count; i++)
+            if (rings[i].Back.Length > 0) backs[rings[i].Back] = i;
+        return backs;
+    }
+
+    private static Dictionary<string, (int Ring, int At)> PlacesByBranch(IReadOnlyList<Ring> rings)
+    {
+        var branches = new Dictionary<string, (int Ring, int At)>();
+        for (var i = 0; i < rings.Count; i++)
+            for (var j = 0; j < rings[i].Branches.Count; j++) branches[rings[i].Branches[j]] = (i, j);
+        return branches;
+    }
+
+    private int LastUnfailedPassage(IReadOnlyList<Ring> rings, IReadOnlyDictionary<string, int> backs) =>
+        picture.Passages
+            .Select((passage, at) => (passage, at))
+            .Where(each => IsYieldedByDecorator(each.passage) || each.passage.Deed != "Threw" && !backs.ContainsKey(each.passage.Step) && rings.Any(ring => RunsStep(ring, each.passage.Step)))
+            .Select(each => each.at)
+            .LastOrDefault(-1);
+
+    private static IEnumerable<Ring> NextRing(IReadOnlyList<Ring> rings, string step, int last)
     {
         var named = Enumerable.Range(0, rings.Count)
-            .Where(i => On(rings[i], step) || Decorator(rings[i]) == step)
+            .Where(i => RunsStep(rings[i], step) || DecoratorOfCall(rings[i]) == step)
             .ToList();
         return named.Where(i => i > last)
             .Concat(named)
@@ -336,8 +346,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             .Select(i => rings[i]);
     }
 
-    // the decorator that the call of the ring puts around its step; an empty text where it puts none
-    private static string Decorator(Ring ring) =>
+    private static string DecoratorOfCall(Ring ring) =>
         ring.Code.Split('(')[0] switch
         {
             ".CraftOrRetry" or ".EffectOrRetry" => "Retrying",
@@ -346,11 +355,10 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             _ => ""
         };
 
-    // whether a decorator yielded, in place of the value of the step it holds where that one failed
-    private static bool Met(PicturedPassage passage) =>
+    private static bool IsYieldedByDecorator(PicturedPassage passage) =>
         passage is { Step: "BackFalling" or "FailureAsCase", Deed: "Yielded" };
 
-    // whether the ring stands for the step of that name; a ring that holds the steps after it is passed as the step it runs in
-    private static bool On(Ring ring, string step) =>
+    private static bool RunsStep(Ring ring, string step) =>
+        // A ring that holds the steps after it is passed as the step it runs in.
         ring.Step == step || ring.Step.Length == 0 && ring.Name == step;
 }

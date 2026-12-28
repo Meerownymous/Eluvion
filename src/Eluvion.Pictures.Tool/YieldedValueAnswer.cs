@@ -21,8 +21,8 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
             .AsFiltered(parts => !parts.Any(IsUnresolved))
             .AsMapped(parts => parts.ToDisplayString());
 
-    // Post, OneOf<Post, Stale>, Posting.Wish, string
     private static SymbolDisplayFormat WithoutNamespaces() =>
+        // It writes Post, OneOf<Post, Stale>, Posting.Wish and string.
         new(
             typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
             genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
@@ -30,9 +30,8 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
                 | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier
         );
 
-    // whether the compiler found nothing for this part of the value: it then leaves the part without a name, or as
-    // the type parameter of the method that is called
     private static bool IsUnresolved(SymbolDisplayPart part) =>
+        // The compiler leaves an unresolved part without a name, or as the type parameter of the method that is called.
         part.Kind switch
         {
             SymbolDisplayPartKind.ErrorTypeName => $"{part}".Length == 0,

@@ -87,28 +87,26 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         inspection.Begin(analysis, elv14);
     }
 
-    /// <summary>Whether the node the compiler walked past runs something inside a smart.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>
         // An await is reported where what it awaits is no run of its own, so a run awaited is
         // reported once.
         context =>
-            InASmart(context, primitives)
+            StandsInSmart(context, primitives)
             && (
                 context.Node.IsKind(SyntaxKind.AwaitExpression)
-                    ? !Runs(
+                    ? !IsRunningCall(
                         context,
                         runningMethods,
-                        Unwrapped(
+                        WithoutParentheses(
                             context.Node
                                 .ChildNodes()
                                 .First()
                         )
                     )
-                    : Runs(context, runningMethods, context.Node)
+                    : IsRunningCall(context, runningMethods, context.Node)
             );
 
-    /// <summary>Whether the node stands in the body of a smart itself.</summary>
-    private static bool InASmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives) =>
+    private static bool StandsInSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives) =>
         // A lambda, an anonymous method and a local function inside a smart run when the chain
         // does, so a node inside them is none of the smart's own doing.
         context.Node
@@ -117,14 +115,12 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             .OfType<MethodDeclarationSyntax>()
             .Any(declaration => IsSmart(context, primitives, declaration));
 
-    /// <summary>Whether the node is a function inside the smart: a lambda, an anonymous method or a local function.</summary>
     private static bool IsInnerFunction(SyntaxNode around) =>
         around.IsKind(SyntaxKind.SimpleLambdaExpression)
         || around.IsKind(SyntaxKind.ParenthesizedLambdaExpression)
         || around.IsKind(SyntaxKind.AnonymousMethodExpression)
         || around.IsKind(SyntaxKind.LocalFunctionStatement);
 
-    /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
     private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
         new[]
@@ -143,11 +139,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         primitives.Contains(symbol.OriginalDefinition)
         || symbol.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition));
 
-    /// <summary>
-    /// Whether the call is one of the running methods, on a value of an interface it runs or of a
-    /// class implementing one.
-    /// </summary>
-    private static bool Runs(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call) =>
+    private static bool IsRunningCall(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call) =>
         // An extension of that name runs too, and a call or a receiver the model cannot name runs
         // nothing it can tell.
         call.IsKind(SyntaxKind.InvocationExpression)
@@ -163,10 +155,9 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
                             context.CancellationToken
                         ).Type
                 }.OfType<ITypeSymbol>()
-            ).Any(receiver => RunsOn(context, runningMethods, call, receiver));
+            ).Any(receiver => IsRunningCallOn(context, runningMethods, call, receiver));
 
-    /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
-    private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
+    private static bool IsRunningCallOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
         new[]
         {
             context.SemanticModel
@@ -183,10 +174,9 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
                 )
             );
 
-    /// <summary>The expression inside any parentheses around it.</summary>
-    private static SyntaxNode Unwrapped(SyntaxNode expression) =>
+    private static SyntaxNode WithoutParentheses(SyntaxNode expression) =>
         expression.IsKind(SyntaxKind.ParenthesizedExpression)
-            ? Unwrapped(
+            ? WithoutParentheses(
                 expression.ChildNodes()
                     .First()
             )

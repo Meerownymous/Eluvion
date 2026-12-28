@@ -16,28 +16,26 @@ public sealed class SeedParts(
                 classes.Of(made)
             )
         ).Concat(
-            MadeSeeds(seed, parameters)
+            ParametersMadeSeeds(seed, parameters)
         ).AsMapped(parameter =>
             new Part(
                 parameter.Name,
                 new MadeClassAnswer()
                     .Of(parameter.Written),
-                Fields(classes, parameter.Written)
+                RecordFields(classes, parameter.Written)
                     .ToList()
             )
         )
 )
 {
-    // the parameter of the use case that the given expression makes a seed, as in wish.AsSeed(), with its type
-    private static IEnumerable<(string Name, TypeSyntax Written)> MadeSeeds(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
+    private static IEnumerable<(string Name, TypeSyntax Written)> ParametersMadeSeeds(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
         new SeededValues(expression)
             .OfType<IdentifierNameSyntax>()
             .AsMapped(made => made.Identifier.Text)
             .AsFiltered(parameters.ContainsKey)
             .AsMapped(name => (name, parameters[name]));
 
-    // the fields of the record that the given name means, as type and name; none where it means no record
-    private static IEnumerable<string> Fields(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, TypeSyntax written) =>
+    private static IEnumerable<string> RecordFields(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, TypeSyntax written) =>
         new WrittenParameters(
             classes.Of(written)
                 .OfType<RecordDeclarationSyntax>()

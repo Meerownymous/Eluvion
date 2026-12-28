@@ -7,14 +7,14 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The usings that the project file of a folder and the Directory.Build.props around it state, each as C# writes it.</summary>
 public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(() =>
-    Kept(
-        InOrder(
-            Elements(
-                Shared(
+    IncludedAndNotRemoved(
+        InBuildOrder(
+            AllElements(
+                PropsNearestFirst(
                     new DirectoryInfo(folder)
                 ).Take(1)
             ),
-            Elements(
+            AllElements(
                 new DirectoryContent(folder)
                     .AsFiltered(path => path.EndsWith(".csproj"))
             )
@@ -22,45 +22,43 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     )
 )
 {
-    // the usings that the items include, each once, without those that a later item removes by their name
-    private static IEnumerable<string> Kept(IEnumerable<XElement> items) =>
+    private static IEnumerable<string> IncludedAndNotRemoved(IEnumerable<XElement> items) =>
         items.Aggregate(
             Enumerable.Empty<(string Name, string Code)>(),
             (ahead, item) =>
                 ahead.AsFiltered(each =>
-                    !Removed(item)
+                    !UnconditionallyRemovedNames(item)
                         .Contains(each.Name, StringComparer.OrdinalIgnoreCase)
                 ).Concat(
-                    Names(item, "Include")
-                        .AsMapped(name => (name, $"using {Kind(item)}{name};"))
+                    ListedNames(item, "Include")
+                        .AsMapped(name => (name, $"using {UsingPrefix(item)}{name};"))
                 )
         ).AsMapped(each => each.Code)
             .AsDistinct();
 
-    // the names that the item removes; none where a condition decides about it, which only a build can tell
-    private static IEnumerable<string> Removed(XElement item) =>
-        IsConditioned(item) ? [] : Names(item, "Remove");
+    private static IEnumerable<string> UnconditionallyRemovedNames(XElement item) =>
+        // Only a build can tell whether a condition holds.
+        IsConditioned(item) ? [] : ListedNames(item, "Remove");
 
     private static bool IsConditioned(XElement element) =>
         element.AncestorsAndSelf()
             .Attributes("Condition")
             .Any();
 
-    // the items in the order that MSBuild reads them: those of the props, those that the SDK adds, those of the project
-    private static IEnumerable<XElement> InOrder(IReadOnlyList<XElement> props, IReadOnlyList<XElement> project) =>
+    private static IEnumerable<XElement> InBuildOrder(IReadOnlyList<XElement> props, IReadOnlyList<XElement> project) =>
+        // MSBuild reads the props, then what the SDK adds, then the project.
         Named(props, "Using")
             .Concat(
-                SdkUsings(
+                ImplicitSdkUsings(
                     props.Concat(project)
                 )
             ).Concat(
                 Named(project, "Using")
             );
 
-    // the items that the SDK adds, none where the ImplicitUsings that is read last does not ask for them; one under a
-    // condition counts only where no other is stated
-    private static IEnumerable<XElement> SdkUsings(IEnumerable<XElement> stated) =>
+    private static IEnumerable<XElement> ImplicitSdkUsings(IEnumerable<XElement> stated) =>
         Named(stated, "ImplicitUsings")
+            // One under a condition counts only where no other is stated.
             .OrderByDescending(IsConditioned)
             .TakeLast(1)
             .AsFiltered(last =>
@@ -72,35 +70,32 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     private static IEnumerable<XElement> Named(IEnumerable<XElement> elements, string name) =>
         elements.AsFiltered(each => each.Name.LocalName == name);
 
-    // every element of the given files
-    private static IReadOnlyList<XElement> Elements(IEnumerable<string> paths) =>
+    private static IReadOnlyList<XElement> AllElements(IEnumerable<string> paths) =>
         paths.SelectMany(path =>
             XDocument.Load(path)
                 .Descendants()
         ).ToList();
 
-    // the props that MSBuild reads into the project by itself, the nearest one first
-    private static IEnumerable<string> Shared(DirectoryInfo folder) =>
-        Around(folder)
+    private static IEnumerable<string> PropsNearestFirst(DirectoryInfo folder) =>
+        // MSBuild reads these props into the project by itself.
+        FolderAndParents(folder)
             .AsMapped(each => Path.Combine(each.FullName, "Directory.Build.props"))
             .AsFiltered(File.Exists);
 
-    // the folder and every folder above it, from the inside out
-    private static IEnumerable<DirectoryInfo> Around(DirectoryInfo folder) =>
+    private static IEnumerable<DirectoryInfo> FolderAndParents(DirectoryInfo folder) =>
         new[] { folder.Parent }
             .OfType<DirectoryInfo>()
-            .SelectMany(Around)
+            .SelectMany(FolderAndParents)
             .Prepend(folder);
 
-    // <Using Include="App.Posts;App.Photos" />: each name that the attribute lists
-    private static IEnumerable<string> Names(XElement item, string attribute) =>
+    private static IEnumerable<string> ListedNames(XElement item, string attribute) =>
+        // <Using Include="App.Posts;App.Photos" /> lists two.
         Stated(item, attribute)
             .SelectMany(names => new Split(names, ";"))
             .AsMapped(name => new Trimmed(name))
             .AsMapped(name => name.Str());
 
-    // what stands ahead of the name: "static ", the alias, or nothing
-    private static string Kind(XElement item) =>
+    private static string UsingPrefix(XElement item) =>
         Stated(item, "Alias")
             .AsMapped(alias => $"{alias} = ")
             .Concat(

@@ -14,18 +14,16 @@ var options = args.AsMapped((arg, at) => (arg, at))
     .AsFiltered(pair => pair.arg.StartsWith("--") && pair.at + 1 < args.Length)
     .ToDictionary(pair => pair.arg[2..], pair => args[pair.at + 1]);
 return options.ContainsKey("app") && options.ContainsKey("out") && (options.ContainsKey("tests") || options.ContainsKey("passages"))
-    ? await Drawn(options)
-    : Usage();
+    ? await DrawPicturedUseCases(options)
+    : FailWithUsage();
 
-// says how the tool is called, and fails
-static int Usage()
+static int FailWithUsage()
 {
     Console.Error.WriteLine("usage: eluvion-pictures --app <folder> --tests <test project> --out <folder> [--passages <folder>] [--with <folder>,…]");
     return 2;
 }
 
-// draws every use case of the app that a test pictured into the folder of the given options
-static async Task<int> Drawn(Dictionary<string, string> options)
+static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
 {
     var app = Path.GetFullPath(options["app"]);
     var output = Directory.CreateDirectory(options["out"]).FullName;
@@ -118,7 +116,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     {
         // the runs that went as planned first, each side in the order the tests ran
         var runs = pictures
-            .AsFiltered(picture => Named(picture) == name)
+            .AsFiltered(picture => ClassOfUseCase(picture) == name)
             .OrderBy(picture => picture.Escaped.Length > 0)
             .DistinctBy(picture => picture.Title)
             .ToList();
@@ -193,7 +191,7 @@ static async Task<int> Drawn(Dictionary<string, string> options)
         cards.Add(
             new CardDrawing(
                 name,
-                Place(chain.Namespace, appName),
+                FoldersOfNamespace(chain.Namespace, appName),
                 chain.Summary,
                 chain,
                 runs
@@ -226,8 +224,8 @@ static async Task<int> Drawn(Dictionary<string, string> options)
     return 0;
 }
 
-// the given namespace, the app's own name left off: its folders, by the convention C# keeps
-static string Place(string codeNamespace, string app) =>
+static string FoldersOfNamespace(string codeNamespace, string app) =>
+    // By the convention of C#, a namespace names the folders below the app.
     new Joined(
         ".",
         new Split(codeNamespace, @"\.")
@@ -236,7 +234,6 @@ static string Place(string codeNamespace, string app) =>
             .AsMapped(folder => folder.part)
     ).Str();
 
-// the name of the class of the use case a picture shows
-static string Named(Picture picture) =>
+static string ClassOfUseCase(Picture picture) =>
     new Split(picture.UseCase, "[.+]", false)
         .Last();

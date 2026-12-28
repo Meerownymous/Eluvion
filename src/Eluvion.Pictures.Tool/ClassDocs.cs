@@ -11,7 +11,7 @@ namespace Eluvion.Pictures.Tool;
 public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
         new FirstPairMap<string, Doc>(() =>
-            Smarts(trees)
+            SeedSmartDocs(trees)
                 .Concat(
                     Classes(trees, classes)
                 )
@@ -36,8 +36,7 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyLi
                 )
             );
 
-    // the smart that makes a seed of a value stands for the seed it makes
-    private static IEnumerable<IPair<string, Doc>> Smarts(IEnumerable<SyntaxTree> trees) =>
+    private static IEnumerable<IPair<string, Doc>> SeedSmartDocs(IEnumerable<SyntaxTree> trees) =>
         new SourceNodes<MethodDeclarationSyntax>(trees)
             .AsFiltered(method => method.Identifier.Text == "AsSeed" && method.ParameterList.Parameters.Count == 1)
             .AsFiltered(method =>

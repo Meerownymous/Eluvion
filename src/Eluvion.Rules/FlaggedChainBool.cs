@@ -71,7 +71,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
         inspection.Begin(analysis, elv1);
     }
 
-    /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
         context =>
             new[]
@@ -83,9 +82,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                 .SelectMany(symbol => CarriedValues(context, primitives, symbol))
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
-    /// <summary>
-    /// The values a chain would carry where the symbol is one of the given interfaces, or implements one.
-    /// </summary>
     private static IEnumerable<ITypeSymbol> CarriedValues(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
         // A step written as an envelope names the value on the envelope, and the interface behind
         // it carries it on.
@@ -95,7 +91,6 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                 .Where(implemented => primitives.Contains(implemented.OriginalDefinition))
                 .SelectMany(implemented => implemented.TypeArguments);
 
-    /// <summary>The arguments the generic name was written with, as the compiler reads each of them.</summary>
     private static IEnumerable<ITypeSymbol> WrittenArguments(SyntaxNodeAnalysisContext context) =>
         // A generic name's child nodes are the list of arguments it carries, and that list's own
         // children are the arguments themselves.

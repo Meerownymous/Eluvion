@@ -5,10 +5,9 @@ using Apia.Query;
 namespace Timelines.UseCases.Tags.SharedQueries;
 
 /// <summary>Every tag on any of the posts.</summary>
-public sealed class TagsByPostsQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<Tag>(recall => Tags(recall, postIds.ToHashSet()))
+public sealed class TagsByPostsQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<Tag>(recall => TagsOfPosts(recall, postIds.ToHashSet()))
 {
-    /// <summary>The tags on the posts, each asked of the ids at a constant cost.</summary>
-    private static IAsyncEnumerable<Tag> Tags(IRecall recall, HashSet<Guid> ids) =>
+    private static IAsyncEnumerable<Tag> TagsOfPosts(IRecall recall, HashSet<Guid> ids) =>
         recall.Entities<Tag>()
             .Matching(tag => ids.Contains(tag.PostId));
 }

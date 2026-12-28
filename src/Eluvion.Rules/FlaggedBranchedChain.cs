@@ -73,7 +73,6 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
         inspection.Begin(analysis, elv4);
     }
 
-    /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
         context =>
             context.Node
@@ -81,7 +80,6 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
                 .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
                 .Any(call => YieldsChain(context, primitives, call));
 
-    /// <summary>Whether the call hands back a chain.</summary>
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes.
         // The README of Eluvion.Rules names this gap of ELV4.

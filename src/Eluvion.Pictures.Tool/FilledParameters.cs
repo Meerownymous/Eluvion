@@ -7,11 +7,10 @@ namespace Eluvion.Pictures.Tool;
 
 /// <summary>The parameters in the head of a class that the given arguments fill, one for each argument the head has a place for.</summary>
 public sealed class FilledParameters(IEnumerable<TypeDeclarationSyntax> parts, IEnumerable<ArgumentSyntax> arguments) : EnumerableEnvelope<ParameterSyntax>(
-    arguments.SelectMany(argument => Filled(parts, argument))
+    arguments.SelectMany(argument => NamedOrPlacedParameter(parts, argument))
 )
 {
-    // the parameter that the argument names, or the one at its place; none where the head has no place for it
-    private static IEnumerable<ParameterSyntax> Filled(IEnumerable<TypeDeclarationSyntax> parts, ArgumentSyntax argument) =>
+    private static IEnumerable<ParameterSyntax> NamedOrPlacedParameter(IEnumerable<TypeDeclarationSyntax> parts, ArgumentSyntax argument) =>
         argument.ChildNodes()
             .OfType<NameColonSyntax>()
             .AsMapped(named =>
@@ -22,15 +21,14 @@ public sealed class FilledParameters(IEnumerable<TypeDeclarationSyntax> parts, I
                     .OfType<ArgumentListSyntax>()
                     .Take(1)
                     .SelectMany(list =>
-                        Placed(
+                        ParameterAtOrParams(
                             parts,
                             list.Arguments.IndexOf(argument)
                         )
                     )
             ).First();
 
-    // the parameter at the given place, or the params one that takes every argument from its own place on
-    private static IEnumerable<ParameterSyntax> Placed(IEnumerable<TypeDeclarationSyntax> parts, int at) =>
+    private static IEnumerable<ParameterSyntax> ParameterAtOrParams(IEnumerable<TypeDeclarationSyntax> parts, int at) =>
         new ClassParameters(parts)
             .Skip(at)
             .Concat(

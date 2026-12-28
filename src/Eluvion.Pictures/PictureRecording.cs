@@ -37,20 +37,17 @@ public sealed class PictureRecording(string title, string folder) : IRecording
         var begun = picture.Length > 0;
         picture.Seek(begun ? -end.Length : 0, SeekOrigin.End);
         await picture.WriteAsync(
-            Encoding.UTF8.GetBytes($"{(begun ? $",{Environment.NewLine}" : Head())}{Entry(passage)}{end}")
+            Encoding.UTF8.GetBytes($"{(begun ? $",{Environment.NewLine}" : OpeningUpToPassages())}{IndentedEntry(passage)}{end}")
         );
     }
 
-    // the opening of the picture up to its first passage, its title written as JSON writes it
-    private string Head() =>
+    private string OpeningUpToPassages() =>
         $"{{{Environment.NewLine}  \"title\": {JsonValue.Create(title).ToJsonString(indented)},{Environment.NewLine}  \"passages\": [{Environment.NewLine}";
 
-    // the passage as an entry of the list of passages, indented under it
-    private string Entry(Passage passage) =>
-        $"    {Noted(passage).ToJsonString(indented).Replace(Environment.NewLine, $"{Environment.NewLine}    ")}";
+    private string IndentedEntry(Passage passage) =>
+        $"    {PassageAsJson(passage).ToJsonString(indented).Replace(Environment.NewLine, $"{Environment.NewLine}    ")}";
 
-    // the passage as the picture keeps it: its step by name and full name, its deed and its value
-    private static JsonObject Noted(Passage passage) =>
+    private static JsonObject PassageAsJson(Passage passage) =>
         new()
         {
             ["step"] = new BareLabel(new VerbatimTextLabel())

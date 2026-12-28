@@ -9,14 +9,13 @@ public sealed class AttachmentBlob(Guid attachmentId, IBlob<string> rawData)
         () =>
             new Attachment(
                 attachmentId,
-                Kind(rawData.Details()),
+                KindOfMedia(rawData.Details()),
                 rawData.Details()
             ),
         rawData.Stream
     )
 {
-    /// <summary>What an attachment of the media type is, the capitals of the media type aside.</summary>
-    private static AttachmentKind Kind(string mediaType) =>
+    private static AttachmentKind KindOfMedia(string mediaType) =>
         mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
             ? AttachmentKind.Photo
             : AttachmentKind.File;

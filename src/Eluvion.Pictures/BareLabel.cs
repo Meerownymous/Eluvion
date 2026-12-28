@@ -11,10 +11,9 @@ public sealed class BareLabel(ILabel inner) : ILabel
 
     public IEnumerable<string> Written(object value) =>
         inner.Written(value)
-            .Select(Bare);
+            .Select(InnermostName);
 
-    // the name ahead of the brackets, without the classes around it and the count of its arguments
-    private static string Bare(string text) =>
+    private static string InnermostName(string text) =>
         Regex.Replace(
             text.Split('[')[0]
                 .Split('.', '+')[^1],

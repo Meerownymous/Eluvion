@@ -20,7 +20,7 @@ public sealed class ShapesDrawing(
 {
     public JsonNode Json() =>
         new JsonArray(
-            Shapes()
+            ShapesFromSeedOutwards()
                 .AsMapped(shape =>
                     new JsonArray(
                         shape.Name,
@@ -50,41 +50,36 @@ public sealed class ShapesDrawing(
         string TypedInterface
     );
 
-    // the shape of each class that the chain makes, from the seed outwards, the first of several of one name
-    private IEnumerable<Shape> Shapes() =>
+    private IEnumerable<Shape> ShapesFromSeedOutwards() =>
         calls.TakeLast(1)
             .SelectMany(call => Creations(call.Call))
-            .AsFiltered(made => !IsOfEluvion(made.Type))
-            .SelectMany(made => Shapes(made.Type))
+            .AsFiltered(made => !IsDeclaredByEluvion(made.Type))
+            .SelectMany(made => EnvelopedShape(made.Type))
             .DistinctBy(shape => shape.Name)
             .Concat(
-                Switches()
+                SwitchesOfVerifications()
             );
 
-    // whether the name means a class that Eluvion itself declares, a pure helper such as Validated
-    private bool IsOfEluvion(TypeSyntax written) =>
+    private bool IsDeclaredByEluvion(TypeSyntax written) =>
         classes.Of(written)
             .Any(part => eluvion.ContainsSyntaxTree(part.SyntaxTree));
 
-    // the class that the given name means, each of its type parameters as what the name makes it of; none where the
-    // class wears no envelope
-    private IEnumerable<Shape> Shapes(TypeSyntax written)
+    private IEnumerable<Shape> EnvelopedShape(TypeSyntax written)
     {
         var parts = classes.Of(written);
-        return Interface(parts)
+        return InterfaceOfClass(parts)
             .AsMapped(iface =>
-                Shaped(
+                ShapeOfClass(
                     new MadeClassAnswer()
                         .Of(written),
                     iface,
                     parts,
-                    Arguments(parts, written)
+                    ArgumentsByParameter(parts, written)
                 )
             );
     }
 
-    // the class of the given parts under its name, of the given arguments
-    private static Shape Shaped(string name, string iface, IReadOnlyList<TypeDeclarationSyntax> parts, Dictionary<string, string> arguments) =>
+    private static Shape ShapeOfClass(string name, string iface, IReadOnlyList<TypeDeclarationSyntax> parts, Dictionary<string, string> arguments) =>
         new(
             name,
             iface,
@@ -95,15 +90,14 @@ public sealed class ShapesDrawing(
             new DeclarationDoc(parts)
                 .Value()
                 .Txt,
-            Closed($"{name}{parts[0].TypeParameterList}", arguments),
-            Closed(
-                Typed(parts, iface),
+            WithArgumentsFilledIn($"{name}{parts[0].TypeParameterList}", arguments),
+            WithArgumentsFilledIn(
+                WithEnvelopeArguments(parts, iface),
                 arguments
             )
         );
 
-    // the text with each type parameter as its argument
-    private static string Closed(string text, Dictionary<string, string> arguments) =>
+    private static string WithArgumentsFilledIn(string text, Dictionary<string, string> arguments) =>
         arguments.Count == 0
             ? text
             : Regex.Replace(
@@ -112,8 +106,7 @@ public sealed class ShapesDrawing(
                 parameter => arguments[parameter.Value]
             );
 
-    // the arguments that the name has for the type parameters of the class; none where it has none
-    private static Dictionary<string, string> Arguments(IReadOnlyList<TypeDeclarationSyntax> parts, TypeSyntax written) =>
+    private static Dictionary<string, string> ArgumentsByParameter(IReadOnlyList<TypeDeclarationSyntax> parts, TypeSyntax written) =>
         parts.Take(1)
             .SelectMany(part => part.ChildNodes())
             .OfType<TypeParameterListSyntax>()
@@ -129,39 +122,34 @@ public sealed class ShapesDrawing(
                 (parameter, argument) => (parameter.Identifier.Text, $"{argument}")
             ).ToDictionary();
 
-    // .VerifiedAgainst(new UnknownPost(…), new UnlabelledTag(…)): the CraftSwitch it runs, of the value it sees and
-    // of the outcome that its refusals answer with, each open where nothing tells it; none where the chain verifies
-    // nothing
-    private IEnumerable<Shape> Switches() =>
+    private IEnumerable<Shape> SwitchesOfVerifications() =>
         calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
             .AsMapped(call =>
-                Switch(
+                CraftSwitchShape(
                     values.Of(call.Call)
                         .Concat(
-                            NamedOutcome(call)
+                            OutcomeOfMadeRefusals(call)
                         ).Append("TOut")
                         .First(),
                     values.Of(call.On)
                         .Concat(
-                            NamedValue()
+                            ValueAheadOfVerification()
                         ).Append("TIn")
                         .First()
                 )
             );
 
-    // the outcome that the refusals handed to the call answer with, by the first one made in place whose class tells
-    // it, for a chain that the compiler cannot follow: a refusal yields an IOptional of it
-    private IEnumerable<string> NamedOutcome(MemberCall call) =>
+    private IEnumerable<string> OutcomeOfMadeRefusals(MemberCall call) =>
+        // The compiler cannot follow every chain, so the first refusal made in place tells it.
         new HandedExpressions(call)
-            .SelectMany(refusal => Yielded([refusal]))
+            .SelectMany(refusal => YieldOfFirstMade([refusal]))
             .AsMapped(answer => SyntaxFactory.ParseTypeName(answer))
             .OfType<GenericNameSyntax>()
             .AsFiltered(answer => answer.Identifier.Text == "IOptional")
             .AsMapped(answer => $"{answer.TypeArgumentList.Arguments[0]}");
 
-    // the CraftSwitch of the given outcome and value
-    private Shape Switch(string outcome, string value)
+    private Shape CraftSwitchShape(string outcome, string value)
     {
         var arguments = new Dictionary<string, string> { ["TIn"] = value, ["TOut"] = outcome };
         return new Shape(
@@ -169,32 +157,31 @@ public sealed class ShapesDrawing(
             "ICraft",
             "1000",
             [
-                Closed("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases", arguments),
-                Closed("ICraft<TIn, TOut> otherwise", arguments)
+                WithArgumentsFilledIn("IEnumerable<ICraft<TIn, IOptional<TOut>>> cases", arguments),
+                WithArgumentsFilledIn("ICraft<TIn, TOut> otherwise", arguments)
             ],
             docs["CraftSwitch"].Txt,
-            Closed("CraftSwitch<TIn, TOut>", arguments),
-            Closed("ICraft<TIn, TOut>", arguments)
+            WithArgumentsFilledIn("CraftSwitch<TIn, TOut>", arguments),
+            WithArgumentsFilledIn("ICraft<TIn, TOut>", arguments)
         );
     }
 
-    // the value ahead of VerifiedAgainst by the steps that the chain makes in place, for a chain that the compiler
-    // cannot follow, such as one through a package the tool lacks; none where they leave it open
-    private IEnumerable<string> NamedValue() =>
+    private IEnumerable<string> ValueAheadOfVerification() =>
+        // The compiler cannot follow every chain, such as one through a package the tool lacks.
         calls.Take(1)
-            .AsMapped(call => Yielded([call.On]))
+            .AsMapped(call => YieldOfFirstMade([call.On]))
             .Concat(
                 calls.TakeWhile(call => call.Name != "VerifiedAgainst")
-                    .SelectMany(ValueBehind)
+                    .SelectMany(ValueBehindCall)
             ).Last();
 
-    // the value behind the call, open where the call may change it; none where the value travels on
-    private IEnumerable<IEnumerable<string>> ValueBehind(MemberCall call) =>
+    private IEnumerable<IEnumerable<string>> ValueBehindCall(MemberCall call) =>
+        // An empty one stands for a value that the call may change.
         call.Name switch
         {
             "Craft" =>
             [
-                Yielded(
+                YieldOfFirstMade(
                     new HandedExpressions(call)
                 )
             ],
@@ -202,17 +189,16 @@ public sealed class ShapesDrawing(
             _ => [[]]
         };
 
-    // what the first step that is made among the given expressions yields: what a craft turns its value into
-    private IEnumerable<string> Yielded(IEnumerable<ExpressionSyntax> steps) =>
+    private IEnumerable<string> YieldOfFirstMade(IEnumerable<ExpressionSyntax> steps) =>
         steps.OfType<ObjectCreationExpressionSyntax>()
             .Take(1)
             .SelectMany(made =>
-                Envelope(
+                GenericEluvionEnvelope(
                     classes.Of(made.Type)
                 ).AsMapped(envelope =>
-                    Closed(
-                        Yielded(envelope),
-                        Arguments(
+                    WithArgumentsFilledIn(
+                        LastArgument(envelope),
+                        ArgumentsByParameter(
                             classes.Of(made.Type),
                             made.Type
                         )
@@ -220,42 +206,37 @@ public sealed class ShapesDrawing(
                 )
             );
 
-    // what a step in the given envelope yields: CraftEnvelope<Post, Tag> a Tag
-    private static string Yielded(GenericNameSyntax envelope) => $"{envelope.TypeArgumentList.Arguments[^1]}";
+    private static string LastArgument(GenericNameSyntax envelope) =>
+        // CraftEnvelope<Post, Tag> yields a Tag.
+        $"{envelope.TypeArgumentList.Arguments[^1]}";
 
-    // what the given code makes in place
     private static IEnumerable<ObjectCreationExpressionSyntax> Creations(SyntaxNode code) =>
         code.DescendantNodesAndSelf()
             .OfType<ObjectCreationExpressionSyntax>();
 
-    // the interface the class is, of the types its envelope is of: CraftEnvelope<Post, Tag> is ICraft<Post, Tag>
-    private static string Typed(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
-        Envelope(parts)
+    private static string WithEnvelopeArguments(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
+        // CraftEnvelope<Post, Tag> makes ICraft an ICraft<Post, Tag>.
+        GenericEluvionEnvelope(parts)
             .AsMapped(envelope => $"{iface}{envelope.TypeArgumentList}")
             .FirstOrDefault(iface);
 
-    // the envelope of Eluvion that the class wears, with what it is of; none where it wears none or one of nothing
-    private static IEnumerable<GenericNameSyntax> Envelope(IEnumerable<TypeDeclarationSyntax> parts) =>
+    private static IEnumerable<GenericNameSyntax> GenericEluvionEnvelope(IEnumerable<TypeDeclarationSyntax> parts) =>
         new ClassBases(parts)
             .AsMapped(listed => listed.Type)
             .OfType<GenericNameSyntax>()
             .AsFiltered(generic =>
-                Enveloped(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
+                InterfaceOfEnvelope(generic.Identifier.Text, generic.TypeArgumentList.Arguments.Count)
                     .Any()
             ).Take(1);
 
-    // the interface of the envelope the class wears, by the envelope's name and its number of type arguments; none
-    // where it wears no envelope
-    private static IEnumerable<string> Interface(IEnumerable<TypeDeclarationSyntax> parts) =>
+    private static IEnumerable<string> InterfaceOfClass(IEnumerable<TypeDeclarationSyntax> parts) =>
         new ClassBases(parts)
             .AsMapped(listed => listed.Type)
             .OfType<SimpleNameSyntax>()
-            .SelectMany(envelope => Enveloped(envelope.Identifier.Text, envelope.Arity))
+            .SelectMany(envelope => InterfaceOfEnvelope(envelope.Identifier.Text, envelope.Arity))
             .Take(1);
 
-    // the interface of Eluvion that the envelope of the given name and number of type arguments wears; none where it is
-    // no envelope of Eluvion
-    private static IEnumerable<string> Enveloped(string envelope, int arity) =>
+    private static IEnumerable<string> InterfaceOfEnvelope(string envelope, int arity) =>
         (envelope, arity) switch
         {
             ("SeedEnvelope", 1) => ["ISeed"],

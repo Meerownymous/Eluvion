@@ -16,16 +16,15 @@ public sealed class NamedLabel(ILabel inner) : ILabel
     private static string Named(string text) =>
         new ClassArguments(text)
             .Any()
-                ? $"{Bare(text)}<{string.Join(", ", new ClassArguments(text).Select(Named))}>{Array(text)}"
-                : $"{Bare(text)}{Array(text)}";
+                ? $"{Bare(text)}<{string.Join(", ", new ClassArguments(text).Select(Named))}>{ArrayBrackets(text)}"
+                : $"{Bare(text)}{ArrayBrackets(text)}";
 
     private static string Bare(string text) =>
         new BareLabel(new VerbatimTextLabel())
             .Written(text)
             .First();
 
-    // the brackets of an array behind the class
-    private static string Array(string text) =>
+    private static string ArrayBrackets(string text) =>
         Regex.Match(text, @"(?:\[\])*$")
             .Value;
 }

@@ -7,9 +7,9 @@ namespace Eluvion.Pictures.Tool;
 public sealed class StepDescription(string doc, string fallback) : TextEnvelope(() =>
     Phrase(
         Shortened(
-            Beginning(
+            TextAheadOf(
                 new TrimmedRight(
-                    Beginning(doc, @"(?<=\.)\s"),
+                    TextAheadOf(doc, @"(?<=\.)\s"),
                     ['.']
                 ).Str(),
                 ": |; "
@@ -21,28 +21,26 @@ public sealed class StepDescription(string doc, string fallback) : TextEnvelope(
 {
     private const int LONGEST_SENTENCE = 80;
 
-    // the text up to the first place that the pattern divides it at
-    private static string Beginning(string text, string divider) =>
+    private static string TextAheadOf(string text, string divider) =>
         new Split(text, divider, false)
             .First();
 
     private static string Shortened(string sentence) =>
         sentence.Length > LONGEST_SENTENCE
-            ? Beginning(sentence, ", ")
+            ? TextAheadOf(sentence, ", ")
             : sentence;
 
     private static string Phrase(string sentence, string fallback) =>
         sentence.Length == 0
             ? fallback
-            : Subjects()
+            : VerbPhrasesBySubject()
                 .Where(subject => Regex.IsMatch(sentence, subject.Pattern))
                 .Select(subject => Regex.Replace(sentence, subject.Pattern, subject.Replacement))
                 .DefaultIfEmpty(
                     "yields " + char.ToLowerInvariant(sentence[0]) + sentence[1..]
                 ).First();
 
-    // how a doc comment names a step, each with the verb phrase that says the same
-    private static (string Pattern, string Replacement)[] Subjects() =>
+    private static (string Pattern, string Replacement)[] VerbPhrasesBySubject() =>
     [
         (@"^An? (?:effect|trigger|flow|seed|craft) that (.*)$", "$1"),
         (@"^An? \w+ whose value is (.*)$", "yields a value $1"),
