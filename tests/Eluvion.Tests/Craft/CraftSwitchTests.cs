@@ -13,8 +13,8 @@ public sealed class CraftSwitchTests
             "small",
             await new CraftSwitch<int, string>(
                 [
-                    new GivenCase<int, string>(number => number < 10, _ => "small"),
-                    new GivenCase<int, string>(number => number < 100, _ => "medium")
+                    new ConditionalCraft<int, string>(number => number < 10, _ => "small"),
+                    new ConditionalCraft<int, string>(number => number < 100, _ => "medium")
                 ],
                 new AsCraft<int, string>(_ => "large")
             ).Yield(5)
@@ -26,8 +26,8 @@ public sealed class CraftSwitchTests
             "medium",
             await new CraftSwitch<int, string>(
                 [
-                    new GivenCase<int, string>(number => number < 10, _ => "small"),
-                    new GivenCase<int, string>(number => number < 100, _ => "medium")
+                    new ConditionalCraft<int, string>(number => number < 10, _ => "small"),
+                    new ConditionalCraft<int, string>(number => number < 100, _ => "medium")
                 ],
                 new AsCraft<int, string>(_ => "large")
             ).Yield(50)
@@ -39,7 +39,7 @@ public sealed class CraftSwitchTests
             "large",
             await new CraftSwitch<int, string>(
                 [
-                    new GivenCase<int, string>(number => number < 10, _ => "small")
+                    new ConditionalCraft<int, string>(number => number < 10, _ => "small")
                 ],
                 new AsCraft<int, string>(_ => "large")
             ).Yield(500)
@@ -51,8 +51,8 @@ public sealed class CraftSwitchTests
         var asked = new List<string>();
         await new CraftSwitch<int, int>(
             [
-                new GivenCase<int, int>(_ => { asked.Add("first"); return true; }, number => number),
-                new GivenCase<int, int>(_ => { asked.Add("second"); return true; }, number => number)
+                new ConditionalCraft<int, int>(_ => { asked.Add("first"); return true; }, number => number),
+                new ConditionalCraft<int, int>(_ => { asked.Add("second"); return true; }, number => number)
             ],
             new AsCraft<int, int>(number => number)
         ).Yield(1);
@@ -84,7 +84,7 @@ public sealed class CraftSwitchTests
         new AsSeed<int>(1)
             .Switch(
                 [
-                    new GivenCase<int, int>(_ => { asked++; return true; }, number => number)
+                    new ConditionalCraft<int, int>(_ => { asked++; return true; }, number => number)
                 ],
                 otherwise: new AsCraft<int, int>(number => number)
             );

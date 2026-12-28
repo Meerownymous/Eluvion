@@ -12,13 +12,13 @@ public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(
     private const string COMMENTS = """
         namespace Discussion.Comments;
         /// <summary>NoSuchPost, where no post is there to comment on.</summary>
-        public sealed class UnknownPost(Guid id) : CraftEnvelope<OneOf<Post, NotFound>, IOptional<OneOf<Comment, NoSuchPost>>>(new GivenCase<OneOf<Post, NotFound>, OneOf<Comment, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost()));
+        public sealed class UnknownPost(Guid id) : CraftEnvelope<OneOf<Post, NotFound>, IOptional<OneOf<Comment, NoSuchPost>>>(new ConditionalCraft<OneOf<Post, NotFound>, OneOf<Comment, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost()));
         """;
 
     private const string LIKING = """
         namespace Discussion.Liking;
         /// <summary>NoSuchPost, where no post is there to like.</summary>
-        public sealed class UnknownPost(IBranch branch, Guid id) : SeedEnvelope<IOptional<OneOf<Like, NoSuchPost>>>(new GivenCase<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost()));
+        public sealed class UnknownPost(IBranch branch, Guid id) : SeedEnvelope<IOptional<OneOf<Like, NoSuchPost>>>(new ConditionalSeed<OneOf<Like, NoSuchPost>>(() => true, () => new NoSuchPost()));
         public sealed class PostLiking(IBranch branch, Guid id) : UseCaseEnvelope<OneOf<Like, NoSuchPost>>(new UnknownPost(branch, id).Craft(new WishAsLike()));
         """;
 }

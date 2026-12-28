@@ -4,13 +4,13 @@ using Xunit;
 
 namespace Eluvion.Tests.Craft;
 
-public sealed class GivenCaseTests
+public sealed class ConditionalCraftTests
 {
     [Fact]
     public async Task AnswersWhereTheFactHolds() =>
         Assert.Equal(
             -3,
-            (await new GivenCase<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
+            (await new ConditionalCraft<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
                 .Yield(3)
             ).Value()
         );
@@ -18,7 +18,7 @@ public sealed class GivenCaseTests
     [Fact]
     public async Task AnswersNothingWhereItDoesNot() =>
         Assert.False(
-            (await new GivenCase<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
+            (await new ConditionalCraft<int, int>(new AsFact<int>(number => number > 0), new AsCraft<int, int>(number => -number))
                 .Yield(-3)
             ).Has()
         );
@@ -27,7 +27,7 @@ public sealed class GivenCaseTests
     public async Task CraftsNothingWhereItDoesNot()
     {
         var crafted = 0;
-        await new GivenCase<int, int>(_ => false, number => ++crafted)
+        await new ConditionalCraft<int, int>(_ => false, number => ++crafted)
             .Yield(1);
         Assert.Equal(0, crafted);
     }
@@ -36,7 +36,7 @@ public sealed class GivenCaseTests
     public async Task AnswersWhereAQuestionThatTakesItsTimeHolds() =>
         Assert.Equal(
             "ada is taken",
-            (await new GivenCase<string, string>(
+            (await new ConditionalCraft<string, string>(
                 async name =>
                 {
                     await Task.Yield();
@@ -50,7 +50,7 @@ public sealed class GivenCaseTests
     [Fact]
     public async Task AnswersNothingWhereAQuestionThatTakesItsTimeDoesNotHold() =>
         Assert.False(
-            (await new GivenCase<string, string>(name => Task.FromResult(name == "ada"), _ => "taken")
+            (await new ConditionalCraft<string, string>(name => Task.FromResult(name == "ada"), _ => "taken")
                 .Yield("grace")
             ).Has()
         );
@@ -59,7 +59,7 @@ public sealed class GivenCaseTests
     public async Task AnswersWithTheGivenOutcome() =>
         Assert.Equal(
             "found",
-            (await new GivenCase<int, string>(new AsFact<int>(_ => true), "found")
+            (await new ConditionalCraft<int, string>(new AsFact<int>(_ => true), "found")
                 .Yield(0)
             ).Value()
         );

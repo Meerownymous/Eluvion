@@ -60,7 +60,7 @@ public sealed class VerifiedTests
         Assert.Equal(
             "zero",
             await new AsSeed<int>(0)
-                .VerifiedAgainst(new GivenCase<int, string>(number => number == 0, _ => "zero"), new GivenCase<int, string>(number => number < 1, _ => "below one"))
+                .VerifiedAgainst(new ConditionalCraft<int, string>(number => number == 0, _ => "zero"), new ConditionalCraft<int, string>(number => number < 1, _ => "below one"))
                 .Craft(new AsCraft<int, string>(_ => "positive"))
                 .Settled()
                 .Yield()
@@ -83,7 +83,7 @@ public sealed class VerifiedTests
         Assert.Equal(
             "refused",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new Eluvion.Seed.GivenCase<string>(() => true, "refused"))
+                .VerifiedAgainst(new ConditionalSeed<string>(() => true, "refused"))
                 .Craft(new AsCraft<int, string>(_ => "positive"))
                 .Settled()
                 .Yield()
@@ -94,7 +94,7 @@ public sealed class VerifiedTests
         Assert.Equal(
             "positive",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new Eluvion.Seed.GivenCase<string>(() => Task.FromResult(false), "refused"))
+                .VerifiedAgainst(new ConditionalSeed<string>(() => Task.FromResult(false), "refused"))
                 .Craft(new AsCraft<int, string>(_ => "positive"))
                 .Settled()
                 .Yield()
@@ -105,7 +105,7 @@ public sealed class VerifiedTests
     {
         var asked = 0;
         new AsSeed<int>(1)
-            .VerifiedAgainst(new GivenCase<int, int>(_ => { asked++; return true; }, number => number))
+            .VerifiedAgainst(new ConditionalCraft<int, int>(_ => { asked++; return true; }, number => number))
             .Craft(new AsCraft<int, int>(number => number))
             .Settled();
         Assert.Equal(0, asked);

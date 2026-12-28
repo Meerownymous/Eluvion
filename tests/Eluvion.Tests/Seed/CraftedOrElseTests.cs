@@ -15,7 +15,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "counted 6",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(number => number * 2), _ => DateTime.UnixEpoch)
                 .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
@@ -25,7 +25,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "taken",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), _ => DateTime.UnixEpoch)
                 .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
@@ -35,7 +35,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "taken in 1970",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), _ => DateTime.UnixEpoch)
                 .Yield(number => $"counted {number}", moment => $"taken in {moment.Year}", reason => $"refused: {reason}")
         );
@@ -45,7 +45,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "taken 3",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string>>(number => number < 0, _ => DateTime.UnixEpoch))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string>>(number => number < 0, _ => DateTime.UnixEpoch))
                 .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), number => $"taken {number}")
                 .Yield(number => $"counted {number}", _ => "refused", answer => answer)
         );
@@ -55,7 +55,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal(
             "refused: negative",
             await new AsSeed<int>(-3)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AsCraft<int, OneOf<int, TimeSpan>>(_ => TimeSpan.Zero), _ => DateTime.UnixEpoch)
                 .Yield(number => $"counted {number}", reason => $"refused: {reason}", _ => "taken")
         );
@@ -65,7 +65,7 @@ public sealed class CraftedOrElseTests
     {
         var passages = new List<Passage>();
         await new AsUseCase<int, OneOf<int, string, DateTime>>(seed =>
-            seed.VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+            seed.VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new Halved(), _ => DateTime.UnixEpoch)
                 .Settled()
         ).Extended(
@@ -97,7 +97,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -108,7 +108,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -119,7 +119,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -130,7 +130,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -141,7 +141,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -152,7 +152,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -163,7 +163,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan, Guid>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan, Guid>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -174,7 +174,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan, Guid>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan, Guid>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -185,7 +185,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string, Guid>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string, Guid>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -196,7 +196,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -207,7 +207,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -218,7 +218,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -229,7 +229,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -240,7 +240,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -251,7 +251,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -262,7 +262,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -273,7 +273,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -284,7 +284,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -295,7 +295,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -306,7 +306,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -317,7 +317,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -328,7 +328,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -339,7 +339,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -350,7 +350,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -361,7 +361,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -372,7 +372,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -383,7 +383,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -394,7 +394,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -405,7 +405,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -416,7 +416,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, string, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -427,7 +427,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, string, Guid, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -438,7 +438,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, string, DateOnly, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -449,7 +449,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, string, TimeOnly, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -460,7 +460,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, string, decimal, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -471,7 +471,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string, long>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string, long>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, string, long>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()
@@ -482,7 +482,7 @@ public sealed class CraftedOrElseTests
         Assert.Equal<OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long, string>>(
             "down",
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, DateTime, TimeSpan, Guid, DateOnly, TimeOnly, decimal, long, string>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
                 .Settled()
                 .Yield()

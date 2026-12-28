@@ -10,7 +10,7 @@ namespace Timelines.UseCases.Timelines.Posting;
 /// <summary>Unacceptable, where a link has no web address, a place no words, or a text neither words nor an attachment.</summary>
 public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachments)
     : CraftEnvelope<Post, IOptional<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>>(
-        new GivenCase<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+        new ConditionalCraft<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
             post => !FitsItsKind(post, attachments.Count),
             post =>
                 new Unacceptable(

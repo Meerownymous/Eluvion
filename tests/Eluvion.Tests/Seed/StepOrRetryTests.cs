@@ -24,7 +24,7 @@ public sealed class StepOrRetryTests
         Assert.Equal<OneOf<int, string>>(
             7,
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .CraftOrRetry(new AfterFailures(2), attempts: 3)
                 .Settled(new AsCraft<int, OneOf<int, string>>(number => number))
                 .Yield()
@@ -46,7 +46,7 @@ public sealed class StepOrRetryTests
         Assert.Equal<OneOf<int, string>>(
             7,
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new GivenCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .EffectOrRetry(
                     new CraftAsEffect<int, int>(new AfterFailures(2)),
                     attempts: 3

@@ -3,13 +3,13 @@ using Xunit;
 
 namespace Eluvion.Tests.Seed;
 
-public sealed class GivenCaseTests
+public sealed class ConditionalSeedTests
 {
     [Fact]
     public async Task AnswersWhereTheConditionHolds() =>
         Assert.Equal(
             "given",
-            (await new GivenCase<string>(() => true, "given")
+            (await new ConditionalSeed<string>(() => true, "given")
                 .Yield()
             ).Value()
         );
@@ -17,7 +17,7 @@ public sealed class GivenCaseTests
     [Fact]
     public async Task AnswersNothingWhereItDoesNot() =>
         Assert.False(
-            (await new GivenCase<string>(() => false, "given")
+            (await new ConditionalSeed<string>(() => false, "given")
                 .Yield()
             ).Has()
         );
@@ -26,7 +26,7 @@ public sealed class GivenCaseTests
     public async Task AsksAQuestionThatTakesItsTime() =>
         Assert.Equal(
             "asked",
-            (await new GivenCase<string>(() => Task.FromResult(true), "asked")
+            (await new ConditionalSeed<string>(() => Task.FromResult(true), "asked")
                 .Yield()
             ).Value()
         );
@@ -35,7 +35,7 @@ public sealed class GivenCaseTests
     public async Task YieldsNoOutcomeWhereTheConditionHoldsNot()
     {
         var yielded = 0;
-        await new GivenCase<string>(() => Task.FromResult(false), new AsSeed<string>(() => { yielded++; return "given"; }))
+        await new ConditionalSeed<string>(() => Task.FromResult(false), new AsSeed<string>(() => { yielded++; return "given"; }))
             .Yield();
         Assert.Equal(0, yielded);
     }

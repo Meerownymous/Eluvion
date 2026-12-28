@@ -20,14 +20,14 @@ public sealed class VerifiedConditionsTests
                             """
                             namespace App.Other;
                             /// <summary>Elsewhere</summary>
-                            public sealed class UnknownPost(IBranch branch, Guid postId) : SeedEnvelope<IOptional<OneOf<Tag, NoSuchPost>>>(new GivenCase<OneOf<Tag, NoSuchPost>>(() => true, new Missing(postId)));
+                            public sealed class UnknownPost(IBranch branch, Guid postId) : SeedEnvelope<IOptional<OneOf<Tag, NoSuchPost>>>(new ConditionalSeed<OneOf<Tag, NoSuchPost>>(() => true, new Missing(postId)));
                             """,
                             """
                             namespace App.Tagging;
                             /// <summary>NoSuchPost, where no post is kept under the id</summary>
-                            public sealed class UnknownPost(IBranch branch, Guid postId) : SeedEnvelope<IOptional<OneOf<Tag, NoSuchPost>>>(new GivenCase<OneOf<Tag, NoSuchPost>>(() => true, new NoSuchPost(postId)));
+                            public sealed class UnknownPost(IBranch branch, Guid postId) : SeedEnvelope<IOptional<OneOf<Tag, NoSuchPost>>>(new ConditionalSeed<OneOf<Tag, NoSuchPost>>(() => true, new NoSuchPost(postId)));
                             /// <summary>Unacceptable, where the label is blank</summary>
-                            public sealed class BlankLabel(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new GivenCase<OneOf<Tag, Unacceptable>>(() => true, new Unacceptable("blank")));
+                            public sealed class BlankLabel(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new ConditionalSeed<OneOf<Tag, Unacceptable>>(() => true, new Unacceptable("blank")));
                             public sealed class Tagging(Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().VerifiedAgainst(new UnknownPost(branch, wish.PostId), new BlankLabel(wish)));
                             """
                         ]
@@ -47,7 +47,7 @@ public sealed class VerifiedConditionsTests
                     "Tagging",
                     """
                     /// <summary>Unacceptable, where the label is blank</summary>
-                    public sealed class BlankLabel(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new GivenCase<OneOf<Tag, Unacceptable>>(() => true, new Unacceptable("blank")));
+                    public sealed class BlankLabel(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new ConditionalSeed<OneOf<Tag, Unacceptable>>(() => true, new Unacceptable("blank")));
                     public sealed class Tagging(Wish wish, IBranch branch) : UseCaseEnvelope<Tag>(wish.AsSeed().VerifiedAgainst(new UnknownPost(branch, wish.PostId), new BlankLabel(wish)));
                     """
                 ).Yield()

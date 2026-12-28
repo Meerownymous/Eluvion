@@ -11,7 +11,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 /// <summary>NoSuchPost, where the branch holds no post the like is of, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CraftEnvelope<Like, IOptional<OneOf<Like, NoSuchPost, AlreadyLiked>>>(
-        new GivenCase<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(
+        new ConditionalCraft<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(
             async like =>
                 new Missing<Post>()
                     .Holds(

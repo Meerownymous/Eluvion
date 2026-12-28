@@ -64,7 +64,7 @@ public sealed class ShapesDrawingTests
                 $"""
                 public sealed class TagOfWish(Wish wish) : SeedEnvelope<Tag>(() => new Tag());
                 public sealed class Noticed() : TriggerEnvelope(() => default);
-                public sealed class UnlabelledTag(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new GivenCase<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable()));
+                public sealed class UnlabelledTag(Wish wish) : SeedEnvelope<IOptional<OneOf<Tag, Unacceptable>>>(new ConditionalSeed<OneOf<Tag, Unacceptable>>(() => true, () => new Unacceptable()));
                 public sealed class Tagging(Wish wish) : UseCaseEnvelope<OneOf<Tag, Unacceptable>>(new TagOfWish(wish){between}.VerifiedAgainst(new UnlabelledTag(wish)));
                 """
             ).Yield()
@@ -78,7 +78,7 @@ public sealed class ShapesDrawingTests
                 "Showing",
                 """
                 public sealed class WishAsPost(IRecall recall) : CraftEnvelope<Wish, OneOf<Post, NotFound>>(wish => recall.Post(wish.PostId));
-                public sealed class UnknownPost() : CraftEnvelope<OneOf<Post, NotFound>, IOptional<OneOf<Photo, NoSuchPost>>>(new GivenCase<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost()));
+                public sealed class UnknownPost() : CraftEnvelope<OneOf<Post, NotFound>, IOptional<OneOf<Photo, NoSuchPost>>>(new ConditionalCraft<OneOf<Post, NotFound>, OneOf<Photo, NoSuchPost>>(new Missing<Post>(), _ => new NoSuchPost()));
                 public sealed class Showing(IRecall recall) : UseCaseEnvelope<Wish, OneOf<Photo, NoSuchPost>>(seed => seed.Craft(new WishAsPost(recall)).VerifiedAgainst(new UnknownPost()));
                 """
             ).Yield()
@@ -192,8 +192,8 @@ public sealed class ShapesDrawingTests
                     "Posting",
                     """
                     public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => { });
-                    public sealed class HeldTitle(Wish wish) : SeedEnvelope<IOptional<Post>>(new GivenCase<Post>(() => true, () => new Refusal()));
-                    public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<Post>>(new GivenCase<Post>(() => true, () => new Refusal()));
+                    public sealed class HeldTitle(Wish wish) : SeedEnvelope<IOptional<Post>>(new ConditionalSeed<Post>(() => true, () => new Refusal()));
+                    public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<Post>>(new ConditionalSeed<Post>(() => true, () => new Refusal()));
                     public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
                     public sealed class Posting(Wish wish, Store repo, Store archive) : UseCaseEnvelope<Post>(
                         wish.AsSeed()
@@ -238,8 +238,8 @@ public sealed class ShapesDrawingTests
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Wish>>(_ => default);
                 public sealed class InRepo<T>(Store repo) : EffectEnvelope<T>(_ => default);
                 public sealed class Noticed() : TriggerEnvelope(() => default);
-                public sealed class HeldPost() : CraftEnvelope<Post, IOptional<Post>>(new GivenCase<Post, Post>(_ => true, post => post));
-                public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<OneOf<Post, Refusal>>>(new GivenCase<OneOf<Post, Refusal>>(() => true, () => new Refusal()));
+                public sealed class HeldPost() : CraftEnvelope<Post, IOptional<Post>>(new ConditionalCraft<Post, Post>(_ => true, post => post));
+                public sealed class BlankPost(Wish wish) : SeedEnvelope<IOptional<OneOf<Post, Refusal>>>(new ConditionalSeed<OneOf<Post, Refusal>>(() => true, () => new Refusal()));
                 public sealed class Posting(Wish wish, Store repo, ICraft<Post, Post> craft, IEffect<Post> effect, ITrigger trigger) : UseCaseEnvelope<OneOf<Post, Refusal>>(wish.AsSeed().Craft(new WishAsPost()){between}.VerifiedAgainst(new BlankPost(wish)));
                 """
             ).Yield()
@@ -325,7 +325,7 @@ public sealed class ShapesDrawingTests
     [InlineData("new Removed()")]
     [InlineData("new Withdrawn()")]
     [InlineData("refusal")]
-    [InlineData("new GivenCase<Post, Stale>(_ => true, _ => new Stale())")]
+    [InlineData("new ConditionalCraft<Post, Stale>(_ => true, _ => new Stale())")]
     [InlineData("refusal, new Unwanted<Stale>(new Stale())")]
     public async Task WritesTheSwitchOfTheOutcomeThatItsRefusalsAnswerWith(string refusals) =>
         Assert.Equal(
@@ -337,7 +337,7 @@ public sealed class ShapesDrawingTests
     [Theory]
     [InlineData("new Unwanted<Stale>(new Stale())", "Stale")]
     [InlineData("new Withdrawn()", "Stale")]
-    [InlineData("new GivenCase<Post, Stale>(_ => true, _ => new Stale())", "Stale")]
+    [InlineData("new ConditionalCraft<Post, Stale>(_ => true, _ => new Stale())", "Stale")]
     [InlineData("new FromPackage(), new Refused()", "Stale")]
     [InlineData("new FromPackage()", "TOut")]
     [InlineData("new FromPackage(new LikedPost())", "TOut")]
@@ -374,7 +374,7 @@ public sealed class ShapesDrawingTests
                         using Eluvion.UseCase;
                         using Tonga;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new GivenCase<Refusal>(() => true, new Refusal()));
+                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new ConditionalSeed<Refusal>(() => true, new Refusal()));
                         public sealed class Keeping<T>() : UseCaseEnvelope<T, Refusal>(seed => seed.VerifiedAgainst(new Unwanted()).Settled(new AsCraft<T, Refusal>(_ => new Refusal())));
                         """
                     ]
@@ -397,7 +397,7 @@ public sealed class ShapesDrawingTests
                         using Eluvion.UseCase;
                         using Tonga;
                         public sealed record Refusal();
-                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new GivenCase<Refusal>(() => true, new Refusal()));
+                        public sealed class Unwanted() : SeedEnvelope<IOptional<Refusal>>(new ConditionalSeed<Refusal>(() => true, new Refusal()));
                         public sealed class Counting() : UseCaseEnvelope<string, Refusal>(_ => new AsSeed<int>(1).VerifiedAgainst(new Unwanted()).Settled(new AsCraft<int, Refusal>(_ => new Refusal())));
                         """
                     ]
@@ -414,7 +414,7 @@ public sealed class ShapesDrawingTests
                 "Posting",
                 """
                 public sealed class WishAsPost() : CraftEnvelope<Wish, Post>(_ => default);
-                public sealed class Unwanted<T>() : CraftEnvelope<T, IOptional<Refusal>>(new GivenCase<T, Refusal>(_ => true, _ => new Refusal()));
+                public sealed class Unwanted<T>() : CraftEnvelope<T, IOptional<Refusal>>(new ConditionalCraft<T, Refusal>(_ => true, _ => new Refusal()));
                 public sealed class Posting() : UseCaseEnvelope<Wish, Refusal>(seed => seed.Craft(new WishAsPost()).VerifiedAgainst(new Unwanted<Post>()));
                 """
             ).Yield()
