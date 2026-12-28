@@ -270,4 +270,92 @@ public sealed class ExtendedUseCaseTests
         ).Yield([1, 2]);
         Assert.Equal($"{typeof(WrittenLine)} Fired", $"{passages[^1].Step} {passages[^1].Deed}");
     }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterFunctionsOnASeed()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<int, string>(seed =>
+            seed.Craft(number => number * 2)
+                .Effect(_ => { })
+                .Trigger(() => { })
+                .Craft(new NumberAsText())
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield(3);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 6", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterACraftThatIsRetriedOrFallsBack()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<int, string>(seed =>
+            seed.CraftOrRetry(new Doubled(), 2)
+                .CraftOrFallback(new Doubled(), () => 0)
+                .Craft(new NumberAsText())
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield(3);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 12", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterFunctionsOnAFlow()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IEnumerable<string>>(seed =>
+            seed.Spread()
+                .Craft(number => number * 2)
+                .Effect(_ => { })
+                .Trigger(() => { })
+                .Craft(new NumberAsText())
+                .Drained()
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield([3]);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 6", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterASelection()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IEnumerable<string>>(seed =>
+            seed.Spread()
+                .Matching(number => number > 3)
+                .Craft(new NumberAsText())
+                .Drained()
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield([3, 4]);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 4", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterAnEnvelopeAroundASeed()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<int, string>(seed =>
+            new DoubledSeed(seed)
+                .Craft(new NumberAsText())
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield(3);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 6", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
+
+    [Fact]
+    public async Task Outcome_RecordsTheStepAfterAnEnvelopeAroundAFlow()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, IEnumerable<string>>(seed =>
+            new DoubledFlow(seed.Spread())
+                .Craft(new NumberAsText())
+                .Drained()
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield([3]);
+        Assert.Equal($"{typeof(NumberAsText)} Yielded 6", $"{passages[^1].Step} {passages[^1].Deed} {passages[^1].Value}");
+    }
 }

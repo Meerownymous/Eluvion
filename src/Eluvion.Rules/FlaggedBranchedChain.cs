@@ -90,8 +90,9 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)
                 .Type
-        }.OfType<ITypeSymbol>().Any(yielded =>
-            primitives.Contains(yielded.OriginalDefinition)
-            || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
-        );
+        }.OfType<ITypeSymbol>()
+            .Any(yielded =>
+                primitives.Contains(yielded.OriginalDefinition)
+                || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
+            );
 }

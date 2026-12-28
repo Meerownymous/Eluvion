@@ -130,13 +130,14 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         new[]
         {
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
-        }.OfType<IMethodSymbol>().Any(method =>
-            method.IsExtensionMethod
-            && (
-                IsPrimitive(primitives, method.Parameters[0].Type)
-                || IsPrimitive(primitives, method.ReturnType)
-            )
-        );
+        }.OfType<IMethodSymbol>()
+            .Any(method =>
+                method.IsExtensionMethod
+                && (
+                    IsPrimitive(primitives, method.Parameters[0].Type)
+                    || IsPrimitive(primitives, method.ReturnType)
+                )
+            );
 
     private static bool IsPrimitive(ImmutableHashSet<ISymbol> primitives, ITypeSymbol symbol) =>
         primitives.Contains(symbol.OriginalDefinition)
@@ -171,15 +172,16 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             context.SemanticModel
                 .GetSymbolInfo(call, context.CancellationToken)
                 .Symbol
-        }.OfType<ISymbol>().Any(called =>
-            runningMethods.Any(run =>
-                run.Method == called.Name
-                && (
-                    run.On.Contains(receiver.OriginalDefinition)
-                    || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
+        }.OfType<ISymbol>()
+            .Any(called =>
+                runningMethods.Any(run =>
+                    run.Method == called.Name
+                    && (
+                        run.On.Contains(receiver.OriginalDefinition)
+                        || receiver.AllInterfaces.Any(implemented => run.On.Contains(implemented.OriginalDefinition))
+                    )
                 )
-            )
-        );
+            );
 
     /// <summary>The expression inside any parentheses around it.</summary>
     private static SyntaxNode Unwrapped(SyntaxNode expression) =>

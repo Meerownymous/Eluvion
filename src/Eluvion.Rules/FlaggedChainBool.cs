@@ -79,7 +79,8 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
                 context.SemanticModel
                     .GetTypeInfo(context.Node, context.CancellationToken)
                     .Type
-            }.OfType<ITypeSymbol>().SelectMany(symbol => CarriedValues(context, primitives, symbol))
+            }.OfType<ITypeSymbol>()
+                .SelectMany(symbol => CarriedValues(context, primitives, symbol))
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
