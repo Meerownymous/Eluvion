@@ -13,7 +13,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 /// <summary>NoSuchPost, where the branch holds no post the comment is on, read by id for the commit to protect it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CraftEnvelope<Comment, IOptional<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>>(
-        new AsCase<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
+        new GivenCase<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(
             async comment =>
                 new Missing<Post>()
                     .Holds(

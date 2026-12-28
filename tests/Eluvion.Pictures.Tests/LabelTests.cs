@@ -159,7 +159,7 @@ public sealed class ValueLabelTests
             ["Likes, as they come"],
             new ValueLabel()
                 .Written(
-                    new AsAsync<Like>([new Like(1), new Like(2)])
+                    new AsAsyncEnumerable<Like>([new Like(1), new Like(2)])
                 )
         );
 
@@ -177,7 +177,7 @@ public sealed class ValueLabelTests
             ["PostAndLabels, as they come"],
             new ValueLabel()
                 .Written(
-                    new AsAsync<PostAndLabels>([new PostAndLabels("Hi", [])])
+                    new AsAsyncEnumerable<PostAndLabels>([new PostAndLabels("Hi", [])])
                 )
         );
 
@@ -186,7 +186,7 @@ public sealed class ValueLabelTests
         Assert.Equal(
             ["Guids, as they come"],
             new ValueLabel()
-                .Written(new AsAsync<Guid>([Guid.Empty, Guid.Empty]))
+                .Written(new AsAsyncEnumerable<Guid>([Guid.Empty, Guid.Empty]))
         );
 
     [Fact]

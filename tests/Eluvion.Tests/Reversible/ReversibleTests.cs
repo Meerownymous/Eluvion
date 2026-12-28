@@ -316,7 +316,7 @@ public sealed class ReversibleTests
                 ).Settled();
         await Record.ExceptionAsync(() =>
             new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3]))
                     .Craft(section)
             ).Yield()
         );

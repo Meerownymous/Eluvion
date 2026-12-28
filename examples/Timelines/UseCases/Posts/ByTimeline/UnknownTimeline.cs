@@ -12,7 +12,7 @@ namespace Timelines.UseCases.Posts.ByTimeline;
 /// <summary>NoSuchTimeline, where the recall holds no timeline under the id wished for.</summary>
 public sealed class UnknownTimeline(IRecall recall)
     : CraftEnvelope<PostsByTimeline.Wish, IOptional<OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>>(
-        new AsCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
+        new GivenCase<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(
             async wish =>
                 new Missing<Timeline>()
                     .Holds(

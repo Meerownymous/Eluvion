@@ -8,7 +8,7 @@ namespace Timelines.UseCases.Timelines.Creation;
 /// <summary>Unacceptable, where the timeline has no title.</summary>
 public sealed class UntitledTimeline()
     : CraftEnvelope<Timeline, IOptional<OneOf<Timeline, Unacceptable, Stale>>>(
-        new AsCase<Timeline, OneOf<Timeline, Unacceptable, Stale>>(
+        new GivenCase<Timeline, OneOf<Timeline, Unacceptable, Stale>>(
             timeline => string.IsNullOrWhiteSpace(timeline.Title),
             _ => new Unacceptable("A timeline needs a title.")
         )

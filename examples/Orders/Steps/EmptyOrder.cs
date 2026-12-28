@@ -9,7 +9,7 @@ namespace Orders.Steps;
 /// </summary>
 public sealed class EmptyOrder()
     : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
-        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new GivenCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
             new IsEmpty(),
             new Unacceptable("An order holds one piece at least.")
         )

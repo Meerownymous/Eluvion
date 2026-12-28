@@ -12,7 +12,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 /// <summary>NoSuchMember, where the branch holds no member the wish would follow, read by id for the commit to protect it.</summary>
 public sealed class UnknownMember(IBranch branch)
     : CraftEnvelope<FollowCreation.Wish, IOptional<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>>(
-        new AsCase<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
+        new GivenCase<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
             async wish =>
                 new Missing<Member>()
                     .Holds(

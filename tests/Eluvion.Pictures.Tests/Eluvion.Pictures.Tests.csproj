@@ -30,7 +30,7 @@
 
     <ItemGroup>
         <!-- One class for the tests of the library and these. -->
-        <Compile Include="..\Eluvion.Tests\Flow\AsAsync.cs" Link="AsAsync.cs" />
+        <Compile Include="..\Eluvion.Tests\Flow\AsAsyncEnumerable.cs" Link="AsAsyncEnumerable.cs" />
     </ItemGroup>
 
     <ItemGroup>

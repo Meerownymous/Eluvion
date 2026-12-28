@@ -8,7 +8,7 @@ namespace Eluvion.Seed;
 /// Name a case of your own after the situation it answers, such as <c>UnknownTimeline</c>, and let its
 /// <see cref="SeedEnvelope{T}"/> hold this one.
 /// </remarks>
-public sealed class AsCase<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
+public sealed class GivenCase<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
     : SeedEnvelope<IOptional<TOut>>(async () =>
     {
         IOptional<TOut> answered = new OptEmpty<TOut>();
@@ -18,10 +18,10 @@ public sealed class AsCase<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
     })
 {
     /// <summary>The given outcome where the question holds.</summary>
-    public AsCase(Func<Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
+    public GivenCase(Func<Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
     { }
 
     /// <summary>The given outcome where the condition holds.</summary>
-    public AsCase(Func<bool> holds, TOut outcome) : this(() => Task.FromResult(holds()), outcome)
+    public GivenCase(Func<bool> holds, TOut outcome) : this(() => Task.FromResult(holds()), outcome)
     { }
 }

@@ -14,7 +14,7 @@ public sealed class MatchingTests
         Assert.Equal(
             [2, 4],
             await new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([1, 2, 3, 4]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3, 4]))
                     .Matching(number => number % 2 == 0)
             ).Yield()
         );
@@ -24,7 +24,7 @@ public sealed class MatchingTests
         Assert.Equal(
             [1, 2],
             await new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([-1, 1, 0, 2]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([-1, 1, 0, 2]))
                     .Matching(new Positive())
             ).Yield()
         );
@@ -33,7 +33,7 @@ public sealed class MatchingTests
     public async Task SpawnsNothingWhereTheFactHoldsForNoValue() =>
         Assert.Empty(
             await new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3]))
                     .Matching(number => number > 3)
             ).Yield()
         );
@@ -43,7 +43,7 @@ public sealed class MatchingTests
     {
         var asked = new List<int>();
         await new FirstSpawned<int>(
-            new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+            new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3]))
                 .Matching(new AsFact<int>(number => { asked.Add(number); return true; }))
         ).Yield();
         Assert.Equal([1], asked);
@@ -54,7 +54,7 @@ public sealed class MatchingTests
     {
         var asked = new List<int>();
         await new Drained<int>(
-            new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+            new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3]))
                 .Matching(new AsFact<int>(number => { asked.Add(number); return false; }))
         ).Yield();
         Assert.Equal([1, 2, 3], asked);

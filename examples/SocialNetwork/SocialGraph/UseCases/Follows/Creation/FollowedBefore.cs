@@ -12,7 +12,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 /// <summary>AlreadyFollowed, where the branch holds the follow the wish asks for already, read by id for the commit to protect it.</summary>
 public sealed class FollowedBefore(IBranch branch)
     : CraftEnvelope<FollowCreation.Wish, IOptional<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>>(
-        new AsCase<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
+        new GivenCase<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(
             async wish =>
                 !new Missing<Follow>()
                     .Holds(

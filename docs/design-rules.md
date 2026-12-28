@@ -149,7 +149,7 @@ A branch has two ways, and more cases take a switch:
 | `SeedSwitch` | the first origin whose condition holds |
 | `CraftSwitch`, `.Switch(…)` | the first case that answers for the value, and its `otherwise` craft where none does |
 
-A case is a Select onto `0..1`, an `AsCase` or a class whose envelope holds one. It is named for the situation it answers.
+A case is a Select onto `0..1`, a `GivenCase` or a class whose envelope holds one. It is named for the situation it answers.
 
 Where two paths yield types of their own, the result is a union, and `Cases` gives each case its own effect. Each effect then takes its concrete type and is tested alone:
 
@@ -179,7 +179,7 @@ seed
     .Craft(new OrderAsPlaced())
 ```
 
-A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.AsCase`, asks what it was built with.
+A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, an `Eluvion.Seed.GivenCase`, asks what it was built with.
 
 | Step | What it does |
 | --- | --- |

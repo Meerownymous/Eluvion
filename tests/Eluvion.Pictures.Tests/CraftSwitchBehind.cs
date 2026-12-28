@@ -36,15 +36,15 @@ public sealed class CraftSwitchBehind(string ahead, string refusals, IScalar<Com
                 public sealed class PostAsPosts() : CraftEnvelope<Post, IEnumerable<Post>>(post => new[] { post });
                 public sealed class LikeAsPost() : CraftEnvelope<Like, Post>(like => new Post(like.Title));
                 public sealed class FoundAsOutcome() : CraftEnvelope<IOptional<Post>, OneOf<Post, Stale>>(_ => new Stale());
-                public sealed class LikedPost() : CraftEnvelope<Post, IOptional<Like>>(new AsCase<Post, Like>(_ => true, post => new Like(post.Title)));
+                public sealed class LikedPost() : CraftEnvelope<Post, IOptional<Like>>(new GivenCase<Post, Like>(_ => true, post => new Like(post.Title)));
                 public sealed class InRepo() : EffectEnvelope<Post>(_ => { });
                 public sealed class InArchive() : EffectEnvelope<IEnumerable<Post>>(_ => { });
                 public sealed class InBucket() : EffectEnvelope<ReversalFailure<Post>>(_ => { });
                 public sealed class Noticed() : TriggerEnvelope(() => { });
-                public sealed class Refused() : SeedEnvelope<IOptional<Stale>>(new AsCase<Stale>(() => true, new Stale()));
-                public sealed class Unwanted<TOut>(TOut outcome) : CraftEnvelope<Post, IOptional<TOut>>(new AsCase<Post, TOut>(_ => true, _ => outcome));
-                public sealed class Removed() : Eluvion.Craft.CraftEnvelope<Post, IOptional<Stale>>(new AsCase<Post, Stale>(_ => true, _ => new Stale()));
-                public sealed class Withdrawn() : CraftEnvelope<Post, IOptional<Stale>>(new AsCase<Post, Stale>(_ => true, _ => new Stale()));
+                public sealed class Refused() : SeedEnvelope<IOptional<Stale>>(new GivenCase<Stale>(() => true, new Stale()));
+                public sealed class Unwanted<TOut>(TOut outcome) : CraftEnvelope<Post, IOptional<TOut>>(new GivenCase<Post, TOut>(_ => true, _ => outcome));
+                public sealed class Removed() : Eluvion.Craft.CraftEnvelope<Post, IOptional<Stale>>(new GivenCase<Post, Stale>(_ => true, _ => new Stale()));
+                public sealed class Withdrawn() : CraftEnvelope<Post, IOptional<Stale>>(new GivenCase<Post, Stale>(_ => true, _ => new Stale()));
                 public static class PostSmarts
                 {
                     public static ISeed<Like> Liked(this ISeed<Post> origin) => origin.Craft(new PostAsLike());
