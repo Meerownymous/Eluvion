@@ -107,11 +107,10 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_StopsOnCancellation()
     {
-        var subscribers = new List<IObserver<int>>();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers)),
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>())),
             cts.Token
         ).Yield();
 
@@ -139,12 +138,11 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_UnsubscribesOnCancellation()
     {
-        var subscribers = new List<IObserver<int>>();
         var subscription = new MemoryStream();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers, subscription)),
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>(), subscription)),
             cts.Token
         ).Yield();
 
