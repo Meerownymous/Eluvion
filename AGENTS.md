@@ -100,7 +100,7 @@ The job stores no key, for nuget.org trusts it through a policy under Trusted Pu
 | Commit message | an order that begins with its verb | 20 words | `prose-check commit` on the title of each commit that a pull request brings, which turns down an article or a plural as the first word; a review, the verb |
 | Issue title, pull request title | an order that begins with its verb | 15 words | `prose-check title`, which turns down an article or a plural as the first word; a review, the verb |
 | Issue | `## Goal`, `## Why`, `## Today`, `## Done when` | 150 words | `prose-check issue`; a review, whether the why speaks of the goal |
-| Pull request | `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
+| Pull request | `## Goal`, `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words | `prose-check adr`; a review, `## Rejected` |
 | README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code | `prose-check readme`; `GuideCodeBlocksTests`, which finds each C# block of a guide in the code, its whitespace aside, so a block may break a line that the code keeps whole |
 | Doc comment | one sentence | 25 words | [SNIP4008_OneSentenceComment](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4008_OneSentenceComment.md), in the build |

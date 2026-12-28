@@ -11,9 +11,7 @@ namespace Eluvion.Pictures.Tool;
 public sealed class DeclarationDoc(IEnumerable<SyntaxNode> parts, IText head) : ScalarEnvelope<Doc>(() =>
     parts.SelectMany(part => new SummaryWords(part))
         .AsMapped(words => new Doc(head.Str(), words.Str()))
-        .FirstOrDefault(
-            new Doc()
-        )
+        .FirstOrDefault(new Doc())
 )
 {
     /// <summary>The doc of the class of the given parts under its name and its parameters; an empty doc where no part has a summary.</summary>

@@ -135,25 +135,27 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                     if (Name(j) == "Drained") pulled[$"{j}"] = "pulls one value after another";
             }
             else pulled[$"{from}"] = "pulls the next";
-            var lead = ui == 0 ? "" : $"{Name(from)} pulls again. ";
-            var say = last.Kind == "throw"
-                ? $"{carried.LastOrDefault()} gets as far as {Name(up)}, which throws."
-                : last.Kind == "stays"
-                    ? $"{Name(up)} does not let {carried.LastOrDefault()} through."
-                    : idling.Count > 0
-                        ? $"{Name(idling.Min() - 1)} spawns no value, so {string.Join(", ", idling.Distinct().Select(Name))} does not run. Out comes {result}."
-                        : up == n && runs.Count == 1
-                            ? $"Every ring does its part, and out comes {result}."
-                            : up == n
-                                ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs through, and out comes {result}."
-                                : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs as far as {Name(up)}.";
             var says = new JsonArray();
             if (ui == 0)
                 says.Add(
                     new InboundYield()
                         .Str()
                 );
-            says.Add(lead + say);
+            says.Add(
+                (ui == 0 ? "" : $"{Name(from)} pulls again. ") + (
+                    last.Kind == "throw"
+                        ? $"{carried.LastOrDefault()} gets as far as {Name(up)}, which throws."
+                        : last.Kind == "stays"
+                            ? $"{Name(up)} does not let {carried.LastOrDefault()} through."
+                            : idling.Count > 0
+                                ? $"{Name(idling.Min() - 1)} spawns no value, so {string.Join(", ", idling.Distinct().Select(Name))} does not run. Out comes {result}."
+                                : up == n && runs.Count == 1
+                                    ? $"Every ring does its part, and out comes {result}."
+                                    : up == n
+                                        ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs through, and out comes {result}."
+                                        : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs as far as {Name(up)}."
+                )
+            );
             if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
             u["say"] = says;
             u["t"] = runs.Count > 1 && item.Count > 0 ? item[0] : "asks";

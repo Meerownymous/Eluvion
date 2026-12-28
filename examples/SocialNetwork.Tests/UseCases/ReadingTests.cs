@@ -154,8 +154,7 @@ public sealed class FeedByMemberTests
     [Fact]
     public async Task LeavesOutThePostsOfEveryoneElse()
     {
-        var reader = Guid.NewGuid();
-var memory = new StandInMemory(new BlueprintIdentity());
+        var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Post>(
             new Post(
                 Guid.NewGuid(),
@@ -168,7 +167,7 @@ var memory = new StandInMemory(new BlueprintIdentity());
         Assert.Empty(
             await new FeedByMember(memory.Recall())
                 .Pictured("Leaves out the posts of everyone else")
-                .Yield(new(reader))
+                .Yield(new(Guid.NewGuid()))
         );
     }
 

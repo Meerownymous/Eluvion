@@ -99,7 +99,7 @@ public sealed class ObservedTests
 
         subscribers[0].OnNext(1);
         subscribers[0].OnCompleted();
-        subscribers[0].OnNext(2); // emitted after Complete — must be ignored
+        subscribers[0].OnNext(2);
 
         Assert.Equal([1], await task);
     }
@@ -107,11 +107,10 @@ public sealed class ObservedTests
     [Fact]
     public async Task Yield_StopsOnCancellation()
     {
-        var subscribers = new List<IObserver<int>>();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers)),
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>())),
             cts.Token
         ).Yield();
 
@@ -133,18 +132,17 @@ public sealed class ObservedTests
         subscribers[0].OnCompleted();
         await task;
 
-        Assert.False(subscription.CanRead); // a released stream reads no more
+        Assert.False(subscription.CanRead);
     }
 
     [Fact]
     public async Task Yield_UnsubscribesOnCancellation()
     {
-        var subscribers = new List<IObserver<int>>();
         var subscription = new MemoryStream();
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers, subscription)),
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>(), subscription)),
             cts.Token
         ).Yield();
 
@@ -152,6 +150,6 @@ public sealed class ObservedTests
 
         await Record.ExceptionAsync(() => task);
 
-        Assert.False(subscription.CanRead); // a released stream reads no more
+        Assert.False(subscription.CanRead);
     }
 }
