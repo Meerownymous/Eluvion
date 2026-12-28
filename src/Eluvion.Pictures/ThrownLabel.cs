@@ -4,9 +4,9 @@ namespace Eluvion.Pictures;
 public sealed class ThrownLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         value is Exception thrown
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             ? new BareLabel()
                 .Written(thrown)
                 .Select(name => $"{name}: {thrown.Message}")

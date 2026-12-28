@@ -36,4 +36,4 @@ nothing away.
 
 - A section in a craft of its own: its writes leave the chain.
 - A seed class for each wish, such as `WishedOrder`: each one only wraps a record.
-- `.Effect(…)` with both arguments on one line: STRICT2005 breaks them onto lines of their own.
+- `.Effect(…)` with both arguments on one line: SNIP2005_StepLine breaks them onto lines of their own.

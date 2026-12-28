@@ -1,6 +1,7 @@
 # A watched run reaches its steps unasked
 
-Superseded by [ADR 0006](0006-an-extending-decorates-the-seed-of-a-chain.md): an extending decorates the seed of a chain.
+Superseded by [ADR 0006](0006-an-extending-decorates-the-seed-of-a-chain.md): an extending decorates the seed of a
+chain.
 
 ## Decision
 
@@ -21,9 +22,8 @@ run wraps the seed.
 - A picture, a log or an assertion on the order of deeds is built from the passages.
 - An unwatched run reads the `AsyncLocal` once per step and finds null.
 - A step written as a bare lambda wears no envelope and is not seen.
-- Five links implement their interface themselves: `CraftLink`, `Effected`, `Triggered`, `Unchanged` and
-  `TriggerLink`. An envelope would note each as a step of its own, so `.editorconfig` switches `STRICT1020` off for
-  their files.
+- Five links implement their interface themselves: `CraftLink`, `Effected`, `Triggered`, `Unchanged` and `TriggerLink`.
+  An envelope would note each as a step of its own, so `.editorconfig` switches `SNIP1020_Envelope` off for their files.
 
 ## Rejected
 

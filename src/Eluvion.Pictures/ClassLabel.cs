@@ -11,8 +11,8 @@ public sealed class ClassLabel(Func<Type, string> classAsText) : ILabel
         new[] { value }
             .OfType<object>()
             .Select(named =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
                 classAsText(named.GetType())
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             );
 }

@@ -4,7 +4,7 @@ Use cases as objects, for .NET. [README.md](README.md) shows the four primitives
 
 ## Rules
 
-[Strictify](https://github.com/Meerownymous/Strictify) fails the build of every project on the general C# rules, and its pages give the reason for each. [docs/design-rules.md](docs/design-rules.md) holds Eluvion's own rules, and [Texts](#texts) below holds the form of each text.
+[Snippers](https://github.com/Meerownymous/Snippers) fails the build of every project on the general C# rules, and its pages give the reason for each. [docs/design-rules.md](docs/design-rules.md) holds Eluvion's own rules, and [Texts](#texts) below holds the form of each text.
 
 ### Exceptions of this repo
 
@@ -12,17 +12,17 @@ The code follows the rules it teaches. It leaves them where the table says, with
 
 | Where | What passes | Why |
 | --- | --- | --- |
-| `STRICT4001`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending` or of `IText`, `IScalar`, `IMap` of Tonga without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` for the steps it gives back, and Tonga names its own texts `Trimmed` and `Joined` |
-| `STRICT4006`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
-| `STRICT4008`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
+| `SNIP4001_InterfaceNoun`, in `.editorconfig` | a class of `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending` or of `IText`, `IScalar`, `IMap` of Tonga without that noun | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` for the steps it gives back, and Tonga names its own texts `Trimmed` and `Joined` |
+| `SNIP4006_EchoingMethod`, in `.editorconfig` | `Craft`, `Effect` and `Trigger` echo what they take | they are the words of the chain |
+| `SNIP4008_OneSentenceComment`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, as [Doc comments](#doc-comments) says |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | a member that implements an interface has its comment there |
 | `Boxed` | one `is { }` on a recorded value | the compiler holds a value of an open `T` possibly null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | the edge where a caller runs a use case, as `AnsweredOutcome` is where it answers an outcome |
-| `NullFallback` | `STRICT1016` around one comparison | a third-party API answers null, and this class alone takes it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
-| `NullFallback` and `NoNull` | `STRICT1026` on the value they take | a third-party API answers null, and these two alone take it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
-| `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `STRICT1022` around one question for the class of a value | a label writes values of any class by design, and a passage hands its value on as `object` |
-| `EntityScopes` and `JoinedIdentity` of `examples/Apia.StandIn` | `STRICT1022` around one question for the entity | the method takes any entity by design, and the class handles one |
+| `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API answers null, and this class alone takes it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
+| `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API answers null, and these two alone take it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
+| `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `SNIP1022_ClassQuestion` around one question for the class of a value | a label writes values of any class by design, and a passage hands its value on as `object` |
+| `EntityScopes` and `JoinedIdentity` of `examples/Apia.StandIn` | `SNIP1022_ClassQuestion` around one question for the entity | the method takes any entity by design, and the class handles one |
 | `src/Eluvion.Rules` | the rules of Eluvion hold by hand | a project cannot analyze itself |
 
 The pictures tool keeps an absence in its own data as a value, such as an empty `Doc` or an empty text. What it needs from outside comes through `NoNull`, whose absence stops the tool, or through `NullFallback`.
@@ -103,7 +103,7 @@ The job stores no key, for nuget.org trusts it through a policy under Trusted Pu
 | Pull request | `## What`, `## Why`, `## Verified` | 120 words | `prose-check pr` |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words | `prose-check adr`; a review, `## Rejected` |
 | README, AGENTS.md, a file in `docs` | text and code | 4 sentences in a row, 72 characters in a line of code | `prose-check readme`; `GuideCodeBlocksTests`, which finds each C# block of a guide in the code, its whitespace aside, so a block may break a line that the code keeps whole |
-| Doc comment | one sentence | 25 words | [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md), in the build |
+| Doc comment | one sentence | 25 words | [SNIP4008_OneSentenceComment](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4008_OneSentenceComment.md), in the build |
 
 Two texts stay out of the check:
 

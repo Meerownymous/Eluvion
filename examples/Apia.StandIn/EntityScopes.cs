@@ -10,9 +10,9 @@ public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statem
     private readonly IScope<TEntity> scope = new GivenScope(statement);
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         scope is IScope<T> own
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             ? OneOf<IScope<T>, None>.FromT0(own)
             : new None(typeof(T));
 

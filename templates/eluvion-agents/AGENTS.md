@@ -52,7 +52,7 @@ A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A 
 | `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
 | `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
 
-A project with [Strictify](https://github.com/Meerownymous/Strictify) frees its steps, use cases and forms of `IExtending` from the noun of their interface. It writes `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
+A project with [Snippers](https://github.com/Meerownymous/Snippers) frees its steps, use cases and forms of `IExtending` from the noun of their interface. It writes `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
 
 ## A refusal is a case
 

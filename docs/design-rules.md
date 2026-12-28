@@ -1,6 +1,6 @@
 # Design rules
 
-These rules hold for every use case built on Eluvion, beside the general C# rules of [Strictify](https://github.com/Meerownymous/Strictify/tree/main/docs/rules), each with a page. [usecase-design.md](usecase-design.md) shows them at work on one use case.
+These rules hold for every use case built on Eluvion, beside the general C# rules of [Snippers](https://github.com/Meerownymous/Snippers/tree/main/docs/rules), each with a page. [usecase-design.md](usecase-design.md) shows them at work on one use case.
 
 | Id | Rule | Section |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ These rules hold for every use case built on Eluvion, beside the general C# rule
 | ELV14 | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
 | ELV19 | An exception type ends in `Exception` | [A fact is asked](#a-fact-is-asked) |
 
-The missing ids moved to Strictify, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
+The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
 A rule about a chain reaches the chain alone. Inside the method of one step, an `if`, a `bool` and a loop are ordinary C#.
 
@@ -50,7 +50,7 @@ public sealed class InOrders(IOrders orders)
     : EffectEnvelope<Order>(order => orders.Save(order));
 ```
 
-A class implements one kind of step, for [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) gives it one interface. Where a step has to take the place of another kind, a bridge of the library does it:
+A class implements one kind of step, for [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) gives it one interface. Where a step has to take the place of another kind, a bridge of the library does it:
 
 ```csharp
 // An effect in the place of a craft
@@ -286,7 +286,7 @@ The same facts select a flow through `Matching`, for both ask one interface. Not
 
 ## Null stops at the boundary
 
-No `null` travels a chain (ELV2). Every project turns on nullable reference types, and [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md), [STRICT1023](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1023.md) and [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) keep null, `??` and `!` out of the code.
+No `null` travels a chain (ELV2). Every project turns on nullable reference types, and [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md), [SNIP1023_Coalescing](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1023_Coalescing.md) and [SNIP1024_NullForgiving](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1024_NullForgiving.md) keep null, `??` and `!` out of the code.
 
 A third party makes no such promise. `NoNull<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
 
@@ -304,7 +304,7 @@ new NullFallback<string>(
 )
 ```
 
-Every value from outside goes through one of the two, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
+Every value from outside goes through one of the two, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
 
 ## A step is named for its result
 
@@ -332,7 +332,7 @@ A leading `As` names a wrapper that makes a function or a value into an interfac
 | `XNotification` | a trigger |
 | `Retrying`, `BackFalling` | a decorator: the step it takes, with an answer to its failure |
 
-A class of an interface in the table below needs no noun of its interface, which [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) asks of others: `CountLabel` is an `ILabel`.
+A class of an interface in the table below needs no noun of its interface, which [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) asks of others: `CountLabel` is an `ILabel`.
 
 | Interface | A class is named for | Example |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ A family of steps keeps its word across several interfaces:
 | AsX | `AsCraft`, `AsSeed` |
 | XEnvelope | `CraftEnvelope`, `FactEnvelope` |
 
-A name in -er or -or names an activity, and Eluvion turns it down. [STRICT4007](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4007.md) turns down `Handler`, `Producer` and `Factory` everywhere.
+A name in -er or -or names an activity, and Eluvion turns it down. [SNIP4007_AvoidedNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4007_AvoidedNoun.md) turns down `Handler`, `Producer` and `Factory` everywhere.
 
-A class of an interface of .NET carries its noun, -er included: the private `ChannelObserver` of `Observed` is an `IObserver<T>`. A function that a step takes is named for what it makes of what, as [STRICT4005](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4005.md) asks: `valueAsCrafted`.
+A class of an interface of .NET carries its noun, -er included: the private `ChannelObserver` of `Observed` is an `IObserver<T>`. A function that a step takes is named for what it makes of what, as [SNIP4005_FunctionName](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4005_FunctionName.md) asks: `valueAsCrafted`.
 
 ## An object is built once
 
-[STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IReversibleSection` or `IFact`.
+[SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IReversibleSection` or `IFact`.
 
 A reversal is bound to its value and needs no input, so it is an `ITrigger`.
 
@@ -468,7 +468,7 @@ The same steps serve a request and a queue, for the transport is an `ISeed` or a
 
 A project that installs Eluvion.Rules raises the three ids to `error` in its `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
 
-A project that builds with Strictify lists the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `strictify.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
+A project that builds with Snippers lists the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 
 ## Signals
 

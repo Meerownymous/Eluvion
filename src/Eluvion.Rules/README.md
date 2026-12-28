@@ -21,7 +21,7 @@ Each diagnostic states the correction and links its reasons in the
 [design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-three-rules).
 
 The three rules are about Eluvion alone. The general C# rules, such as a cast or the layout, are held by
-[Strictify](https://github.com/Meerownymous/Strictify), which comes as a package of its own.
+[Snippers](https://github.com/Meerownymous/Snippers), which comes as a package of its own.
 
 ## The two composition rules reach only a chain
 
