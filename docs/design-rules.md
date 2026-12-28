@@ -434,6 +434,8 @@ public static ISeed<Invoice> Invoiced(
     origin.Craft(new OrderAsInvoice());
 ```
 
+[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) of Strictify holds every extension method: it returns a new object of the class with its name, or hands one to the chain. ELV14 holds the smarts of a chain in a project without Strictify too: they run nothing.
+
 One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
 
 ## A use case holds one chain
