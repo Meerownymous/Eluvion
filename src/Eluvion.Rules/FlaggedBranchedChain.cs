@@ -85,11 +85,12 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
         // A step picked out of a variable, a field or a constructor is no call and passes.
         // The README of Eluvion.Rules names this gap of ELV4.
-        new BoundSymbols<ITypeSymbol>(
+        new[]
+        {
             context.SemanticModel
                 .GetTypeInfo(call, context.CancellationToken)
                 .Type
-        ).Any(yielded =>
+        }.OfType<ITypeSymbol>().Any(yielded =>
             primitives.Contains(yielded.OriginalDefinition)
             || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
         );

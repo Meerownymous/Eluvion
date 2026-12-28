@@ -3,7 +3,7 @@ namespace Eluvion.Pictures;
 /// <summary>An async sequence, written as what it holds in the plural, as they come: Timelines, as they come.</summary>
 public sealed class ArrivalLabel : ILabel
 {
-    public IEnumerable<string> Written(object? value) =>
+    public IEnumerable<string> Written(object value) =>
         new ClassLabel(AsyncSequence)
             .Written(value)
             .Where(sequence => sequence.Length > 0)

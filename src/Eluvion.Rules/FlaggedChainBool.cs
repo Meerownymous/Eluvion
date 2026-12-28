@@ -74,11 +74,12 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
     /// <summary>Whether a bool stands among the values the chain would carry.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
         context =>
-            new BoundSymbols<ITypeSymbol>(
+            new[]
+            {
                 context.SemanticModel
                     .GetTypeInfo(context.Node, context.CancellationToken)
                     .Type
-            ).SelectMany(symbol => CarriedValues(context, primitives, symbol))
+            }.OfType<ITypeSymbol>().SelectMany(symbol => CarriedValues(context, primitives, symbol))
                 .Any(value => value.SpecialType == SpecialType.System_Boolean);
 
     /// <summary>
@@ -101,10 +102,11 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
             .ChildNodes()
             .SelectMany(list => list.ChildNodes())
             .SelectMany(argument =>
-                new BoundSymbols<ITypeSymbol>(
+                new[]
+                {
                     context.SemanticModel
                         .GetTypeInfo(argument, context.CancellationToken)
                         .Type
-                )
+                }.OfType<ITypeSymbol>()
             );
 }

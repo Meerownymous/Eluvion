@@ -127,9 +127,10 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
     /// <summary>Whether the declared method is an extension of a chain, or one that answers with a chain.</summary>
     private static bool IsSmart(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, MethodDeclarationSyntax declaration) =>
         // A method the model cannot name is no smart.
-        new BoundSymbols<IMethodSymbol>(
+        new[]
+        {
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken)
-        ).Any(method =>
+        }.OfType<IMethodSymbol>().Any(method =>
             method.IsExtensionMethod
             && (
                 IsPrimitive(primitives, method.Parameters[0].Type)
@@ -152,23 +153,25 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
         && call.ChildNodes()
             .Where(invoked => invoked.IsKind(SyntaxKind.SimpleMemberAccessExpression))
             .SelectMany(invoked =>
-                new BoundSymbols<ITypeSymbol>(
+                new[]
+                {
                     context.SemanticModel
                         .GetTypeInfo(
                             invoked.ChildNodes()
                                 .First(),
                             context.CancellationToken
                         ).Type
-                )
+                }.OfType<ITypeSymbol>()
             ).Any(receiver => RunsOn(context, runningMethods, call, receiver));
 
     /// <summary>Whether the call is one of the running methods of what it is called on.</summary>
     private static bool RunsOn(SyntaxNodeAnalysisContext context, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods, SyntaxNode call, ITypeSymbol receiver) =>
-        new BoundSymbols<ISymbol>(
+        new[]
+        {
             context.SemanticModel
                 .GetSymbolInfo(call, context.CancellationToken)
                 .Symbol
-        ).Any(called =>
+        }.OfType<ISymbol>().Any(called =>
             runningMethods.Any(run =>
                 run.Method == called.Name
                 && (

@@ -1,3 +1,4 @@
+using Eluvion.Watch;
 using Eluvion.Tests.Flow;
 using Xunit;
 
@@ -104,8 +105,10 @@ public sealed class ReadableLabelTests
             new ReadableLabel()
                 .Written(
                     // a use case may yield nothing, as the first of no likes is
-                    Array.Empty<Like>()
-                        .FirstOrDefault()
+                    new Boxed<Like?>(
+                        Array.Empty<Like>()
+                            .FirstOrDefault()
+                    ).Value()
                 )
         );
 }
