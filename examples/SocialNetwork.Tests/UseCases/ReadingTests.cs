@@ -167,11 +167,7 @@ public sealed class FeedByMemberTests
         Assert.Empty(
             await new FeedByMember(memory.Recall())
                 .Pictured("Leaves out the posts of everyone else")
-                .Yield(
-                    new(
-                        Guid.NewGuid()
-                    )
-                )
+                .Yield(new(Guid.NewGuid()))
         );
     }
 

@@ -56,9 +56,7 @@ public sealed class ShapesDrawing(
             .AsFiltered(made => !IsDeclaredByEluvion(made.Type))
             .SelectMany(made => EnvelopedShape(made.Type))
             .DistinctBy(shape => shape.Name)
-            .Concat(
-                SwitchesOfVerifications()
-            );
+            .Concat(SwitchesOfVerifications());
 
     private bool IsDeclaredByEluvion(TypeSyntax written) =>
         classes.Of(written)
@@ -132,9 +130,8 @@ public sealed class ShapesDrawing(
                         ).Append("TOut")
                         .First(),
                     values.Of(call.On)
-                        .Concat(
-                            ValueBeforeVerification()
-                        ).Append("TIn")
+                        .Concat(ValueBeforeVerification())
+                        .Append("TIn")
                         .First()
                 )
             );
