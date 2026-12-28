@@ -92,7 +92,7 @@ public sealed class ShapesDrawing(
                 .Txt,
             WithArgumentsFilledIn($"{name}{parts[0].TypeParameterList}", arguments),
             WithArgumentsFilledIn(
-                WithEnvelopeArguments(parts, iface),
+                InterfaceWithArguments(parts, iface),
                 arguments
             )
         );
@@ -209,7 +209,7 @@ public sealed class ShapesDrawing(
         code.DescendantNodesAndSelf()
             .OfType<ObjectCreationExpressionSyntax>();
 
-    private static string WithEnvelopeArguments(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
+    private static string InterfaceWithArguments(IEnumerable<TypeDeclarationSyntax> parts, string iface) =>
         GenericEluvionEnvelope(parts)
             .AsMapped(envelope => $"{iface}{envelope.TypeArgumentList}")
             .FirstOrDefault(iface);

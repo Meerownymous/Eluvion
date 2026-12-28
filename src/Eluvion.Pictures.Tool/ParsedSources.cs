@@ -15,7 +15,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
 
     /// <summary>The C# files below the given folder by their names, bin and obj left out, each with the usings that its projects state.</summary>
     public ParsedSources(string folder) : this(() =>
-        WithProjectUsings(
+        SourcesWithUsings(
             folder,
             new DirectoryContent(folder, true)
                 .AsFiltered(path =>
@@ -40,7 +40,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
     )
     { }
 
-    private static IEnumerable<SyntaxTree> WithProjectUsings(string folder, IReadOnlyList<string> files)
+    private static IEnumerable<SyntaxTree> SourcesWithUsings(string folder, IReadOnlyList<string> files)
     {
         var projects = files.AsFiltered(path => path.EndsWith(".csproj"))
             .AsMapped(path => path[..^Path.GetFileName(path).Length])

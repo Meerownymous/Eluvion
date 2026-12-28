@@ -17,7 +17,7 @@ public sealed class StandInBranch(
 {
     private readonly List<((Type, Guid) Key, OneOf<object, None> Entity)> staged = new();
 
-    public IRecall Recall() => new StandInRecall(WithStagedChanges, scopes);
+    public IRecall Recall() => new StandInRecall(MergedEntities, scopes);
 
     public Task Save<T>(T entity)
     {
@@ -61,7 +61,7 @@ public sealed class StandInBranch(
 
     public Task<OneOf<Committed, Stale>> Commit()
     {
-        WriteChanges(kept, staged);
+        ApplyChanges(kept, staged);
         return Task.FromResult<OneOf<Committed, Stale>>(
             new Committed(
                 staged.Select(change => new Changed(change.Key.Item1, change.Key.Item2))
@@ -70,15 +70,15 @@ public sealed class StandInBranch(
         );
     }
 
-    private IReadOnlyDictionary<(Type, Guid), object> WithStagedChanges()
+    private IReadOnlyDictionary<(Type, Guid), object> MergedEntities()
     {
         var entries = new Dictionary<(Type, Guid), object>(kept);
-        WriteChanges(entries, staged);
+        ApplyChanges(entries, staged);
         return entries;
     }
 
     private IEnumerable<T> EntityOrNone<T>(Guid id) =>
-        WithStagedChanges()
+        MergedEntities()
             .Where(entry => entry.Key == (typeof(T), id))
             .Select(entry => entry.Value)
             .OfType<T>();
@@ -89,7 +89,7 @@ public sealed class StandInBranch(
                 .Match(scope => entities.All(entity => permits(scope, entity)), _ => false)
         );
 
-    private static void WriteChanges(
+    private static void ApplyChanges(
         Dictionary<(Type, Guid), object> entries,
         IReadOnlyList<((Type, Guid) Key, OneOf<object, None> Entity)> changes
     )

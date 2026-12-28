@@ -26,9 +26,9 @@ public sealed class PictureRecording(string title, string folder) : IRecording
     public Task Record(Passage passage) =>
         folder.Length == 0
             ? Task.CompletedTask
-            : Written(passage);
+            : WritePassage(passage);
 
-    private async Task Written(Passage passage)
+    private async Task WritePassage(Passage passage)
     {
         Directory.CreateDirectory(folder);
         await using var picture = new FileStream(path.Value, FileMode.OpenOrCreate, FileAccess.Write);
