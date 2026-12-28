@@ -10,7 +10,6 @@ public sealed class SeedSwitch<TSeed>(IEnumerable<(Func<bool> holds, ISeed<TSeed
 {
     /// <summary>A seed selecting the first case whose condition holds, from the given seeds.</summary>
     public SeedSwitch(params (Func<bool> holds, ISeed<TSeed> seed)[] cases) : this(
-        // the map is what widens the array to the enumerable the primary takes; this(cases) would be this ctor
         cases.AsMapped(c => (c.holds, c.seed))
     )
     { }
