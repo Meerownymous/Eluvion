@@ -17,14 +17,14 @@ public sealed class StandInBranch(
 {
     private readonly List<((Type, Guid) Key, OneOf<object, None> Entity)> staged = new();
 
-    public IRecall Recall() => new StandInRecall(Overlaid, scopes);
+    public IRecall Recall() => new StandInRecall(MergedEntities, scopes);
 
     public Task Save<T>(T entity)
     {
         var id = Id(entity);
         if (
-            !Permitted(
-                KeptUnder<T>(id)
+            !ArePermitted(
+                EntityOrNone<T>(id)
                     .Append(entity),
                 (scope, saved) => scope.CanWrite(saved)
             )
@@ -43,8 +43,8 @@ public sealed class StandInBranch(
     public Task Delete<T>(Guid id)
     {
         if (
-            !Permitted(
-                KeptUnder<T>(id),
+            !ArePermitted(
+                EntityOrNone<T>(id),
                 (scope, removed) => scope.CanDelete(removed)
             )
         )
@@ -61,7 +61,7 @@ public sealed class StandInBranch(
 
     public Task<OneOf<Committed, Stale>> Commit()
     {
-        Written(kept, staged);
+        ApplyChanges(kept, staged);
         return Task.FromResult<OneOf<Committed, Stale>>(
             new Committed(
                 staged.Select(change => new Changed(change.Key.Item1, change.Key.Item2))
@@ -70,32 +70,31 @@ public sealed class StandInBranch(
         );
     }
 
-    /// <summary>What is kept, with the staged changes over it.</summary>
-    private IReadOnlyDictionary<(Type, Guid), object> Overlaid() =>
-        Written(new Dictionary<(Type, Guid), object>(kept), staged);
+    private IReadOnlyDictionary<(Type, Guid), object> MergedEntities()
+    {
+        var entries = new Dictionary<(Type, Guid), object>(kept);
+        ApplyChanges(entries, staged);
+        return entries;
+    }
 
-    /// <summary>The entity kept under the id, as this branch shows it, or none.</summary>
-    private IEnumerable<T> KeptUnder<T>(Guid id) =>
-        Overlaid()
+    private IEnumerable<T> EntityOrNone<T>(Guid id) =>
+        MergedEntities()
             .Where(entry => entry.Key == (typeof(T), id))
             .Select(entry => entry.Value)
             .OfType<T>();
 
-    /// <summary>Whether every scope covers the entities and lets the rule hold for each of them.</summary>
-    private bool Permitted<T>(IEnumerable<T> entities, Func<IScope<T>, T, bool> permits) =>
+    private bool ArePermitted<T>(IEnumerable<T> entities, Func<IScope<T>, T, bool> permits) =>
         scopes.All(given =>
             given.Scope<T>()
                 .Match(scope => entities.All(entity => permits(scope, entity)), _ => false)
         );
 
-    /// <summary>The given entries, once the changes are written into them.</summary>
-    private static Dictionary<(Type, Guid), object> Written(
+    private static void ApplyChanges(
         Dictionary<(Type, Guid), object> entries,
         IReadOnlyList<((Type, Guid) Key, OneOf<object, None> Entity)> changes
     )
     {
         foreach (var change in changes)
             change.Entity.Switch(entity => entries[change.Key] = entity, _ => entries.Remove(change.Key));
-        return entries;
     }
 }

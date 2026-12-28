@@ -222,7 +222,7 @@ public sealed class ExtendedUseCaseTests
                 .Drained()
         ).Extended(
             new RecordedSteps(new ListRecording(passages))
-        ).Yield(new AsAsync<int>([1, 2]));
+        ).Yield(new AsAsyncEnumerable<int>([1, 2]));
         Assert.Equal(
             ["Spawned 1", "Acted 1", "Spawned 2", "Acted 2"],
             passages.Select(passage => $"{passage.Deed} {passage.Value}")

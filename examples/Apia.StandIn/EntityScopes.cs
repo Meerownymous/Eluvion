@@ -10,17 +10,15 @@ public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statem
     private readonly IScope<TEntity> scope = new GivenScope(statement);
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-        // The method takes any entity and this class handles one, so only the type links the two.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         scope is IScope<T> own
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             ? OneOf<IScope<T>, None>.FromT0(own)
             : new None(typeof(T));
 
     /// <summary>The scope of one entity, which lets an entity be read, saved and removed where it meets the statement.</summary>
     private sealed class GivenScope(Expression<Func<TEntity, bool>> statement) : IScope<TEntity>
     {
-        // Interpreted: compiling costs more than testing the few entities a scope lives for.
         private readonly Lazy<Func<TEntity, bool>> holds = new(() => statement.Compile(preferInterpretation: true));
 
         public bool CanRead(TEntity entity) => holds.Value(entity);

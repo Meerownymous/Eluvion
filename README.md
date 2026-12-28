@@ -153,9 +153,13 @@ public sealed class WishAsOrder()
 /// </summary>
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<
-        Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        Order,
+        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
     >(
-        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new ConditionalCraft<
+            Order,
+            OneOf<Placed, Unacceptable, OutOfStock>
+        >(
             async order =>
                 await stock.Available(order.Product) < order.Count,
             order => new OutOfStock(order.Product)

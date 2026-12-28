@@ -22,12 +22,11 @@ public sealed class StandInEntities<T>(
                 .DefaultIfEmpty(new NotFound(id))
                 .First()
         ),
-    () => Matching(entries, scopes, []),
-    conditions => Matching(entries, scopes, conditions)
+    () => ReadableMatchesById(entries, scopes, []),
+    conditions => ReadableMatchesById(entries, scopes, conditions)
 )
 {
-    /// <summary>The readable entities that meet all the conditions, ascending by id.</summary>
-    private static IAsyncEnumerable<T> Matching(
+    private static IAsyncEnumerable<T> ReadableMatchesById(
         Func<IReadOnlyDictionary<(Type, Guid), object>> entries,
         IReadOnlyList<IScopes> scopes,
         Expression<Func<T, bool>>[] conditions
@@ -46,7 +45,6 @@ public sealed class StandInEntities<T>(
         ).ToList()
             .ToAsyncEnumerable();
 
-    /// <summary>The entities among the values that every scope lets be read.</summary>
     private static IEnumerable<T> Readable(IEnumerable<object> values, IReadOnlyList<IScopes> scopes) =>
         values.OfType<T>()
             .Where(entity =>

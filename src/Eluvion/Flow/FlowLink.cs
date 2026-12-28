@@ -4,7 +4,7 @@ namespace Eluvion.Flow;
 
 /// <summary>A flow that acts on every value it spawns.</summary>
 public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsAct)
-    : FlowEnvelope<T>(ct => Acted(inner, valueAsAct, ct))
+    : FlowEnvelope<T>(ct => ActOnEach(inner, valueAsAct, ct))
 {
     /// <summary>A flow firing the given trigger after every spawned value.</summary>
     public FlowLink(IFlow<T> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
@@ -14,7 +14,7 @@ public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsAct)
     public FlowLink(IFlow<T> inner, IEffect<T> effect) : this(inner, effect.Act)
     { }
 
-    private static async IAsyncEnumerable<T> Acted(
+    private static async IAsyncEnumerable<T> ActOnEach(
         IFlow<T> inner, Func<T, Task> valueAsAct, [EnumeratorCancellation] CancellationToken ct
     )
     {

@@ -8,7 +8,6 @@ public sealed class RecordedTrigger(ITrigger origin, IRecording recording)
         Recorded(origin, $"{origin}", recording)
     )
 {
-    // the trigger that keeps a passage for each deed of the given one, the text of which it reads once, here
     private static Func<Task> Recorded(ITrigger origin, string step, IRecording recording) =>
         async () =>
         {

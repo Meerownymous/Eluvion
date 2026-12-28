@@ -14,10 +14,10 @@ public sealed class HeldLabel(ILabel inner) : ILabel
             .Select(Held);
 
     private static string Held(string text) =>
-        Array(text).Length > 0
+        ArrayBrackets(text).Length > 0
             ? Bare(text)
             : new ClassArguments(text)
-                .Select(argument => $"{Bare(argument)}{Array(argument)}")
+                .Select(argument => $"{Bare(argument)}{ArrayBrackets(argument)}")
                 .DefaultIfEmpty("value")
                 .Last();
 
@@ -26,8 +26,7 @@ public sealed class HeldLabel(ILabel inner) : ILabel
             .Written(text)
             .First();
 
-    // the brackets of an array behind the class
-    private static string Array(string text) =>
+    private static string ArrayBrackets(string text) =>
         Regex.Match(text, @"(?:\[\])*$")
             .Value;
 }

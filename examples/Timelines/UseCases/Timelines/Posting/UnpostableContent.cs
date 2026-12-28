@@ -10,17 +10,16 @@ namespace Timelines.UseCases.Timelines.Posting;
 /// <summary>Unacceptable, where a link has no web address, a place no words, or a text neither words nor an attachment.</summary>
 public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachments)
     : CraftEnvelope<Post, IOptional<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>>(
-        new AsCase<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
-            post => !Postable(post, attachments.Count),
+        new ConditionalCraft<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
+            post => !FitsItsKind(post, attachments.Count),
             post =>
                 new Unacceptable(
-                    Reason(post)
+                    RefusalReason(post)
                 )
         )
     )
 {
-    /// <summary>Why the content is not what the kind remembers, in the words of the one who posts.</summary>
-    private static string Reason(Post post) =>
+    private static string RefusalReason(Post post) =>
         post.Kind switch
         {
             PostKind.Link => $"A link needs a web address, and \"{post.Content}\" is none.",
@@ -28,8 +27,7 @@ public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachm
             _ => "A place needs some words."
         };
 
-    /// <summary>Whether the content, beside so many attachments, is what the kind remembers.</summary>
-    private static bool Postable(Post post, int attachmentCount) =>
+    private static bool FitsItsKind(Post post, int attachmentCount) =>
         post.Kind switch
         {
             PostKind.Link => Uri.TryCreate(post.Content, UriKind.Absolute, out var address)

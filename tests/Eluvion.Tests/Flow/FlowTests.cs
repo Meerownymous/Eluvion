@@ -130,7 +130,7 @@ public sealed class FlowTests
         Assert.False(
             (
                 await new LastSpawned<int>(
-                    new AsFlow<int>(new AsAsync<int>([]))
+                    new AsFlow<int>(new AsAsyncEnumerable<int>([]))
                 ).Yield()
             ).Has()
         );
@@ -148,7 +148,7 @@ public sealed class FlowTests
         Assert.False(
             (
                 await new FirstSpawned<int>(
-                    new AsFlow<int>(new AsAsync<int>([]))
+                    new AsFlow<int>(new AsAsyncEnumerable<int>([]))
                 ).Yield()
             ).Has()
         );
@@ -168,7 +168,7 @@ public sealed class FlowTests
     public async Task Drained_IsEmptyOnAnEmptyFlow() =>
         Assert.Empty(
             await new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([]))
             ).Yield()
         );
 }

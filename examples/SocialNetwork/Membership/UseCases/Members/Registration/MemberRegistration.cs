@@ -15,7 +15,6 @@ public sealed class MemberRegistration(IBranch membership)
             .Craft(new WishAsMember())
             .VerifiedAgainst(new BlankUsername(), new HeldUsername(membership))
             .Effect(new InBranch<Member>(membership))
-            // The branch read the username as free, so a stale commit met another registration of it.
             .CraftOrElse(new Committed<Member>(membership), member => new UsernameTaken(member.Username))
     )
 {

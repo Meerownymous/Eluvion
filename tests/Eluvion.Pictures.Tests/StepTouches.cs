@@ -28,7 +28,7 @@ public sealed class StepTouches(string sources, string codeNamespace, string mad
     private const string STEPS = """
         namespace App
         {
-            public sealed class UnknownPost(IBranch branch, Guid postId) : CraftEnvelope<Tag, IOptional<NoSuchPost>>(new AsCase<Tag, NoSuchPost>(_ => branch.Recall().Entities<Post>().Has(postId), _ => new NoSuchPost(postId)));
+            public sealed class UnknownPost(IBranch branch, Guid postId) : CraftEnvelope<Tag, IOptional<NoSuchPost>>(new ConditionalCraft<Tag, NoSuchPost>(_ => branch.Recall().Entities<Post>().Has(postId), _ => new NoSuchPost(postId)));
             public sealed class InBranch<T>(IBranch branch) : EffectEnvelope<T>(entity => branch.Save(entity));
             public sealed class CommittedBranch<T>(IBranch branch) : CraftEnvelope<T, T>(new Committed(branch));
             public sealed class Committed(IBranch branch) : CraftEnvelope<object, object>(async value => { await branch.Commit(); return value; });

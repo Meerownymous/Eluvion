@@ -10,10 +10,8 @@ public sealed class RuntimeLibraries() : EnumerableEnvelope<MetadataReference>((
     new Split(
         $"{new NoNull<object>(() => AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Value()}",
         $"{Path.PathSeparator}"
-    )
-        // Eluvion is compiled from its sources, and a class that stands in two libraries has no meaning
-        .AsFiltered(path =>
-            !Path.GetFileName(path)
-                .StartsWith("Eluvion")
-        ).AsMapped(path => MetadataReference.CreateFromFile(path))
+    ).AsFiltered(path =>
+        !Path.GetFileName(path)
+            .StartsWith("Eluvion")
+    ).AsMapped(path => MetadataReference.CreateFromFile(path))
 );

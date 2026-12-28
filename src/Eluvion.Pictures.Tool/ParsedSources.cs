@@ -15,11 +15,11 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
 
     /// <summary>The C# files below the given folder by their names, bin and obj left out, each with the usings that its projects state.</summary>
     public ParsedSources(string folder) : this(() =>
-        InProjects(
+        SourcesWithUsings(
             folder,
             new DirectoryContent(folder, true)
                 .AsFiltered(path =>
-                    !Built(
+                    !IsInBuildFolder(
                         Path.GetRelativePath(folder, path)
                     )
                 ).ToList()
@@ -40,14 +40,12 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
     )
     { }
 
-    // the sources among the given files, each with the usings of the projects it lies below, or of the folder without one
-    private static IEnumerable<SyntaxTree> InProjects(string folder, IReadOnlyList<string> files)
+    private static IEnumerable<SyntaxTree> SourcesWithUsings(string folder, IReadOnlyList<string> files)
     {
         var projects = files.AsFiltered(path => path.EndsWith(".csproj"))
             .AsMapped(path => path[..^Path.GetFileName(path).Length])
             .AsDistinct()
             .ToList();
-        // read once, for every source below a project takes them
         var usings = projects.Append(folder)
             .AsDistinct()
             .ToDictionary(
@@ -59,7 +57,6 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
         return files.AsFiltered(path => path.EndsWith(".cs"))
             .AsMapped(path =>
                 WithUsings(
-                    // the conduit of Tonga opens a file for writing too, and leaves it open
                     CSharpSyntaxTree.ParseText(
                         File.ReadAllText(path)
                     ),
@@ -70,8 +67,6 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             );
     }
 
-    // the source with the given usings behind those at its top, or at its start where it has none there; no line break
-    // comes with them, so every line keeps its number
     private static SyntaxTree WithUsings(SyntaxTree source, IEnumerable<string> usings) =>
         source.WithRootAndOptions(
             source.GetCompilationUnitRoot()
@@ -85,8 +80,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             source.Options
         );
 
-    // whether the file lies in a folder that a build writes
-    private static bool Built(string path) =>
+    private static bool IsInBuildFolder(string path) =>
         new Split(path, @"[\\/]")
             .Any(part => part is "bin" or "obj");
 }

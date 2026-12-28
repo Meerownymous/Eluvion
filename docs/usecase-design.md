@@ -135,9 +135,13 @@ A case pairs the fact with the outcome it gives where the fact holds. Where it d
 ```csharp
 public sealed class EmptyOrder()
     : CraftEnvelope<
-        Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        Order,
+        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
     >(
-        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new ConditionalCraft<
+            Order,
+            OneOf<Placed, Unacceptable, OutOfStock>
+        >(
             new IsEmpty(),
             new Unacceptable("An order holds one piece at least.")
         )
@@ -149,9 +153,13 @@ A case that asks the world takes a function in place of the fact:
 ```csharp
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<
-        Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        Order,
+        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
     >(
-        new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+        new ConditionalCraft<
+            Order,
+            OneOf<Placed, Unacceptable, OutOfStock>
+        >(
             async order =>
                 await stock.Available(order.Product) < order.Count,
             order => new OutOfStock(order.Product)

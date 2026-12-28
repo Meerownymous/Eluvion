@@ -10,24 +10,21 @@ public sealed class RingTouches(
     IEnumerable<ExpressionSyntax> made,
     IReadOnlyDictionary<string, TypeSyntax> parameters
 ) : EnumerableEnvelope<Touch>(
-    made.SelectMany(expression => Touched(classes, expression, parameters))
+    made.SelectMany(expression => DeedsOnParameters(classes, expression, parameters))
         .GroupBy(touch => touch.Parameter)
         .AsMapped(touch =>
             new Touch(
                 touch.Key,
-                touch.MaxBy(each => Strength(each.How))
+                touch.MaxBy(each => DeedStrength(each.How))
                     .How,
                 Memory(parameters[touch.Key])
             )
         )
 )
 {
-    // how many classes deep a parameter is followed that each one hands on to the next
     private const int DEEPEST_CLASS = 4;
 
-    // what an expression does with the parameters it names: a class made in place by what the class does with what
-    // it is handed, anything else by the kind of each parameter
-    private static IEnumerable<(string Parameter, string How)> Touched(
+    private static IEnumerable<(string Parameter, string How)> DeedsOnParameters(
         IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         ExpressionSyntax expression,
         IReadOnlyDictionary<string, TypeSyntax> parameters
@@ -35,8 +32,8 @@ public sealed class RingTouches(
         new ObjectCreations([expression])
             .AsMapped(creation => Handed(classes, creation.Expression, creation.Arguments, parameters))
             .DefaultIfEmpty(
-                Used(expression, parameters)
-                    .AsMapped(name => (name, Plain(parameters[name])))
+                UsedParameters(expression, parameters)
+                    .AsMapped(name => (name, AssumedDeed(parameters[name])))
             ).First();
 
     private static IEnumerable<(string Parameter, string How)> Handed(
@@ -48,35 +45,33 @@ public sealed class RingTouches(
         list.Arguments.SelectMany(argument =>
             argument.ChildNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .AsMapped(inner => Touched(classes, inner, parameters))
+                .AsMapped(inner => DeedsOnParameters(classes, inner, parameters))
                 .DefaultIfEmpty(
-                    Used(argument.Expression, parameters)
+                    UsedParameters(argument.Expression, parameters)
                         .AsMapped(name =>
                             (
                                 name,
-                                How(
+                                StrongestDeed(
                                     classes,
                                     classes.Of(made),
                                     argument,
                                     0
                                 ).Append(
-                                    Plain(parameters[name])
+                                    AssumedDeed(parameters[name])
                                 ).First()
                             )
                         )
                 ).First()
         );
 
-    // the parameters of the use case an expression names
-    private static IEnumerable<string> Used(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
+    private static IEnumerable<string> UsedParameters(ExpressionSyntax expression, IReadOnlyDictionary<string, TypeSyntax> parameters) =>
         expression.DescendantNodesAndSelf()
             .OfType<IdentifierNameSyntax>()
             .AsMapped(identifier => identifier.Identifier.Text)
             .AsFiltered(parameters.ContainsKey)
             .AsDistinct();
 
-    // what the class does with the parameter that the given argument fills, where its source tells
-    private static IEnumerable<string> How(
+    private static IEnumerable<string> StrongestDeed(
         IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         IReadOnlyList<TypeDeclarationSyntax> parts,
         ArgumentSyntax argument,
@@ -84,12 +79,11 @@ public sealed class RingTouches(
     ) =>
         new FilledParameters(parts, [argument])
             .Take(depth <= DEEPEST_CLASS ? 1 : 0)
-            .SelectMany(parameter => Deeds(classes, parts, parameter.Identifier.Text, depth))
-            .OrderByDescending(Strength)
+            .SelectMany(parameter => DeedsOnParameter(classes, parts, parameter.Identifier.Text, depth))
+            .OrderByDescending(DeedStrength)
             .Take(1);
 
-    // what the class does with its parameter of the given name: a call on it, and what a class it hands it to does
-    private static IEnumerable<string> Deeds(
+    private static IEnumerable<string> DeedsOnParameter(
         IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
         IReadOnlyList<TypeDeclarationSyntax> parts,
         string parameter,
@@ -98,7 +92,7 @@ public sealed class RingTouches(
         new MemberCalls(
             parts.SelectMany(part => part.DescendantNodes())
         ).AsFiltered(call => call.On.ToString() == parameter)
-            .AsMapped(call => Deed(call.Name))
+            .AsMapped(call => DeedOfCall(call.Name))
             .Concat(
                 new ObjectCreations(
                     parts.SelectMany(part => part.DescendantNodes())
@@ -108,7 +102,7 @@ public sealed class RingTouches(
                             .OfType<IdentifierNameSyntax>()
                             .AsFiltered(handed => handed.Identifier.Text == parameter)
                             .SelectMany(_ =>
-                                How(
+                                StrongestDeed(
                                     classes,
                                     classes.Of(creation.Expression),
                                     argument,
@@ -119,15 +113,13 @@ public sealed class RingTouches(
                 )
             );
 
-    // what is done with a parameter whose use no source tells: the memory is used, a recall read, a value taken
-    private static string Plain(TypeSyntax written) =>
+    private static string AssumedDeed(TypeSyntax written) =>
         !Memory(written) ? "takes" : Bare(written) == "IRecall" ? "reads" : "uses";
 
     private static bool Memory(TypeSyntax written) =>
         Bare(written) is "IRecall" or "IBranch" or "IMemory" or "IMemorizing";
 
-    // what a call on the memory does, by the name of the method; any other call reads
-    private static string Deed(string method) =>
+    private static string DeedOfCall(string method) =>
         method switch
         {
             "Save" or "Delete" => "stages",
@@ -135,8 +127,7 @@ public sealed class RingTouches(
             _ => "reads"
         };
 
-    // how much a ring does with a parameter, the least first
-    private static int Strength(string how) =>
+    private static int DeedStrength(string how) =>
         how switch
         {
             "takes" => 0,

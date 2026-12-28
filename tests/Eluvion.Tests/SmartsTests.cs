@@ -12,7 +12,6 @@ namespace Eluvion.Tests;
 
 public sealed class SmartsTests
 {
-    // ---- entry points ----
 
     [Fact]
     public async Task AsSeed_OnAValue() =>
@@ -80,7 +79,7 @@ public sealed class SmartsTests
     public async Task AsFlow_OnAnAsyncSequence() =>
         Assert.Equal(
             [1, 2, 3],
-            await new AsAsync<int>([1, 2, 3])
+            await new AsAsyncEnumerable<int>([1, 2, 3])
                 .AsFlow()
                 .Drained()
                 .Yield()
@@ -116,19 +115,17 @@ public sealed class SmartsTests
     public async Task Spread_OnASeedOfAnAsyncSequence() =>
         Assert.Equal(
             [1, 2, 3],
-            await new AsSeed<IAsyncEnumerable<int>>(new AsAsync<int>([1, 2, 3]))
+            await new AsSeed<IAsyncEnumerable<int>>(new AsAsyncEnumerable<int>([1, 2, 3]))
                 .Spread()
                 .Drained()
                 .Yield()
         );
 
-    // ---- exits ----
-
     [Fact]
     public async Task LastSpawned_OnAFlow() =>
         Assert.Equal(
             3,
-            (await new AsAsync<int>([1, 2, 3])
+            (await new AsAsyncEnumerable<int>([1, 2, 3])
                 .AsFlow()
                 .LastSpawned()
                 .Yield()
@@ -139,20 +136,18 @@ public sealed class SmartsTests
     public async Task FirstSpawned_OnAFlow() =>
         Assert.Equal(
             1,
-            (await new AsAsync<int>([1, 2, 3])
+            (await new AsAsyncEnumerable<int>([1, 2, 3])
                 .AsFlow()
                 .FirstSpawned()
                 .Yield()
             ).Value()
         );
 
-    // ---- the whole chain, without a single new ----
-
     [Fact]
     public async Task AChainOfSmartsOnly_EndsInItsLastValue() =>
         Assert.Equal(
             "item-3",
-            (await new AsAsync<int>([1, 2, 3])
+            (await new AsAsyncEnumerable<int>([1, 2, 3])
                 .AsFlow()
                 .Craft(x => $"item-{x}")
                 .Effect(_ => { })
@@ -166,7 +161,7 @@ public sealed class SmartsTests
     public async Task AChainOfSmartsOnly_ActsOnEveryValue()
     {
         var seen = new List<string>();
-        await new AsAsync<int>([1, 2, 3])
+        await new AsAsyncEnumerable<int>([1, 2, 3])
             .AsFlow()
             .Craft(x => $"item-{x}")
             .Effect(seen.Add)
@@ -180,7 +175,7 @@ public sealed class SmartsTests
     public async Task AChainOfSmartsOnly_FiresForEveryValue()
     {
         var fired = 0;
-        await new AsAsync<int>([1, 2, 3])
+        await new AsAsyncEnumerable<int>([1, 2, 3])
             .AsFlow()
             .Craft(x => $"item-{x}")
             .Effect(_ => { })

@@ -14,7 +14,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     {
         TypeInfoResolver = new DefaultJsonTypeInfoResolver
         {
-            Modifiers = { LeftOutEmpty }
+            Modifiers = { OmitEmptyProperties }
         }
     };
 
@@ -23,8 +23,7 @@ public sealed class AsDrawing<T>(T value) : IDrawing
             JsonSerializer.SerializeToNode(value, options)
         ).Value();
 
-    // a property whose JSON is an empty text, list or object is left out, save one that is never to be ignored
-    private static void LeftOutEmpty(JsonTypeInfo described)
+    private static void OmitEmptyProperties(JsonTypeInfo described)
     {
         foreach (var property in
             described.Properties
@@ -35,12 +34,10 @@ public sealed class AsDrawing<T>(T value) : IDrawing
     }
 
     private static bool AlwaysWritten(JsonPropertyInfo property) =>
-        Ignorings(property)
+        DeclaredIgnores(property)
             .Any(ignoring => ignoring.Condition == JsonIgnoreCondition.Never);
 
-    // the JsonIgnore attributes a property is declared with
-    private static IEnumerable<JsonIgnoreAttribute> Ignorings(JsonPropertyInfo property) =>
-        // System.Text.Json answers null for a property that no member of the class declares.
+    private static IEnumerable<JsonIgnoreAttribute> DeclaredIgnores(JsonPropertyInfo property) =>
         new NullFallback<ICustomAttributeProvider, IEnumerable<JsonIgnoreAttribute>>(
             () => property.AttributeProvider,
             declared =>

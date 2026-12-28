@@ -17,7 +17,6 @@ public sealed class BackFalling<TIn, TOut>(ICraft<TIn, TOut> craft, ICraft<TIn, 
         }
         catch (OperationCanceledException)
         {
-            // a run that was called off asks for no other answer
             throw;
         }
         catch (Exception)

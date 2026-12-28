@@ -20,14 +20,13 @@ public sealed class MadeClassAnswer : CSharpSyntaxVisitor<string>, IAnswer<strin
 
     public override string VisitQualifiedName(QualifiedNameSyntax node) => Of(node.Right);
 
-    public override string VisitNullableType(NullableTypeSyntax node) => Marked(node.ElementType, "?");
+    public override string VisitNullableType(NullableTypeSyntax node) => GenericOrMarked(node.ElementType, "?");
 
-    public override string VisitArrayType(ArrayTypeSyntax node) => Marked(node.ElementType, $"{node.RankSpecifiers}");
+    public override string VisitArrayType(ArrayTypeSyntax node) => GenericOrMarked(node.ElementType, $"{node.RankSpecifiers}");
 
     public override string DefaultVisit(SyntaxNode node) => node.ToString();
 
-    // the class of the given reference with the mark behind it; behind arguments the mark goes with them
-    private string Marked(TypeSyntax reference, string mark) =>
+    private string GenericOrMarked(TypeSyntax reference, string mark) =>
         reference.DescendantNodesAndSelf()
             .OfType<GenericNameSyntax>()
             .AsMapped(_ => Of(reference))

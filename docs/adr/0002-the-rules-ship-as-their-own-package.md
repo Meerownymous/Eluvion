@@ -4,7 +4,7 @@
 
 The rules about a chain, `ELV1`, `ELV4` and `ELV14`, ship as **`Eluvion.Rules`**, each a warning that
 `.editorconfig` raises to `error`. The general C# rules, `ELV15` to `ELV18` and `ELV20` to `ELV24` among them, moved
-to [Strictify](https://github.com/Meerownymous/Strictify) as STRICT rules.
+to [Snippers](https://github.com/Meerownymous/Snippers) as SNIP rules.
 
 `ELV14` lets `.Yield(…)` answer each case of a `OneOf` outcome.
 

@@ -10,7 +10,7 @@ public sealed class Unindented(IText text, IText margin) : TextEnvelope(() =>
         "\n",
         WithoutMargin(
             new Lines(text),
-            Margin(margin)
+            LeastIndentation(margin)
         )
     ).Str()
 )
@@ -29,8 +29,7 @@ public sealed class Unindented(IText text, IText margin) : TextEnvelope(() =>
             ]
         );
 
-    // the least indentation of the lines that hold words; none where no line does
-    private static int Margin(IText text) =>
+    private static int LeastIndentation(IText text) =>
         new Lines(text)
             .AsFiltered(line =>
                 new IsBlank(line)

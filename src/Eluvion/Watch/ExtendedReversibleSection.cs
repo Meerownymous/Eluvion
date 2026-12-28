@@ -33,6 +33,6 @@ public sealed class ExtendedReversibleSection<TOrigin, T, TOutcome>(
             extending
         );
 
-    // the section was opened on an extended section, so the section it settles into is extended already
-    public ISection<T, TOutcome> Settled() => origin.Settled();
+    public ISection<T, TOutcome> Settled() =>
+        origin.Settled();
 }

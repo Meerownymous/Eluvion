@@ -16,7 +16,6 @@ public sealed class FollowCreation(IBranch socialGraph)
             .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
             .Craft(new WishAsFollow())
             .Effect(new InBranch<Follow>(socialGraph))
-            // A member stays once registered, so a stale commit met the same follow from elsewhere.
             .CraftOrElse(new Committed<Follow>(socialGraph), follow => new AlreadyFollowed(follow.FollowedId))
     )
 {

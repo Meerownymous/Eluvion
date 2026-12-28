@@ -25,7 +25,6 @@ public sealed class PicturesFolderTests
         }
         finally
         {
-            // an empty value takes the variable out of the environment again
             Environment.SetEnvironmentVariable(
                 new FolderVariable()
                     .Str(),

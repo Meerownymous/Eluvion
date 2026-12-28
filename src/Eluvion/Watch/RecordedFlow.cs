@@ -9,7 +9,6 @@ public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)
         Recorded(origin, $"{origin}", recording)
     )
 {
-    // the values of the given flow, each kept as a passage under the text of the flow, which it reads once, here
     private static Func<CancellationToken, IAsyncEnumerable<T>> Recorded(IFlow<T> origin, string step, IRecording recording) =>
         ct => Spawned(origin, step, recording, ct);
 

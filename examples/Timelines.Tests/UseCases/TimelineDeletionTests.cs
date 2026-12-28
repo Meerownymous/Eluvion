@@ -33,29 +33,30 @@ public sealed class TimelineDeletionTests
                 .NewBranch()
         ).Pictured("Forgets the posts tags and attachments with the timeline")
             .Yield(new(travel.OwnerId, travel.TimelineId));
+        var timelineCount = await memory.Entities<Timeline>()
+            .All()
+            .CountAsync();
+        var postCount = await memory.Entities<Post>()
+            .All()
+            .CountAsync();
+        var tagCount = await memory.Entities<Tag>()
+            .All()
+            .CountAsync();
+        var attachmentCount = await memory.Entities<PostAttachment>()
+            .All()
+            .CountAsync();
+        var sunsetBlob = await memory.Entities<IBlob<Attachment>>()
+            .Entity(sunset);
+        var beachBlob = await memory.Entities<IBlob<Attachment>>()
+            .Entity(beach);
         Assert.Equal(
             (0, 0, 0, 0, 0),
             (
-                await memory.Entities<Timeline>()
-                    .All()
-                    .CountAsync(),
-                await memory.Entities<Post>()
-                    .All()
-                    .CountAsync(),
-                await memory.Entities<Tag>()
-                    .All()
-                    .CountAsync(),
-                await memory.Entities<PostAttachment>()
-                    .All()
-                    .CountAsync(),
-                (
-                    await memory.Entities<IBlob<Attachment>>()
-                        .Entity(sunset)
-                ).Match(_ => 1, _ => 0)
-                    + (
-                        await memory.Entities<IBlob<Attachment>>()
-                            .Entity(beach)
-                    ).Match(_ => 1, _ => 0)
+                timelineCount,
+                postCount,
+                tagCount,
+                attachmentCount,
+                sunsetBlob.Match(_ => 1, _ => 0) + beachBlob.Match(_ => 1, _ => 0)
             )
         );
     }

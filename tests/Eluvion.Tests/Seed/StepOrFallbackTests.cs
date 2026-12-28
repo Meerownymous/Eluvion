@@ -33,7 +33,7 @@ public sealed class StepOrFallbackTests
         Assert.Equal<OneOf<int, string>>(
             0,
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .CraftOrFallback(new AfterFailures(1), () => 0)
                 .Settled(new AsCraft<int, OneOf<int, string>>(number => number))
                 .Yield()
@@ -44,7 +44,7 @@ public sealed class StepOrFallbackTests
         Assert.Equal<OneOf<int, string>>(
             14,
             await new AsSeed<int>(7)
-                .VerifiedAgainst(new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .CraftOrFallback(new AfterFailures(1), new Doubled())
                 .Settled(new AsCraft<int, OneOf<int, string>>(number => number))
                 .Yield()

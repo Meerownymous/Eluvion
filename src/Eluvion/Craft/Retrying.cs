@@ -19,12 +19,10 @@ public sealed class Retrying<TIn, TOut>(ICraft<TIn, TOut> craft, int attempts)
             }
             catch (OperationCanceledException)
             {
-                // a run that was called off is not tried again
                 throw;
             }
             catch (Exception) when (attempt < attempts)
             {
-                // the next attempt follows
             }
         return crafted.Value();
     }

@@ -31,6 +31,6 @@ public sealed class ExtendedReversibleSeed<TOrigin, T>(IReversibleSeed<TOrigin, 
             extending
         );
 
-    // the section was opened on an extended seed, so the seed it settles into is extended already
-    public ISeed<T> Settled() => origin.Settled();
+    public ISeed<T> Settled() =>
+        origin.Settled();
 }

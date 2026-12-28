@@ -8,11 +8,10 @@ namespace Eluvion.Pictures;
 /// <summary>A use case whose run the given recording keeps as a picture: each step of its chain, and its own outcome last.</summary>
 public sealed class PicturedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> origin, IRecording recording)
     : UseCaseEnvelope<TWish, TOutcome>(
-        Pictured(origin, $"{origin}", recording)
+        RecordedUseCase(origin, $"{origin}", recording)
     )
 {
-    // the chain that runs the use case with each of its steps recorded, then keeps what the use case yielded or threw
-    private static Func<ISeed<TWish>, ISeed<TOutcome>> Pictured(
+    private static Func<ISeed<TWish>, ISeed<TOutcome>> RecordedUseCase(
         IUseCase<TWish, TOutcome> origin, string useCase, IRecording recording
     ) =>
         seed =>

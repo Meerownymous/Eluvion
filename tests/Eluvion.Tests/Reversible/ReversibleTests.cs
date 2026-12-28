@@ -274,9 +274,10 @@ public sealed class ReversibleTests
         var section = new AsReversible<int>(new Kept<ReversalFailure<int>>())
             .Craft(new AsCraft<int, int>(value => value + 1))
             .Settled();
+        var firstYield = await section.Yield(42);
         Assert.Equal(
             (43, 43),
-            (await section.Yield(42), await section.Yield(42))
+            (firstYield, await section.Yield(42))
         );
     }
 
@@ -316,7 +317,7 @@ public sealed class ReversibleTests
                 ).Settled();
         await Record.ExceptionAsync(() =>
             new Drained<int>(
-                new AsFlow<int>(new AsAsync<int>([1, 2, 3]))
+                new AsFlow<int>(new AsAsyncEnumerable<int>([1, 2, 3]))
                     .Craft(section)
             ).Yield()
         );

@@ -24,8 +24,6 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
         SyntaxKind.ConditionalExpression
     );
 
-    // A field of the analyzer: release tracking reads the descriptors off the analyzer's fields,
-    // and RS2002 asks for every tracked rule to turn up there.
     private readonly DiagnosticDescriptor elv4 =
         new DiagnosticDescriptor(
             id: "ELV4",
@@ -45,9 +43,6 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
 
     /// <summary>ELV4 over the library's own interfaces a chain is assembled out of.</summary>
     public FlaggedBranchedChain() : this(
-        // A call that yields one of them, or a class that implements one, hands back a chain
-        // whichever class answered it: every chaining method of the interfaces, every Settled,
-        // and every smart that wraps them.
         [
             "Eluvion.ISeed`1",
             "Eluvion.ICraft`2",
@@ -73,7 +68,6 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
         inspection.Begin(analysis, elv4);
     }
 
-    /// <summary>Whether the branch the compiler walked past holds a call that builds a chain.</summary>
     private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
         context =>
             context.Node
@@ -81,10 +75,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
                 .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
                 .Any(call => YieldsChain(context, primitives, call));
 
-    /// <summary>Whether the call hands back a chain.</summary>
     private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
-        // A step picked out of a variable, a field or a constructor is no call and passes.
-        // The README of Eluvion.Rules names this gap of ELV4.
         new[]
         {
             context.SemanticModel

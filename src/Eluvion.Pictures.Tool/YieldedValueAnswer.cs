@@ -13,7 +13,6 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
             .OfType<ITypeSymbol>()
             .SelectMany(made => made.AllInterfaces.Append(made))
             .OfType<INamedTypeSymbol>()
-            // ISeed<Post> yields a Post, and ISection<Post, Stale> is finished into a seed of Stale
             .AsFiltered(made => made.Name is "ISeed" or "ISection")
             .Take(1)
             .AsMapped(made => made.TypeArguments[^1])
@@ -21,7 +20,6 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
             .AsFiltered(parts => !parts.Any(IsUnresolved))
             .AsMapped(parts => parts.ToDisplayString());
 
-    // Post, OneOf<Post, Stale>, Posting.Wish, string
     private static SymbolDisplayFormat WithoutNamespaces() =>
         new(
             typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
@@ -30,8 +28,6 @@ public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMo
                 | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier
         );
 
-    // whether the compiler found nothing for this part of the value: it then leaves the part without a name, or as
-    // the type parameter of the method that is called
     private static bool IsUnresolved(SymbolDisplayPart part) =>
         part.Kind switch
         {

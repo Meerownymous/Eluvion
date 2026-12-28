@@ -18,7 +18,7 @@ public sealed class DocWordsAnswer : CSharpSyntaxVisitor<string>, IAnswer<string
         );
 
     public override string VisitXmlElement(XmlElementSyntax node) =>
-        Flat(
+        OnOneLine(
             string.Concat(
                 node.Content.Select(Of)
             )
@@ -36,8 +36,7 @@ public sealed class DocWordsAnswer : CSharpSyntaxVisitor<string>, IAnswer<string
 
     public override string DefaultVisit(SyntaxNode node) => "";
 
-    // the text on one line, every run of white space one blank
-    private static string Flat(string text) =>
+    private static string OnOneLine(string text) =>
         new Replaced(
             new Normalized(text),
             "( ",

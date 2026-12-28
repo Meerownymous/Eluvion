@@ -11,7 +11,6 @@ public sealed class SourceCompilation(string name, IEnumerable<SyntaxTree> sourc
         name,
         sources,
         libraries,
-        // a value that may be missing keeps its question mark
         new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
     )
 )

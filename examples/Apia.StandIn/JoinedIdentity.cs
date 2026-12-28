@@ -6,9 +6,8 @@ namespace Apia.StandIn;
 public sealed class JoinedIdentity<TEntity>(IIdentity<object> inner, Func<TEntity, Guid> entityAsId)
     : IdentityEnvelope<object>(
         new AsIdentity<object>(entity =>
-            // The identity takes any entity and this class adds one kind, so only the type tells whether it fits.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             entity is TEntity own ? entityAsId(own) : inner.Of(entity)
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
         )
     );

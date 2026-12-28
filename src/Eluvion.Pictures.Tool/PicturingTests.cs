@@ -10,12 +10,11 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
 public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
     new FirstPairMap<TitledRun, PicturingTest>(() =>
-        // new TimelinePosting(…).Pictured("Keeps the moment of posting")
         new MemberCalls(
             new SourceNodes<SyntaxNode>(trees)
         ).AsFiltered(call => call.Name == "Pictured")
             .SelectMany(call =>
-                Pictures(call)
+                TitledRuns(call)
                     .SelectMany(picturing =>
                         call.Call.Ancestors()
                             .OfType<MethodDeclarationSyntax>()
@@ -33,14 +32,14 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
 {
     private static PicturingTest TestWithLines(SyntaxNode node, MethodDeclarationSyntax test)
     {
-        var (first, last) = Pictured(node);
+        var (first, last) = SurroundingStatementOrBody(node);
         int Line(FileLinePositionSpan span, bool end) =>
             (end ? span.EndLinePosition : span.StartLinePosition).Line
             - test.GetLocation()
                 .GetLineSpan()
                 .StartLinePosition.Line;
         return new PicturingTest(
-            Unindented(test),
+            UnindentedWithAttributes(test),
             (
                 Line(
                     first.GetLocation()
@@ -56,16 +55,14 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
         );
     }
 
-    // the use case and the title that the given call pictures, where it names both in place
-    private static IEnumerable<TitledRun> Pictures(MemberCall call) =>
-        Named(call.On)
+    private static IEnumerable<TitledRun> TitledRuns(MemberCall call) =>
+        MadeUseCase(call.On)
             .SelectMany(useCase =>
                 Titled(call)
                     .AsMapped(title => new TitledRun(useCase, title))
             );
 
-    // the statement that pictures, or the expression of a test that is one
-    private static (SyntaxNode First, SyntaxNode Last) Pictured(SyntaxNode picture) =>
+    private static (SyntaxNode First, SyntaxNode Last) SurroundingStatementOrBody(SyntaxNode picture) =>
         picture.AncestorsAndSelf()
             .OfType<StatementSyntax>()
             .Take(1)
@@ -78,8 +75,7 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
                     .First()
             ).First();
 
-    // the use case the given expression makes in place, where it makes one
-    private static IEnumerable<string> Named(ExpressionSyntax expression) =>
+    private static IEnumerable<string> MadeUseCase(ExpressionSyntax expression) =>
         new MadeObjectAnswer()
             .Of(expression)
             .AsMapped(made =>
@@ -94,8 +90,7 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
             .AsFiltered(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
             .AsMapped(literal => literal.Token.ValueText);
 
-    // the test as it stands in its file, its attributes included, moved to the left edge
-    private static string Unindented(MethodDeclarationSyntax test) =>
+    private static string UnindentedWithAttributes(MethodDeclarationSyntax test) =>
         new Unindented(
             new AsText(() =>
                 test.GetLeadingTrivia()

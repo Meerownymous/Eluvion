@@ -14,7 +14,7 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
             .ToList();
         var at = folders.IndexOf("UseCases");
         var reached = runs.AsMapped(run =>
-            Brief(
+            WithoutMembers(
                 new RunEnd(run)
                     .Str()
             )
@@ -22,7 +22,6 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
         var plain = chain.Yields
             .AsFiltered(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
             .ToList();
-        // a run that ends in none of the plain outcomes ends in one that holds many: 2 Comments
         var many = reached.Any(end => !plain.Contains(end));
         return new JsonObject
         {
@@ -55,7 +54,6 @@ public sealed class CardDrawing(string name, string place, string doc, Chain cha
         };
     }
 
-    // a record as the name of its type, as the pages write it: NoSuchPost { PostId = 3d9b… } is NoSuchPost
-    private static string Brief(string end) =>
+    private static string WithoutMembers(string end) =>
         Regex.Replace(end, @"^(\w+) \{[\s\S]*\}$", "$1");
 }

@@ -14,10 +14,7 @@ public sealed class OrderPlacement(
     IOrders orders,
     IStock stock,
     IEffect<ReversalFailure<Order>> failureBucket
-) : UseCaseEnvelope<
-    OrderPlacement.Wish,
-    OneOf<Placed, Unacceptable, OutOfStock>
->(seed =>
+) : UseCaseEnvelope<OrderPlacement.Wish, OneOf<Placed, Unacceptable, OutOfStock>>(seed =>
     seed
         .Craft(new WishAsOrder())
         .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))

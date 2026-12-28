@@ -19,12 +19,11 @@ public sealed class DeclarationDoc(IEnumerable<SyntaxNode> parts, IText head) : 
     /// <summary>The doc of the class of the given parts under its name and its parameters; an empty doc where no part has a summary.</summary>
     public DeclarationDoc(IReadOnlyList<TypeDeclarationSyntax> parts) : this(
         parts,
-        new AsText(() => $"{parts[0].Identifier}{parts[0].TypeParameterList}{Laid(parts)}")
+        new AsText(() => $"{parts[0].Identifier}{parts[0].TypeParameterList}{ParametersAsWritten(parts)}")
     )
     { }
 
-    // the parameters of the class as its source lays them out
-    private static string Laid(IEnumerable<TypeDeclarationSyntax> parts) =>
+    private static string ParametersAsWritten(IEnumerable<TypeDeclarationSyntax> parts) =>
         new Joined(
             "",
             parts.SelectMany(part => part.ChildNodes())

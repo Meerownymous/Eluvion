@@ -20,7 +20,7 @@ public sealed class AnsweredOutcomeTests
         Assert.Equal(
             "refused: negative",
             await new AsSeed<int>(-3)
-                .VerifiedAgainst(new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .Craft(new AsCraft<int, OneOf<int, string>>(number => number * 2))
                 .Yield(number => $"counted {number}", reason => $"refused: {reason}")
         );
@@ -30,7 +30,7 @@ public sealed class AnsweredOutcomeTests
         Assert.Equal(
             "counted 6",
             await new AsSeed<int>(3)
-                .VerifiedAgainst(new AsCase<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
+                .VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string>>(number => number < 0, _ => "negative"))
                 .Craft(new AsCraft<int, OneOf<int, string>>(number => number * 2))
                 .Yield(number => $"counted {number}", reason => $"refused: {reason}")
         );
