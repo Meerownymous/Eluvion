@@ -56,19 +56,16 @@ public sealed class PostDeletionTests
                 .NewBranch()
         ).Pictured("Forgets every attachment with the post")
             .Yield(new(travel.OwnerId, postId));
+        var attachmentCount = await memory.Entities<PostAttachment>()
+            .All()
+            .CountAsync();
+        var sunsetBlob = await memory.Entities<IBlob<Attachment>>()
+            .Entity(sunset);
+        var beachBlob = await memory.Entities<IBlob<Attachment>>()
+            .Entity(beach);
         Assert.Equal(
-            0,
-            await memory.Entities<PostAttachment>()
-                .All()
-                .CountAsync()
-                + (
-                    await memory.Entities<IBlob<Attachment>>()
-                        .Entity(sunset)
-                ).Match(_ => 1, _ => 0)
-                + (
-                    await memory.Entities<IBlob<Attachment>>()
-                        .Entity(beach)
-                ).Match(_ => 1, _ => 0)
+            (0, 0, 0),
+            (attachmentCount, sunsetBlob.Match(_ => 1, _ => 0), beachBlob.Match(_ => 1, _ => 0))
         );
     }
 

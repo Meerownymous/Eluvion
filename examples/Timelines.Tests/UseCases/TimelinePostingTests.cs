@@ -158,12 +158,12 @@ public sealed class TimelinePostingTests
             new JpegBlob("sunset")
         ).Yield(new(travel.OwnerId, travel.TimelineId, kind, content))
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        var attachment = await new AttachmentByPost(memory.Recall())
+            .Yield(new(travel.OwnerId, postId, 0));
         Assert.Equal(
             "sunset",
             new AsText(
-                await (await new AttachmentByPost(memory.Recall())
-                    .Yield(new(travel.OwnerId, postId, 0))
-                ).Match(attachment => attachment.Stream(), _ => Task.FromResult(Stream.Null))
+                await attachment.Match(found => found.Stream(), _ => Task.FromResult(Stream.Null))
             ).Str()
         );
     }
@@ -185,13 +185,13 @@ public sealed class TimelinePostingTests
             new JpegBlob("beach")
         ).Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Coast"))
         ).Match(post => post.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
+        var attachment = await new AttachmentByPost(memory.Recall())
+            .Pictured("Keeps every attachment at its position")
+            .Yield(new(travel.OwnerId, postId, 1));
         Assert.Equal(
             "beach",
             new AsText(
-                await (await new AttachmentByPost(memory.Recall())
-                    .Pictured("Keeps every attachment at its position")
-                    .Yield(new(travel.OwnerId, postId, 1))
-                ).Match(attachment => attachment.Stream(), _ => Task.FromResult(Stream.Null))
+                await attachment.Match(found => found.Stream(), _ => Task.FromResult(Stream.Null))
             ).Str()
         );
     }
@@ -316,12 +316,13 @@ public sealed class TimelinePostingTests
             new JpegBlob("sunset")
         ).Pictured("Keeps nothing of an unacceptable post")
             .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"));
+        var postCount = await memory.Entities<Post>()
+            .All()
+            .CountAsync();
         Assert.Equal(
             (0, 0),
             (
-                await memory.Entities<Post>()
-                    .All()
-                    .CountAsync(),
+                postCount,
                 await memory.Entities<PostAttachment>()
                     .All()
                     .CountAsync()
