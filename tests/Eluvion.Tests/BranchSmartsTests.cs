@@ -30,7 +30,6 @@ public sealed class BranchSmartsTests
         Assert.Equal(["false"], fired);
     }
 
-
     [Fact]
     public async Task Craft_BranchesIntoACraft() =>
         Assert.Equal(
@@ -49,7 +48,6 @@ public sealed class BranchSmartsTests
             .Yield(1);
         Assert.Equal(["true"], fired);
     }
-
 
     [Fact]
     public async Task Flow_BranchesIntoACraft() =>
@@ -73,7 +71,6 @@ public sealed class BranchSmartsTests
             .Yield();
         Assert.Equal(["false", "false"], fired);
     }
-
 
     [Fact]
     public async Task Effect_BranchesIntoAnEffect()
@@ -103,7 +100,6 @@ public sealed class BranchSmartsTests
             .Act(1);
         Assert.Equal(["false"], fired);
     }
-
 
     [Fact]
     public async Task Trigger_BranchesIntoAnEffect()

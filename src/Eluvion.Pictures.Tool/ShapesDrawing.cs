@@ -176,7 +176,7 @@ public sealed class ShapesDrawing(
             ).Last();
 
     private IEnumerable<IEnumerable<string>> ValueBehindCall(MemberCall call) =>
-        // An empty one stands for a value that the call may change.
+        // No value where it travels on unchanged, and an empty one where the call may change it.
         call.Name switch
         {
             "Craft" =>

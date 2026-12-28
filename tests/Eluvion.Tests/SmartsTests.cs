@@ -121,7 +121,6 @@ public sealed class SmartsTests
                 .Yield()
         );
 
-
     [Fact]
     public async Task LastSpawned_OnAFlow() =>
         Assert.Equal(
@@ -143,7 +142,6 @@ public sealed class SmartsTests
                 .Yield()
             ).Value()
         );
-
 
     [Fact]
     public async Task AChainOfSmartsOnly_EndsInItsLastValue() =>
