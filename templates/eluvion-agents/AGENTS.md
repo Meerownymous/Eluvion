@@ -75,7 +75,9 @@ seed
 
 ```csharp
 public sealed class ShortStock(IStock stock)
-    : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
+    : CraftEnvelope<
+        Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+    >(
         new AsCase<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
             async order =>
                 await stock.Available(order.Product) < order.Count,
