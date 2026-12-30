@@ -3,14 +3,14 @@ using Eluvion.Effect;
 
 namespace Eluvion.Trigger;
 
-/// <summary>A trigger delegating to another one.</summary>
+/// <summary>Trigger that behaves like the given one.</summary>
 public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
 {
-    /// <summary>A trigger delegating to the given synchronous action.</summary>
+    /// <summary>Trigger made of a synchronous action.</summary>
     public TriggerEnvelope(Action act) : this(new AsTrigger(act))
     { }
 
-    /// <summary>A trigger delegating to the given async action.</summary>
+    /// <summary>Trigger made of an async action.</summary>
     public TriggerEnvelope(Func<Task> act) : this(new AsTrigger(act))
     { }
 

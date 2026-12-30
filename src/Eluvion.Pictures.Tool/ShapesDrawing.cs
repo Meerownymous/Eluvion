@@ -9,7 +9,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The shapes of the classes that the given calls of a chain make, those of Eluvion and those without an envelope left out.</summary>
+/// <summary>Shapes of the classes that a chain's calls create, except those of Eluvion and those without an envelope.</summary>
 public sealed class ShapesDrawing(
     IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
     IAnswer<IEnumerable<string>> values,
@@ -39,7 +39,7 @@ public sealed class ShapesDrawing(
                 ).ToArray<JsonNode>()
         );
 
-    // a class as the shapes page draws it
+    // a class as it appears on the shapes page
     private sealed record Shape(
         string Name,
         string Interface,

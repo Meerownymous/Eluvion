@@ -1,6 +1,6 @@
 namespace Orders;
 
 /// <summary>
-/// The refusal of an order the shop cannot accept, with the reason.
+/// Refusal of an order that the shop can't accept, with the reason.
 /// </summary>
 public sealed record Unacceptable(string Reason);

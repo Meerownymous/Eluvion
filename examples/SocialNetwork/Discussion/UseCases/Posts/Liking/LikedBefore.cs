@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>AlreadyLiked, where the branch holds the like, read by id for the commit to protect it.</summary>
+/// <summary>AlreadyLiked if the branch already has the like, read by id so that the commit protects it.</summary>
 public sealed class LikedBefore(IBranch branch)
     : CraftEnvelope<Like, IOptional<OneOf<Like, NoSuchPost, AlreadyLiked>>>(
         new ConditionalCraft<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(

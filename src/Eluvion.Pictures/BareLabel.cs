@@ -2,10 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A value written by the bare name of the class the given label writes, without namespace, outer classes and arguments: <c>OptEmpty</c>.</summary>
+/// <summary>Label that shortens the class in the given label to its bare name, without namespace, outer classes and arguments: <c>OptEmpty</c>.</summary>
 public sealed class BareLabel(ILabel inner) : ILabel
 {
-    /// <summary>A value written by the bare name of its class.</summary>
+    /// <summary>Label with the bare name of the value's class.</summary>
     public BareLabel() : this(new ClassLabel())
     { }
 

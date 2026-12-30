@@ -2,7 +2,7 @@ using Eluvion.Fact;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>Whether a block of code stands in one of the sources, its whitespace aside.</summary>
+/// <summary>Whether a block of code appears in one of the sources, ignoring whitespace.</summary>
 public sealed class StandsInSources(IEnumerable<string> sources) : FactEnvelope<string>(
     block =>
         sources.Any(source =>

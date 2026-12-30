@@ -1,11 +1,11 @@
 namespace Timelines.UseCases.Attachments;
 
-/// <summary>What an attachment is.</summary>
+/// <summary>Kind of an attachment.</summary>
 public enum AttachmentKind
 {
-    /// <summary>A photo, whose raw data is an image.</summary>
+    /// <summary>Photo, with an image as its raw data.</summary>
     Photo,
 
-    /// <summary>A file, whose raw data is anything but an image.</summary>
+    /// <summary>File, with anything but an image as its raw data.</summary>
     File
 }

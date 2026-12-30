@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.StandIn;
 
-/// <summary>The entities of a stand-in memory that every one of the given scopes lets be read.</summary>
+/// <summary>Entities of a stand-in memory that all the given scopes allow to be read.</summary>
 public sealed class StandInEntities<T>(
     Func<IReadOnlyDictionary<(Type, Guid), object>> entries,
     IReadOnlyList<IScopes> scopes

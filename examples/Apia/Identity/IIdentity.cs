@@ -2,12 +2,12 @@ using System.Linq.Expressions;
 
 namespace Apia.Identity;
 
-/// <summary>The id of an entity.</summary>
+/// <summary>Id of an entity.</summary>
 public interface IIdentity<T>
 {
-    /// <summary>The id of the given entity, which stays the same for the entity's life and is never all zeroes.</summary>
+    /// <summary>Id of the entity, which never changes during the entity's life and is never all zeroes.</summary>
     Guid Of(T entity);
 
-    /// <summary>The identity as an expression over the entity, a member where the entity holds its id in one.</summary>
+    /// <summary>Identity as an expression over the entity, which is a member access if the entity stores its id in a member.</summary>
     Expression<Func<T, Guid>> Statement();
 }

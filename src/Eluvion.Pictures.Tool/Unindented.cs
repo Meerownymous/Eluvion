@@ -4,7 +4,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given text with each line moved left by the least indentation of a margin, no further than its own.</summary>
+/// <summary>Text with each line moved left by the smallest indentation in the margin, but never further than its own indentation.</summary>
 public sealed class Unindented(IText text, IText margin) : TextEnvelope(() =>
     new Joined(
         "\n",
@@ -15,7 +15,7 @@ public sealed class Unindented(IText text, IText margin) : TextEnvelope(() =>
     ).Str()
 )
 {
-    /// <summary>The given text moved to the left edge as a whole.</summary>
+    /// <summary>Text moved to the left edge as a whole.</summary>
     public Unindented(IText text) : this(text, text)
     { }
 

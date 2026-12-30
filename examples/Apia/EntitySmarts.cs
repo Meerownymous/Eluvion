@@ -7,14 +7,14 @@ namespace Apia;
 /// <summary>Fluent access to the entities of a branch or a memory: <c>branch.Entities&lt;Post&gt;()</c>.</summary>
 public static class EntitySmarts
 {
-    /// <summary>The entities that this branch reads.</summary>
+    /// <summary>Entities as this branch sees them.</summary>
     public static IEntities<T> Entities<T>(this IBranch branch) => new EntitiesOfBranch<T>(branch);
 
-    /// <summary>The entities that this memory reads.</summary>
+    /// <summary>Entities in this memory.</summary>
     public static IEntities<T> Entities<T>(this IMemory memory) => new EntitiesOfMemory<T>(memory);
 
-    /// <summary>The entity with the given id; an id that holds nothing throws <see cref="KeyNotFoundException"/>.</summary>
-    // It answers a Task, which no class of ours is.
+    /// <summary>Entity with this id, or a <see cref="KeyNotFoundException"/> if there is none.</summary>
+    // This returns a Task, and none of our classes is one.
 #pragma warning disable SNIP1025_InstantiatingSmart
     public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
         entities.Entity(id)

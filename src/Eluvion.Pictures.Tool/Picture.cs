@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A picture of a run as a test writes it: its title, the passages of its steps, its use case, and its outcome.</summary>
+/// <summary>Picture of a run as a test writes it, with its title, the passages of its steps, its use case and its outcome.</summary>
 public sealed record Picture(
     string Title,
     IReadOnlyList<PicturedPassage> Passages,
@@ -11,7 +11,7 @@ public sealed record Picture(
     string Escaped = ""
 );
 
-/// <summary>A passage of a pictured run: the step by its name and its full name, what it did, and the value it did it with.</summary>
+/// <summary>Passage of a pictured run, with the step's name and full name, what the step did and the value it used.</summary>
 public sealed record PicturedPassage(
     string Step,
     string Deed,

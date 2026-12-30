@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of the named use case, read from the given sources with the docs they hold.</summary>
+/// <summary>Chain of a use case, read from the given sources together with their docs.</summary>
 public sealed class ReadChain(string useCase, IEnumerable<SyntaxTree> sources) : SeedEnvelope<Chain>(
     new AsSeed<Chain>(() =>
         new UseCaseChains(
@@ -14,7 +14,7 @@ public sealed class ReadChain(string useCase, IEnumerable<SyntaxTree> sources) :
     )
 )
 {
-    /// <summary>The chain of the named use case, read from the given source with the docs it holds.</summary>
+    /// <summary>Chain of a use case, read from the given source together with its docs.</summary>
     public ReadChain(string useCase, string source) : this(
         useCase,
         new ParsedSources([source])

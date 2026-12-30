@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace SocialNetwork.Tests.Queries;
 
-/// <summary>A warp to the number of followers of the given member, which counts none.</summary>
+/// <summary>Warp for a member's number of followers that always answers zero.</summary>
 public sealed class FollowerCountWarp : IProjectionWarp<Guid, int>
 {
     public Task<int> Result(Guid terms, IRecall recall, IScopes scopes) => Task.FromResult(0);

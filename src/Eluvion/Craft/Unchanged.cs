@@ -1,13 +1,13 @@
 namespace Eluvion.Craft;
 
-/// <summary>A craft whose output is its input, unchanged by the effect or trigger it fires.</summary>
+/// <summary>Craft that runs an effect or a trigger and passes its input on unchanged.</summary>
 public sealed class Unchanged<T>(Func<T, Task> valueAsAct) : CraftEnvelope<T, T>(value => Act(valueAsAct, value))
 {
-    /// <summary>A craft passing its input on after applying the given effect to it.</summary>
+    /// <summary>Craft that applies the given effect to its input and then passes it on.</summary>
     public Unchanged(IEffect<T> effect) : this(effect.Act)
     { }
 
-    /// <summary>A craft passing its input on after firing the given trigger.</summary>
+    /// <summary>Craft that fires the given trigger and then passes its input on.</summary>
     public Unchanged(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 

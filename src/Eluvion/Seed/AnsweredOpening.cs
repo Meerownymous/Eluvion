@@ -1,6 +1,6 @@
 namespace Eluvion.Seed;
 
-/// <summary>A seed to open on a section, holding the answer to the outcome the section settles into.</summary>
+/// <summary>Seed to open on a section, with the answer to that section's outcome.</summary>
 public sealed class AnsweredOpening<TOutcome, TAnswer>(ICraft<TOutcome, TAnswer> answer)
     : IOpening<ISection<TOutcome, TOutcome>, ISeed<TAnswer>>
 {

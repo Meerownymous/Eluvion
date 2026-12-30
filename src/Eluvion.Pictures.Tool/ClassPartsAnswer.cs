@@ -6,10 +6,10 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The parts of the class a node means; none where no source declares it or a creation hands other arguments than its head takes.</summary>
+/// <summary>Parts of the class that a node refers to, or none if no source declares it or a creation's arguments don't fit its head.</summary>
 public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : CSharpSyntaxVisitor<IReadOnlyList<TypeDeclarationSyntax>>, IAnswer<IReadOnlyList<TypeDeclarationSyntax>>
 {
-    /// <summary>The parts of the class a node of the given sources means.</summary>
+    /// <summary>Parts of the class that a node in the given sources refers to.</summary>
     public ClassPartsAnswer(Compilation sources) : this(new SourceModels(sources))
     { }
 

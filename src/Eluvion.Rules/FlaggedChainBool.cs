@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV1, reported wherever <c>bool</c> is the value a chain carries through one of the library's own
+/// Analyzer for ELV1, which flags every <c>bool</c> that a chain carries as its value through one of the library's own
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -38,7 +38,7 @@ public sealed class FlaggedChainBool(string[] primitives) : DiagnosticAnalyzer
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-count-makes-the-decision"
         );
 
-    /// <summary>ELV1 over the library's own interfaces that carry a chain's value.</summary>
+    /// <summary>ELV1 for the library's own interfaces that carry a chain's value.</summary>
     public FlaggedChainBool() : this(
         [
             "Eluvion.ISeed`1",

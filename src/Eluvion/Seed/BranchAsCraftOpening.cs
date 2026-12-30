@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Eluvion.Seed;
 
-/// <summary>A branch to open on a seed, crafting its value with one of two crafts, the one the condition picks.</summary>
+/// <summary>Branch to open on a seed, which transforms its value with one of two crafts, chosen by the condition.</summary>
 public sealed class BranchAsCraftOpening<T, TCrafted>(
     Func<bool> condition,
     ICraft<T, TCrafted> onTrue,

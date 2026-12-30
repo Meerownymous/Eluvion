@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>Any value, written as its text made readable: a union by its value, an id by four digits, a list by the class it holds.</summary>
+/// <summary>Label for any value with its text made readable, with an id as its first four digits and a list as the class it holds.</summary>
 public sealed class ReadableLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>

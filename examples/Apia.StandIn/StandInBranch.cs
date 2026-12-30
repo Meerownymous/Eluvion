@@ -8,7 +8,7 @@ using OneOf;
 
 namespace Apia.StandIn;
 
-/// <summary>A branch of a stand-in memory whose commit always succeeds, its changes within every one of the given scopes.</summary>
+/// <summary>Branch of a stand-in memory that always commits successfully and only allows changes that all its scopes permit.</summary>
 public sealed class StandInBranch(
     Dictionary<(Type, Guid), object> kept,
     IIdentity<object> identity,

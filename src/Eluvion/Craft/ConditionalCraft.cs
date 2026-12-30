@@ -4,7 +4,7 @@ using Tonga.Optional;
 
 namespace Eluvion.Craft;
 
-/// <summary>A case that crafts its outcome where a condition holds for the value, and nothing where it does not.</summary>
+/// <summary>Case that crafts its outcome if a condition holds for the value, and nothing otherwise.</summary>
 /// <remarks>A case that knows nothing of the value is a seed: <see cref="Eluvion.Seed.ConditionalSeed{TOut}"/>.</remarks>
 public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, Task<bool>> holds, ICraft<TIn, TOut> outcome)
     : CraftEnvelope<TIn, IOptional<TOut>>(async value =>
@@ -17,7 +17,7 @@ public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, Task<bool>> holds, ICr
         return answered;
     })
 {
-    /// <summary>The outcome crafted from the value where the fact holds for it.</summary>
+    /// <summary>Outcome crafted from the value if the fact holds for it.</summary>
     public ConditionalCraft(IFact<TIn> fact, ICraft<TIn, TOut> outcome) : this(
         value =>
             Task.FromResult(
@@ -27,15 +27,15 @@ public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, Task<bool>> holds, ICr
     )
     { }
 
-    /// <summary>The given outcome where the fact holds for the value.</summary>
+    /// <summary>Given outcome if the fact holds for the value.</summary>
     public ConditionalCraft(IFact<TIn> fact, TOut outcome) : this(fact, new AsCraft<TIn, TOut>(_ => outcome))
     { }
 
-    /// <summary>The outcome crafted from the value where the condition holds for it.</summary>
+    /// <summary>Outcome crafted from the value if the condition holds for it.</summary>
     public ConditionalCraft(Func<TIn, bool> holds, Func<TIn, TOut> valueAsOutcome) : this(new AsFact<TIn>(holds), new AsCraft<TIn, TOut>(valueAsOutcome))
     { }
 
-    /// <summary>The outcome crafted from the value where the question, which may take its time, holds for it.</summary>
+    /// <summary>Outcome crafted from the value if the async condition holds for it.</summary>
     public ConditionalCraft(Func<TIn, Task<bool>> holds, Func<TIn, TOut> valueAsOutcome) : this(holds, new AsCraft<TIn, TOut>(valueAsOutcome))
     { }
 }

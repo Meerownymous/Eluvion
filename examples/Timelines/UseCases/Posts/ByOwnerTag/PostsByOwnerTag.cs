@@ -8,7 +8,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Posts.ByOwnerTag;
 
-/// <summary>The posts the owner tagged with the label, across all their timelines, newest first.</summary>
+/// <summary>Posts that the owner tagged with a label, across all their timelines, newest first.</summary>
 public sealed class PostsByOwnerTag(IRecall recall)
     : UseCaseEnvelope<PostsByOwnerTag.Wish, IReadOnlyList<PostAndLabels>>(seed =>
         seed
@@ -19,6 +19,6 @@ public sealed class PostsByOwnerTag(IRecall recall)
             .Craft(new Listed<PostAndLabels>())
     )
 {
-    /// <summary>A person's wish to find all their posts carrying a label, wherever they put them.</summary>
+    /// <summary>Wish of a person to find all their posts with a label, in any timeline.</summary>
     public sealed record Wish(Guid OwnerId, string Label);
 }

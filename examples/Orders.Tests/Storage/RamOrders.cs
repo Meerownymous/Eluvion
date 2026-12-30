@@ -4,7 +4,7 @@ using Orders.Storage;
 
 namespace Orders.Tests.Storage;
 
-/// <summary>Orders kept in the process.</summary>
+/// <summary>Orders kept in memory.</summary>
 public sealed class RamOrders : IOrders
 {
     private readonly ConcurrentDictionary<Guid, Order> saved = new();

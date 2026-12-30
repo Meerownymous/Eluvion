@@ -3,7 +3,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The calls of the given chain from its seed outwards, its AsSeed left out.</summary>
+/// <summary>Calls of a chain from its seed outwards, without its AsSeed.</summary>
 public sealed class ChainCalls(ExpressionSyntax chain) : EnumerableEnvelope<MemberCall>(
     new MemberCalls([chain])
         .AsFiltered(call => call.Name != "AsSeed")

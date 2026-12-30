@@ -2,7 +2,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The picture as the run of a use case, cut where one of the given use cases yielded or threw.</summary>
+/// <summary>Picture as the run of a use case, cut where the first of the given use cases yielded or threw.</summary>
 public sealed class Stretched(Picture picture, IEnumerable<string> useCases) : EnumerableEnvelope<Picture>(
     picture.Passages
         .Select((passage, at) => (passage, at))

@@ -2,5 +2,5 @@ using Xunit;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The titles on the test labels of the pictures of the README.</summary>
+/// <summary>Titles on the test labels in the README's pictures.</summary>
 public sealed class PictureTestTitles() : TheoryData<string>(new PictureLabels("test"));

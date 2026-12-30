@@ -2,7 +2,7 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Reversible;
 
-/// <summary>A section under construction, running the steps gathered so far.</summary>
+/// <summary>Section still being built, which runs the steps added so far.</summary>
 public sealed class GatheredReversible<TOrigin, T>(
     IEffect<ReversalFailure<TOrigin>> failureBucket,
     Func<TOrigin, Task<IReachedValue<T>>> originAsReachedValue

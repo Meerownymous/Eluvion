@@ -5,7 +5,7 @@ namespace Eluvion.Seed;
 
 public static partial class SeedSmarts
 {
-    /// <summary>This seed with its outcome of 2 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 2 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, TAnswer>(
         this ISeed<OneOf<T0, T1>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -13,7 +13,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, TAnswer>(case0AsAnswer, case1AsAnswer));
 
-    /// <summary>This section settled, its outcome of 2 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 2 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, TAnswer>(
         this ISection<OneOf<T0, T1>, OneOf<T0, T1>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -25,7 +25,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 3 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 3 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, TAnswer>(
         this ISeed<OneOf<T0, T1, T2>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -34,7 +34,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer));
 
-    /// <summary>This section settled, its outcome of 3 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 3 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, TAnswer>(
         this ISection<OneOf<T0, T1, T2>, OneOf<T0, T1, T2>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -47,7 +47,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 4 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 4 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -57,7 +57,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer));
 
-    /// <summary>This section settled, its outcome of 4 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 4 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3>, OneOf<T0, T1, T2, T3>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -71,7 +71,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 5 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 5 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -82,7 +82,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, T4, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer));
 
-    /// <summary>This section settled, its outcome of 5 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 5 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4>, OneOf<T0, T1, T2, T3, T4>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -97,7 +97,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 6 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 6 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -109,7 +109,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, T4, T5, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer));
 
-    /// <summary>This section settled, its outcome of 6 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 6 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5>, OneOf<T0, T1, T2, T3, T4, T5>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -125,7 +125,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 7 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 7 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -138,7 +138,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, T4, T5, T6, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer));
 
-    /// <summary>This section settled, its outcome of 7 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 7 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6>, OneOf<T0, T1, T2, T3, T4, T5, T6>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -155,7 +155,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 8 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 8 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6, T7>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -169,7 +169,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer));
 
-    /// <summary>This section settled, its outcome of 8 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 8 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6, T7>, OneOf<T0, T1, T2, T3, T4, T5, T6, T7>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -187,7 +187,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its outcome of 9 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This seed, with its outcome answered by one function for each of the 9 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -202,7 +202,7 @@ public static partial class SeedSmarts
     ) =>
         origin.Craft(new Answered<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer, case8AsAnswer));
 
-    /// <summary>This section settled, its outcome of 9 cases answered by the function of the case that matches it.</summary>
+    /// <summary>This section, finished, with its outcome answered by one function for each of the 9 cases.</summary>
     public static ISeed<TAnswer> Answered<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -221,12 +221,12 @@ public static partial class SeedSmarts
             )
         );
 
-    // The one place a smart runs what it wraps, and ELV14 and SNIP1025_InstantiatingSmart are off around it alone: .Yield with an
-    // answer for each case is .Answered(...).Yield() said at once, for the edge that turns an outcome into
-    // its reply. ADR 0002, docs/adr/0002-the-rules-ship-as-their-own-package.md, records why.
+    // This is the one place where a smart runs what it wraps, so ELV14 and SNIP1025_InstantiatingSmart are off only here.
+    // .Yield with an answer for each case is short for .Answered(...).Yield(), for the edge that turns an outcome into its
+    // reply. ADR 0002, docs/adr/0002-the-rules-ship-as-their-own-package.md, records why.
 #pragma warning disable ELV14, SNIP1025_InstantiatingSmart
 
-    /// <summary>This seed yielded, its outcome of 2 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 2 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, TAnswer>(
         this ISeed<OneOf<T0, T1>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -235,7 +235,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 2 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 2 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, TAnswer>(
         this ISection<OneOf<T0, T1>, OneOf<T0, T1>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -244,7 +244,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 3 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 3 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, TAnswer>(
         this ISeed<OneOf<T0, T1, T2>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -254,7 +254,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 3 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 3 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, TAnswer>(
         this ISection<OneOf<T0, T1, T2>, OneOf<T0, T1, T2>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -264,7 +264,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 4 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 4 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -275,7 +275,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 4 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 4 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3>, OneOf<T0, T1, T2, T3>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -286,7 +286,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 5 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 5 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -298,7 +298,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 5 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 5 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4>, OneOf<T0, T1, T2, T3, T4>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -310,7 +310,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 6 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 6 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -323,7 +323,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 6 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 6 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5>, OneOf<T0, T1, T2, T3, T4, T5>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -336,7 +336,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 7 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 7 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -350,7 +350,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 7 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 7 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6>, OneOf<T0, T1, T2, T3, T4, T5, T6>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -364,7 +364,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 8 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 8 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6, T7>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -379,7 +379,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 8 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 8 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6, T7>, OneOf<T0, T1, T2, T3, T4, T5, T6, T7>> section,
         Func<T0, TAnswer> case0AsAnswer,
@@ -394,7 +394,7 @@ public static partial class SeedSmarts
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer)
             .Yield();
 
-    /// <summary>This seed yielded, its outcome of 9 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this seed, from one function for each of the 9 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
         this ISeed<OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>> origin,
         Func<T0, TAnswer> case0AsAnswer,
@@ -410,7 +410,7 @@ public static partial class SeedSmarts
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer, case8AsAnswer)
             .Yield();
 
-    /// <summary>This section settled and yielded, its outcome of 9 cases answered by the function of the case that matches it.</summary>
+    /// <summary>Answer to the outcome of this section, from one function for each of the 9 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
         this ISection<OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T0, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         Func<T0, TAnswer> case0AsAnswer,

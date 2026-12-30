@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of a posting that is verified against a blank post and a held title.</summary>
+/// <summary>Chain of a posting that is verified against a blank post and a held title.</summary>
 public sealed class ChainWithConditions() : SeedEnvelope<Chain>(
     new ReadChain("Posting", USE_CASE)
 )

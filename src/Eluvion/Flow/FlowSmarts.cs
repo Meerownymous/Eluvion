@@ -31,25 +31,25 @@ public static partial class FlowSmarts
     ) =>
         origin.Effect(new AsEffect<T>(valueAsAct));
 
-    /// <summary>This flow with every spawned value crafted by a function.</summary>
+    /// <summary>This flow with every spawned value transformed by a function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
         this IFlow<T> origin, Func<T, TSpawned> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<T, TSpawned>(valueAsCrafted));
 
-    /// <summary>This flow with every spawned value crafted by an async function.</summary>
+    /// <summary>This flow with every spawned value transformed by an async function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
         this IFlow<T> origin, Func<T, Task<TSpawned>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<T, TSpawned>(valueAsCrafted));
 
-    /// <summary>This flow with one of two reactions acting on every spawned value, the one the condition picks — it is asked anew for every value.</summary>
+    /// <summary>This flow with one of two effects applied to every spawned value, chosen by the condition for each value.</summary>
     public static IFlow<T> Branch<T>(
         this IFlow<T> origin, Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse
     ) =>
         origin.Effect(new BranchAsEffect<T>(condition, onTrue, onFalse));
 
-    /// <summary>This flow with every spawned value crafted by one of two crafts, the one the condition picks — it is asked anew for every value.</summary>
+    /// <summary>This flow with every spawned value transformed by one of two crafts, chosen by the condition for each value.</summary>
     public static IFlow<TSpawned> Branch<T, TSpawned>(
         this IFlow<T> origin,
         Func<bool> condition,
@@ -58,7 +58,7 @@ public static partial class FlowSmarts
     ) =>
         origin.Craft(new BranchAsCraft<T, TSpawned>(condition, onTrue, onFalse));
 
-    /// <summary>This flow with one of two triggers fired after every spawned value, the one the condition picks — it is asked anew for every value.</summary>
+    /// <summary>This flow with one of two triggers fired after every spawned value, chosen by the condition for each value.</summary>
     public static IFlow<T> Branch<T>(
         this IFlow<T> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>

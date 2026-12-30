@@ -6,7 +6,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The chain that the given use case is made of: its rings, what they take from outside and what it can yield.</summary>
+/// <summary>Chain of a use case, with its rings, what they take from outside and what it can yield.</summary>
 public sealed class UseCaseChain(
     ClassDeclarationSyntax useCase,
     InvocationExpressionSyntax chain,

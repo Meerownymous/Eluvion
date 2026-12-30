@@ -4,21 +4,21 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Entities: one by id, all, or narrowed by conditions.</summary>
+/// <summary>Entities that you can read one by id, all at once, or narrowed by conditions.</summary>
 public interface IEntities<T>
 {
-    /// <summary>The entity with the given id, or <see cref="NotFound"/> where there is none.</summary>
+    /// <summary>Entity with this id, or <see cref="NotFound"/> if there is none.</summary>
     Task<OneOf<T, NotFound>> Entity(Guid id);
 
     /// <summary>
-    /// Every entity, all of them being read, ascending by id as the 32 hexadecimal digits of the ids compare.
+    /// Every entity, sorted by id as 32 hexadecimal digits, which means that all of them are read.
     /// </summary>
     IAsyncEnumerable<T> All();
 
-    /// <summary>Every entity satisfying all given conditions, ascending by id; every one when none is given.</summary>
+    /// <summary>Every entity that meets all the conditions, sorted by id, or simply every entity if there are no conditions.</summary>
     /// <remarks>
-    /// A construct outside Apia's condition language throws, naming it, unless the entity allows unwarped filtering
-    /// (docs/adr/0074); a read of a <see cref="Blobs.IBlob{T}"/> throws too.
+    /// Throws for a construct outside Apia's condition language, naming it, unless the entity allows unwarped filtering
+    /// (docs/adr/0074), and for every <see cref="Blobs.IBlob{T}"/>.
     /// </remarks>
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

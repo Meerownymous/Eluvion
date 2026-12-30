@@ -2,7 +2,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Reversible;
 
-/// <summary>A reversible section to open on a seed, its failed reversals going to the given failure bucket.</summary>
+/// <summary>Reversible section to open on a seed, which sends its failed reversals to the given failure bucket.</summary>
 public sealed class ReversibleSeedOpening<T>(IEffect<ReversalFailure<T>> failureBucket)
     : IOpening<ISeed<T>, IReversibleSeed<T, T>>
 {

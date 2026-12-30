@@ -2,14 +2,14 @@ using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
-/// <summary>An effect delegating to another one.</summary>
+/// <summary>Effect that behaves like the given one.</summary>
 public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
 {
-    /// <summary>An effect delegating to the given async function.</summary>
+    /// <summary>Effect made of an async function.</summary>
     public EffectEnvelope(Func<TIn, Task> valueAsAct) : this(new AsEffect<TIn>(async value => await valueAsAct(value)))
     { }
 
-    /// <summary>An effect delegating to the given synchronous action.</summary>
+    /// <summary>Effect made of a synchronous action.</summary>
     public EffectEnvelope(Action<TIn> valueAsAct) : this(
         new AsEffect<TIn>(value =>
         {

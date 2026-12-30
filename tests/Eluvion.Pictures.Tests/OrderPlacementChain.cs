@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of an order placement whose refusals, reversible writes and outcome stand flat in one chain.</summary>
+/// <summary>Chain of an order placement, with its refusals, reversible writes and outcome in one chain without nesting.</summary>
 public sealed class OrderPlacementChain() : SeedEnvelope<Chain>(
     new ReadChain("OrderPlacement", USE_CASE)
 )

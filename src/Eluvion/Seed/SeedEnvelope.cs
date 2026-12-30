@@ -1,9 +1,9 @@
 namespace Eluvion.Seed;
 
-/// <summary>A seed delegating to another one.</summary>
+/// <summary>Seed that behaves like the given one.</summary>
 public abstract class SeedEnvelope<TSeed>(ISeed<TSeed> inner) : ISeed<TSeed>
 {
-    /// <summary>A seed delegating to the seed the function picks at every yield.</summary>
+    /// <summary>Seed that behaves like the one the function picks at every yield.</summary>
     public SeedEnvelope(Func<ISeed<TSeed>> inner) : this(
         new AsSeed<TSeed>(() =>
             inner()
@@ -12,11 +12,11 @@ public abstract class SeedEnvelope<TSeed>(ISeed<TSeed> inner) : ISeed<TSeed>
     )
     { }
 
-    /// <summary>A seed delegating to the given async function.</summary>
+    /// <summary>Seed made of an async function.</summary>
     public SeedEnvelope(Func<Task<TSeed>> seed) : this(new AsSeed<TSeed>(seed))
     { }
 
-    /// <summary>A seed delegating to the given section, finished here, its value being the outcome already.</summary>
+    /// <summary>Seed that finishes the given section, whose value is already the outcome.</summary>
     public SeedEnvelope(ISection<TSeed, TSeed> section) : this(section.Settled())
     { }
 

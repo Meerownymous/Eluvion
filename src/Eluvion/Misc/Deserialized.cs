@@ -4,7 +4,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Misc;
 
-/// <summary>A scalar whose value is the given JSON text deserialized as <typeparamref name="TResult"/>.</summary>
+/// <summary>Scalar with the given JSON text deserialized as <typeparamref name="TResult"/>.</summary>
 public sealed class Deserialized<TResult>(TextMorph json) : ScalarEnvelope<TResult>(
     new NoNull<TResult>(() =>
         JsonSerializer.Deserialize<TResult>(json.Str(), new JsonSerializerOptions()
@@ -14,7 +14,7 @@ public sealed class Deserialized<TResult>(TextMorph json) : ScalarEnvelope<TResu
     )
 ) where TResult : notnull
 {
-    /// <summary>A scalar whose value is the given text interpreted as JSON and deserialized as <typeparamref name="TResult"/>.</summary>
+    /// <summary>Scalar with the given text read as JSON and deserialized as <typeparamref name="TResult"/>.</summary>
     public Deserialized(IText text) : this(new TextMorph(text))
     { }
 }

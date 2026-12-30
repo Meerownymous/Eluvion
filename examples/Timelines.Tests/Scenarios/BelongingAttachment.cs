@@ -7,7 +7,7 @@ using Timelines.UseCases.Timelines.Posting;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>A JPEG photo under the given id, at a position of the post it belongs to, whose raw data is the text.</summary>
+/// <summary>JPEG photo of a post, with its id, its position and a text as its raw data.</summary>
 public sealed class BelongingAttachment(Guid attachmentId, int position, string raw)
     : BelongingEnvelope<Post>(post =>
         new Scenario(

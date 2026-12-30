@@ -5,15 +5,14 @@ using OneOf;
 
 namespace Apia.StandIn.Seeding;
 
-/// <summary>Entities that are planted into a memory, on their own or as part of a larger whole.</summary>
+/// <summary>Entities that can be planted into a memory, on their own or as part of a larger whole.</summary>
 public interface IPlantable
 {
-    /// <summary>Stages the entities into the branch, uncommitted.</summary>
+    /// <summary>Stages the entities in the branch without committing them.</summary>
     Task Stage(IBranch branch);
 
     /// <summary>
-    /// The outcome of saving the entities in one commit: <see cref="Committed"/>, or <see cref="Stale"/> with nothing
-    /// written.
+    /// Outcome of saving the entities in one commit: <see cref="Committed"/>, or <see cref="Stale"/> if nothing was written.
     /// </summary>
     Task<OneOf<Committed, Stale>> Plant(IMemory memory);
 }

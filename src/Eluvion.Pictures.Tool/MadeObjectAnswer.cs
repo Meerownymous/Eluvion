@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The object an expression makes in place, or none.</summary>
+/// <summary>Object that an expression creates in place, or none.</summary>
 public sealed class MadeObjectAnswer : CSharpSyntaxVisitor<IReadOnlyList<ObjectCreationExpressionSyntax>>, IAnswer<IReadOnlyList<ObjectCreationExpressionSyntax>>
 {
     public IReadOnlyList<ObjectCreationExpressionSyntax> Of(SyntaxNode node) =>

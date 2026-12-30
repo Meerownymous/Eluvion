@@ -10,7 +10,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>The deletion of a post of the person, with its tags and its attachments.</summary>
+/// <summary>Use case that deletes a person's post, with its tags and attachments.</summary>
 public sealed class PostDeletion(IBranch branch)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(seed =>
         seed
@@ -22,6 +22,6 @@ public sealed class PostDeletion(IBranch branch)
             .Craft(new CommittedBranch<Deleted, NoSuchPost>(branch))
     )
 {
-    /// <summary>A person's wish to forget one of their posts.</summary>
+    /// <summary>Wish of a person to delete one of their posts.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);
 }

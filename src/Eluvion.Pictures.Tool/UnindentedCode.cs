@@ -4,7 +4,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The code of a node from the given token on, each line moved left by the indentation of the line it begins on.</summary>
+/// <summary>Code of a node from the given token on, with each line moved left by the indentation of the first line.</summary>
 public sealed class UnindentedCode(SyntaxNode node, Func<SyntaxToken> from) : TextEnvelope(
     new Unindented(
         new AsText(() =>
@@ -22,11 +22,11 @@ public sealed class UnindentedCode(SyntaxNode node, Func<SyntaxToken> from) : Te
     )
 )
 {
-    /// <summary>The code of the given node as its source lays it out.</summary>
+    /// <summary>Code of the node, laid out as in its source.</summary>
     public UnindentedCode(SyntaxNode node) : this(node, () => node.GetFirstToken())
     { }
 
-    /// <summary>The code of the given node from a token on, as its source lays it out.</summary>
+    /// <summary>Code of the node from a token on, laid out as in its source.</summary>
     public UnindentedCode(SyntaxNode node, SyntaxToken from) : this(node, () => from)
     { }
 }

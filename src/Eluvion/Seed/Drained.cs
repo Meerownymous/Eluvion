@@ -1,6 +1,6 @@
 namespace Eluvion.Seed;
 
-/// <summary>A seed holding everything a flow spawned.</summary>
+/// <summary>Seed with everything a flow spawned.</summary>
 public sealed class Drained<T>(IFlow<T> flow, CancellationToken ct = default) : SeedEnvelope<IEnumerable<T>>(async () =>
 {
     var drained = new List<T>();
@@ -12,7 +12,7 @@ public sealed class Drained<T>(IFlow<T> flow, CancellationToken ct = default) : 
 
 public static partial class SeedSmarts
 {
-    /// <summary>A seed holding everything this flow spawns.</summary>
+    /// <summary>Seed with everything this flow spawns.</summary>
     public static ISeed<IEnumerable<T>> Drained<T>(this IFlow<T> flow, CancellationToken ct = default) =>
         flow.Opened(new DrainedOpening<T>(ct));
 }

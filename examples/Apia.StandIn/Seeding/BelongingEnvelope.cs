@@ -1,9 +1,9 @@
 namespace Apia.StandIn.Seeding;
 
-/// <summary>A belonging that the given function makes for its owner.</summary>
+/// <summary>Belonging that a function makes for its owner.</summary>
 public abstract class BelongingEnvelope<T>(Func<T, IPlantable> ownerAsBelonging) : IBelonging<T>
 {
-    /// <summary>The belonging that answers as the one given.</summary>
+    /// <summary>Belonging that behaves like the given one.</summary>
     public BelongingEnvelope(IBelonging<T> inner) : this(inner.Of) { }
 
     public IPlantable Of(T owner) => ownerAsBelonging(owner);

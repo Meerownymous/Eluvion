@@ -1,6 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A text, written as itself made readable; a text holds characters, but it is not counted.</summary>
+/// <summary>Label for a text that makes it readable and doesn't count its characters as a collection.</summary>
 public sealed class TextLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>

@@ -6,7 +6,7 @@ using Tonga;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Unacceptable, where the member wishes to follow themselves.</summary>
+/// <summary>Unacceptable if members try to follow themselves.</summary>
 public sealed class SelfFollow()
     : CraftEnvelope<FollowCreation.Wish, IOptional<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>>(
         new ConditionalCraft<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(

@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The case drawn of a posting verified against a blank post, of a run through the passages given as JSON.</summary>
+/// <summary>Drawing of a posting verified against a blank post, for a run with the given passages in JSON.</summary>
 public sealed class DrawnPosting(string passages) : SeedEnvelope<JsonObject>(
     new DrawnRun(
         "Posting",

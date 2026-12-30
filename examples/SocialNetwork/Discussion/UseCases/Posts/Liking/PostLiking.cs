@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>The liking of a post by a member; one member likes a post once.</summary>
+/// <summary>Use case that lets a member like a post, but only once.</summary>
 public sealed class PostLiking(IBranch discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(seed =>
         seed
@@ -18,6 +18,6 @@ public sealed class PostLiking(IBranch discussion)
             .CraftOrElse(new Committed<Like>(discussion), like => new AlreadyLiked(like.PostId))
     )
 {
-    /// <summary>A member's wish to like a post.</summary>
+    /// <summary>Wish of a member to like a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 }

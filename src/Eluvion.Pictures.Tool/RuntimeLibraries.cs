@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The libraries that .NET runs this process on, such as its own, Tonga and OneOf; those of Eluvion are left out.</summary>
+/// <summary>Libraries that .NET runs this process on, such as its own, Tonga and OneOf, but not those of Eluvion.</summary>
 public sealed class RuntimeLibraries() : EnumerableEnvelope<MetadataReference>(() =>
     new Split(
         $"{new NoNull<object>(() => AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Value()}",

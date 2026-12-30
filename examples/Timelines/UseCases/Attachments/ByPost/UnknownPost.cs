@@ -9,7 +9,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Attachments.ByPost;
 
-/// <summary>NoSuchAttachment, where the recall holds no post under the id wished for.</summary>
+/// <summary>NoSuchAttachment if the recall has no post with the id in the wish.</summary>
 public sealed class UnknownPost(IRecall recall)
     : CraftEnvelope<AttachmentByPost.Wish, IOptional<OneOf<IBlob<Attachment>, NoSuchAttachment>>>(
         new ConditionalCraft<AttachmentByPost.Wish, OneOf<IBlob<Attachment>, NoSuchAttachment>>(

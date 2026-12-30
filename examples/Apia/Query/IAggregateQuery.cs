@@ -4,12 +4,12 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>A deterministic question with many answers, which it finds itself in a recall.</summary>
+/// <summary>Deterministic question with many answers, which it finds in a recall by itself.</summary>
 public interface IAggregateQuery<T>
 {
-    /// <summary>The results of this query, read through the given recall.</summary>
+    /// <summary>Results of this query in the given recall.</summary>
     IAsyncEnumerable<T> Results(IRecall recall);
 
-    /// <summary>The results of the given warp, or <see cref="None"/> where its terms differ.</summary>
+    /// <summary>Results of the warp, or <see cref="None"/> if it takes other terms than this query.</summary>
     OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(IAggregateWarp<TTerms, T> warp, IRecall recall, IScopes scopes);
 }

@@ -1,7 +1,7 @@
 namespace Eluvion.Canary;
 
-// Every rule the analyzer gains gets a breach in this project, and the CI step gains its id.
-/// <summary>The breaches of every rule that speaks in an ordinary class, one for each rule.</summary>
+// When you add a rule to the analyzer, add a violation of it to this project and its id to the CI step.
+/// <summary>One violation of each rule that applies to ordinary classes.</summary>
 public sealed class Flagged
 {
     /// <summary>ELV1.</summary>

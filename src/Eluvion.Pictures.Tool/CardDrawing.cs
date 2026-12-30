@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A use case as the overview draws it: its place, its doc, the steps of its chain, and the outcomes its runs reach.</summary>
+/// <summary>Use case as the overview draws it, with its place, its doc, the steps of its chain and the outcomes its runs reached.</summary>
 public sealed class CardDrawing(string name, string place, string doc, Chain chain, IReadOnlyList<Picture> runs) : IDrawing
 {
     public JsonNode Json()

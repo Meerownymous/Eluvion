@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The sources of a post liking with an UnknownPost of its own and of another UnknownPost among the comments, each with a doc.</summary>
+/// <summary>Sources of a post liking with its own UnknownPost, and of another UnknownPost for comments, each with a doc.</summary>
 public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(
     new ParsedSources([COMMENTS, LIKING])
 )

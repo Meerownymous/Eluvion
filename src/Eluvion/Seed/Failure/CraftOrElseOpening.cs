@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Eluvion.Seed.Failure;
 
-/// <summary>A craft to open on a seed, whose exception becomes the other case of its outcome.</summary>
+/// <summary>Craft to open on a seed, whose exception becomes the other case of its outcome.</summary>
 public sealed class CraftOrElseOpening<T, TCrafted, TException, TCase>(
     ICraft<T, TCrafted> craft,
     Func<TException, TCase> failureAsCase
@@ -21,7 +21,7 @@ public sealed class CraftOrElseOpening<T, TCrafted, TException, TCase>(
         );
 }
 
-/// <summary>A craft to open on a section, whose exception becomes a case of its outcome.</summary>
+/// <summary>Craft to open on a section, whose exception becomes a case of its outcome.</summary>
 public sealed class CraftOrElseOpening<T, TCrafted, TException, TCase, TOutcome>(
     ICraft<T, TCrafted> craft,
     Func<TCrafted, TOutcome> craftedAsOutcome,

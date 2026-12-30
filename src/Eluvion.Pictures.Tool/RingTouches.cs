@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What the expressions a ring is made of do with the parameters of its use case, as the given classes tell.</summary>
+/// <summary>What a ring's expressions do with the parameters of its use case, as far as the given classes show it.</summary>
 public sealed class RingTouches(
     IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
     IEnumerable<ExpressionSyntax> made,

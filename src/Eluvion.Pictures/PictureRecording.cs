@@ -5,10 +5,10 @@ using Eluvion.Watch;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A recording that writes the passages of a run as a picture under the given title, into a folder where one is named.</summary>
+/// <summary>Recording that writes the passages of a run as a picture with this title, but only if a folder is named.</summary>
 public sealed class PictureRecording(string title, string folder) : IRecording
 {
-    /// <summary>A recording of a picture under the given title, written into the folder that ELUVION_PICTURES names.</summary>
+    /// <summary>Recording of a picture with this title, written to the folder that ELUVION_PICTURES names.</summary>
     public PictureRecording(string title)
         : this(
             title,

@@ -7,7 +7,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The shapes of the classes that the named use case of the given app makes, those of Eluvion left out.</summary>
+/// <summary>Shapes of the classes that a use case of the given app creates, without those of Eluvion.</summary>
 public sealed class DrawnShapes(string useCase, IScalar<Compilation> app, IScalar<Compilation> eluvion) : SeedEnvelope<JsonNode>(
     new AsSeed<JsonNode>(() =>
     {
@@ -25,7 +25,7 @@ public sealed class DrawnShapes(string useCase, IScalar<Compilation> app, IScala
     })
 )
 {
-    /// <summary>The shapes of the classes that the named use case of the given sources makes, compiled against Eluvion and held free of typos.</summary>
+    /// <summary>Shapes of the classes that a use case in the given sources creates, compiled against Eluvion and checked for typos.</summary>
     public DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources, IScalar<Compilation> eluvion) : this(
         useCase,
         new TypoRejectingCompilation(
@@ -41,7 +41,7 @@ public sealed class DrawnShapes(string useCase, IScalar<Compilation> app, IScala
     )
     { }
 
-    /// <summary>The shapes of the classes that the named use case of the given sources makes, compiled without Eluvion.</summary>
+    /// <summary>Shapes of the classes that a use case in the given sources creates, compiled without Eluvion.</summary>
     public DrawnShapes(string useCase, IEnumerable<SyntaxTree> sources) : this(
         useCase,
         new SourceCompilation("App", sources, new RuntimeLibraries()),
@@ -49,7 +49,7 @@ public sealed class DrawnShapes(string useCase, IScalar<Compilation> app, IScala
     )
     { }
 
-    /// <summary>The shapes of the classes that the named use case of the given source makes, compiled without Eluvion.</summary>
+    /// <summary>Shapes of the classes that a use case in the given source creates, compiled without Eluvion.</summary>
     public DrawnShapes(string useCase, string source) : this(
         useCase,
         new ParsedSources([source])

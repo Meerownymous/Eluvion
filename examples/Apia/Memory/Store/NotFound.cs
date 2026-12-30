@@ -1,4 +1,4 @@
 namespace Apia.Memory.Store;
 
-/// <summary>The answer to an id that holds nothing, naming that <c>Id</c>.</summary>
+/// <summary>Answer for an <c>Id</c> that has no entity.</summary>
 public readonly record struct NotFound(Guid Id);

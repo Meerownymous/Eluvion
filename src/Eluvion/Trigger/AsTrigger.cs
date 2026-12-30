@@ -3,10 +3,10 @@ using Eluvion.Effect;
 
 namespace Eluvion.Trigger;
 
-/// <summary>A trigger built from the given async action.</summary>
+/// <summary>Trigger made of an async action.</summary>
 public sealed class AsTrigger(Func<Task> act) : ITrigger
 {
-    /// <summary>A trigger built from the given synchronous action.</summary>
+    /// <summary>Trigger made of a synchronous action.</summary>
     public AsTrigger(Action act) : this(() =>
     {
         act();
@@ -26,9 +26,9 @@ public sealed class AsTrigger(Func<Task> act) : ITrigger
 
 public static partial class TriggerSmarts
 {
-    /// <summary>A trigger firing this action.</summary>
+    /// <summary>Trigger made of this action.</summary>
     public static ITrigger AsTrigger(this Action act) => new AsTrigger(act);
 
-    /// <summary>A trigger firing this async action.</summary>
+    /// <summary>Trigger made of this async action.</summary>
     public static ITrigger AsTrigger(this Func<Task> act) => new AsTrigger(act);
 }

@@ -9,7 +9,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Posts.ByTimeline;
 
-/// <summary>NoSuchTimeline, where the recall holds no timeline under the id wished for.</summary>
+/// <summary>NoSuchTimeline if the recall has no timeline with the id in the wish.</summary>
 public sealed class UnknownTimeline(IRecall recall)
     : CraftEnvelope<PostsByTimeline.Wish, IOptional<OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>>(
         new ConditionalCraft<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(

@@ -6,7 +6,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>Unacceptable, where the tag has no label.</summary>
+/// <summary>Unacceptable if the tag has no label.</summary>
 public sealed class UnlabelledTag()
     : CraftEnvelope<Tag, IOptional<OneOf<Tag, NoSuchPost, Unacceptable, Stale>>>(
         new ConditionalCraft<Tag, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(

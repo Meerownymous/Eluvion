@@ -4,7 +4,7 @@ using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The CraftSwitches of three postings whose value a call changes: right behind its first steps, behind an effect and behind a trigger.</summary>
+/// <summary>CraftSwitches of three postings with a call that changes the value: right after the first steps, after an effect and after a trigger.</summary>
 public sealed class CraftSwitchesBehindChange(string ahead, string changing, IScalar<Compilation> eluvion) : SeedEnvelope<IEnumerable<string>>(
     new AsSeed<IEnumerable<string>>(async () =>
     {

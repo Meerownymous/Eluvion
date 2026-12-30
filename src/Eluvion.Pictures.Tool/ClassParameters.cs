@@ -3,7 +3,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The parameters in the head of the class or record that the given parts declare.</summary>
+/// <summary>Parameters in the head of a class or record.</summary>
 public sealed class ClassParameters(IEnumerable<TypeDeclarationSyntax> parts) : EnumerableEnvelope<ParameterSyntax>(
     parts.SelectMany(part => part.ChildNodes())
         .OfType<ParameterListSyntax>()

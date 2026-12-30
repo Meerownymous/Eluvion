@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The sources of a posting and of its InRepo in two parts, one with its doc and one with its parameters and its envelope.</summary>
+/// <summary>Sources of a posting and its InRepo, split into one part with the doc and one with the parameters and the envelope.</summary>
 public sealed class PartialClassSources() : EnumerableEnvelope<SyntaxTree>(
     new ParsedSources([IN_REPO])
 )

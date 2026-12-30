@@ -4,12 +4,12 @@ using Orders.Storage;
 namespace Orders.Tests.Storage;
 
 /// <summary>
-/// A stock kept in the process, of the given pieces of each product.
+/// Stock kept in memory, with a number of pieces for each product.
 /// </summary>
 public sealed class RamStock(IReadOnlyDictionary<string, int> pieces)
     : IStock
 {
-    /// <summary>A stock of the given count of one product.</summary>
+    /// <summary>Stock with this many pieces of one product.</summary>
     public RamStock(string product, int count) : this(new Dictionary<string, int> { [product] = count })
     { }
 

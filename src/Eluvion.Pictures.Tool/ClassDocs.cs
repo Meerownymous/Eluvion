@@ -7,7 +7,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The doc of each class of the given sources by its bare name, and an empty doc for a class that has none.</summary>
+/// <summary>Doc of each class in the sources by its bare name, or an empty doc if the class has none.</summary>
 public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : MapEnvelope<string, Doc>(
     new BackFalling<string, Doc>(
         new FirstPairMap<string, Doc>(() =>
@@ -20,7 +20,7 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyLi
     )
 )
 {
-    /// <summary>The doc of each class that the given sources declare, and an empty doc for a class that has none.</summary>
+    /// <summary>Doc of each class that the sources declare, or an empty doc if the class has none.</summary>
     public ClassDocs(Compilation sources) : this(sources.SyntaxTrees, new ClassPartsAnswer(sources))
     { }
 

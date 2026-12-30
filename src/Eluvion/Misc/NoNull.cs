@@ -2,8 +2,8 @@ using Tonga.Scalar;
 
 namespace Eluvion.Misc;
 
-/// <summary>The value a third party handed over, or a <see cref="NullArrivedException"/> where none came.</summary>
-// A third-party API answers null.
+/// <summary>Value from a third party, or a <see cref="NullArrivedException"/> if it is null.</summary>
+// A third-party API can return null.
 #pragma warning disable SNIP1026_NullableSignature
 public sealed class NoNull<TValue>(Func<TValue?> value)
 #pragma warning restore SNIP1026_NullableSignature

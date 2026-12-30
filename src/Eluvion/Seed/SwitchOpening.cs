@@ -3,7 +3,7 @@ using Tonga;
 
 namespace Eluvion.Seed;
 
-/// <summary>A switch to open on a seed, crafting its value by the first case that answers, and by another craft where none does.</summary>
+/// <summary>Switch to open on a seed, which transforms its value by the first case that has an answer, or by another craft if none does.</summary>
 public sealed class SwitchOpening<T, TCrafted>(
     IEnumerable<ICraft<T, IOptional<TCrafted>>> cases,
     ICraft<T, TCrafted> otherwise

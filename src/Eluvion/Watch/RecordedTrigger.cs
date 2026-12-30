@@ -2,7 +2,7 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Watch;
 
-/// <summary>A trigger whose passages the given recording keeps: that it fired, or what it threw.</summary>
+/// <summary>Trigger that records that it fired, or what it threw.</summary>
 public sealed class RecordedTrigger(ITrigger origin, IRecording recording)
     : TriggerEnvelope(
         Recorded(origin, $"{origin}", recording)

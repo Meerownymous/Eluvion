@@ -1,6 +1,6 @@
 # Design rules
 
-These rules hold for every use case built on Eluvion, beside the general C# rules of [Snippers](https://github.com/Meerownymous/Snippers/tree/main/docs/rules), each with a page. [usecase-design.md](usecase-design.md) shows them at work on one use case.
+These rules apply to every use case built on Eluvion. The general C# rules of [Snippers](https://github.com/Meerownymous/Snippers/tree/main/docs/rules) apply too, and each of those has its own page. [usecase-design.md](usecase-design.md) shows how we use the rules on this page to design one use case.
 
 | Id | Rule | Section |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ These rules hold for every use case built on Eluvion, beside the general C# rule
 | ELV2 | No `null` travels a chain | [Null stops at the boundary](#null-stops-at-the-boundary) |
 | ELV3 | No logic hides outside the steps | [A count makes the decision](#a-count-makes-the-decision) |
 | ELV4 | No `if`, `switch` or `?:` decides the shape of a chain | [A branch is a step](#a-branch-is-a-step) |
-| ELV5 | A step transforms, selects, expands, acts or fires | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| ELV5 | A step either transforms, selects, expands, acts or fires | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | ELV6 | A step is named for its result | [A step is named for its result](#a-step-is-named-for-its-result) |
 | ELV8 | No class takes the bare name of an interface or a namespace | [A step is named for its result](#a-step-is-named-for-its-result) |
 | ELV10 | A step implements an interface of Eluvion before one of its own | [An object is built once](#an-object-is-built-once) |
@@ -18,26 +18,26 @@ These rules hold for every use case built on Eluvion, beside the general C# rule
 
 The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
-A rule about a chain reaches the chain alone. Inside the method of one step, an `if`, a `bool` and a loop are ordinary C#.
+A rule about a chain only applies to the chain. Inside the method of a single step, an `if`, a `bool` and a loop are ordinary C#, and you can use them.
 
 ## A step is one of five kinds
 
-A use case holds one chain of steps, which one `Yield(…)` runs. A seed starts it with one value, `() → T`. A flow starts it with 0..n values. Every step after the start is one of five kinds (ELV5), picked by what comes out:
+A use case has one chain of steps, and one `Yield(…)` runs it. A seed starts it with one value, `() → T`. A flow starts it with 0..n values. Every step after the start is one of five kinds (ELV5), and you choose the kind by what comes out:
 
 | Kind | Interface | Shape | What comes out |
 | --- | --- | --- | --- |
 | Transform | `ICraft` | `T → T'` | the value, changed in type or content |
-| Select | `ICraft` | `T → 0..1 T` | the value where a statement holds, or none |
+| Select | `ICraft` | `T → 0..1 T` | the value if a statement about it is true, otherwise none |
 | Expand | `ICraft` | `T → 0..n T'` | as many values as the step finds |
-| Effect | `IEffect` | `T → T` | the same value, after a write to the world outside |
-| Trigger | `ITrigger` | `() → ()` | the same value, after an event or a notice fired |
+| Effect | `IEffect` | `T → T` | the same value, after a write to the outside world |
+| Trigger | `ITrigger` | `() → ()` | the same value, after an event or a notification was fired |
 
-An effect changes a database or a cache, and the value travels on as it came. A trigger fires on its own, and the value waits.
+An effect changes a database or a cache, for example, and passes the value on unchanged. A trigger fires without the value, and the value waits.
 
-An effect writes, a craft turns, and no step does both. A value a write needs, such as an id, comes from a craft ahead of the write:
+An effect writes, a craft transforms, and no step does both. If a write needs a value, such as an id, a craft before the write creates it:
 
 ```csharp
-// A craft that writes and hands back its input hides a write
+// A craft that writes and returns its input hides the write
 public sealed class StoredOrder(IOrders orders)
     : CraftEnvelope<Order, Order>(async order =>
     {
@@ -50,19 +50,20 @@ public sealed class InOrders(IOrders orders)
     : EffectEnvelope<Order>(order => orders.Save(order));
 ```
 
-A class implements one kind of step, for [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) gives it one interface. Where a step has to take the place of another kind, a bridge of the library does it:
+A class implements one kind of step, because [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) allows it only one interface. If you need one kind of step in the place of another, use a bridge from the library:
 
 ```csharp
-// An effect in the place of a craft
+// An effect where a craft is needed
 ICraft<Order, Order> reserved =
     new Unchanged<Order>(new ReservedPieces(stock));
 
-// A craft in the place of an effect, its result dropped
+// A craft where an effect is needed, its result is dropped
 IEffect<Order> found =
     new CraftAsEffect<Order, Customer>(new OrderCustomer(customers));
 
-// An effect, or a trigger, ahead of a craft, as one craft for a part of
-// the library that takes a craft, where a use case chains the two
+// An effect or a trigger before a craft, combined into one craft.
+// It is for parts of the library that take a craft.
+// A use case chains the two instead.
 ICraft<Order, Invoice> invoiced =
     new Effected<Order, Invoice>(
         new InOrders(orders),
@@ -72,9 +73,9 @@ ICraft<Order, Invoice> invoiced =
 
 ## A count makes the decision
 
-A chain carries the answer to a question as a count. A condition that holds gives one value, one that fails gives none, and several matches give several (ELV3).
+A chain answers a question with a number of values. If a condition is true, there is one value. If it is false, there is none, and several matches give several values (ELV3).
 
-Expand is where a count comes from. This step gives back one post where the user may delete it, and the chain runs once per post it gets:
+An Expand creates that number. This step returns the post if the user may delete it, and the chain runs once for each post it gets:
 
 ```csharp
 static IEnumerable<Post> PostsDeletableBy(User user, Post post)
@@ -84,13 +85,13 @@ static IEnumerable<Post> PostsDeletableBy(User user, Post post)
 }
 ```
 
-Select narrows a flow to the values that a fact holds for. `Matching` is that step, so the facts that validate a value also select it:
+A Select reduces a flow to the values for which a fact is true. That step is `Matching`, so you can select with the same facts that you validate with:
 
 ```csharp
 seed.Spread().Matching(new IsDeletableBy(user))
 ```
 
-We use the fact where a chain also validates against it, and the Expand where the step builds what it passes on. Either way, the fact is asked for each value at yield, and no step asks whether anything was found.
+Use a fact if a chain also validates against it. Use an Expand if the step builds what it passes on. Either way, the question is asked for each value at yield, and no step asks whether anything was found.
 
 The type says how many values there are:
 
@@ -100,28 +101,28 @@ The type says how many values there are:
 | `IFlow<T>` | 0..n, and the chain runs once per value |
 | `IOptional<T>` of Tonga | 0..1 |
 
-A named step crosses between them:
+To convert between them, use one of these steps:
 
-| Step | Crossing |
+| Step | Conversion |
 | --- | --- |
 | `Spread` | `ISeed<IEnumerable<T>>` or `ISeed<IAsyncEnumerable<T>>` → `IFlow<T>` |
 | `FirstSpawned`, `LastSpawned` | `IFlow<T>` → `ISeed<IOptional<T>>` |
 | `Drained` | `IFlow<T>` → `ISeed<IEnumerable<T>>` |
 
-An empty flow is a normal outcome: nothing matched, so nothing runs. Where a use case reacts to it, the reaction is one more step, which breaks the run or yields something else.
+An empty flow is a normal outcome: nothing matched, so nothing runs. If a use case reacts to it, the reaction is one more step, which stops the run or yields something else.
 
-`AtLeast` is that step where the reaction depends on how many values there are. It is an effect and takes the bound and both reactions, so no chain carries one alone:
+If the reaction depends on how many values there are, that step is `AtLeast`. It is an effect that takes the bound and both reactions, so a chain can't have only one of them:
 
 ```csharp
 .Drained()
 .AtLeast(1, onMet: new Stored(repo), onShort: new NothingFound(log))
 ```
 
-The library leaves it to the caller whether a short flow is an error. A chain never carries a `bool` as its value: no `ISeed<bool>`, no `ICraft<T, bool>` (ELV1).
+The library lets the caller decide whether too few values are an error. The value of a chain is never a `bool`: no `ISeed<bool>`, no `ICraft<T, bool>` (ELV1).
 
 ## A branch is a step
 
-Where a use case branches, the branch is a step of the chain (ELV4). Both paths are its parameters, so the compiler asks for the second one:
+If a use case branches, the branch is a step of the chain (ELV4). It takes both paths as parameters, so the code doesn't compile if you forget one:
 
 ```csharp
 // The language decides the shape of the chain
@@ -138,20 +139,24 @@ seed.Branch(
 )
 ```
 
-`.Branch(…)` chains on a seed, a craft, a flow, an effect and a trigger. Two effects make a `BranchAsEffect` and two triggers a `BranchAsTrigger`, which keep the value, and two crafts of one result type a `BranchAsCraft`.
+You can call `.Branch(…)` on a seed, a craft, a flow, an effect and a trigger:
 
-The branch asks its condition at every yield, so a chain built on a changing condition follows the change.
+| Both paths are | You get | What happens to the value |
+| --- | --- | --- |
+| effects | a `BranchAsEffect` | it stays the same |
+| triggers | a `BranchAsTrigger` | it stays the same |
+| crafts with the same result type | a `BranchAsCraft` | it becomes the result of the craft |
 
-A branch has two ways, and more cases take a switch:
+The branch checks its condition at every yield. If the condition changes later, the same chain takes the other path. A branch has two paths, so use a switch for more cases:
 
 | Step | Picks |
 | --- | --- |
-| `SeedSwitch` | the first origin whose condition holds |
-| `CraftSwitch`, `.Switch(…)` | the first case that answers for the value, and its `otherwise` craft where none does |
+| `SeedSwitch` | the first seed whose condition is true |
+| `CraftSwitch`, `.Switch(…)` | the first case that gives a result for the value, or the `otherwise` craft if none does |
 
-A case is a Select onto `0..1`, a `ConditionalCraft`, a `ConditionalSeed` or a class whose envelope holds one. It is named for the situation it answers.
+A case is a Select with `0..1` results, a `ConditionalCraft`, a `ConditionalSeed` or a class whose envelope contains one. It is named for the situation it handles.
 
-Where two paths yield types of their own, the result is a union, and `Cases` gives each case its own effect. Each effect then takes its concrete type and is tested alone:
+If two paths yield different types, the result is a union, and `Cases` gives each case its own effect. Each effect then takes its concrete type, and you can test it separately:
 
 ```csharp
 .Effect(
@@ -164,9 +169,9 @@ Where two paths yield types of their own, the result is a union, and `Cases` giv
 
 ## A refusal is a case
 
-An outcome that we store, forward or answer is a value, and a union holds it. A failure that nobody expects arrives as an exception.
+If we store an outcome, forward it or send it as an answer, it is a value in a union. A failure that nobody expects is an exception.
 
-Refusals ahead of the rest of a chain open a section with `.VerifiedAgainst(…)`. The steps stand flat behind it and run only where no refusal answers:
+To check for refusals before the rest of a chain, open a section with `.VerifiedAgainst(…)`. You write the steps flat after it, and they run only if no refusal applies:
 
 ```csharp
 seed
@@ -179,23 +184,23 @@ seed
     .Craft(new OrderAsPlaced())
 ```
 
-A craft case sees the value and may ask the world outside about it, as `ShortStock` asks the stock. A seed case, a `ConditionalSeed`, asks what it was built with.
+A craft case gets the value and may ask the outside world about it, as `ShortStock` asks the stock. A seed case, a `ConditionalSeed`, only knows what it was built with.
 
 | Step | What it does |
 | --- | --- |
-| `.Settled()` | finishes the section; `UseCaseEnvelope` does it itself where it takes one |
+| `.Settled()` | finishes the section. If you pass a section to `UseCaseEnvelope`, it does this for you |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
-| `.CraftOrElse(craft, answer)` | runs a step that may turn out otherwise on its own, such as a write that another run beat, and puts the answer to the value it took into the outcome for its other case |
+| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` turns the value that the craft took into the outcome |
 
 ## A chain meets a failing step
 
-A database or a service fails now and then. The chain names its answer to that failure beside the step, where a `try` around the `Yield()` would hide it:
+A database or a service fails now and then. The chain says right at the step what happens then. A `try` around the `Yield()` would hide it:
 
 | The failure | Step | What it does |
 | --- | --- | --- |
-| passes by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again at once, the first run counted as an attempt, and the last attempt throws on |
-| leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft of the same input |
-| is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | makes a case of the outcome from the exception that the function names, its subclasses included, and lets every other one pass |
+| goes away by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again immediately. The first run counts as an attempt, and if the last attempt fails, its exception is thrown |
+| still leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft that takes the same input |
+| is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | turns the exception type that the function takes, subclasses included, into a case of the outcome. Every other exception passes through |
 | is a fault nobody expects | none of them | the exception ends the run |
 
 ```csharp
@@ -209,15 +214,15 @@ seed
     )
 ```
 
-The exception that a chain names belongs to the domain, for the use case knows no HTTP and no database. The service stands behind an interface of the domain, so `PaidPrice` takes an `IBank`. The implementation over HTTP translates: it catches what its client throws, a timeout included, and throws a `BankDownException`.
+An exception that a chain mentions belongs to the domain, because the use case knows nothing about HTTP or databases. The service is behind an interface of the domain, so `PaidPrice` takes an `IBank`. The HTTP implementation translates: it catches what its client throws, including a timeout, and throws a `BankDownException`.
 
-| Before we take it | What it means |
+| Before you use it | What it means |
 | --- | --- |
-| a retry of an effect | a write may fail after it reached the store, so a second one has to do no harm |
-| a fallback | it swallows the exception, so no caller learns of the failure |
-| a retry or a fallback | an `OperationCanceledException` passes through, so an implementation whose client throws its timeout as one translates it first |
+| a retry of an effect | A write can fail after it has reached the store, so a second one must do no harm |
+| a fallback | It swallows the exception, so no caller finds out about the failure |
+| a retry or a fallback | An `OperationCanceledException` passes through. If a client throws it for a timeout, the implementation must translate it first |
 
-A seed and a section have these calls. Elsewhere, such as in a reversible section or on a flow, the decorator takes the step, and one decorator takes another:
+You can make these calls on a seed and on a section. Elsewhere, such as in a reversible section or on a flow, wrap the step in a decorator. You can also wrap one decorator in another:
 
 ```csharp
 .Effect(
@@ -233,11 +238,11 @@ A seed and a section have these calls. Elsewhere, such as in a reversible sectio
 )
 ```
 
-`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. A recorded run keeps each attempt of a step that such a call takes, and a picture draws the last one. A decorator handed in as a step shows as one step.
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step, and a picture draws the last one. If you pass a decorator as a step yourself, it shows up as one step.
 
 ## A reversible section takes its writes back
 
-`.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for a part of the library that takes a craft. A use case writes it in its chain, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) records, up to the `.Settled()` that closes it:
+`.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for parts of the library that take a craft. A use case writes the section directly in its chain, up to the `.Settled()` that closes it, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) says:
 
 ```csharp
 .Reversible(failureBucket)
@@ -246,15 +251,15 @@ A seed and a section have these calls. Elsewhere, such as in a reversible sectio
 .Settled()
 ```
 
-Where a step in it fails, the reversals run backwards from the break, before the exception goes on outwards with its type. A reversal that fails goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller hands in.
+If a step in the section fails, the reversals run backwards from that step, and then the caller gets the exception with its type intact. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
-`Spread` and `Drained` are missing inside a section, so a fan-out stays outside it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
+`Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
 ## A fact is asked
 
-A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` answers whether it holds for a value and what a message calls it where it fails.
+A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` says whether the statement is true for a value, and how an error message describes it if it isn't.
 
-`Validated<T>` asks its facts in their order and breaks the run at the first that fails. It is an effect, so the value travels on where every fact holds:
+`Validated<T>` asks its facts in order and stops the run at the first one that is false. It is an effect, so the value goes on if every fact is true:
 
 ```csharp
 .Effect(
@@ -270,7 +275,7 @@ A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` 
 .Effect(new Validated<int>(n => n > 0, n => n < 100))
 ```
 
-A fact arrives as a function or as an object, and each has a constructor, so the call needs no cast. A fact of its own passes its class name as its description, and a bare function calls itself `AsFact`:
+You can pass a fact as a function or as an object. There is a constructor for each, so you don't need a cast. If a fact has its own class, it passes its class name as the description. A bare function gets the description `AsFact`:
 
 ```csharp
 public sealed class TitleWithinLimit()
@@ -280,22 +285,22 @@ public sealed class TitleWithinLimit()
     );
 ```
 
-The break is an `UnfulfilledFactException`, and its message names the fact. An exception type ends in `Exception` (ELV19).
+If a fact is false, `Validated<T>` throws an `UnfulfilledFactException`, and its message contains the description of the fact. The name of an exception type ends in `Exception` (ELV19).
 
-The same facts select a flow through `Matching`, for both ask one interface. Nothing in the library reads an attribute.
+You can use the same facts to select from a flow with `Matching`, because both take an `IFact<T>`. Nothing in the library reads an attribute.
 
 ## Null stops at the boundary
 
-No `null` travels a chain (ELV2). Every project turns on nullable reference types, and [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md), [SNIP1023_Coalescing](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1023_Coalescing.md) and [SNIP1024_NullForgiving](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1024_NullForgiving.md) keep null, `??` and `!` out of the code.
+A chain never passes on a `null` (ELV2). Every project turns on nullable reference types, and [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md), [SNIP1023_Coalescing](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1023_Coalescing.md) and [SNIP1024_NullForgiving](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1024_NullForgiving.md) keep null, `??` and `!` out of the code.
 
-A third party makes no such promise. `NoNull<T>` takes a value from outside, hands it on where it came, and throws `NullArrivedException` where it is missing:
+Third-party code makes no such promise. `NoNull<T>` takes a value from outside and passes it on. If the value is missing, it throws a `NullArrivedException`:
 
 ```csharp
 new NoNull<Post>(() => JsonSerializer.Deserialize<Post>(body))
     .Value()
 ```
 
-`NullFallback<T>` takes a fallback along where a missing value is no failure:
+If a missing value is not a failure, use `NullFallback<T>` and give it a fallback:
 
 ```csharp
 new NullFallback<string>(
@@ -304,35 +309,35 @@ new NullFallback<string>(
 )
 ```
 
-Every value from outside goes through one of the two, `FromJson` too, for the serializer answers null for the JSON literal `null`. [Null at the border of a third-party API](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md#null-at-the-border-of-a-third-party-api) shows the one statement for an API that asks for null.
+Every value from outside goes through one of the two. This includes `FromJson`, because the serializer returns null for the JSON literal `null`. If an API wants a null from you, [Null at the border of a third-party API](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md#null-at-the-border-of-a-third-party-api) shows the one statement for it.
 
 ## A step is named for its result
 
-A step is named for the result it yields or the state it leaves (ELV6). The name of an activity says what the step does, and the reader still has to find out what comes out:
+A step is named for the result it yields or the state it leaves behind (ELV6). If you name it for an activity, readers know what the step does, but still have to find out what comes out:
 
 | We write | We avoid | Because |
 | --- | --- | --- |
 | `NeedingEvaluation` | `NeedsEvaluation` | the values that still need it |
-| `SanitizedHtml` | `HtmlSanitizer` | the value once cleaned |
+| `SanitizedHtml` | `HtmlSanitizer` | the value after cleaning |
 | `WithinCreditLimit` | `OrderValidator` | the state it makes sure of |
-| `ReservedStock` | `ReserveStock` | the state it leaves |
-| `InOrderRepo` | `SaveOrder` | where the value lives afterwards |
+| `ReservedStock` | `ReserveStock` | the state it leaves behind |
+| `InOrderRepo` | `SaveOrder` | where the value is afterwards |
 | `OrderFromRepo` | `OrderRepositoryHelper` | where the value comes from |
 | `WarehouseNotification` | `NotifyWarehouse` | the thing that fires |
 
-A leading `As` names a wrapper that makes a function or a value into an interface, as `AsCraft`. Every other step follows these patterns:
+A name that starts with `As` is for a wrapper that turns a function or a value into an interface, such as `AsCraft`. Every other step follows these patterns:
 
 | Pattern | Means |
 | --- | --- |
-| `WithX` | the value enriched by X |
+| `WithX` | the value with X added |
 | `XAsY` | X turned into Y |
-| `InX` | the value once an effect put it into X |
+| `InX` | the value after an effect has put it into X |
 | `XFromY` | X, taken from Y |
 | `Xing` or a plural | the resulting set |
 | `XNotification` | a trigger |
-| `Retrying`, `BackFalling` | a decorator: the step it takes, with an answer to its failure |
+| `Retrying`, `BackFalling` | a decorator: the step it takes, plus what happens if that step fails |
 
-A class of an interface in the table below needs no noun of its interface, which [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) asks of others: `CountLabel` is an `ILabel`.
+[SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) requires a class to have the noun of its interface in its name: `CountLabel` is an `ILabel`. Classes of the interfaces in this table don't need that noun:
 
 | Interface | A class is named for | Example |
 | --- | --- | --- |
@@ -340,13 +345,19 @@ A class of an interface in the table below needs no noun of its interface, which
 | `IFact` | what holds | `IsPayable` |
 | `IUseCase` | what happens | `OrderPlacement` |
 | `IExtending` | the steps it gives back | `RecordedSteps` |
-| `IText`, `IScalar`, `IMap` of Tonga | what sets it apart, as Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
+| `IText`, `IScalar`, `IMap` of Tonga | what makes it special, like Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
 
-A project that builds objects of Tonga adds `IText, IScalar, IMap` to the line that [the build holds three rules](#the-build-holds-three-rules) shows.
+If your project has its own classes for these Tonga interfaces, add `IText, IScalar, IMap` to the line shown in [the build holds three rules](#the-build-holds-three-rules).
 
-A class never takes the bare name of an interface or a namespace (ELV8): `Reversible : IReversible` is out, as is `Recording : IExtending` beside `IRecording`, and `Drained : ISeed` names the intent alone.
+A class never takes the bare name of an interface or a namespace (ELV8):
 
-A family of steps keeps its word across several interfaces:
+| Class | Allowed? |
+| --- | --- |
+| `Reversible : IReversible` | no |
+| `Recording : IExtending`, next to an `IRecording` | no |
+| `Drained : ISeed` | yes, because it only names the intent |
+
+A family of steps uses the same word across several interfaces:
 
 | Family | Members |
 | --- | --- |
@@ -358,20 +369,20 @@ A family of steps keeps its word across several interfaces:
 | AsX | `AsCraft`, `AsSeed` |
 | XEnvelope | `CraftEnvelope`, `FactEnvelope` |
 
-A name in -er or -or names an activity, and Eluvion turns it down. [SNIP4007_AvoidedNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4007_AvoidedNoun.md) turns down `Handler`, `Producer` and `Factory` everywhere.
+A name that ends in -er or -or describes an activity, so Eluvion doesn't allow it. [SNIP4007_AvoidedNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4007_AvoidedNoun.md) forbids `Handler`, `Producer` and `Factory` everywhere.
 
-A class of an interface of .NET carries its noun, -er included: the private `ChannelObserver` of `Observed` is an `IObserver<T>`. A function that a step takes is named for what it makes of what, as [SNIP4005_FunctionName](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4005_FunctionName.md) asks: `valueAsCrafted`.
+If a class implements an interface of .NET, it takes the noun of that interface, even with -er: the private `ChannelObserver` in `Observed` is an `IObserver<T>`. [SNIP4005_FunctionName](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4005_FunctionName.md) requires that a function is named for what it turns into what, such as `valueAsCrafted`.
 
 ## An object is built once
 
-[SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md) asks an interface of every class with behaviour. A new step takes one of Eluvion's before one of its own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IReversibleSection` or `IFact`.
+[SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md) requires every class with behaviour to have an interface. For a new step, use an interface of Eluvion before you write your own (ELV10): `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IReversible`, `ISection`, `IReversibleSection` or `IFact`.
 
 A reversal is bound to its value and needs no input, so it is an `ITrigger`.
 
-Nothing changes after it is built (ELV13). A step is `sealed`, keeps its constructor parameters as they came and computes in its one method:
+No object changes after it is built (ELV13). A step is `sealed`, keeps its constructor parameters unchanged and does its work in its one method:
 
 ```csharp
-// A count in the step: the second run sees the first
+// The step counts: the second run sees the count of the first
 public sealed class ReservedStock : EffectEnvelope<Order>
 {
     private int reserved;
@@ -379,7 +390,7 @@ public sealed class ReservedStock : EffectEnvelope<Order>
         : base(async order => { reserved++; }) { }
 }
 
-// The count lives in the metrics, where state belongs
+// The metrics keep the count, because state belongs there
 public sealed class ReservedStock(
     IStockLedger ledger,
     IMetrics metrics
@@ -390,11 +401,11 @@ public sealed class ReservedStock(
     });
 ```
 
-The library leaves synchronization to the caller, so a step that concurrent chains share keeps nothing that one run left behind.
+The library leaves synchronization to the caller, so a step that concurrent chains share must not keep anything from a run.
 
-A reversible section carries how far it got in the value it hands on, an `IReachedValue<T>`: the value with the way back from it. Its steps share no ledger.
+A reversible section stores how far it got in the value that it passes on, and its steps don't share a ledger. That value is an `IReachedValue<T>`: the value itself, together with the way back from it.
 
-The constructor takes its arguments and hands them on, and the work waits for `Yield`, `Act` or `Fire`. Building a chain then costs allocations alone, also for a chain that never runs:
+The constructor only takes its arguments and passes them on, and the work waits for `Yield`, `Act` or `Fire`. So you only pay for allocations when you build a chain, even if it never runs:
 
 ```csharp
 // The constructor waits for a task while the chain is built
@@ -409,23 +420,23 @@ public sealed class OrderFromRepo(IOrders orders)
     : CraftEnvelope<OrderId, Order>(id => orders.Single(id));
 ```
 
-A step takes four constructor arguments at most. Six would make it a chain inside a class, and the use case that holds the chain takes the arguments of all its steps.
+A step takes four constructor arguments at most. With six, it would be a chain inside a class. A use case may take more, because it takes the arguments of all the steps in its chain.
 
 ## A smart only wraps
 
-A smart is an extension method on an interface of Eluvion. It builds an object and returns it, and runs nothing while the chain is written (ELV14):
+A smart is an extension method on an interface of Eluvion. It builds an object and returns it. It runs nothing while the chain is being built (ELV14):
 
 ```csharp
 // Wraps: AsSeed asks the scalar at yield
 public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
     new AsSeed<T>(scalar);
 
-// Runs: the value is read while the chain is written
+// Runs: the value is read while the chain is being built
 public static ISeed<T> AsSeed<T>(this IScalar<T> scalar) =>
     new AsSeed<T>(scalar.Value());
 ```
 
-A call of `Craft`, `Effect` or `Trigger` is wrapping too, for each builds a link and returns it. A smart of our own follows the rule, and a decision in it is a branch step:
+`Craft`, `Effect` and `Trigger` only wrap too, because each of them builds a link and returns it. If you write your own smart, it follows the same rule. If it has to decide something, it uses a branch step:
 
 ```csharp
 public static ISeed<Invoice> Invoiced(
@@ -434,15 +445,20 @@ public static ISeed<Invoice> Invoiced(
     origin.Craft(new OrderAsInvoice());
 ```
 
-[STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) of Strictify holds every extension method: it returns a new object of the class with its name, or hands one to the chain. ELV14 holds the smarts of a chain in a project without Strictify too: they run nothing.
+[SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) of Snippers applies to every extension method. The method returns a new object of the class with its name, or passes one to the chain. ELV14 also applies in a project without Snippers: the smarts of a chain run nothing.
 
-One smart is excepted: `.Yield(…)` with one answer for each case of a `OneOf` outcome. [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) says why.
+[ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains the one exception, `.Yield(…)` with one answer for each case of a `OneOf` outcome.
 
 ## A use case holds one chain
 
-A use case reads as one flat chain. Each of its steps stands in that chain, every call on a line of its own at one level, the calls of a section included. Only parts of the library nest, such as envelopes and bridges, never a step of the use case.
+A use case is one flat chain that contains all of its steps. Every call is on its own line and at the same level, including the calls of a section. Only parts of the library are nested, such as envelopes and bridges, never a step of the use case.
 
-A use case holds one chain, from the seed of its wish to its last step, and starts no other. Its class, whose constructor takes only what the use case needs, hands `UseCaseEnvelope<TWish, TOutcome>` a lambda that writes the chain on the seed:
+| Part of the use case | Rule |
+| --- | --- |
+| Chain | There is only one, from the seed of the wish to the last step. The use case starts no other |
+| Constructor | It takes only what the use case needs |
+
+The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda builds the chain on the seed:
 
 ```csharp
 public sealed class OrderById(IOrders orders)
@@ -452,7 +468,7 @@ public sealed class OrderById(IOrders orders)
     );
 ```
 
-A controller, a consumer or a scheduler builds the use case and hands `Yield(…)` the wish. A wish record goes in as `Yield(new("Tea", 2))`, its type unnamed. We keep that edge thin, so it needs no test of its own:
+A controller, a consumer or a scheduler builds the use case and passes the wish to `Yield(…)`. If the wish is a record, write `Yield(new("Tea", 2))` and leave out its type. We keep this calling code thin, so it doesn't need its own test:
 
 ```csharp
 app.MapGet("/orders/{id}", async (Guid id) =>
@@ -462,32 +478,32 @@ app.MapGet("/orders/{id}", async (Guid id) =>
 );
 ```
 
-The same steps serve a request and a queue, for the transport is an `ISeed` or an `IFlow`. A named craft maps what the edge receives to what the use case takes, so the use case knows no HTTP.
+You can use the same steps for a request and for a queue, because the transport is an `ISeed` or an `IFlow`. A named craft turns what the calling code receives into what the use case takes, so the use case knows nothing about HTTP.
 
 ## The build holds three rules
 
-[Eluvion.Rules](../src/Eluvion.Rules/README.md) holds ELV1, ELV4 and ELV14 as an analyzer, and its README says what each flags. Installing Eluvion carries none of them, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains.
+[Eluvion.Rules](../src/Eluvion.Rules/README.md) is an analyzer that checks ELV1, ELV4 and ELV14, and its README says what each of them flags. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
 
-A project that installs Eluvion.Rules raises the three ids to `error` in its `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
+If you install Eluvion.Rules, raise the three ids to `error` in your `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
 
-A project that builds with Snippers lists the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
+If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 
 ## Signals
 
-A review looks for these signals, and each links the section that answers it.
+In a review, look for these signals. Each one links to the section that tells you what to do.
 
 | Signal | Section |
 | --- | --- |
 | an `if` around the chain that picks the next step | [A branch is a step](#a-branch-is-a-step) |
 | an `if` that asks whether anything was found | [A count makes the decision](#a-count-makes-the-decision) |
 | a `bool` as the value of a chain | [A count makes the decision](#a-count-makes-the-decision) |
-| an effect that throws for an outcome the domain knows | [A refusal is a case](#a-refusal-is-a-case) |
+| an effect that throws for an outcome that the domain knows | [A refusal is a case](#a-refusal-is-a-case) |
 | a `try` around a `Yield(…)` | [A chain meets a failing step](#a-chain-meets-a-failing-step) |
 | a `null` as a result | [Null stops at the boundary](#null-stops-at-the-boundary) |
 | a name in -er or -or, or the name of an activity | [A step is named for its result](#a-step-is-named-for-its-result) |
-| a craft that writes and gives back its input | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| a craft that writes and returns its input | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | an effect that changes the value | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
-| one class of two kinds of step | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
+| one class that is two kinds of step | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | a field that a step changes | [An object is built once](#an-object-is-built-once) |
 | more than four constructor arguments | [An object is built once](#an-object-is-built-once) |
 | a smart that yields, acts or awaits | [A smart only wraps](#a-smart-only-wraps) |

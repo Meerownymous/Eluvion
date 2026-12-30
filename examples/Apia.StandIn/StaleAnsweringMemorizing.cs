@@ -5,12 +5,12 @@ using OneOf;
 
 namespace Apia.StandIn;
 
-/// <summary>The given memorizing, whose branches answer every commit with Stale and write nothing.</summary>
+/// <summary>Memorizing whose branches answer every commit with Stale and write nothing.</summary>
 public sealed class StaleAnsweringMemorizing(IMemorizing inner) : IMemorizing
 {
     public IBranch NewBranch() => new StaleAnsweringBranch(inner.NewBranch());
 
-    /// <summary>The given branch, which answers its commit with Stale and writes nothing.</summary>
+    /// <summary>Branch that answers its commit with Stale and writes nothing.</summary>
     private sealed class StaleAnsweringBranch(IBranch inner) : IBranch
     {
         public IRecall Recall() => inner.Recall();

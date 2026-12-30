@@ -7,7 +7,7 @@ using Eluvion.Misc;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given value as a page draws it, a property that holds nothing left out.</summary>
+/// <summary>Value as a page draws it, without its empty properties.</summary>
 public sealed class AsDrawing<T>(T value) : IDrawing
 {
     private readonly JsonSerializerOptions options = new()

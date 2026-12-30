@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV14, reported for every run a smart starts while the chain is written: a call that yields, acts,
-/// fires or asks, and every <c>await</c>.
+/// Analyzer for ELV14, which flags every <c>await</c> in a smart and every call that yields, acts, fires or asks while the
+/// chain is written.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[] On)[] runningMethods) : DiagnosticAnalyzer
@@ -47,7 +47,7 @@ public sealed class FlaggedSmartRun(string[] primitives, (string Method, string[
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-smart-only-wraps"
         );
 
-    /// <summary>ELV14 over the library's own interfaces and the methods that run them and the scalar of Tonga.</summary>
+    /// <summary>ELV14 for the library's own interfaces, the methods that run them and the scalar of Tonga.</summary>
     public FlaggedSmartRun() : this(
         [
             "Eluvion.ISeed`1",

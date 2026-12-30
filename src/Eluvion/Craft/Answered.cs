@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Eluvion.Craft;
 
-/// <summary>The answer to an outcome of 2 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 2 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer
@@ -11,7 +11,7 @@ public sealed class Answered<T0, T1, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 3 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 3 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -21,7 +21,7 @@ public sealed class Answered<T0, T1, T2, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 4 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 4 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -32,7 +32,7 @@ public sealed class Answered<T0, T1, T2, T3, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 5 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 5 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, T4, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -44,7 +44,7 @@ public sealed class Answered<T0, T1, T2, T3, T4, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 6 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 6 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, T4, T5, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -57,7 +57,7 @@ public sealed class Answered<T0, T1, T2, T3, T4, T5, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 7 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 7 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -71,7 +71,7 @@ public sealed class Answered<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 8 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 8 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,
@@ -86,7 +86,7 @@ public sealed class Answered<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
 )
 { }
 
-/// <summary>The answer to an outcome of 9 cases, given by the function of its case that matches it.</summary>
+/// <summary>Answer to an outcome with 9 cases, made by the function for the case that occurred.</summary>
 public sealed class Answered<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
     Func<T0, TAnswer> case0AsAnswer,
     Func<T1, TAnswer> case1AsAnswer,

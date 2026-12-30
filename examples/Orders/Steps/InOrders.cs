@@ -3,6 +3,6 @@ using Orders.Storage;
 
 namespace Orders.Steps;
 
-/// <summary>The order saved in the orders.</summary>
+/// <summary>Effect that saves the order.</summary>
 public sealed class InOrders(IOrders orders)
     : EffectEnvelope<Order>(order => orders.Save(order));

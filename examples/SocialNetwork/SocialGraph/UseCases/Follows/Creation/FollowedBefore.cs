@@ -9,7 +9,7 @@ using Tonga;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>AlreadyFollowed, where the branch holds the follow the wish asks for already, read by id for the commit to protect it.</summary>
+/// <summary>AlreadyFollowed if the branch already has the follow, read by id so that the commit protects it.</summary>
 public sealed class FollowedBefore(IBranch branch)
     : CraftEnvelope<FollowCreation.Wish, IOptional<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>>(
         new ConditionalCraft<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(

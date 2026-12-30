@@ -7,7 +7,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The tests among the given sources that picture a use case, by the run each pictures, with the lines of its picture.</summary>
+/// <summary>Tests that picture a use case, found by the run they picture, each with the lines of its picture.</summary>
 public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
     new FirstPairMap<TitledRun, PicturingTest>(() =>
         new MemberCalls(
@@ -102,8 +102,8 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
         ).Str();
 }
 
-/// <summary>A run of a use case that a test pictures, by the name of the use case and the title of the picture.</summary>
+/// <summary>Run of a use case that a test pictures, identified by the use case's name and the picture's title.</summary>
 public sealed record TitledRun(string UseCase, string Title);
 
-/// <summary>The test that pictures a run: its source, and the first and the last line of the picture, counted from 0.</summary>
+/// <summary>Test that pictures a run, with its source and the first and last line of the picture, counted from 0.</summary>
 public sealed record PicturingTest(string Source, (int From, int To) Lines);

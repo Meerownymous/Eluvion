@@ -1,8 +1,8 @@
 namespace Eluvion;
 
-/// <summary>A use case, which holds one chain from the wish it is handed to the outcome it ends in.</summary>
+/// <summary>Use case with one chain that leads from a wish to an outcome.</summary>
 public interface IUseCase<TWish, TOutcome>
 {
-    /// <summary>The outcome the chain of this use case ends in, started by the given seed of the wish.</summary>
+    /// <summary>Outcome of this use case, with its chain started by the given seed of the wish.</summary>
     Task<TOutcome> Outcome(ISeed<TWish> wish);
 }

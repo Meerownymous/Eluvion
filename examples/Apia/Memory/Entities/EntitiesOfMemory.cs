@@ -1,6 +1,6 @@
 namespace Apia.Memory.Entities;
 
-/// <summary>The entities that the given memory reads.</summary>
+/// <summary>Entities in the memory.</summary>
 public sealed class EntitiesOfMemory<T>(IMemory memory)
     : EntitiesEnvelope<T>(
         id =>

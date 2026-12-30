@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Every creation of an object with a list of arguments among the given nodes themselves, in their order.</summary>
+/// <summary>Every creation of an object with an argument list among exactly these nodes, in order.</summary>
 public sealed class ObjectCreations(IEnumerable<SyntaxNode> nodes) : EnumerableEnvelope<ObjectCreation>(
     nodes.OfType<ObjectCreationExpressionSyntax>()
         .SelectMany(made =>
@@ -14,5 +14,5 @@ public sealed class ObjectCreations(IEnumerable<SyntaxNode> nodes) : EnumerableE
         )
 );
 
-/// <summary>A creation of an object, with the arguments it hands the constructor.</summary>
+/// <summary>Creation of an object, with the arguments it passes to the constructor.</summary>
 public sealed record ObjectCreation(ObjectCreationExpressionSyntax Expression, ArgumentListSyntax Arguments);

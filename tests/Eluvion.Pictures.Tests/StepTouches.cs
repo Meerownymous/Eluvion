@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>What a step of the given sources, made by a tagging in a namespace, does with the wish and the branch of the tagging.</summary>
+/// <summary>What a step from the given sources does with the wish and the branch of the tagging that creates it.</summary>
 public sealed class StepTouches(string sources, string codeNamespace, string made) : SeedEnvelope<IEnumerable<Touch>>(
     new AsSeed<IEnumerable<Touch>>(async () =>
         (
@@ -35,7 +35,7 @@ public sealed class StepTouches(string sources, string codeNamespace, string mad
         }
         """;
 
-    /// <summary>What the step that the given code makes does with the wish and the branch of a tagging, among four steps.</summary>
+    /// <summary>What the step created by the given code, one of four, does with the wish and the branch of a tagging.</summary>
     public StepTouches(string made) : this(STEPS, "App", made)
     { }
 }

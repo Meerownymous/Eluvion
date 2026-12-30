@@ -5,7 +5,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.Tests.Queries;
 
-/// <summary>A warp to the posts that hold the given content, which finds none.</summary>
+/// <summary>Warp for the posts with the given content that never finds any.</summary>
 public sealed class PostsByContentWarp : IAggregateWarp<string, Post>
 {
     public IAsyncEnumerable<Post> Results(string terms, IRecall recall, IScopes scopes) =>

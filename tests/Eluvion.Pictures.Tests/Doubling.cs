@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The doubling of the number wished for.</summary>
+/// <summary>Use case that doubles a number.</summary>
 public sealed class Doubling() : UseCaseEnvelope<int, int>(seed =>
     seed.Craft(new Doubled())
 );

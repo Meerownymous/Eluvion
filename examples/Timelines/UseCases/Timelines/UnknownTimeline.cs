@@ -9,7 +9,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines;
 
-/// <summary>NoSuchTimeline, where the branch holds no timeline the post goes into, read by id for the commit to protect it.</summary>
+/// <summary>NoSuchTimeline if the branch doesn't have the timeline to post to, read by id so that the commit protects it.</summary>
 public sealed class UnknownTimeline(IBranch branch)
     : CraftEnvelope<Post, IOptional<OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>>(
         new ConditionalCraft<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(

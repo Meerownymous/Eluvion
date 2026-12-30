@@ -2,7 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>The results of an aggregate query, as the given memory gives them.</summary>
+/// <summary>Results of an aggregate query in a memory.</summary>
 public sealed class AggregateOfMemory<T>(IMemory memory, IAggregateQuery<T> query) : IAsyncEnumerable<T>
 {
     public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default) =>

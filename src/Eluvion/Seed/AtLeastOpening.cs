@@ -2,7 +2,7 @@ using Eluvion.Effect;
 
 namespace Eluvion.Seed;
 
-/// <summary>A count to open on a seed, acting with one effect where it holds the bound of values or more, and another otherwise.</summary>
+/// <summary>Gate to open on a seed, which runs one effect if there are at least as many values as the bound, and another if not.</summary>
 public sealed class AtLeastOpening<T>(int bound, IEffect<IEnumerable<T>> onMet, IEffect<IEnumerable<T>> onShort)
     : IOpening<ISeed<IEnumerable<T>>, ISeed<IEnumerable<T>>>
 {

@@ -1,4 +1,4 @@
 namespace Timelines.UseCases;
 
-/// <summary>The outcome of a deletion that took place, naming what is gone.</summary>
+/// <summary>Outcome of a successful deletion, with the id of what is gone.</summary>
 public readonly record struct Deleted(Guid Id);

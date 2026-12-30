@@ -9,7 +9,7 @@ using Tonga;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>The creation of a follow of one member by another; one member follows another once.</summary>
+/// <summary>Use case that lets a member follow another one, but only once.</summary>
 public sealed class FollowCreation(IBranch socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(seed =>
         seed
@@ -19,6 +19,6 @@ public sealed class FollowCreation(IBranch socialGraph)
             .CraftOrElse(new Committed<Follow>(socialGraph), follow => new AlreadyFollowed(follow.FollowedId))
     )
 {
-    /// <summary>A member's wish to follow another one.</summary>
+    /// <summary>Wish of a member to follow another one.</summary>
     public sealed record Wish(Guid FollowerId, Guid FollowedId);
 }

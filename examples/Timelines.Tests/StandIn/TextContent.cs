@@ -3,7 +3,7 @@ using Apia.Memory.Blobs;
 
 namespace Timelines.Tests.StandIn;
 
-/// <summary>Raw data that is the given text, a fresh stream on every read.</summary>
+/// <summary>Raw data made of a text, with a fresh stream on every read.</summary>
 public sealed class TextContent(string raw) : IContent
 {
     public Task<Stream> Stream() =>

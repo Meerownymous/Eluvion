@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Eluvion.Effect;
 
-/// <summary>An effect on an outcome of two cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of two cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect
@@ -18,7 +18,7 @@ public sealed class Cases<T0, T1>(
 )
 { }
 
-/// <summary>An effect on an outcome of three cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of three cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -38,7 +38,7 @@ public sealed class Cases<T0, T1, T2>(
 )
 { }
 
-/// <summary>An effect on an outcome of four cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of four cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -62,7 +62,7 @@ public sealed class Cases<T0, T1, T2, T3>(
 )
 { }
 
-/// <summary>An effect on an outcome of five cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of five cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3, T4>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -90,7 +90,7 @@ public sealed class Cases<T0, T1, T2, T3, T4>(
 )
 { }
 
-/// <summary>An effect on an outcome of six cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of six cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3, T4, T5>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -122,7 +122,7 @@ public sealed class Cases<T0, T1, T2, T3, T4, T5>(
 )
 { }
 
-/// <summary>An effect on an outcome of seven cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of seven cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3, T4, T5, T6>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -158,7 +158,7 @@ public sealed class Cases<T0, T1, T2, T3, T4, T5, T6>(
 )
 { }
 
-/// <summary>An effect on an outcome of eight cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of eight cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3, T4, T5, T6, T7>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,
@@ -198,7 +198,7 @@ public sealed class Cases<T0, T1, T2, T3, T4, T5, T6, T7>(
 )
 { }
 
-/// <summary>An effect on an outcome of nine cases, acting through the effect made for the case it holds.</summary>
+/// <summary>Effect on an outcome of nine cases, with one effect for each case.</summary>
 public sealed class Cases<T0, T1, T2, T3, T4, T5, T6, T7, T8>(
     Func<T0, IEffect<T0>> case0AsEffect,
     Func<T1, IEffect<T1>> case1AsEffect,

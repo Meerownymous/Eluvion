@@ -1,6 +1,6 @@
 namespace Eluvion.Reversible;
 
-/// <summary>A reversible section on a seed, delegating to another one.</summary>
+/// <summary>Reversible section on a seed that behaves like the given one.</summary>
 public abstract class ReversibleSeedEnvelope<TOrigin, T>(IReversibleSeed<TOrigin, T> inner) : IReversibleSeed<TOrigin, T>
 {
     public IReversibleSeed<TOrigin, T> Effect(IEffect<T> effect) => inner.Effect(effect);

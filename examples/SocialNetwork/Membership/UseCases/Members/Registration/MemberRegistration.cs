@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>The registration of a person as a member under a username, whatever its capitals and surrounding blanks.</summary>
+/// <summary>Use case that registers a person under a username, where names that only differ in capitals or surrounding blanks count as the same.</summary>
 public sealed class MemberRegistration(IBranch membership)
     : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(seed =>
         seed
@@ -18,6 +18,6 @@ public sealed class MemberRegistration(IBranch membership)
             .CraftOrElse(new Committed<Member>(membership), member => new UsernameTaken(member.Username))
     )
 {
-    /// <summary>A person's wish to join the network under a username.</summary>
+    /// <summary>Wish of a person to join the network under a username.</summary>
     public sealed record Wish(string Username);
 }

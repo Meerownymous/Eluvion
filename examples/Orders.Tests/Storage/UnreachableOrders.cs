@@ -3,7 +3,7 @@ using Orders.Storage;
 
 namespace Orders.Tests.Storage;
 
-/// <summary>Orders whose store is down, so every call fails.</summary>
+/// <summary>Orders whose store is down, so that every call fails.</summary>
 public sealed class UnreachableOrders : IOrders
 {
     private const string FAILURE_MESSAGE = "The store is down.";

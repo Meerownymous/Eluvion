@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given JSON as the script of a page holds it, where no closing tag in it ends the script.</summary>
+/// <summary>JSON that is safe inside a page's script, because no closing tag in it can end the script.</summary>
 public sealed class ScriptSafeJson(JsonNode json) : TextEnvelope(
     new Replaced(
         new AsText(() =>

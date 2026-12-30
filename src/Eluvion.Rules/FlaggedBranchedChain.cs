@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Rules;
 
 /// <summary>
-/// ELV4, reported for every <c>if</c>, <c>switch</c> or conditional expression that holds a call
-/// yielding a chain.
+/// Analyzer for ELV4, which flags every <c>if</c>, <c>switch</c> or conditional expression with a call that yields a chain
+/// in it.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyzer
@@ -41,7 +41,7 @@ public sealed class FlaggedBranchedChain(string[] primitives) : DiagnosticAnalyz
             helpLinkUri: "https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step"
         );
 
-    /// <summary>ELV4 over the library's own interfaces a chain is assembled out of.</summary>
+    /// <summary>ELV4 for the library's own interfaces that chains are built from.</summary>
     public FlaggedBranchedChain() : this(
         [
             "Eluvion.ISeed`1",

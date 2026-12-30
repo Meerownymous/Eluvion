@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of a post deletion whose Gone carries the given doc comment, beside a documented Gone of a photo.</summary>
+/// <summary>Chain of a post deletion with the given doc comment on its Gone, next to another documented Gone for photos.</summary>
 public sealed class PostDeletionChain(string doc) : SeedEnvelope<Chain>(
     new ReadChain(
         "PostDeletion",

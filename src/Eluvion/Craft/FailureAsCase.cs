@@ -1,6 +1,6 @@
 namespace Eluvion.Craft;
 
-/// <summary>A craft whose outcome holds what the given craft makes, or a case made from the exception it throws.</summary>
+/// <summary>Craft with the result of the given craft as its outcome, or a case made from the exception it throws.</summary>
 public sealed class FailureAsCase<TIn, TOut, TException, TOutcome>(
     ICraft<TIn, TOut> craft,
     Func<TOut, TOutcome> craftedAsOutcome,

@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The shapes of what a posting makes by the given code, among an effect, a case of a blank post and its refusal.</summary>
+/// <summary>Shapes of what a posting creates with the given code, next to an effect, a case for a blank post and its refusal.</summary>
 public sealed class PostStepShapes(params string[] made) : SeedEnvelope<JsonNode>(
     new DrawnShapes(
         "Posting",

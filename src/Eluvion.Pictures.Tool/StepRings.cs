@@ -5,7 +5,7 @@ using Tonga.Map;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The ring that a call of a chain adds, by the name of the call; a call that adds none is left out.</summary>
+/// <summary>Rings that the calls of a chain add, by the name of the call, without calls that add none.</summary>
 public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes)
     : MapEnvelope<string, Func<MemberCall, Ring>>(
         new AsMap<string, Func<MemberCall, Ring>>(

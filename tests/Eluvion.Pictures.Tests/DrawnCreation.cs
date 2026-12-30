@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The case drawn of a creation that stores a post, of a run through the passages given as JSON.</summary>
+/// <summary>Drawing of a creation that stores a post, for a run with the given passages in JSON.</summary>
 public sealed class DrawnCreation(string passages) : SeedEnvelope<JsonObject>(
     new DrawnRun(
         "Creation",

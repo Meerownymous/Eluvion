@@ -4,7 +4,7 @@ using Apia.Identity;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>The id of a tag derived from its post and label: the same label on the same post has one id.</summary>
+/// <summary>Identity of a tag, unique for each post and label.</summary>
 public sealed class WishedTagIdentity() : IdentityEnvelope<PostTagging.Wish>(
     new AsIdentity<PostTagging.Wish>(wish =>
         new Guid(

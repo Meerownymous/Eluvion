@@ -1,9 +1,9 @@
 namespace Eluvion.Craft;
 
-/// <summary>A craft built from the given async transformation function.</summary>
+/// <summary>Craft made of an async function.</summary>
 public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> valueAsCrafted) : ICraft<TIn,TOut>
 {
-    /// <summary>A craft built from the given synchronous transformation function.</summary>
+    /// <summary>Craft made of a synchronous function.</summary>
     public AsCraft(Func<TIn,TOut> valueAsCrafted) : this(value =>
         Task.FromResult(
             valueAsCrafted(value)
@@ -26,11 +26,11 @@ public sealed class AsCraft<TIn,TOut>(Func<TIn,Task<TOut>> valueAsCrafted) : ICr
 
 public static partial class CraftSmarts
 {
-    /// <summary>A craft transforming through this function.</summary>
+    /// <summary>Craft made of this function.</summary>
     public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, TOut> valueAsCrafted) =>
         new AsCraft<TIn, TOut>(valueAsCrafted);
 
-    /// <summary>A craft transforming through this async function.</summary>
+    /// <summary>Craft made of this async function.</summary>
     public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, Task<TOut>> valueAsCrafted) =>
         new AsCraft<TIn, TOut>(valueAsCrafted);
 }

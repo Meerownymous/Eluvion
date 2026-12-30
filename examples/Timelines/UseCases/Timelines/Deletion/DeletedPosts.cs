@@ -5,7 +5,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>Every post of the timeline staged as deleted in the branch.</summary>
+/// <summary>Effect that stages the deletion of every post in the timeline.</summary>
 public sealed class DeletedPosts(IBranch branch) : EffectEnvelope<TimelinePosts>(
     new DeletedEntities<TimelinePosts, Post>(
         branch,

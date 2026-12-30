@@ -10,7 +10,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>The commenting on a post in the name of a member.</summary>
+/// <summary>Use case that adds a member's comment to a post.</summary>
 public sealed class PostCommenting(IBranch discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCommenting.Wish, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(seed =>
         seed
@@ -20,6 +20,6 @@ public sealed class PostCommenting(IBranch discussion, Func<DateTime> now)
             .Craft(new CommittedBranch<Comment, NoSuchPost, Unacceptable>(discussion))
     )
 {
-    /// <summary>A member's wish to comment on a post.</summary>
+    /// <summary>Wish of a member to comment on a post.</summary>
     public sealed record Wish(Guid AuthorId, Guid PostId, string Text);
 }

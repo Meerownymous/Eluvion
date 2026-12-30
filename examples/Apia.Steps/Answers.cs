@@ -4,7 +4,7 @@ using Eluvion.Craft;
 
 namespace Apia.Steps;
 
-/// <summary>The results the recall answers to the aggregate query, in the order of the query, read as they are asked for.</summary>
+/// <summary>Results of an aggregate query in the query's order, read only as you ask for them.</summary>
 public sealed class Answers<T>(IRecall recall) : CraftEnvelope<IAggregateQuery<T>, IAsyncEnumerable<T>>(query =>
     recall.Aggregate(query)
 );

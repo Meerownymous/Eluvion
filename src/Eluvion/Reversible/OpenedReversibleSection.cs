@@ -1,6 +1,6 @@
 namespace Eluvion.Reversible;
 
-/// <summary>A reversible section under construction on the section it was opened on.</summary>
+/// <summary>Reversible section still being built on the section it was opened on.</summary>
 public sealed class OpenedReversibleSection<TOrigin, T, TOutcome>(
     ISection<TOrigin, TOutcome> origin,
     IReversible<TOrigin, T> section
@@ -29,7 +29,7 @@ public sealed class OpenedReversibleSection<TOrigin, T, TOutcome>(
 
 public static partial class ReversibleSmarts
 {
-    /// <summary>A reversible section opened on this section, its failed reversals going to the given failure bucket.</summary>
+    /// <summary>Reversible section opened on this section, which sends its failed reversals to the given failure bucket.</summary>
     public static IReversibleSection<T, T, TOutcome> Reversible<T, TOutcome>(
         this ISection<T, TOutcome> origin, IEffect<ReversalFailure<T>> failureBucket
     ) =>

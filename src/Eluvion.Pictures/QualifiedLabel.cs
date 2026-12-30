@@ -1,9 +1,9 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A value written by the namespace and name of the class the given label writes, without its arguments: <c>Eluvion.Craft.AsCraft</c>.</summary>
+/// <summary>Label that shortens the class in the given label to its namespace and name, without its arguments: <c>Eluvion.Craft.AsCraft</c>.</summary>
 public sealed class QualifiedLabel(ILabel inner) : ILabel
 {
-    /// <summary>A value written by the namespace and name of its class.</summary>
+    /// <summary>Label with the namespace and name of the value's class.</summary>
     public QualifiedLabel() : this(new ClassLabel())
     { }
 

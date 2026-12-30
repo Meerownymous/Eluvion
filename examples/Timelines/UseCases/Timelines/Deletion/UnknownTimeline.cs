@@ -8,7 +8,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>NoSuchTimeline, where the branch holds no timeline to delete, read by id for the commit to protect it.</summary>
+/// <summary>NoSuchTimeline if the branch doesn't have the timeline to delete, read by id so that the commit protects it.</summary>
 public sealed class UnknownTimeline(IBranch branch)
     : CraftEnvelope<Deleted, IOptional<OneOf<Deleted, NoSuchTimeline, Stale>>>(
         new ConditionalCraft<Deleted, OneOf<Deleted, NoSuchTimeline, Stale>>(

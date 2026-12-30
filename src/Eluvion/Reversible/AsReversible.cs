@@ -1,6 +1,6 @@
 namespace Eluvion.Reversible;
 
-/// <summary>A section whose failed reversals go to the given failure bucket.</summary>
+/// <summary>Section that sends its failed reversals to the given failure bucket.</summary>
 public sealed class AsReversible<TOrigin>(IEffect<ReversalFailure<TOrigin>> failureBucket)
     : ReversibleEnvelope<TOrigin, TOrigin>(
         new GatheredReversible<TOrigin, TOrigin>(

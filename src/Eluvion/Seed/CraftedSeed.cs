@@ -2,7 +2,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
-/// <summary>A seed whose value has been transformed by a craft.</summary>
+/// <summary>Seed with its value transformed by a craft.</summary>
 public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> inner, ICraft<TSeed, TCrafted> craft) : ISeed<TCrafted>
 {
     public async Task<TCrafted> Yield()

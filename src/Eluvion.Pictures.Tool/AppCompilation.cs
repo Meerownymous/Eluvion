@@ -3,7 +3,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The compilation of an app against Eluvion and the steps it makes, the usings of each reaching its own sources alone.</summary>
+/// <summary>Compilation of an app with Eluvion and the app's steps, where the global usings of each only apply to its own sources.</summary>
 public sealed class AppCompilation(IEnumerable<SyntaxTree> app, IEnumerable<SyntaxTree> steps, Compilation eluvion) : ScalarEnvelope<Compilation>(() =>
     new SourceCompilation(
         "App",

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>The arguments of a class as .NET writes it, each as .NET writes it: <c>System.String</c> and <c>App.Post[]</c> of <c>Dictionary`2[System.String,App.Post[]]</c>.</summary>
+/// <summary>Arguments in a class name as .NET writes it: <c>System.String</c> and <c>App.Post[]</c> of <c>Dictionary`2[System.String,App.Post[]]</c>.</summary>
 public sealed class ClassArguments(string text) : IEnumerable<string>
 {
     private const string OF = @"^[^\[]+?(?:`\d+)?(?:\[(?<of>.+?)\])?(?:\[\])*$";
