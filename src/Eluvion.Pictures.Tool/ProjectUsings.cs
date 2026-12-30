@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The usings that the project file of a folder and the Directory.Build.props around it state, each as C# writes it.</summary>
+/// <summary>Usings that a folder's project file and the nearest Directory.Build.props declare, each written as C#.</summary>
 public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(() =>
     IncludedAndNotRemoved(
         InBuildOrder(

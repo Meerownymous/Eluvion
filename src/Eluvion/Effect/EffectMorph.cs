@@ -1,6 +1,6 @@
 namespace Eluvion.Effect;
 
-/// <summary>An effect delegating to the given effect, implicitly constructible.</summary>
+/// <summary>Effect that behaves like the given one and can be created by implicit conversion.</summary>
 public sealed class EffectMorph<TInput>(IEffect<TInput> effect) : EffectEnvelope<TInput>(effect)
 {
     public static implicit operator EffectMorph<TInput>(Func<TInput> act) => 

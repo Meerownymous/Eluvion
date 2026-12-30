@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Eluvion.Rules;
 
-/// <summary>An inspection that finds each node of the given syntax kinds for which the decision of its compilation holds.</summary>
+/// <summary>Inspection that finds each node of the given syntax kinds that meets the decision made for its compilation.</summary>
 public sealed class SyntaxInspection(
     Func<Compilation, Func<SyntaxNodeAnalysisContext, bool>> compilationAsDecision,
     params SyntaxKind[] kinds

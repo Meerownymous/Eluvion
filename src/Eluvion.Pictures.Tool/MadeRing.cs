@@ -4,7 +4,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The ring of a step under the name of its class, with the doc of that class where the code makes it in place.</summary>
+/// <summary>Ring of a step, named after its class, with the doc of that class if the code creates it in place.</summary>
 public sealed class MadeRing(ExpressionSyntax step, string kind, string code, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : ScalarEnvelope<Ring>(() =>
     new Ring(
         new MadeClassAnswer()

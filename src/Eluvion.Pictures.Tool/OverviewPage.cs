@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The overview of the given applications, each with its cards, the folder of its pages and the use cases no test pictures.</summary>
+/// <summary>Overview of the applications, each with its cards, the folder of its pages and the use cases that no test pictures.</summary>
 public sealed class OverviewPage(string title, JsonArray apps) : IHtmlPage
 {
     public string Html() =>

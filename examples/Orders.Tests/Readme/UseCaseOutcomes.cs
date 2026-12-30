@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The names of the cases each use case of Orders yields.</summary>
+/// <summary>Names of all cases that the use cases of Orders can yield.</summary>
 public sealed class UseCaseOutcomes() : EnumerableEnvelope<string>(() =>
     typeof(OrderById).Assembly
         .GetTypes()

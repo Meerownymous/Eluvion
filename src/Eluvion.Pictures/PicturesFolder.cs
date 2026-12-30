@@ -3,7 +3,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures;
 
-/// <summary>The folder that the environment variable ELUVION_PICTURES names for the pictures, or an empty text where it names none.</summary>
+/// <summary>Folder for the pictures from the environment variable ELUVION_PICTURES, or an empty text if it names none.</summary>
 public sealed class PicturesFolder() : ScalarEnvelope<string>(
     new NullFallback<string>(
         () => Environment.GetEnvironmentVariable(FOLDER_VARIABLE),

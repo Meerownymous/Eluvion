@@ -9,7 +9,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>NoSuchPost, where the branch holds no post the tag is on, read by id for the commit to protect it.</summary>
+/// <summary>NoSuchPost if the branch doesn't have the post to tag, read by id so that the commit protects it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CraftEnvelope<Tag, IOptional<OneOf<Tag, NoSuchPost, Unacceptable, Stale>>>(
         new ConditionalCraft<Tag, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(

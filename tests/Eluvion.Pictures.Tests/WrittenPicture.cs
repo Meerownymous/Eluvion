@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The one picture written into the given folder.</summary>
+/// <summary>The only picture in the given folder.</summary>
 public sealed class WrittenPicture(string folder) : SeedEnvelope<Picture>(
     new AsSeed<Picture>(() =>
         new Deserialized<Picture>(

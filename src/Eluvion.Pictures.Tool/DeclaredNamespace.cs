@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The whole namespace the given node is declared in; an empty text outside of every namespace.</summary>
+/// <summary>Full namespace that the node is declared in, or an empty text if it is in none.</summary>
 public sealed class DeclaredNamespace(SyntaxNode node) : TextEnvelope(
     new Joined(
         ".",

@@ -1,14 +1,14 @@
 namespace Timelines.UseCases.Posts;
 
-/// <summary>What a post remembers.</summary>
+/// <summary>Kind of thing that a post remembers.</summary>
 public enum PostKind
 {
-    /// <summary>A place, named by its content.</summary>
+    /// <summary>Place, with its name as the content.</summary>
     Place,
 
-    /// <summary>A link, whose content is an absolute web address.</summary>
+    /// <summary>Link, with an absolute web address as the content.</summary>
     Link,
 
-    /// <summary>A text, whose content is the text itself, and may be empty where the post has attachments.</summary>
+    /// <summary>Text, which may be empty if the post has attachments.</summary>
     Text
 }

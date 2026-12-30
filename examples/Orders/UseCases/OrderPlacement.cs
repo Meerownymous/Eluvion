@@ -9,7 +9,7 @@ using Tonga;
 
 namespace Orders.UseCases;
 
-/// <summary>The order a wish asks for, placed or refused.</summary>
+/// <summary>Use case that places the order that a wish asks for, or refuses it.</summary>
 public sealed class OrderPlacement(
     IOrders orders,
     IStock stock,
@@ -25,6 +25,6 @@ public sealed class OrderPlacement(
         .Craft(new OrderAsPlaced())
 )
 {
-    /// <summary>A wish for some pieces of one product.</summary>
+    /// <summary>Wish for some pieces of one product.</summary>
     public sealed record Wish(string Product, int Count);
 }

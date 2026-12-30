@@ -1,82 +1,82 @@
 # Examples
 
-`Orders/` is the shop the README follows. It keeps stock and orders behind two interfaces of its own. Its tests in
-`Orders.Tests/` picture every outcome of its use cases. The other examples port Apia's own.
+`Orders/` is the shop from the README. It has its own two interfaces for stock and orders. Its tests in
+`Orders.Tests/` draw a picture of every outcome of its use cases. The other examples are ported from Apia.
 
 ## Timelines
 
-The Timelines example of [Apia](https://github.com/Meerownymous/Apia), a storage abstraction for .NET, has its use
-cases written here as Eluvion chains. A person keeps timelines of places, links and texts, each with attachments if
-they like, and tags the posts.
+[Apia](https://github.com/Meerownymous/Apia) is a storage abstraction for .NET, and Timelines is one of its examples.
+Here, we wrote its use cases as Eluvion chains. A person collects places, links and texts in timelines. They can add
+attachments to each post, and tag it.
 
 | Folder | What it holds |
 | --- | --- |
-| `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing here keeps an entity. |
-| `Timelines/` | The use cases of Apia's example rewritten, but for `TimelineReposting`, with the entities and queries they need. Each use case holds one chain to its outcome: the wish comes in by `Yield(…)`, and the constructor takes the memory it reads or writes. |
-| `Apia.Steps/` | The Eluvion steps both examples share over Apia's memory: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`, `DeletedEntities`. |
-| `Timelines.Tests/` | The tests, which run the use cases against `StandInMemory` from `Apia.StandIn/`, a memory kept in the process. |
+| `Apia/` | Apia's memory interfaces without any backend: `IMemory`, `IRecall`, `IEntities`, `IMemorizing`, `IBranch`, `IScopes`, `IScope`, the queries and their warps, blobs and identities, and the smarts that read through them. Nothing in this folder stores an entity. |
+| `Timelines/` | The rewritten use cases of Apia's example, except `TimelineReposting`, with the entities and queries they need. Each use case is one chain that ends in its outcome. You pass the wish to `Yield(…)`, and the constructor takes the memory that the use case reads or writes. |
+| `Apia.Steps/` | The Eluvion steps for Apia's memory that both examples share: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`, `DeletedEntities`. |
+| `Timelines.Tests/` | The tests. They run the use cases against `StandInMemory` from `Apia.StandIn/`, which keeps everything in the memory of the process. |
 
-A breach of `ELV1`, `ELV4`, `ELV14` or a rule of [Snippers](https://github.com/Meerownymous/Snippers) fails the
-build. A test plants what it starts from with Apia's seeding, copied into `Apia.StandIn/Seeding`. It plants a `Seed`
-of an entity with what belongs to it, or a `Scenario` of several:
+If the code breaks `ELV1`, `ELV4`, `ELV14` or a rule of [Snippers](https://github.com/Meerownymous/Snippers), the
+build fails. Each test creates its starting data with Apia's seeding, copied into `Apia.StandIn/Seeding`. It plants a
+`Seed`, which is an entity with everything that belongs to it, or a `Scenario` with several of them:
 `new Seed<Timeline>(travel, new BelongingPost("Coast", new BelongingTags("sea"))).Plant(memory)`.
 
-A writing use case reads the same way throughout:
+All use cases that write look like this:
 
 ```csharp
 seed
     .Craft(
-        // the post the wish asks for
+        // the post that the wish asks for
         new WishAsPost(now)
     ).VerifiedAgainst(
-        // read by id, so the commit protects it
+        // read by id, so the commit protects what we read
         new UnknownTimeline(branch),
         new UnpostableContent(attachments)
     ).Effect(
-        // staged
+        // staged for the commit
         new InBranch<Post>(branch)
     ).Effect(
-        // staged under the post, each at its position
+        // staged for the post, each with its position
         new AttachmentsInBranch(branch, attachments)
     ).Craft(
         new CommittedBranch<Post, NoSuchTimeline, Unacceptable>(branch)
     )
 ```
 
-The use case's `UseCaseEnvelope` hands that chain the seed of the wish and settles the section. The outcome is the
-refusal that answers, or what came of the commit. Each refusal is an object of its own beside the use case, named for
-the situation it answers, and asks the post the wish became.
-The refusals are asked in the order of the requirements of Apia's version.
+The `UseCaseEnvelope` of the use case gives that chain the seed of the wish and settles the section. The outcome is
+the first refusal that applies, or the result of the commit. Each refusal is its own object next to the use case
+and is named for the situation it handles. The refusals check the post that we made from the wish, in the same order as
+the requirements in Apia's version.
 
 ```csharp
-// one branch for each run, for a branch commits once
+// one branch for each run, because a branch only commits once
 var branch = memory.Memorizing().NewBranch();
 ```
 
-The caller opens the branch and hands it to the steps that read and write through it. A value in the chain is then
-the entity alone, and a record never holds a branch.
+The caller opens the branch and passes it to the steps that read and write through it. So the value in the chain is
+only the entity, and a record never contains a branch.
 
-A post of any kind may have attachments. The use case takes them behind the clock, and a post without them names none:
+A post of any kind can have attachments. You pass them to the use case after the clock, or leave them out:
 
 ```csharp
 new TimelinePosting(branch, now)
 new TimelinePosting(branch, now, sunset, itinerary)
 ```
 
-An attachment says itself what kind it is. Raw data in a media type of `image/` becomes a `Photo`, and all else, a video
-too, a `File`:
+An attachment knows what kind it is. If the media type of the raw data starts with `image/`, it becomes a `Photo`.
+Everything else becomes a `File`, even a video:
 
 ```csharp
 public enum AttachmentKind { Photo, File }
 
-// the details of the raw data, which is an IBlob<Attachment>
+// describes the raw data, which is an IBlob<Attachment>
 public sealed record Attachment(
     Guid AttachmentId,
     AttachmentKind Kind,
     string MediaType
 );
 
-// the post it belongs to, and where
+// the post it belongs to, and its position there
 public sealed record PostAttachment(
     Guid AttachmentId,
     Guid PostId,
@@ -84,31 +84,32 @@ public sealed record PostAttachment(
 );
 ```
 
-`AttachmentByPost` finds the `PostAttachment` by post and position, then reads the blob under its id. A deletion removes
-the `PostAttachment` and the blob of each attachment. We want a post's attachments found by a condition, and Apia's
-`Matching` throws for a blob.
+`AttachmentByPost` finds the `PostAttachment` by post and position, then reads the blob with its id. If you delete a
+post, the `PostAttachment` and the blob of each attachment are deleted too. We need the `PostAttachment` to find the
+attachments of a post by a condition, because Apia's `Matching` throws for a blob.
 
-Apia's version differs here:
+Apia's version is different in these points:
 
 | | Apia's version | Here |
 | --- | --- | --- |
-| Posting | An image and a video each have a posting of their own, and a post with one is a text. | One posting takes attachments for a place, a link and a text. |
-| Media types | It refuses all but a few types of images and videos. | It takes every type. |
-| Where an attachment belongs | The post lists the ids of its images and videos, and posts can share one. | A `PostAttachment` names the post and the position, and each attachment has one post. |
-| Reading one | It gives the first image or video of a post. | It gives the attachment at a position. |
+| Posting | There is a separate posting for images and one for videos, and a post with an image or a video is a text. | There is one posting for a place, a link or a text, and it takes attachments for all of them. |
+| Media types | Only a few types of images and videos are accepted. | Every type is accepted. |
+| Where an attachment belongs | The post lists the ids of its images and videos, and posts can share one. | A `PostAttachment` contains the post and the position, and each attachment belongs to one post. |
+| Reading one | You get the first image or video of a post. | You get the attachment at a position. |
 
 ## SocialNetwork
 
-The SocialNetwork example of Apia has its nine use cases written the same way. Members register under a username,
-follow one another, post, comment and like, and read a feed of whom they follow.
+We rewrote the nine use cases of Apia's SocialNetwork example in the same way. Members register with a username,
+follow each other, post, comment and like, and read a feed of the people they follow.
 
 | Folder | What it holds |
 | --- | --- |
-| `SocialNetwork/` | The entities, outcomes and queries of Apia's example, and its use cases rewritten. |
-| `SocialNetwork.Tests/` | The tests, which run the use cases against `StandInMemory`. |
+| `SocialNetwork/` | The entities, outcomes and queries of Apia's example, and its rewritten use cases. |
+| `SocialNetwork.Tests/` | The tests. They run the use cases against `StandInMemory`. |
 
-A stale commit means that another run took what this run read as free: the same like, the same follow, the same
-username. The use case then answers with that refusal, made from the like it took, as Apia's version does:
+If a commit is stale, another run was faster. It took what this run still saw as free: the same like, the same follow
+or the same username. The use case then answers with the matching refusal, as Apia's version does. Here, it makes the
+refusal from the like:
 
 ```csharp
 seed
@@ -123,15 +124,15 @@ seed
     )
 ```
 
-Apia's tests run races against its backends, and these tests leave them out. The stand-in memory commits one run at
-a time, so `StaleAnsweringMemorizing` plays a stale commit.
+Apia's tests let several runs race against its backends. We left those tests out, because the stand-in memory commits
+one run at a time. Instead, `StaleAnsweringMemorizing` simulates a stale commit.
 
 ## The use cases take their memory unscoped
 
-Apia's version narrows the memory of a use case by scopes. The use cases here are handed their memory by name, and
-nothing narrows it. The stand-in memory narrows by scopes as well.
+In Apia's version, scopes limit what a use case sees of the memory. Here, each use case gets its memory as a
+parameter, and nothing limits it. The stand-in memory could do it, because it supports scopes too.
 
 | Example | Apia's version | Here |
 | --- | --- | --- |
-| Timelines | Every use case is scoped to the person who wished it, through `memory.Scoped(scopes)`. | The wishes still carry the owner. |
-| SocialNetwork | Each bounded context, such as discussion, membership and the social graph, has a scope over one memory. It writes its own entities and reads the others'. | Each use case is handed the branch or recall of its context. |
+| Timelines | Every use case is scoped to the person who made the wish, with `memory.Scoped(scopes)`. | The wishes still contain the owner. |
+| SocialNetwork | Each bounded context, such as discussion, membership and the social graph, has its own scope over one memory. It writes its own entities and reads those of the others. | Each use case gets the branch or recall of its context. |

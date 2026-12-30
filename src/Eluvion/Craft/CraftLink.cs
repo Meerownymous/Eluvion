@@ -1,6 +1,6 @@
 namespace Eluvion.Craft;
 
-/// <summary>Two crafts whose transformations are composed in sequence.</summary>
+/// <summary>Two crafts in a row, where the second one gets the output of the first.</summary>
 public sealed class CraftLink<TIn,TInAndOut,TOut>(
     ICraft<TIn,TInAndOut> first,
     ICraft<TInAndOut,TOut> second

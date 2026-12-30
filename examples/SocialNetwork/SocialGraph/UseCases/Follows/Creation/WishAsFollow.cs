@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>The follow a wish asks for, under the id its follower and followed give it.</summary>
+/// <summary>Follow that the wish asks for, with an id made from the follower and the followed member.</summary>
 public sealed class WishAsFollow() : CraftEnvelope<FollowCreation.Wish, Follow>(wish =>
     new Follow(
         new WishedFollowIdentity()

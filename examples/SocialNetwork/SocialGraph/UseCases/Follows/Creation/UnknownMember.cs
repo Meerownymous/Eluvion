@@ -9,7 +9,7 @@ using Tonga;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>NoSuchMember, where the branch holds no member the wish would follow, read by id for the commit to protect it.</summary>
+/// <summary>NoSuchMember if the branch doesn't have the member to follow, read by id so that the commit protects it.</summary>
 public sealed class UnknownMember(IBranch branch)
     : CraftEnvelope<FollowCreation.Wish, IOptional<OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>>(
         new ConditionalCraft<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(

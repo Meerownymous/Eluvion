@@ -2,7 +2,7 @@ using Tonga.Text;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The tokens of the code, one space apart and one space at each end.</summary>
+/// <summary>Tokens of the code, with one space between them and one at each end.</summary>
 public sealed class SpacedTokens(string code) : TextEnvelope(
     new Formatted(
         " {0} ",

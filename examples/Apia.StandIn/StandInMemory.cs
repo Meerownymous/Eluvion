@@ -5,14 +5,14 @@ using Apia.Memory.Scope;
 
 namespace Apia.StandIn;
 
-/// <summary>A memory for tests, kept in the process, that plays a backend of Apia and commits every branch.</summary>
+/// <summary>In-process memory for tests that stands in for an Apia backend and commits every branch.</summary>
 public sealed class StandInMemory(
     Dictionary<(Type, Guid), object> kept,
     IIdentity<object> identity,
     IReadOnlyList<IScopes> scopes
 ) : IMemory
 {
-    /// <summary>An empty memory that keeps each entity under the id the given identity names.</summary>
+    /// <summary>Empty memory that stores each entity under the id its identity gives.</summary>
     public StandInMemory(IIdentity<object> identity) : this(new(), identity, []) { }
 
     public IRecall Recall() => new StandInRecall(() => kept, scopes);

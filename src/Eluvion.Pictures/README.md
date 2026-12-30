@@ -1,6 +1,6 @@
 # Eluvion.Pictures
 
-A picture of each run of an [Eluvion](https://github.com/Meerownymous/Eluvion) use case, written by the test that runs it. The tool [Eluvion.Pictures.Tool](https://www.nuget.org/packages/Eluvion.Pictures.Tool) runs the tests and draws their pictures as pages.
+With this package, your tests write a picture of each run of an [Eluvion](https://github.com/Meerownymous/Eluvion) use case. The tool [Eluvion.Pictures.Tool](https://www.nuget.org/packages/Eluvion.Pictures.Tool) runs the tests and turns their pictures into pages.
 
 We add it to the test project:
 
@@ -10,9 +10,9 @@ dotnet add package Eluvion.Pictures
 
 ## A test names its run
 
-As a developer, I want to see which outcome of a use case still lacks a test.
+As a developer, I want to see which outcome of a use case still has no test.
 
-`.Pictured(…)` on a use case, of the namespace `Eluvion.Pictures`, records its run and names the picture. The rest of the test stays as it was:
+Call `.Pictured(…)` on a use case to record its run and name the picture. It is in the namespace `Eluvion.Pictures`. The rest of the test stays the same:
 
 ```csharp
 await new OrderPlacement(
@@ -23,6 +23,6 @@ await new OrderPlacement(
     .Yield(new("Tea", 6))
 ```
 
-The picture goes into the folder that the variable `ELUVION_PICTURES` names, and nowhere where it is not set. `.Pictured(title)` is short for `.Pictured(new PictureRecording(title))`, whose recording a test that wants the passages themselves swaps for a `ListRecording`.
+The environment variable `ELUVION_PICTURES` says which folder the pictures go into, and without it no picture is written. `.Pictured(title)` is short for `.Pictured(new PictureRecording(title))`. If a test needs the passages themselves, pass a `ListRecording` instead.
 
-[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop. [ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md) says how a recorded run reaches its steps: an extending decorates the seed of the chain.
+[A test pictures every outcome](https://github.com/Meerownymous/Eluvion/blob/main/README.md#a-test-pictures-every-outcome) shows the pages for a small shop, and [ADR 0006](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0006-an-extending-decorates-the-seed-of-a-chain.md) says how a recorded run reaches its steps: an extending decorates the seed of the chain.

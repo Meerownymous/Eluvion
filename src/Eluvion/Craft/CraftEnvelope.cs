@@ -1,13 +1,13 @@
 namespace Eluvion.Craft;
 
-/// <summary>A craft delegating to another one.</summary>
+/// <summary>Craft that behaves like the given one.</summary>
 public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> inner) : ICraft<TIn, TOut>
 {
-    /// <summary>A craft delegating to the given async function.</summary>
+    /// <summary>Craft that behaves like the given async function.</summary>
     public CraftEnvelope(Func<TIn, Task<TOut>> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
     { }
 
-    /// <summary>A craft delegating to the given synchronous function.</summary>
+    /// <summary>Craft that behaves like the given synchronous function.</summary>
     public CraftEnvelope(Func<TIn, TOut> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
     { }
     

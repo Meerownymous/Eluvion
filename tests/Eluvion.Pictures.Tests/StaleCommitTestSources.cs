@@ -4,7 +4,7 @@ using Tonga;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The tests of two use cases that picture a stale commit under one title, by the run each pictures.</summary>
+/// <summary>Tests of two use cases that picture a stale commit under the same title, by the run each one pictures.</summary>
 public sealed class StaleCommitTestSources() : SeedEnvelope<IMap<TitledRun, PicturingTest>>(
     new AsSeed<IMap<TitledRun, PicturingTest>>(() =>
         new PicturingTests(

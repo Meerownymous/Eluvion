@@ -1,6 +1,6 @@
 namespace Timelines.UseCases.Posts;
 
-/// <summary>One remembered thing in a timeline.</summary>
+/// <summary>One thing to remember in a timeline.</summary>
 public sealed record Post(
     Guid PostId,
     Guid TimelineId,

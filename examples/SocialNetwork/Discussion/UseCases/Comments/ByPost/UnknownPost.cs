@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 
-/// <summary>NoSuchPost, where the recall holds no post under the id wished for.</summary>
+/// <summary>NoSuchPost if the recall has no post with the id in the wish.</summary>
 public sealed class UnknownPost(IRecall recall)
     : CraftEnvelope<CommentsByPost.Wish, IOptional<OneOf<IReadOnlyList<Comment>, NoSuchPost>>>(
         new ConditionalCraft<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(

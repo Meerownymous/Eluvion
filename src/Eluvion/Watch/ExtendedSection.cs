@@ -1,6 +1,6 @@
 namespace Eluvion.Watch;
 
-/// <summary>A section whose further steps are each handed through the given extending before they join the chain.</summary>
+/// <summary>Section that passes each further step through the given extending before it joins the chain.</summary>
 public sealed class ExtendedSection<T, TOutcome>(ISection<T, TOutcome> origin, IExtending extending) : ISection<T, TOutcome>
 {
     public ISection<T, TOutcome> Effect(IEffect<T> effect) =>

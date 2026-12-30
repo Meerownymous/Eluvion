@@ -3,7 +3,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Flow;
 
-/// <summary>A selection to open on a flow, spawning the values that a fact holds for.</summary>
+/// <summary>Selection to open on a flow, which spawns only the values that a fact holds for.</summary>
 public sealed class MatchingOpening<T>(IFact<T> fact) : IOpening<IFlow<T>, IFlow<T>>
 {
     public IFlow<T> Opened(IFlow<T> origin, IExtending extending) =>

@@ -3,7 +3,7 @@ using Tonga;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>A case that answers "negative" for a number below zero.</summary>
+/// <summary>Case that answers "negative" for a number below zero.</summary>
 public sealed class Negative()
     : CraftEnvelope<int, IOptional<string>>(
         new ConditionalCraft<int, string>(

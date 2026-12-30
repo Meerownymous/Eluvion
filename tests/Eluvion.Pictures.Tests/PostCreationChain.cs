@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of a post creation that stores the post, with a way back, and publishes it.</summary>
+/// <summary>Chain of a post creation that stores the post, with a way back, and publishes it.</summary>
 public sealed class PostCreationChain() : SeedEnvelope<Chain>(
     new ReadChain("PostCreation", USE_CASE)
 )

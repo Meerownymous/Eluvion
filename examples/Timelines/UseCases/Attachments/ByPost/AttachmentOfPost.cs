@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Timelines.UseCases.Attachments.ByPost;
 
-/// <summary>The attachment at the position wished for of the post, or <see cref="NoSuchAttachment"/> where it has none there.</summary>
+/// <summary>Attachment at the position in the wish, or <see cref="NoSuchAttachment"/> if the post has none there.</summary>
 public sealed class AttachmentOfPost(IRecall recall)
     : CraftEnvelope<AttachmentByPost.Wish, OneOf<IBlob<Attachment>, NoSuchAttachment>>(async wish =>
     {

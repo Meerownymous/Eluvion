@@ -6,43 +6,43 @@ namespace Eluvion.Craft;
 /// <summary>Extension methods on a craft: steps written as functions, a branch and a switch.</summary>
 public static partial class CraftSmarts
 {
-    /// <summary>This craft with an action fired after crafting.</summary>
+    /// <summary>This craft, followed by an action that runs after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action act
     ) =>
         origin.Trigger(new AsTrigger(act));
 
-    /// <summary>This craft with an async action fired after crafting.</summary>
+    /// <summary>This craft, followed by an async action that runs after crafting.</summary>
     public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<Task> act
     ) =>
         origin.Trigger(new AsTrigger(act));
 
-    /// <summary>This craft with an action applied to its output.</summary>
+    /// <summary>This craft, followed by an action on its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action<TCrafted> valueAsAct
     ) =>
         origin.Effect(new AsEffect<TCrafted>(valueAsAct));
 
-    /// <summary>This craft with an async function applied to its output.</summary>
+    /// <summary>This craft, followed by an async function on its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task> valueAsAct
     ) =>
         origin.Effect(new AsEffect<TCrafted>(valueAsAct));
 
-    /// <summary>This craft with its output crafted further by a function.</summary>
+    /// <summary>This craft, with its output crafted further by a function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
 
-    /// <summary>This craft with its output crafted further by an async function.</summary>
+    /// <summary>This craft, with its output crafted further by an async function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
 
-    /// <summary>This craft with one of two reactions acting on its output, the one the condition picks at every yield.</summary>
+    /// <summary>This craft, followed by one of two effects on its output, chosen by the condition at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin,
         Func<bool> condition,
@@ -51,7 +51,7 @@ public static partial class CraftSmarts
     ) =>
         origin.Effect(new BranchAsEffect<TCrafted>(condition, onTrue, onFalse));
 
-    /// <summary>This craft with its output crafted further by one of two crafts, the one the condition picks at every yield.</summary>
+    /// <summary>This craft, with its output crafted further by one of two crafts, chosen by the condition at every yield.</summary>
     public static ICraft<TInput, TCraftedFurther> Branch<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin,
         Func<bool> condition,
@@ -60,7 +60,7 @@ public static partial class CraftSmarts
     ) =>
         origin.Craft(new BranchAsCraft<TCrafted, TCraftedFurther>(condition, onTrue, onFalse));
 
-    /// <summary>This craft with one of two triggers fired after transforming, the one the condition picks at every yield.</summary>
+    /// <summary>This craft, followed by one of two triggers, chosen by the condition at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>

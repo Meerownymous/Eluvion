@@ -2,7 +2,7 @@ using Eluvion.Watch;
 
 namespace Eluvion.Flow;
 
-/// <summary>A flow to open on a seed of many values, spawning each of them.</summary>
+/// <summary>Flow to open on a seed of many values, which spawns each of them.</summary>
 public sealed class SpreadOpening<T> : IOpening<ISeed<IEnumerable<T>>, IFlow<T>>
 {
     public IFlow<T> Opened(ISeed<IEnumerable<T>> origin, IExtending extending) =>

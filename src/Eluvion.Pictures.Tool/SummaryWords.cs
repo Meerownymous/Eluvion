@@ -6,7 +6,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The words of the summary the given node is documented with; none where it has no summary.</summary>
+/// <summary>Words of the node's summary, or none if it has no summary.</summary>
 public sealed class SummaryWords(SyntaxNode node) : EnumerableEnvelope<IText>(() =>
     node.GetLeadingTrivia()
         .Select(trivia => trivia.GetStructure())

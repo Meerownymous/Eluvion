@@ -6,7 +6,7 @@ using Timelines.UseCases.Attachments.SharedQueries;
 
 namespace Timelines.UseCases.Attachments;
 
-/// <summary>Every attachment of the posts staged as deleted in the branch, each with its raw data.</summary>
+/// <summary>Effect that stages the deletion of all attachments of the posts, including their raw data.</summary>
 public sealed class DeletedAttachments<TValue>(IBranch branch, Func<TValue, IReadOnlyCollection<Guid>> valueAsPostIds) : EffectEnvelope<TValue>(async value =>
 {
     await foreach (var attachment in

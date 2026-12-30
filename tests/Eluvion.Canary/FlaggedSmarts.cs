@@ -1,6 +1,6 @@
 namespace Eluvion.Canary;
 
-/// <summary>The breach of the rule for smarts, which speaks in an extension method alone.</summary>
+/// <summary>Violation of the rule for smarts, which only applies to extension methods.</summary>
 public static class FlaggedSmarts
 {
     /// <summary>ELV14.</summary>

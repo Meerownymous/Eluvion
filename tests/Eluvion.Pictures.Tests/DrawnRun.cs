@@ -5,7 +5,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The case drawn of a run on the given rings, of passages in JSON, the last of which tells what came out or escaped.</summary>
+/// <summary>Drawing of a run on the given rings, with passages in JSON, the last of which tells what came out or escaped.</summary>
 public sealed class DrawnRun(string useCase, string passages, params Ring[] rings) : SeedEnvelope<JsonObject>(
     new AsSeed<JsonObject>(() =>
     {

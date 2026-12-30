@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The chain of a tagging laid out by the layout rules, broken at every call.</summary>
+/// <summary>Chain of a tagging formatted by the layout rules, with a line break at every call.</summary>
 public sealed class LaidTaggingChain() : SeedEnvelope<Chain>(
     new ReadChain("Tagging", USE_CASE)
 )

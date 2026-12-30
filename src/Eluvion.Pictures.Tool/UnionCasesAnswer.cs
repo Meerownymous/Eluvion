@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The cases of a OneOf, or none for any other node.</summary>
+/// <summary>Cases of a OneOf, or none for any other node.</summary>
 public sealed class UnionCasesAnswer : CSharpSyntaxVisitor<IReadOnlyList<TypeSyntax>>, IAnswer<IReadOnlyList<TypeSyntax>>
 {
     public IReadOnlyList<TypeSyntax> Of(SyntaxNode node) =>

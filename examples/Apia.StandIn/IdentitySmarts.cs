@@ -2,10 +2,10 @@ using Apia.Identity;
 
 namespace Apia.StandIn;
 
-/// <summary>Fluent composition of an identity of any entity: <c>new EmptyIdentity().Joined&lt;Post&gt;(post => post.PostId)</c>.</summary>
+/// <summary>Fluent way to build an identity for any entity: <c>new EmptyIdentity().Joined&lt;Post&gt;(post => post.PostId)</c>.</summary>
 public static class IdentitySmarts
 {
-    /// <summary>This identity, with the id the function makes of every entity of one more kind.</summary>
+    /// <summary>This identity, extended by one more kind of entity whose id the function makes.</summary>
     public static IIdentity<object> Joined<TEntity>(this IIdentity<object> identity, Func<TEntity, Guid> entityAsId) =>
         new JoinedIdentity<TEntity>(identity, entityAsId);
 }

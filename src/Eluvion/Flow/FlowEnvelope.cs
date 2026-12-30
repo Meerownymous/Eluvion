@@ -1,9 +1,9 @@
 namespace Eluvion.Flow;
 
-/// <summary>A flow delegating to another one.</summary>
+/// <summary>Flow that behaves like the given one.</summary>
 public abstract class FlowEnvelope<T>(IFlow<T> inner) : IFlow<T>
 {
-    /// <summary>A flow spawning what a function hands out.</summary>
+    /// <summary>Flow that spawns the values a function returns.</summary>
     public FlowEnvelope(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : this(new AsFlow<T>(tokenAsValues))
     { }
 

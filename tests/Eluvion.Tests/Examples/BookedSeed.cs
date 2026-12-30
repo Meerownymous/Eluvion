@@ -3,7 +3,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>A section on a number that is booked in a ledger first, and taken out of it where a later step fails.</summary>
+/// <summary>Reversible section on a number, which is first booked in a ledger and taken out again if a later step fails.</summary>
 public sealed class BookedSeed(int number, IList<string> ledger) : ReversibleSeedEnvelope<int, int>(
     new OpenedReversibleSeed<int, int>(
         new AsSeed<int>(number),

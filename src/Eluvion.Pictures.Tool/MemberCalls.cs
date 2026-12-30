@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Every call on a member among the given nodes themselves, in their order.</summary>
+/// <summary>Every call on a member among exactly these nodes, in order.</summary>
 public sealed class MemberCalls(IEnumerable<SyntaxNode> nodes) : EnumerableEnvelope<MemberCall>(
     nodes.OfType<InvocationExpressionSyntax>()
         .SelectMany(call =>
@@ -14,5 +14,5 @@ public sealed class MemberCalls(IEnumerable<SyntaxNode> nodes) : EnumerableEnvel
         )
 );
 
-/// <summary>A call on a member: the name of the member, the call, the "." before the name and what it is called on.</summary>
+/// <summary>Call on a member, with the member's name, the call, the "." before the name and what it is called on.</summary>
 public sealed record MemberCall(string Name, InvocationExpressionSyntax Call, SyntaxToken Dot, ExpressionSyntax On);

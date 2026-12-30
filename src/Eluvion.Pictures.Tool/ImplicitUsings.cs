@@ -2,7 +2,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The namespaces that the SDK of .NET adds as usings to a project with ImplicitUsings.</summary>
+/// <summary>Namespaces that the .NET SDK adds as usings to a project with ImplicitUsings.</summary>
 public sealed class ImplicitUsings() : EnumerableEnvelope<string>(
     [
         "System",

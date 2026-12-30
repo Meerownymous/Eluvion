@@ -8,7 +8,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Tests.StandIn;
 
-/// <summary>The identity of every entity of SocialNetwork, as its blueprint names it.</summary>
+/// <summary>Identity of every entity in SocialNetwork, as defined in its blueprint.</summary>
 public sealed class BlueprintIdentity() : IdentityEnvelope<object>(
     new EmptyIdentity()
         .Joined<Post>(post => post.PostId)

@@ -1,6 +1,6 @@
 namespace Orders;
 
 /// <summary>
-/// The refusal of an order for more pieces than the stock has.
+/// Refusal of an order for more pieces than there are in stock.
 /// </summary>
 public sealed record OutOfStock(string Product);

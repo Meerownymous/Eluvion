@@ -1,6 +1,6 @@
 namespace Eluvion.Tests.Flow;
 
-/// <summary>A synchronous sequence handed out asynchronously, for tests.</summary>
+/// <summary>Async sequence made of a synchronous one.</summary>
 public sealed class AsAsyncEnumerable<T>(IEnumerable<T> origin) : IAsyncEnumerable<T>
 {
     public async IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken ct = default)

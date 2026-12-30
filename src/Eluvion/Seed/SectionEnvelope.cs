@@ -1,6 +1,6 @@
 namespace Eluvion.Seed;
 
-/// <summary>A section delegating to another one.</summary>
+/// <summary>Section that behaves like the given one.</summary>
 public abstract class SectionEnvelope<T, TOutcome>(ISection<T, TOutcome> inner) : ISection<T, TOutcome>
 {
     public ISection<T, TOutcome> Effect(IEffect<T> effect) => inner.Effect(effect);

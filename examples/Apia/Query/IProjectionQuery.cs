@@ -4,12 +4,12 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>A deterministic question with exactly one answer, which it finds itself in a recall.</summary>
+/// <summary>Deterministic question with exactly one answer, which it finds in a recall by itself.</summary>
 public interface IProjectionQuery<T>
 {
-    /// <summary>The result of this query, read through the given recall.</summary>
+    /// <summary>Result of this query in the given recall.</summary>
     Task<T> Result(IRecall recall);
 
-    /// <summary>The result of the given warp, or <see cref="None"/> where its terms differ.</summary>
+    /// <summary>Result of the warp, or <see cref="None"/> if it takes other terms than this query.</summary>
     OneOf<Task<T>, None> Result<TTerms>(IProjectionWarp<TTerms, T> warp, IRecall recall, IScopes scopes);
 }

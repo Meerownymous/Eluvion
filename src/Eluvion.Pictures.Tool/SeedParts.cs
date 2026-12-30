@@ -3,7 +3,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The parts a seed is built from: the parameters of its class or the value made a seed, with the fields of a record.</summary>
+/// <summary>Parts that a seed is built from: the parameters of its class or the value turned into a seed, with the fields of a record.</summary>
 public sealed class SeedParts(
     IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes,
     ExpressionSyntax seed,

@@ -3,7 +3,7 @@ using System.Threading.Channels;
 
 namespace Eluvion.Flow;
 
-/// <summary>A flow spawning every value an observable emits, subscribed for as long as the flow is enumerated.</summary>
+/// <summary>Flow that spawns every value an observable emits and stays subscribed for as long as it is enumerated.</summary>
 public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => Emitted(source, ct))
 {
     private static async IAsyncEnumerable<T> Emitted(
@@ -17,7 +17,7 @@ public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => E
             yield return spawned;
     }
 
-    /// <summary>An observer that hands every value on to a channel.</summary>
+    /// <summary>Observer that writes every value to a channel.</summary>
     private sealed class ChannelObserver(ChannelWriter<T> writer) : IObserver<T>
     {
         public void OnNext(T value) => writer.TryWrite(value);

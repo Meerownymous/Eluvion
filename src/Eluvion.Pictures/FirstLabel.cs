@@ -1,6 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A value written by the first of the given labels that writes it.</summary>
+/// <summary>Label that uses the first of the given labels that can write the value.</summary>
 public sealed class FirstLabel(params ILabel[] labels) : ILabel
 {
     public IEnumerable<string> Written(object value) =>

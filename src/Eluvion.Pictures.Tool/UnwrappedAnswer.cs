@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>What is left of a node without its lambdas, its awaits and its outer Yield.</summary>
+/// <summary>Node without its lambdas, its awaits and its outer Yield.</summary>
 public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<SyntaxNode>
 {
     public SyntaxNode Of(SyntaxNode node) =>

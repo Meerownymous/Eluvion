@@ -5,7 +5,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The class a reference names or an expression makes, its namespace and its arguments left off, and any other node as it stands.</summary>
+/// <summary>Class that a node names or creates, without its namespace and arguments, or the unchanged code of any other node.</summary>
 public sealed class MadeClassAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
     public string Of(SyntaxNode node) =>

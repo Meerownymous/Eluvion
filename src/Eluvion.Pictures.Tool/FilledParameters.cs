@@ -5,7 +5,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The parameters in the head of a class that the given arguments fill, one for each argument the head has a place for.</summary>
+/// <summary>Parameters in the head of a class that the arguments fill, one for each argument that has a place there.</summary>
 public sealed class FilledParameters(IEnumerable<TypeDeclarationSyntax> parts, IEnumerable<ArgumentSyntax> arguments) : EnumerableEnvelope<ParameterSyntax>(
     arguments.SelectMany(argument => NamedOrPlacedParameter(parts, argument))
 )

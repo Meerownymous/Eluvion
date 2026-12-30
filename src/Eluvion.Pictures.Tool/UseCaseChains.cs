@@ -6,7 +6,7 @@ using Tonga.Map;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Every use case in the given trees, a class that hands its chain to UseCaseEnvelope, as the rings of that chain.</summary>
+/// <summary>Chain of every use case in the trees, which is each class that passes its chain to UseCaseEnvelope.</summary>
 public sealed class UseCaseChains(
     IEnumerable<SyntaxTree> trees,
     IMap<string, Doc> docs,
@@ -26,11 +26,11 @@ public sealed class UseCaseChains(
     )
 )
 {
-    /// <summary>Every use case in the given sources, the docs of its calls read from the same sources.</summary>
+    /// <summary>Chain of every use case in the sources, with the docs of its calls from the same sources.</summary>
     public UseCaseChains(Compilation sources) : this(sources.SyntaxTrees, new ClassPartsAnswer(sources))
     { }
 
-    /// <summary>Every use case in the given trees, the docs of its calls read from the same trees.</summary>
+    /// <summary>Chain of every use case in the trees, with the docs of its calls from the same trees.</summary>
     public UseCaseChains(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) : this(
         trees,
         new ClassDocs(trees, classes),

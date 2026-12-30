@@ -5,13 +5,13 @@ using OneOf;
 
 namespace Apia.StandIn.Seeding;
 
-/// <summary>A plantable that stages its entities as the given function does, and plants them in one commit.</summary>
+/// <summary>Plantable made of a function that stages its entities, all planted in one commit.</summary>
 public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
 {
-    /// <summary>A plantable that stages its entities as the given one does.</summary>
+    /// <summary>Plantable that behaves like the given one.</summary>
     public PlantableEnvelope(IPlantable inner) : this(inner.Stage) { }
 
-    /// <summary>A plantable that the given function composes on first use.</summary>
+    /// <summary>Plantable, made by the function on first use.</summary>
     public PlantableEnvelope(Func<IPlantable> inner)
         : this(new Lazy<IPlantable>(inner))
     {

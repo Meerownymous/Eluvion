@@ -2,7 +2,7 @@ using Orders.Storage;
 
 namespace Orders.Tests.Storage;
 
-/// <summary>A stock kept in the process, of five pieces of tea.</summary>
+/// <summary>Stock kept in memory, with five pieces of tea.</summary>
 public sealed class TeaStock : IStock
 {
     private readonly IStock stock = new RamStock("Tea", 5);

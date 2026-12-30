@@ -4,7 +4,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The text of each resource that travels in the given folder of the assembly this class is compiled into.</summary>
+/// <summary>Text of each resource embedded in the given folder of this class's assembly.</summary>
 public sealed class ResourceTexts(string folder) : EnumerableEnvelope<string>(() =>
     typeof(ResourceTexts).Assembly
         .GetManifestResourceNames()

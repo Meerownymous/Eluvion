@@ -2,9 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Something a page of the pictures draws, as the JSON its script reads.</summary>
+/// <summary>Something that a page of the pictures draws, as JSON for the page's script.</summary>
 public interface IDrawing
 {
-    /// <summary>The drawing as the JSON a page's script reads.</summary>
+    /// <summary>Drawing as JSON for the page's script.</summary>
     JsonNode Json();
 }

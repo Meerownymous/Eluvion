@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A union, written as the given label writes the value it holds.</summary>
+/// <summary>Label for a union that uses the given label for the value it holds.</summary>
 public sealed class UnionLabel(ILabel held) : ILabel
 {
     public IEnumerable<string> Written(object value) =>

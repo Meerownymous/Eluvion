@@ -4,7 +4,7 @@ using Tonga.IO;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The usings of a project whose project file and whose Directory.Build.props state the given elements.</summary>
+/// <summary>Usings of a project with the given elements in its project file and its Directory.Build.props.</summary>
 public sealed class StatedUsings(string project, string props) : SeedEnvelope<IReadOnlyList<string>>(
     new AsSeed<IReadOnlyList<string>>(() =>
     {
@@ -22,7 +22,7 @@ public sealed class StatedUsings(string project, string props) : SeedEnvelope<IR
     })
 )
 {
-    /// <summary>The usings of a project whose project file states the given elements.</summary>
+    /// <summary>Usings of a project with the given elements in its project file.</summary>
     public StatedUsings(string project) : this(project, "")
     { }
 }

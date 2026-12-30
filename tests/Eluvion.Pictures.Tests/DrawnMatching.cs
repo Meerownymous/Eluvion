@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The case drawn of a reading whose Matching is handed the given fact, of a run that lets one post through.</summary>
+/// <summary>Drawing of a reading with the given fact in its Matching, for a run that lets one post through.</summary>
 public sealed class DrawnMatching(string fact, string source) : SeedEnvelope<JsonObject>(
     new AsSeed<JsonObject>(async () =>
     {

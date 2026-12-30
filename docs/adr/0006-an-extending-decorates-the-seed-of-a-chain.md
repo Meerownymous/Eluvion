@@ -2,8 +2,8 @@
 
 ## Decision
 
-`useCase.Extended(extending)` hands the chain of a use case an `ExtendedSeed`. The extended seed passes each step through the
-`IExtending`. It answers an extended one again.
+`useCase.Extended(extending)` gives the chain of a use case an `ExtendedSeed`. It passes each step through the
+`IExtending` and returns an extended seed again.
 
 `IExtending` has one member for each kind of step:
 
@@ -14,36 +14,37 @@ ITrigger Extended(ITrigger trigger);
 IFlow<T> Extended<T>(IFlow<T> flow);
 ```
 
-`Unextending` answers each step unchanged. `RecordedSteps` wraps each step in a decorator that hands an `IRecording` a
-passage for each deed. `TimedSteps` would be a further form.
+`Unextending` returns each step unchanged. `RecordedSteps` wraps each step in a decorator that gives an `IRecording` a
+passage for each deed. `TimedSteps` would be another form.
 
-A part that a seed, a section or a flow opens comes as an `IOpening`, with one member:
+A part that a seed, section or flow opens is an `IOpening`, with one member:
 
 ```csharp
 TOpened Opened(TOrigin origin, IExtending extending);
 ```
 
-`ISeed`, `ISection` and `IFlow` hand it themselves and their extending.
+`ISeed`, `ISection` and `IFlow` call it with themselves and their extending.
 
 This supersedes [ADR 0003](0003-a-watched-run-reaches-its-steps-unasked.md).
 
 ## Why
 
-We want no static state, and no use case written for its test. Recording is one thing a chain may do to its steps.
+We want no static state, and nobody should write a use case for its test. Recording is one thing a chain may do to
+steps.
 
 ## Consequences
 
-- An unrecorded run holds no recording code.
-- A class that implements `ISeed`, `ISection` or `IFlow` adds `Opened`, a break for a seed of 0.2.0. It answers
-  `opening.Opened(this, new Unextending())`.
-- `Passage.Step` is text, a break for 0.3.0.
-- A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs no bridge.
-- The steps behind `Drained`, `FirstSpawned`, `LastSpawned` and either `Spread` stay extended.
+- An unrecorded run contains no recording code.
+- A class that implements `ISeed`, `ISection` or `IFlow` must add `Opened`, so a seed for 0.2.0 breaks. `Opened`
+  returns `opening.Opened(this, new Unextending())`.
+- `Passage.Step` is text, a breaking change for 0.3.0.
+- A bridge, such as `CraftLink` or `Effected`, is recorded as one step. A use case is a flat chain and needs none.
+- The steps after `Drained`, `FirstSpawned`, `LastSpawned` and both forms of `Spread` stay extended.
 - `Pictured(…)` records the outcome of the use case itself.
 
 ## Rejected
 
-- `Watching`, an `AsyncLocal` the envelopes read: static state.
+- `Watching`, an `AsyncLocal` that the envelopes read: static state.
 - A `Watched` member on every interface: each step would carry the watch.
-- Type tests on the seed: a foreign seed escapes them.
+- Type tests on the seed: they miss a foreign seed.
 - `Plain` and `Watched` on `IOpening`: each further form would add a member.

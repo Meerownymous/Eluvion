@@ -5,7 +5,7 @@ using Apia.Query;
 
 namespace Apia.StandIn;
 
-/// <summary>What a stand-in memory holds, within every one of the given scopes.</summary>
+/// <summary>Content of a stand-in memory, limited to what all the given scopes allow.</summary>
 public sealed class StandInRecall(
     Func<IReadOnlyDictionary<(Type, Guid), object>> entries,
     IReadOnlyList<IScopes> scopes

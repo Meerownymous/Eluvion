@@ -2,7 +2,7 @@ using Apia.Identity;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>The identity of a like, one for each member and post.</summary>
+/// <summary>Identity of a like, unique for each member and post.</summary>
 public sealed class WishedLikeIdentity() : IdentityEnvelope<PostLiking.Wish>(
     new AsIdentity<PostLiking.Wish>(wish =>
         new BytesIdentity()

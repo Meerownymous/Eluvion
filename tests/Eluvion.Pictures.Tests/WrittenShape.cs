@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The class of the given name among some shapes, and its interface, each written with what it is of.</summary>
+/// <summary>Class with the given name from a list of shapes, and its interface, both written with the classes in their angle brackets.</summary>
 public sealed class WrittenShape(string name, ISeed<JsonNode> shapes) : SeedEnvelope<IEnumerable<string>>(
     new AsSeed<IEnumerable<string>>(async () =>
         (

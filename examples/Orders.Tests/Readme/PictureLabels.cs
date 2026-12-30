@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The names on the labels of one kind among the given elements of pictures.</summary>
+/// <summary>Names on all labels of one kind in the given picture elements.</summary>
 public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) : EnumerableEnvelope<string>(
     elements.AsFiltered(element =>
         element.Attributes("class")
@@ -17,7 +17,7 @@ public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) :
         .AsDistinct()
 )
 {
-    /// <summary>The names on the labels of the given kind in the pictures of the README.</summary>
+    /// <summary>Names on all labels of one kind in the README's pictures.</summary>
     public PictureLabels(string kind) : this(
         kind,
         new XmlElements(

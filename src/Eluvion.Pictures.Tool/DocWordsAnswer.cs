@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The words of a part of a doc comment: a text as it stands, an element on one line, a reference by its last name.</summary>
+/// <summary>Words of one part of a doc comment, with each element on one line and each reference shortened to its last name.</summary>
 public sealed class DocWordsAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
     public string Of(SyntaxNode node) =>

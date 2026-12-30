@@ -1,6 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A value as a picture writes it: a union by its value, a list by its count or as it comes, the rest by name.</summary>
+/// <summary>Label as pictures use it: a union by its value, a list by its count or as it comes, the rest by name.</summary>
 public sealed class ValueLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>

@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Eluvion.Seed;
 
-/// <summary>A craft to open on a seed, attempted up to the given number of times.</summary>
+/// <summary>Craft to open on a seed, tried up to the given number of times.</summary>
 public sealed class CraftOrRetryOpening<T, TCrafted>(ICraft<T, TCrafted> craft, int attempts)
     : IOpening<ISeed<T>, ISeed<TCrafted>>
 {
@@ -15,7 +15,7 @@ public sealed class CraftOrRetryOpening<T, TCrafted>(ICraft<T, TCrafted> craft, 
         );
 }
 
-/// <summary>A craft to open on a section, attempted up to the given number of times.</summary>
+/// <summary>Craft to open on a section, tried up to the given number of times.</summary>
 public sealed class CraftOrRetryOpening<T, TCrafted, TOutcome>(ICraft<T, TCrafted> craft, int attempts)
     : IOpening<ISection<T, TOutcome>, ISection<TCrafted, TOutcome>>
 {

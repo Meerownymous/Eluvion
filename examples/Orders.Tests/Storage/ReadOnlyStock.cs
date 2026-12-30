@@ -3,8 +3,7 @@ using Orders.Storage;
 namespace Orders.Tests.Storage;
 
 /// <summary>
-/// A stock that answers what the given stock has and fails at every
-/// reservation and release.
+/// Stock that shows what is available but fails on every reservation and release.
 /// </summary>
 public sealed class ReadOnlyStock(IStock inner) : IStock
 {

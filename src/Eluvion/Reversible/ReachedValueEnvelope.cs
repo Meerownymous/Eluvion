@@ -1,9 +1,9 @@
 namespace Eluvion.Reversible;
 
-/// <summary>A reached value that gives itself and its reversal through two functions.</summary>
+/// <summary>Reached value made of two functions, one for the value and one for its reversal.</summary>
 public abstract class ReachedValueEnvelope<T>(Func<T> value, Func<ITrigger> reversal) : IReachedValue<T>
 {
-    /// <summary>A reached value delegating to another one.</summary>
+    /// <summary>Reached value that behaves like the given one.</summary>
     public ReachedValueEnvelope(IReachedValue<T> inner) : this(inner.Value, inner.Reversal)
     { }
 

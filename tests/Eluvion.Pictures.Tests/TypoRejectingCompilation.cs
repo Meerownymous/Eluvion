@@ -6,7 +6,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>A compilation that throws at an error in its sources, save one about the Package or the Main that they lack on purpose.</summary>
+/// <summary>Compilation that throws if its sources have an error, except for the Package or the Main that are missing on purpose.</summary>
 public sealed class TypoRejectingCompilation(IScalar<Compilation> inner) : ScalarEnvelope<Compilation>(() =>
 {
     var compiled = inner.Value();

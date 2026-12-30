@@ -4,11 +4,11 @@ using Tonga;
 
 namespace Eluvion.Seed;
 
-/// <summary>A verified section to open on a seed, whose outcome is that of the first of the given refusals that answers.</summary>
+/// <summary>Verified section to open on a seed, with the outcome of the first refusal that applies.</summary>
 public sealed class VerifiedAgainstOpening<TSeed, TOutcome>(IEnumerable<ICraft<TSeed, IOptional<TOutcome>>> refusals)
     : IOpening<ISeed<TSeed>, ISection<TSeed, TOutcome>>
 {
-    /// <summary>A verified section to open on a seed, whose refusals are asked without its value.</summary>
+    /// <summary>Verified section to open on a seed, with refusals that don't look at its value.</summary>
     public VerifiedAgainstOpening(IEnumerable<ISeed<IOptional<TOutcome>>> refusals) : this(
         refusals.Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>(_ => refusal.Yield()))
     )

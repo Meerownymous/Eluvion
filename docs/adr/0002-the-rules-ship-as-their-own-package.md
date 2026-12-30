@@ -2,36 +2,36 @@
 
 ## Decision
 
-The rules about a chain, `ELV1`, `ELV4` and `ELV14`, ship as **`Eluvion.Rules`**, each a warning that
-`.editorconfig` raises to `error`. The general C# rules, `ELV15` to `ELV18` and `ELV20` to `ELV24` among them, moved
+The rules about a chain, `ELV1`, `ELV4` and `ELV14`, ship as **`Eluvion.Rules`**. Each is a warning that
+`.editorconfig` raises to `error`. The general C# rules, among them `ELV15` to `ELV18` and `ELV20` to `ELV24`, moved
 to [Snippers](https://github.com/Meerownymous/Snippers) as SNIP rules.
 
 `ELV14` lets `.Yield(…)` answer each case of a `OneOf` outcome.
 
 ## Why
 
-We want the hurdle where use cases are written, mostly outside this repository. Their writer is often an agent, which
-routes around prose and stops at a diagnostic.
+Most use cases are written outside this repository, often by an agent. An agent works around written advice, but it
+stops at a diagnostic.
 
-We do not want `dotnet add package Eluvion` to turn a green build red, for its user would learn `NoWarn` for good.
+If `dotnet add package Eluvion` turned a green build red, its user would learn `NoWarn` for good.
 
-We want each general rule in one place, for other projects follow it too.
+Other projects follow the general rules too, so each rule needs one place.
 
-We want the edge that turns an outcome into its reply to say it in one call: `.Yield(…)` is `.Answered(…).Yield()`.
-A chain handed on says `.Answered(…)`.
+One call should turn an outcome into its reply: `.Yield(…)` is `.Answered(…).Yield()`. If you pass the chain on, you
+use `.Answered(…)`.
 
 ## Consequences
 
-- `Eluvion.Rules` is a public package id. NuGet keeps each released version, so a rule that flags too much
-  stays in the projects that took it.
+- `Eluvion.Rules` is a public package id. NuGet keeps each released version, so a rule that flags too much stays in
+  the projects that installed it.
 - The package is a `DevelopmentDependency`, so each repository opts in.
-- An analyzer on a newer Roslyn than the SDK's fails silently. CI expects `tests/Eluvion.Canary`, which breaks
-  every rule, to fail.
+- An analyzer fails silently if it uses a newer Roslyn than the SDK. So `tests/Eluvion.Canary` breaks every rule, and
+  CI expects it to fail.
 
 ## Rejected
 
-- The rules inside `Eluvion`: a rule of syntax reports on older code, and the .NET 9 SDK ignores
+- The rules inside `Eluvion`: a syntax rule also reports older code, and the .NET 9 SDK ignores
   `ExcludeAssets="analyzers"`.
-- An analyzer for this repository alone: it misses its reader.
+- An analyzer only for this repository: it wouldn't reach those writers.
 - Severity in the descriptor: no directory can lower it.
-- A violation CI writes into `src/Eluvion`: an interrupted run leaves it in the package.
+- A violation that CI writes into `src/Eluvion`: an interrupted run leaves it in the package.

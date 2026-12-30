@@ -2,14 +2,14 @@ using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
-/// <summary>A seed that acts on the value it yields.</summary>
+/// <summary>Seed that acts on the value it yields.</summary>
 public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueAsAct) : ISeed<TSeed>
 {
-    /// <summary>A seed that fires the given trigger after yielding.</summary>
+    /// <summary>Seed that fires the given trigger after yielding.</summary>
     public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
     { }
 
-    /// <summary>A seed that applies the given effect to its value after yielding.</summary>
+    /// <summary>Seed that applies the given effect to its value after yielding.</summary>
     public SeedLink(ISeed<TSeed> inner, IEffect<TSeed> effect) : this(inner, async seed => await effect.Act(seed))
     { }
 

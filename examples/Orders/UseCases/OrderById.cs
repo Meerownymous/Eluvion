@@ -6,7 +6,7 @@ using Tonga;
 
 namespace Orders.UseCases;
 
-/// <summary>The order saved under the given id.</summary>
+/// <summary>Order with this id.</summary>
 public sealed class OrderById(IOrders orders)
     : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
         seed

@@ -7,7 +7,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 
-/// <summary>The comments on a post, oldest first.</summary>
+/// <summary>Comments on a post, oldest first.</summary>
 public sealed class CommentsByPost(IRecall discussion)
     : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(seed =>
         seed
@@ -15,6 +15,6 @@ public sealed class CommentsByPost(IRecall discussion)
             .Craft(new CommentsOnPost(discussion))
     )
 {
-    /// <summary>A wish to read the comments on a post.</summary>
+    /// <summary>Wish to read the comments on a post.</summary>
     public sealed record Wish(Guid PostId);
 }

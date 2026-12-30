@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Eluvion.Seed;
 
-/// <summary>A craft to open on a section, whose other case gives way to an answer from the value it took.</summary>
+/// <summary>Craft to open on a section, with an answer made from its input if it returns its other case.</summary>
 public sealed class CraftOrElseOpening<T, TFailed, TAnswer, TOutcome>(
     ICraft<T, OneOf<T, TFailed>> craft,
     Func<T, TOutcome> craftedAsOutcome,

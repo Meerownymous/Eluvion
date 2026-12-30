@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Eluvion.Watch;
 
-/// <summary>A craft whose passages the given recording keeps: what it took, and what it yielded or threw.</summary>
+/// <summary>Craft that records what it took, and what it yielded or threw.</summary>
 public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecording recording)
     : CraftEnvelope<TIn, TOut>(
         Recorded(origin, $"{origin}", recording)

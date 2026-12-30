@@ -1,6 +1,6 @@
 namespace Eluvion.Watch;
 
-/// <summary>An extending that gives back every step recorded, so that the given recording keeps a passage for each deed of it.</summary>
+/// <summary>Extending that has every step recorded, with a passage for each of its deeds.</summary>
 public sealed class RecordedSteps(IRecording recording) : IExtending
 {
     public ICraft<TIn, TOut> Extended<TIn, TOut>(ICraft<TIn, TOut> craft) =>

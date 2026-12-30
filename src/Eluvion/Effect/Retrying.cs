@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
-/// <summary>An effect that tries again where the given effect throws, until the last attempt throws on; a cancellation ends it at once.</summary>
+/// <summary>Effect that tries again if the given one throws, until the last attempt fails or the run is cancelled.</summary>
 public sealed class Retrying<T>(IEffect<T> effect, int attempts) : EffectEnvelope<T>(
     new CraftAsEffect<T, T>(
         new Retrying<T, T>(

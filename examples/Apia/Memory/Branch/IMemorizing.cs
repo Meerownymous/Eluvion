@@ -1,8 +1,8 @@
 namespace Apia.Memory.Branch;
 
-/// <summary>The side of a memory that takes changes, each new branch a unit of work of its own.</summary>
+/// <summary>Side of a memory that takes changes, where each new branch is a separate unit of work.</summary>
 public interface IMemorizing
 {
-    /// <summary>A new branch.</summary>
+    /// <summary>New branch.</summary>
     IBranch NewBranch();
 }

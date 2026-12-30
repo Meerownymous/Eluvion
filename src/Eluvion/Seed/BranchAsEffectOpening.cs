@@ -2,7 +2,7 @@ using Eluvion.Effect;
 
 namespace Eluvion.Seed;
 
-/// <summary>A branch to open on a seed, acting on its value with one of two effects, the one the condition picks.</summary>
+/// <summary>Branch to open on a seed, which acts on its value with one of two effects, chosen by the condition.</summary>
 public sealed class BranchAsEffectOpening<T>(Func<bool> condition, IEffect<T> onTrue, IEffect<T> onFalse)
     : IOpening<ISeed<T>, ISeed<T>>
 {

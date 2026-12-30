@@ -4,7 +4,7 @@ using Orders.UseCases;
 namespace Orders.Steps;
 
 /// <summary>
-/// The order the wish asks for, under a new id for every yield.
+/// Order that the wish asks for, with a new id at every yield.
 /// </summary>
 public sealed class WishAsOrder()
     : CraftEnvelope<OrderPlacement.Wish, Order>(wish =>

@@ -1,6 +1,6 @@
 namespace Eluvion.Pictures;
 
-/// <summary>A generic value that writes nothing of its own, written by the name of its class and what it is of: <c>AsBlob&lt;Photo&gt;</c>.</summary>
+/// <summary>Label for a generic value without a text of its own, with the name of its class and its arguments: <c>AsBlob&lt;Photo&gt;</c>.</summary>
 public sealed class GenericLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>

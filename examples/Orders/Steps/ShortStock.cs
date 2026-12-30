@@ -6,8 +6,8 @@ using Tonga;
 namespace Orders.Steps;
 
 /// <summary>
-/// A stock short of the pieces the order asks for, refused as
-/// OutOfStock.
+/// OutOfStock if the stock has fewer pieces than the order asks
+/// for.
 /// </summary>
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(

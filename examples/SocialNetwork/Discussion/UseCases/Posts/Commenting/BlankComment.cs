@@ -7,7 +7,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>Unacceptable, where the comment has no text.</summary>
+/// <summary>Unacceptable if the comment has no text.</summary>
 public sealed class BlankComment()
     : CraftEnvelope<Comment, IOptional<OneOf<Comment, NoSuchPost, Unacceptable, Stale>>>(
         new ConditionalCraft<Comment, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(

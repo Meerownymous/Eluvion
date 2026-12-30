@@ -3,7 +3,7 @@ using Apia.Identity;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>The identity of a member, one for each username, whatever its capitals and surrounding blanks.</summary>
+/// <summary>Identity of a member, unique for each username, ignoring capitals and surrounding blanks.</summary>
 public sealed class WishedMemberIdentity() : IdentityEnvelope<MemberRegistration.Wish>(
     new AsIdentity<MemberRegistration.Wish>(wish =>
         new BytesIdentity()

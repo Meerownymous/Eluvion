@@ -2,5 +2,5 @@ using Xunit;
 
 namespace Orders.Tests.Readme;
 
-/// <summary>The names on the step labels of the pictures of the README.</summary>
+/// <summary>Names on the step labels in the README's pictures.</summary>
 public sealed class PictureSteps() : TheoryData<string>(new PictureLabels("step"));

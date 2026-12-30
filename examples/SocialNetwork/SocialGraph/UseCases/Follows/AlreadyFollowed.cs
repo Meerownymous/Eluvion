@@ -1,4 +1,4 @@
 namespace SocialNetwork.SocialGraph.UseCases.Follows;
 
-/// <summary>The outcome that the member follows the other one already.</summary>
+/// <summary>Outcome when the member already follows the other one.</summary>
 public readonly record struct AlreadyFollowed(Guid FollowedId);

@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
-/// <summary>The timelines in the order of their titles, two of one title in the order of their ids.</summary>
+/// <summary>Timelines sorted by title, and by id if two have the same title.</summary>
 public sealed class TimelinesByTitle() : CraftEnvelope<IEnumerable<Timeline>, IReadOnlyList<Timeline>>(timelines =>
     timelines.OrderBy(timeline => timeline.Title)
         .ThenBy(timeline => timeline.TimelineId)

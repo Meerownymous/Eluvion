@@ -6,14 +6,14 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The given C# sources, each as its syntax tree.</summary>
+/// <summary>C# sources, each as its syntax tree.</summary>
 public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : EnumerableEnvelope<SyntaxTree>(trees)
 {
-    /// <summary>The given C# texts, each as its syntax tree.</summary>
+    /// <summary>C# texts, each as its syntax tree.</summary>
     public ParsedSources(IEnumerable<string> texts) : this(() => texts.AsMapped(text => CSharpSyntaxTree.ParseText(text)))
     { }
 
-    /// <summary>The C# files below the given folder by their names, bin and obj left out, each with the usings that its projects state.</summary>
+    /// <summary>C# files below the folder sorted by name, without bin and obj, each with the usings that its projects declare.</summary>
     public ParsedSources(string folder) : this(() =>
         SourcesWithUsings(
             folder,
@@ -27,7 +27,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
     )
     { }
 
-    /// <summary>The sources of Eluvion itself.</summary>
+    /// <summary>Sources of Eluvion itself.</summary>
     public ParsedSources() : this(
         new ResourceTexts("Eluvion")
             .Append(

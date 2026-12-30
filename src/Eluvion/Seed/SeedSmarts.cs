@@ -10,49 +10,49 @@ namespace Eluvion.Seed;
 /// </summary>
 public static partial class SeedSmarts
 {
-    /// <summary>This seed with an action fired after yielding.</summary>
+    /// <summary>This seed, followed by an action.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
         this ISeed<TSeed> origin, Action act
     ) =>
         origin.Trigger(new AsTrigger(act));
 
-    /// <summary>This seed with an async action fired after yielding.</summary>
+    /// <summary>This seed, followed by an async action.</summary>
     public static ISeed<TSeed> Trigger<TSeed>(
         this ISeed<TSeed> origin, Func<Task> act
     ) =>
         origin.Trigger(new AsTrigger(act));
 
-    /// <summary>This seed with an action applied to its value.</summary>
+    /// <summary>This seed, followed by an action on its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
         this ISeed<TSeed> origin, Action<TSeed> valueAsAct
     ) =>
         origin.Effect(new AsEffect<TSeed>(valueAsAct));
 
-    /// <summary>This seed with an async function applied to its value.</summary>
+    /// <summary>This seed, followed by an async function on its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
         this ISeed<TSeed> origin, Func<TSeed, Task> valueAsAct
     ) =>
         origin.Effect(new AsEffect<TSeed>(valueAsAct));
 
-    /// <summary>This seed with its value crafted by a function.</summary>
+    /// <summary>This seed, with its value transformed by a function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, TCrafted> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
 
-    /// <summary>This seed with its value crafted by an async function.</summary>
+    /// <summary>This seed, with its value transformed by an async function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
 
-    /// <summary>This seed with one of two reactions acting on its value, the one the condition picks at every yield.</summary>
+    /// <summary>This seed, followed by one of two effects on its value, chosen by the condition at every yield.</summary>
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
     ) =>
         origin.Opened(new BranchAsEffectOpening<TSeed>(condition, onTrue, onFalse));
 
-    /// <summary>This seed with its value crafted by one of two crafts, the one the condition picks at every yield.</summary>
+    /// <summary>This seed, with its value transformed by one of two crafts, chosen by the condition at every yield.</summary>
     public static ISeed<TCrafted> Branch<TSeed, TCrafted>(
         this ISeed<TSeed> origin,
         Func<bool> condition,
@@ -61,14 +61,14 @@ public static partial class SeedSmarts
     ) =>
         origin.Opened(new BranchAsCraftOpening<TSeed, TCrafted>(condition, onTrue, onFalse));
 
-    /// <summary>This seed with one of two triggers fired after yielding, the one the condition picks at every yield.</summary>
+    /// <summary>This seed, followed by one of two triggers, chosen by the condition at every yield.</summary>
     public static ISeed<TSeed> Branch<TSeed>(
         this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
     ) =>
         origin.Opened(new BranchAsTriggerOpening<TSeed>(condition, onTrue, onFalse));
 
     /// <summary>
-    /// This seed with the met reaction acting where it holds at least as many values as the bound, and the short one otherwise.
+    /// This seed, followed by one effect if it has at least as many values as the bound, and another if it has fewer.
     /// </summary>
     public static ISeed<IEnumerable<T>> AtLeast<T>(
         this ISeed<IEnumerable<T>> origin,
@@ -79,7 +79,7 @@ public static partial class SeedSmarts
         origin.Opened(new AtLeastOpening<T>(bound, onMet, onShort));
 
     /// <summary>
-    /// This seed with its value crafted by the first case that answers for it, and by another craft where none does.
+    /// This seed, with its value transformed by the first case that has an answer for it, or by another craft if none does.
     /// </summary>
     public static ISeed<TCrafted> Switch<TSeed, TCrafted>(
         this ISeed<TSeed> origin,

@@ -1,32 +1,32 @@
-# A watched run reaches its steps unasked
+# A use case can be watched without changing its chain
 
 Superseded by [ADR 0006](0006-an-extending-decorates-the-seed-of-a-chain.md): an extending decorates the seed of a
 chain.
 
 ## Decision
 
-`Watched<T>` wraps a seed and hands a watch, an `IEffect<Passage>`, every deed of the run. A deed is what a craft took
-and yielded, what an effect acted on, a trigger, a spawned value or a throw. The envelopes note it, so every step that
-wears one is seen.
+`Watched<T>` wraps a seed and passes every deed of the run to a watch, an `IEffect<Passage>`. A deed is what a craft
+took and yielded, what an effect acted on, a trigger, a spawned value or a throw. The envelopes report the deeds, so
+the watch sees every step that is built on an envelope.
 
-The watch reaches the envelopes through `Watching`, an `AsyncLocal` that `Watched<T>` sets. It is the one state in
-the library that no constructor hands over.
+The envelopes find the watch through `Watching`, an `AsyncLocal` that `Watched<T>` sets. It is the only state in the
+library that isn't passed through a constructor.
 
 ## Why
 
-We do not want a use case written for its test. A chain is written once, without a watch. A test that wants to see the
-run wraps the seed.
+Nobody should write a use case for its test. You write a chain once, without a watch. If a test wants to see the run,
+it wraps the seed.
 
 ## Consequences
 
-- A picture, a log or an assertion on the order of deeds is built from the passages.
+- Passages are enough to build a picture, a log or an assertion on the order of deeds.
 - An unwatched run reads the `AsyncLocal` once per step and finds null.
-- A step written as a bare lambda wears no envelope and is not seen.
+- A step written as a bare lambda has no envelope, so it isn't seen.
 - Five links implement their interface themselves: `CraftLink`, `Effected`, `Triggered`, `Unchanged` and `TriggerLink`.
-  An envelope would note each as a step of its own, so `.editorconfig` switches `SNIP1020_Envelope` off for their files.
+  An envelope would report each as a step of its own, so `.editorconfig` switches `SNIP1020_Envelope` off for their files.
 
 ## Rejected
 
-- A watch handed through every constructor: every step and every chain would carry it.
-- A rewrite of the chains before a watched build: a chain built across methods escapes it.
-- Noting at the links: they are many, and the envelopes are where an application's steps stand.
+- A watch passed through every constructor: every step and every chain would need it.
+- Rewriting the chains before a watched build: this misses a chain built across methods.
+- Reporting in the links: there are many, and the steps of an app are built on envelopes.

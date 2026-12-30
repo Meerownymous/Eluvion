@@ -14,6 +14,14 @@ public sealed class StepDescriptionTests
         );
 
     [Fact]
+    public void TurnsAnEffectWithoutArticleIntoWhatItDoes() =>
+        Assert.Equal(
+            "adds the post to the given index",
+            new StepDescription("Effect that adds the post to the given index.", "acts")
+                .Str()
+        );
+
+    [Fact]
     public void TurnsAValueIntoWhatIsYielded() =>
         Assert.Equal(
             "yields a post written from an authored command",

@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
-/// <summary>Two effects that act on the same input in sequence.</summary>
+/// <summary>Two effects that act on the same input, one after the other.</summary>
 public sealed class EffectLink<TIn>(
     IEffect<TIn> first,
     IEffect<TIn> second

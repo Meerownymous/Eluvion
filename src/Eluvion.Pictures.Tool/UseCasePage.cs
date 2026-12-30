@@ -5,7 +5,7 @@ using Tonga.Text;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A page of one use case, its template filled with the given title, footer, cases, classes, name and doc.</summary>
+/// <summary>Page of one use case, made of a template and the title, footer, cases, classes, name and doc to fill in.</summary>
 public sealed class UseCasePage(string template, string title, string footer, JsonObject cases, JsonArray uses, string name = "", string doc = "") : IHtmlPage
 {
     public string Html() =>

@@ -1,4 +1,4 @@
 namespace SocialNetwork.Discussion.UseCases.Likes;
 
-/// <summary>The outcome that the member likes the post already.</summary>
+/// <summary>Outcome when the member already likes the post.</summary>
 public readonly record struct AlreadyLiked(Guid PostId);

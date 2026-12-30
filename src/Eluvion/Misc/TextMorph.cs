@@ -3,7 +3,7 @@ using Tonga.Text;
 
 namespace Eluvion.Misc;
 
-/// <summary>A text made by implicit conversion of a string, a stream or another text.</summary>
+/// <summary>Text that can be created by implicit conversion from a string, a stream or another text.</summary>
 public sealed class TextMorph(IText text) : TextEnvelope(text)
 {
     public static implicit operator TextMorph(AsText str) => new(str);

@@ -1,6 +1,6 @@
 namespace Apia.StandIn.Seeding;
 
-/// <summary>Several plantables as one; of two entities under one id the later one is saved.</summary>
+/// <summary>Several plantables as one, where the later of two entities with the same id is saved.</summary>
 public sealed class Scenario(params IPlantable[] parts)
     : PlantableEnvelope(async branch =>
     {

@@ -1,14 +1,14 @@
 # Working with Eluvion
 
-This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion), each holding one chain of steps that are objects. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) holds the rules that [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows in designing the use cases of a small shop.
+This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion): each one has a single chain of steps, and each step is an object. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) has the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows them to design the use cases of a small shop.
 
-This page describes Eluvion 0.3.0. Eluvion 0.2.0 lacks flows, facts, refusals and the reversible section, so a project on it moves to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
+This page describes Eluvion 0.3.0. Version 0.2.0 has no flows, facts, refusals or reversible section, so a project on it must move to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
 
 ## Eluvion.Rules
 
 Status: not asked yet.
 
-The agent that reads this status asks the user once, before its first use case: shall Eluvion.Rules fail the build on ELV1, ELV4 and ELV14? It writes the answer and the date in place of the status, as in `Status: yes, 2026-12-21`. On yes, it runs `dotnet add package Eluvion.Rules` and adds these lines to the `.editorconfig` of the project:
+If you are the agent that reads this status, ask the user once, before your first use case: should Eluvion.Rules fail the build on ELV1, ELV4 and ELV14? Replace the status with the answer and the date, as in `Status: yes, 2026-12-21`. If the answer is yes, run `dotnet add package Eluvion.Rules` and add these lines to the `.editorconfig` of the project:
 
 ```ini
 [*.cs]
@@ -17,30 +17,30 @@ dotnet_diagnostic.ELV4.severity = error
 dotnet_diagnostic.ELV14.severity = error
 ```
 
-On no, it changes nothing else. Where the project references Eluvion.Rules already, the agent writes yes and asks nobody. This file keeps the answer, so a later session asks no more. [The build holds three rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-three-rules) says what each rule flags.
+If the answer is no, change nothing else. If the project already references Eluvion.Rules, write yes and don't ask. This file keeps the answer, so later sessions must not ask again. [The build holds three rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-three-rules) says what each rule flags.
 
 ## What comes out picks the step
 
-We ask what a step gives, and the answer picks its kind. [A step is one of five kinds](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) gives the reasons.
+We ask what comes out of a step, and the answer decides which kind it is. [A step is one of five kinds](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) gives the reasons.
 
 | What comes out | Step | In examples/Orders |
 | --- | --- | --- |
-| The outcome of a use case, from the one chain it holds | `UseCaseEnvelope<TWish, TOutcome>` | `OrderPlacement`, `OrderById` |
-| The value the chain starts with | the seed of the wish, handed to the chain; `AsSeed()` on a value or `SeedEnvelope<T>` elsewhere | `seed => seed.Craft(…)` |
-| Another value, made of the one before | `CraftEnvelope<TIn, TOut>` | `WishAsOrder`, `FoundOrder`, `OrderAsPlaced` |
+| The outcome of a use case, from its one chain | `UseCaseEnvelope<TWish, TOutcome>` | `OrderPlacement`, `OrderById` |
+| The value the chain starts with | the seed of the wish, which the chain gets from the envelope; everywhere else `AsSeed()` on a value or `SeedEnvelope<T>` | `seed => seed.Craft(…)` |
+| Another value, made from the one before | `CraftEnvelope<TIn, TOut>` | `WishAsOrder`, `FoundOrder`, `OrderAsPlaced` |
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
 | Nothing, whatever the value | `TriggerEnvelope` | |
-| Nought to many values, the chain running once for each | `FlowEnvelope<T>` | |
-| A refusal where one is due, a craft | `CraftEnvelope<TIn, IOptional<TOut>>` around a `ConditionalCraft<TIn, TOut>`, the `IOptional` of `Tonga` | `EmptyOrder`, `ShortStock` |
-| Whether a statement holds, asked by a case or a branch | `FactEnvelope<T>` | `IsEmpty` |
+| Zero to many values, and the chain runs once for each | `FlowEnvelope<T>` | |
+| A refusal if one is due (this is a craft) | `CraftEnvelope<TIn, IOptional<TOut>>` around a `ConditionalCraft<TIn, TOut>`, the `IOptional` of `Tonga` | `EmptyOrder`, `ShortStock` |
+| Whether a statement is true, when a case or a branch asks | `FactEnvelope<T>` | `IsEmpty` |
 
-A write hands its value on unchanged, so it is an effect. A value that a write needs, such as a new id, comes from a craft ahead of the write.
+A write passes its value on unchanged, so it is an effect. If a write needs a value, such as a new id, that value comes from a craft before the write.
 
 ## A step is named for its result
 
-A step is named for what it yields, and a use case for the wish it answers. A name in -er or -or names a doer, and a chain holds none.
+A step is named for what it yields, and a use case for the wish it answers. A chain never contains a name in -er or -or, because such a name stands for somebody who does something.
 
-A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A leading `As` names a wrapper that makes a function or a value into an interface, as `AsCraft`.
+A step that turns one value into another is named `XAsY`, for example `OrderAsPlaced`. A name that starts with `As` is for a wrapper that turns a function or a value into an interface, for example `AsCraft`.
 
 | Name | What it is | Instead of |
 | --- | --- | --- |
@@ -48,15 +48,15 @@ A step that turns one value into another is named `XAsY`, as `OrderAsPlaced`. A 
 | `InOrders` | the order saved in the orders | `SaveOrder`, `OrderSaver` |
 | `ReservedPieces` | the pieces reserved in the stock | `ReserveStock`, `StockReserver` |
 | `OrderAsPlaced` | the order as the outcome `Placed` | `AsPlaced`, `ToPlaced`, `PlacedMapper` |
-| `IsEmpty` | the fact that an order holds no piece | `CheckEmpty`, `OrderValidator` |
+| `IsEmpty` | the fact that an order has no pieces | `CheckEmpty`, `OrderValidator` |
 | `OrderPlacement` | the use case of the wish to place an order | `PlaceOrderHandler`, `OrderService` |
 | `OrderById` | the use case of the wish to see an order | `GetOrderQuery` |
 
-A project with [Snippers](https://github.com/Meerownymous/Snippers) frees its steps, use cases and forms of `IExtending` from the noun of their interface. It writes `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
+If the project uses [Snippers](https://github.com/Meerownymous/Snippers), add `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. Steps, use cases and forms of `IExtending` then don't need the noun of their interface in their names. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
 
 ## A refusal is a case
 
-A case is a craft that answers a refusal, or nothing where the value passes. `VerifiedAgainst` asks the cases in order, until the first refusal ends the run before any write. Each call of the chain stands on a line of its own at one level, those of the reversible section included:
+A case is a craft that returns a refusal, or nothing if the value passes. `VerifiedAgainst` asks the cases in order. The first refusal ends the run before any write. Put each call of the chain on its own line, all at the same level, including the calls of the reversible section:
 
 ```csharp
 seed
@@ -90,11 +90,11 @@ public sealed class ShortStock(IStock stock)
     );
 ```
 
-The outcome of a use case lists each refusal, so its caller answers every one. A `bool` in a chain breaks ELV1, and an `if` around a chain breaks ELV4. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that decide in their place.
+The type of the outcome lists each refusal, so the caller of a use case has to answer every one. A `bool` in a chain breaks ELV1, and an `if` around a chain breaks ELV4. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that make the decision instead.
 
 ## Namespaces
 
-| Namespace | Holds |
+| Namespace | What is in it |
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
@@ -109,13 +109,13 @@ The outcome of a use case lists each refusal, so its caller answers every one. A
 | `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
 | `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, `PicturedUseCase`, and `Pictured(…)` on a use case |
 
-An extension method on a craft, an effect, a flow or a trigger lives in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
+An extension method on a craft, an effect, a flow or a trigger is in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.
 
 ## Before you finish
 
-Each outcome of a use case has a test, each refusal included. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
+Each outcome of a use case must have a test, including each refusal. [OrderPlacementTests](https://github.com/Meerownymous/Eluvion/blob/main/examples/Orders.Tests/OrderPlacementTests.cs) has one for each outcome of `OrderPlacement`.
 
-A picture shows which outcome still lacks a test. Each test records its run with `.Pictured(…)`, from the package Eluvion.Pictures, and hands `Yield(…)` the wish:
+The pictures show which outcome still has no test. Each test records its run with `.Pictured(…)`, from the package Eluvion.Pictures, and passes the wish to `Yield(…)`:
 
 ```csharp
 await new OrderPlacement(
@@ -126,7 +126,7 @@ await new OrderPlacement(
     .Yield(new("Tea", 6))
 ```
 
-The tool `eluvion-pictures` runs the tests and draws each use case they reached:
+The tool `eluvion-pictures` runs the tests and draws each use case that they reached:
 
 ```bash
 # In the test project, we add Pictured.
@@ -137,4 +137,4 @@ dotnet eluvion-pictures --app <app folder> \
     --tests <test project> --out pictures
 ```
 
-The page `pictures/index.html` marks each outcome a test reached. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) walks through the tests of `OrderPlacement`.
+The page `pictures/index.html` marks each outcome that a test reached. [A test for each outcome](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md#a-test-for-each-outcome) walks through the tests of `OrderPlacement`.

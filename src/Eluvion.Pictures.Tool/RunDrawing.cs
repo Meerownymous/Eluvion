@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>One pictured run of a use case as the pages draw it: the rings of its chain, and the runs its passages make on them.</summary>
+/// <summary>Pictured run of a use case as the pages draw it, with the rings of its chain and the way its passages take through them.</summary>
 public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
 {
     private sealed record PlacedPassage(int Ring, string Kind, string Value = "", string Note = "");

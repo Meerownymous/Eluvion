@@ -1,4 +1,4 @@
 namespace SocialNetwork.SocialGraph.UseCases.Follows;
 
-/// <summary>The fact that one member follows another.</summary>
+/// <summary>Link from a member to another one they follow.</summary>
 public sealed record Follow(Guid FollowId, Guid FollowerId, Guid FollowedId);

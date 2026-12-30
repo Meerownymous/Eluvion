@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>UsernameTaken, where the branch holds a member under the username, read by id for the commit to protect it.</summary>
+/// <summary>UsernameTaken if the branch already has a member with this username, read by id so that the commit protects it.</summary>
 public sealed class HeldUsername(IBranch branch)
     : CraftEnvelope<Member, IOptional<OneOf<Member, Unacceptable, UsernameTaken>>>(
         new ConditionalCraft<Member, OneOf<Member, Unacceptable, UsernameTaken>>(

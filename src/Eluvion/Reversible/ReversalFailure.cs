@@ -1,4 +1,4 @@
 namespace Eluvion.Reversible;
 
-/// <summary>A reversal that threw, carrying the value its section was entered with.</summary>
+/// <summary>Reversal that threw, with the value its section started with.</summary>
 public sealed record ReversalFailure<T>(T Origin, Exception Cause);

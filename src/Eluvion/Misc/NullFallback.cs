@@ -2,8 +2,8 @@ using Tonga.Scalar;
 
 namespace Eluvion.Misc;
 
-/// <summary>The result made of a value that a third party handed over, or the fallback where it handed over null.</summary>
-// A third-party API answers null.
+/// <summary>Result made from a third party's value, or the fallback if that value is null.</summary>
+// A third-party API can return null.
 #pragma warning disable SNIP1026_NullableSignature
 public sealed class NullFallback<TValue, TResult>(Func<TValue?> value, Func<TValue, TResult> valueAsResult, Func<TResult> fallback)
 #pragma warning restore SNIP1026_NullableSignature
@@ -16,8 +16,8 @@ public sealed class NullFallback<TValue, TResult>(Func<TValue?> value, Func<TVal
     })
     where TValue : notnull;
 
-/// <summary>The value that a third party handed over, or the fallback where it handed over null.</summary>
-// A third-party API answers null.
+/// <summary>Value from a third party, or the fallback if it is null.</summary>
+// A third-party API can return null.
 #pragma warning disable SNIP1026_NullableSignature
 public sealed class NullFallback<TValue>(Func<TValue?> value, Func<TValue> fallback)
 #pragma warning restore SNIP1026_NullableSignature

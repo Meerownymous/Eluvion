@@ -2,10 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A value written by the name of the class the given label writes, with its arguments: <c>OptEmpty&lt;OneOf&lt;Post, NoSuchPost&gt;&gt;</c>.</summary>
+/// <summary>Label that shortens the class in the given label to its name with its arguments: <c>OptEmpty&lt;OneOf&lt;Post, NoSuchPost&gt;&gt;</c>.</summary>
 public sealed class NamedLabel(ILabel inner) : ILabel
 {
-    /// <summary>A value written by the name of its class, with its arguments.</summary>
+    /// <summary>Label with the name of the value's class and its arguments.</summary>
     public NamedLabel() : this(new ClassLabel())
     { }
 

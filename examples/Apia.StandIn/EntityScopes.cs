@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.StandIn;
 
-/// <summary>Scopes that cover one entity, whose entities may be read, saved and removed where they meet the statement.</summary>
+/// <summary>Scopes for one kind of entity, which may be read, saved and removed if it meets the statement.</summary>
 public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statement) : IScopes
 {
     private readonly IScope<TEntity> scope = new GivenScope(statement);
@@ -16,7 +16,7 @@ public sealed class EntityScopes<TEntity>(Expression<Func<TEntity, bool>> statem
             ? OneOf<IScope<T>, None>.FromT0(own)
             : new None(typeof(T));
 
-    /// <summary>The scope of one entity, which lets an entity be read, saved and removed where it meets the statement.</summary>
+    /// <summary>Scope for one kind of entity, which may be read, saved and removed if it meets the statement.</summary>
     private sealed class GivenScope(Expression<Func<TEntity, bool>> statement) : IScope<TEntity>
     {
         private readonly Lazy<Func<TEntity, bool>> holds = new(() => statement.Compile(preferInterpretation: true));

@@ -2,10 +2,10 @@ using System.Text.RegularExpressions;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A collection written by what the class the given label writes holds: an array's item, its last argument, or a value where neither tells.</summary>
+/// <summary>Label that names what a collection holds, based on the class in the given label, or "value" if that doesn't tell.</summary>
 public sealed class HeldLabel(ILabel inner) : ILabel
 {
-    /// <summary>A collection written by what its class holds.</summary>
+    /// <summary>Label that names what a collection holds, based on its class.</summary>
     public HeldLabel() : this(new ClassLabel())
     { }
 

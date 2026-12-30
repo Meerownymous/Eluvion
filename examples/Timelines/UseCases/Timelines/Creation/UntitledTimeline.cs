@@ -5,7 +5,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
-/// <summary>Unacceptable, where the timeline has no title.</summary>
+/// <summary>Unacceptable if the timeline has no title.</summary>
 public sealed class UntitledTimeline()
     : CraftEnvelope<Timeline, IOptional<OneOf<Timeline, Unacceptable, Stale>>>(
         new ConditionalCraft<Timeline, OneOf<Timeline, Unacceptable, Stale>>(

@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A collection, written as how many it holds and of what, with no second s behind a name that ends in one: 2 PostAndLabels.</summary>
+/// <summary>Label for a collection with the number and name of its items, without a second s if the name already ends in one: 2 PostAndLabels.</summary>
 public sealed class CountLabel : ILabel
 {
     public IEnumerable<string> Written(object value) =>

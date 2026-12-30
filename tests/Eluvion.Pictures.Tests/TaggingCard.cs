@@ -4,7 +4,7 @@ using Eluvion.Seed;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The card of a tagging in the given place, of runs that came out with the listed values.</summary>
+/// <summary>Card of a tagging in the given place, for runs with the listed results.</summary>
 public sealed class TaggingCard(string place, string[] results) : SeedEnvelope<JsonObject>(
     new AsSeed<JsonObject>(() =>
         new CardDrawing(

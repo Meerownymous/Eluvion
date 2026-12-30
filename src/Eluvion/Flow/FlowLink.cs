@@ -2,15 +2,15 @@ using System.Runtime.CompilerServices;
 
 namespace Eluvion.Flow;
 
-/// <summary>A flow that acts on every value it spawns.</summary>
+/// <summary>Flow that acts on every value it spawns.</summary>
 public sealed class FlowLink<T>(IFlow<T> inner, Func<T, Task> valueAsAct)
     : FlowEnvelope<T>(ct => ActOnEach(inner, valueAsAct, ct))
 {
-    /// <summary>A flow firing the given trigger after every spawned value.</summary>
+    /// <summary>Flow that fires the given trigger after every spawned value.</summary>
     public FlowLink(IFlow<T> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
     { }
 
-    /// <summary>A flow applying the given effect to every spawned value.</summary>
+    /// <summary>Flow that applies the given effect to every spawned value.</summary>
     public FlowLink(IFlow<T> inner, IEffect<T> effect) : this(inner, effect.Act)
     { }
 

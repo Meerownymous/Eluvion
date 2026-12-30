@@ -3,7 +3,7 @@ using Timelines.UseCases.Attachments;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>The raw data as an attachment under the given id: a photo where its media type is an image, a file otherwise.</summary>
+/// <summary>Raw data as an attachment with this id, which is a photo if the media type is an image and a file otherwise.</summary>
 public sealed class AttachmentBlob(Guid attachmentId, IBlob<string> rawData)
     : BlobEnvelope<Attachment>(
         () =>

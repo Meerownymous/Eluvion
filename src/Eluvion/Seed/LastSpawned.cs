@@ -3,7 +3,7 @@ using Tonga.Optional;
 
 namespace Eluvion.Seed;
 
-/// <summary>A seed holding the last value a flow spawned, if it spawned one.</summary>
+/// <summary>Seed with the last value a flow spawned, if there was one.</summary>
 public sealed class LastSpawned<T>(IFlow<T> flow, CancellationToken ct = default) : SeedEnvelope<IOptional<T>>(async () =>
 {
     IOptional<T> last = new OptEmpty<T>();
@@ -15,7 +15,7 @@ public sealed class LastSpawned<T>(IFlow<T> flow, CancellationToken ct = default
 
 public static partial class SeedSmarts
 {
-    /// <summary>A seed holding the last value this flow spawns, if it spawns one.</summary>
+    /// <summary>Seed with the last value this flow spawns, if there is one.</summary>
     public static ISeed<IOptional<T>> LastSpawned<T>(this IFlow<T> flow, CancellationToken ct = default) =>
         flow.Opened(new LastSpawnedOpening<T>(ct));
 }

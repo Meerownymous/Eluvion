@@ -5,7 +5,7 @@ using Tonga;
 namespace Eluvion.Seed;
 
 /// <summary>
-/// A section on a seed whose outcome is that of the first refusal that answers, and of its steps where none does.
+/// Section on a seed, with the outcome of the first refusal that applies, or of its steps if none does.
 /// </summary>
 public sealed class VerifiedSection<TOrigin, T, TOutcome>(
     ISeed<TOrigin> origin,
@@ -48,7 +48,7 @@ public sealed class VerifiedSection<TOrigin, T, TOutcome>(
 public static partial class SeedSmarts
 {
     /// <summary>
-    /// A section on this seed whose outcome is what the first refusal answers, and whose steps run where none does.
+    /// Section on this seed, with the outcome of the first refusal that applies, or of its steps if none does.
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ICraft<TSeed, IOptional<TOutcome>>[] refusals
@@ -56,15 +56,15 @@ public static partial class SeedSmarts
         origin.Opened(new VerifiedAgainstOpening<TSeed, TOutcome>(refusals));
 
     /// <summary>
-    /// A section whose outcome is what the first refusal answers, asked without this seed's value, and whose steps run
-    /// where none does.
+    /// Section on this seed, with the outcome of the first refusal that applies without looking at the value, or of its
+    /// steps if none does.
     /// </summary>
     public static ISection<TSeed, TOutcome> VerifiedAgainst<TSeed, TOutcome>(
         this ISeed<TSeed> origin, params ISeed<IOptional<TOutcome>>[] refusals
     ) =>
         origin.Opened(new VerifiedAgainstOpening<TSeed, TOutcome>(refusals));
 
-    /// <summary>This section finished, where its value is the outcome already.</summary>
+    /// <summary>This section, finished, with its value as the outcome.</summary>
     public static ISeed<TOutcome> Settled<TOutcome>(this ISection<TOutcome, TOutcome> section) =>
         section.Settled(new SettledOutcome<TOutcome>());
 }

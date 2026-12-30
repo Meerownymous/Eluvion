@@ -2,7 +2,7 @@ using Eluvion.Craft;
 
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
-/// <summary>The member the wish asks for, under the id its username gives it and the username less its surrounding blanks.</summary>
+/// <summary>Member that the wish asks for, with an id made from the username and with surrounding blanks trimmed.</summary>
 public sealed class WishAsMember() : CraftEnvelope<MemberRegistration.Wish, Member>(wish =>
     new Member(
         new WishedMemberIdentity()

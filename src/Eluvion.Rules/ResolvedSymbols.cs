@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Eluvion.Rules;
 
-/// <summary>The symbols a compilation knows by the given metadata names.</summary>
+/// <summary>Symbols that a compilation finds for the metadata names.</summary>
 public sealed class ResolvedSymbols(Compilation compilation, IEnumerable<string> names) : IEnumerable<ISymbol>
 {
     public IEnumerator<ISymbol> GetEnumerator() =>

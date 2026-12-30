@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>A class reference as a picture writes it: a list as what it holds, a generic with its arguments, a name by its last part.</summary>
+/// <summary>Class reference as a picture shows it, with a list as its items, a generic with its arguments and a name without its namespace.</summary>
 public sealed class WrittenAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
     public string Of(SyntaxNode node) =>

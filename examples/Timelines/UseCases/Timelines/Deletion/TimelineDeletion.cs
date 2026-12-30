@@ -10,7 +10,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>The deletion of a timeline of the person, with its posts, their tags and their attachments.</summary>
+/// <summary>Use case that deletes a person's timeline, with its posts and their tags and attachments.</summary>
 public sealed class TimelineDeletion(IBranch branch)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(seed =>
         seed
@@ -25,6 +25,6 @@ public sealed class TimelineDeletion(IBranch branch)
             .Craft(new CommittedBranch<Deleted, NoSuchTimeline>(branch))
     )
 {
-    /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
+    /// <summary>Wish of a person to delete one of their timelines with everything in it.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 }

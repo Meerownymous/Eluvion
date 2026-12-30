@@ -6,7 +6,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
-/// <summary>The timelines of a person, by title.</summary>
+/// <summary>Timelines of a person, sorted by title.</summary>
 public sealed class TimelinesByOwner(IRecall recall)
     : UseCaseEnvelope<TimelinesByOwner.Wish, IReadOnlyList<Timeline>>(seed =>
         seed
@@ -16,6 +16,6 @@ public sealed class TimelinesByOwner(IRecall recall)
             .Craft(new TimelinesByTitle())
     )
 {
-    /// <summary>A person's wish to see all their timelines.</summary>
+    /// <summary>Wish of a person to see all their timelines.</summary>
     public sealed record Wish(Guid OwnerId);
 }

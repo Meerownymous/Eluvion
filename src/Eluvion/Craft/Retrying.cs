@@ -3,7 +3,7 @@ using Tonga.Optional;
 
 namespace Eluvion.Craft;
 
-/// <summary>A craft that tries again where the given craft throws, until the last attempt throws on; a cancellation ends it at once.</summary>
+/// <summary>Craft that tries again if the given one throws, until the last attempt fails or the run is cancelled.</summary>
 public sealed class Retrying<TIn, TOut>(ICraft<TIn, TOut> craft, int attempts)
     : CraftEnvelope<TIn, TOut>(value => Crafted(craft, attempts, value))
 {

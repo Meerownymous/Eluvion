@@ -3,7 +3,7 @@ using Tonga;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>The doubling of the number wished for, as one chain from the number to twice its value.</summary>
+/// <summary>Use case that doubles a number in one chain.</summary>
 public sealed class NumberDoubling() : UseCaseEnvelope<int, int>(seed =>
     seed.Craft(new Doubled())
 );

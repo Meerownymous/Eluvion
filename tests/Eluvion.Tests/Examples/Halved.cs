@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>A craft that hands on half the number it is given, or why it cannot where the number is odd.</summary>
+/// <summary>Craft that halves a number, or says why it can't if the number is odd.</summary>
 public sealed class Halved() : CraftEnvelope<int, OneOf<int, string>>(number =>
     number % 2 == 0
         ? OneOf<int, string>.FromT0(number / 2)

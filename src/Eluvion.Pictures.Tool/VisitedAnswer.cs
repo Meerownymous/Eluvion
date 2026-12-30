@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The answer a visitor gives for a node.</summary>
+/// <summary>Answer that a visitor gives for a node.</summary>
 public sealed class VisitedAnswer<T>(CSharpSyntaxVisitor<T> visitor) : IAnswer<T> where T : notnull
 {
     public T Of(SyntaxNode node) =>

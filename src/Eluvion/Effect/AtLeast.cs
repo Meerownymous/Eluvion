@@ -1,8 +1,7 @@
 namespace Eluvion.Effect;
 
 /// <summary>
-/// An effect that acts through one of two reactions: the first where the values reach the bound, the second where they
-/// fall short.
+/// Effect that runs one of two effects, depending on whether there are at least as many values as the bound.
 /// </summary>
 public sealed class AtLeast<T>(int bound, IEffect<IEnumerable<T>> onMet, IEffect<IEnumerable<T>> onShort)
     : EffectEnvelope<IEnumerable<T>>(async value =>

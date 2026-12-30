@@ -6,7 +6,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>The attachments staged in the branch, each with its raw data and its position on the post.</summary>
+/// <summary>Effect that stages the attachments in the branch, each with its raw data and its position on the post.</summary>
 public sealed class AttachmentsInBranch(IBranch branch, IReadOnlyList<IBlob<string>> attachments) : EffectEnvelope<Post>(async post =>
 {
     foreach (var (position, attachment) in attachments.Index())

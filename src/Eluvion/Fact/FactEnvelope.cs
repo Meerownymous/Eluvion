@@ -1,13 +1,13 @@
 namespace Eluvion.Fact;
 
-/// <summary>A fact that holds and describes itself through two functions.</summary>
+/// <summary>Fact made of two functions, one that tells whether it holds and one that describes it.</summary>
 public abstract class FactEnvelope<TIn>(Func<TIn, bool> holds, Func<string> description) : IFact<TIn>
 {
-    /// <summary>A fact delegating to another one.</summary>
+    /// <summary>Fact that behaves like the given one.</summary>
     public FactEnvelope(IFact<TIn> inner) : this(inner.Holds, inner.Description)
     { }
 
-    /// <summary>A fact asked through a function and described by the given text.</summary>
+    /// <summary>Fact made of a function, with the given text as its description.</summary>
     public FactEnvelope(Func<TIn, bool> holds, string description) : this(holds, () => description)
     { }
 

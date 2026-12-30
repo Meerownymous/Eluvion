@@ -4,7 +4,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The value that the seed or the section a node makes yields in the end, without its namespaces; none where the compiler cannot tell.</summary>
+/// <summary>Class of the value that a seed or section finally yields, without namespaces, or none if the compiler can't tell.</summary>
 public sealed class YieldedValueAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticModel>> models) : IAnswer<IEnumerable<string>>
 {
     public IEnumerable<string> Of(SyntaxNode node) =>

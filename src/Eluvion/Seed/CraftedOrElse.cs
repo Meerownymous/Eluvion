@@ -5,8 +5,8 @@ namespace Eluvion.Seed;
 public static partial class SeedSmarts
 {
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1>, OneOf<T, T1>> CraftOrElse<T, TFailed, T1>(
         this ISection<T, OneOf<T, T1>> section,
@@ -23,8 +23,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2>, OneOf<T, T1, T2>> CraftOrElse<T, TFailed, T1, T2>(
         this ISection<T, OneOf<T, T1, T2>> section,
@@ -41,8 +41,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2>, OneOf<T, T1, T2>> CraftOrElse<T, TFailed, T1, T2>(
         this ISection<T, OneOf<T, T1, T2>> section,
@@ -59,8 +59,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
@@ -77,8 +77,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
@@ -95,8 +95,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
@@ -113,8 +113,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
@@ -131,8 +131,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
@@ -149,8 +149,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
@@ -167,8 +167,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 4 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
@@ -185,8 +185,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
@@ -203,8 +203,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
@@ -221,8 +221,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
@@ -239,8 +239,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 4 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
@@ -257,8 +257,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 5 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
@@ -275,8 +275,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -293,8 +293,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -311,8 +311,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -329,8 +329,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 4 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -347,8 +347,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 5 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -365,8 +365,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 6 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
@@ -383,8 +383,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -401,8 +401,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -419,8 +419,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -437,8 +437,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 4 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -455,8 +455,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 5 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -473,8 +473,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 6 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -491,8 +491,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 7 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 7 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -509,8 +509,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 1 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -527,8 +527,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 2 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -545,8 +545,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 3 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -563,8 +563,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 4 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -581,8 +581,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 5 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -599,8 +599,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 6 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -617,8 +617,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 7 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 7 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -635,8 +635,8 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted further, or answered from that value as case 8 of its outcome where the
-    /// craft makes its other case.
+    /// This section, with its value crafted, or case 8 of its outcome made from that value if the craft returns its other
+    /// case.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -652,7 +652,7 @@ public static partial class SeedSmarts
             )
         );
 
-    /// <summary>This seed with its value crafted, or with a case made from the exception where the craft throws it.</summary>
+    /// <summary>This seed, with its value crafted, or a case made from the exception if the craft throws it.</summary>
     public static ISeed<OneOf<TCrafted, TCase>> CraftOrElse<T, TCrafted, TException, TCase>(
         this ISeed<T> origin,
         ICraft<T, TCrafted> craft,
@@ -663,7 +663,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1>, OneOf<TCrafted, T1>> CraftOrElse<T, TCrafted, TException, T1>(
         this ISection<T, OneOf<TCrafted, T1>> section,
@@ -680,7 +680,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2>, OneOf<TCrafted, T1, T2>> CraftOrElse<T, TCrafted, TException, T1, T2>(
         this ISection<T, OneOf<TCrafted, T1, T2>> section,
@@ -697,7 +697,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2>, OneOf<TCrafted, T1, T2>> CraftOrElse<T, TCrafted, TException, T1, T2>(
         this ISection<T, OneOf<TCrafted, T1, T2>> section,
@@ -714,7 +714,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>> CraftOrElse<T, TCrafted, TException, T1, T2, T3>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3>> section,
@@ -731,7 +731,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>> CraftOrElse<T, TCrafted, TException, T1, T2, T3>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3>> section,
@@ -748,7 +748,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3>, OneOf<TCrafted, T1, T2, T3>> CraftOrElse<T, TCrafted, TException, T1, T2, T3>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3>> section,
@@ -765,7 +765,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4>> section,
@@ -782,7 +782,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4>> section,
@@ -799,7 +799,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4>> section,
@@ -816,7 +816,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 4 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4>, OneOf<TCrafted, T1, T2, T3, T4>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4>> section,
@@ -833,7 +833,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
@@ -850,7 +850,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
@@ -867,7 +867,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
@@ -884,7 +884,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 4 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
@@ -901,7 +901,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 5 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5>, OneOf<TCrafted, T1, T2, T3, T4, T5>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5>> section,
@@ -918,7 +918,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -935,7 +935,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -952,7 +952,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -969,7 +969,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 4 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -986,7 +986,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 5 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -1003,7 +1003,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 6 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6>> section,
@@ -1020,7 +1020,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1037,7 +1037,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1054,7 +1054,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1071,7 +1071,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 4 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1088,7 +1088,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 5 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1105,7 +1105,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 6 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1122,7 +1122,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 7 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 7 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7>> section,
@@ -1139,7 +1139,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 1 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1156,7 +1156,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 2 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 2 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1173,7 +1173,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 3 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 3 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1190,7 +1190,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 4 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 4 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1207,7 +1207,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 5 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 5 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1224,7 +1224,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 6 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 6 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1241,7 +1241,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 7 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 7 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,
@@ -1258,7 +1258,7 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section with its value crafted, or with case 8 of its outcome made from the exception where the craft throws it.
+    /// This section, with its value crafted, or case 8 of its outcome made from the exception if the craft throws it.
     /// </summary>
     public static ISection<OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TCrafted, TException, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<TCrafted, T1, T2, T3, T4, T5, T6, T7, T8>> section,

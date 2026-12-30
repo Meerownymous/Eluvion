@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tests;
 
-/// <summary>The parts of the class that a creation of a Kept means in code using Steps, among the given source and a library.</summary>
+/// <summary>Parts of the class that the given creation of a Kept refers to in code using Steps, found in a source and a library.</summary>
 public sealed class FoundDeclarations(string made, string source, string library) : SeedEnvelope<IReadOnlyList<TypeDeclarationSyntax>>(
     new AsSeed<IReadOnlyList<TypeDeclarationSyntax>>(() =>
     {
@@ -29,7 +29,7 @@ public sealed class FoundDeclarations(string made, string source, string library
     })
 )
 {
-    /// <summary>The parts of the class that new Kept(repo) means in code using Steps, among the given source and a library.</summary>
+    /// <summary>Parts of the class that new Kept(repo) refers to in code using Steps, found in a source and a library.</summary>
     public FoundDeclarations(string source, string library) : this("new Kept(repo)", source, library)
     { }
 }

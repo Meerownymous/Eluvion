@@ -6,7 +6,7 @@ using Timelines.UseCases.Tags.SharedQueries;
 
 namespace Timelines.UseCases.Tags;
 
-/// <summary>Every tag on the posts staged as deleted in the branch.</summary>
+/// <summary>Effect that stages the deletion of all tags on the posts.</summary>
 public sealed class DeletedTags<TValue>(IBranch branch, Func<TValue, IReadOnlyCollection<Guid>> valueAsPostIds) : EffectEnvelope<TValue>(
     new DeletedEntities<TValue, Tag>(
         branch,

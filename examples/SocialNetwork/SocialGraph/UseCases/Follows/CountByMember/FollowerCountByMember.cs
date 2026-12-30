@@ -5,7 +5,7 @@ using Tonga;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
 
-/// <summary>The number of followers of a member.</summary>
+/// <summary>Number of followers of a member.</summary>
 public sealed class FollowerCountByMember(IRecall socialGraph)
     : UseCaseEnvelope<FollowerCountByMember.Wish, int>(seed =>
         seed
@@ -13,6 +13,6 @@ public sealed class FollowerCountByMember(IRecall socialGraph)
             .Craft(new Projected<int>(socialGraph))
     )
 {
-    /// <summary>A wish to see how many follow a member.</summary>
+    /// <summary>Wish to see how many members follow a member.</summary>
     public sealed record Wish(Guid MemberId);
 }

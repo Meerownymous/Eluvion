@@ -1,6 +1,6 @@
 namespace Eluvion.Watch;
 
-/// <summary>A flow whose further steps are each handed through the given extending before they join the chain.</summary>
+/// <summary>Flow that passes each further step through the given extending before it joins the chain.</summary>
 public sealed class ExtendedFlow<T>(IFlow<T> origin, IExtending extending) : IFlow<T>
 {
     public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => origin.Yield(ct);

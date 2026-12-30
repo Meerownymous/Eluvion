@@ -8,7 +8,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>NoSuchPost, where the branch holds no post the like is of, read by id for the commit to protect it.</summary>
+/// <summary>NoSuchPost if the branch doesn't have the post being liked, read by id so that the commit protects it.</summary>
 public sealed class UnknownPost(IBranch branch)
     : CraftEnvelope<Like, IOptional<OneOf<Like, NoSuchPost, AlreadyLiked>>>(
         new ConditionalCraft<Like, OneOf<Like, NoSuchPost, AlreadyLiked>>(

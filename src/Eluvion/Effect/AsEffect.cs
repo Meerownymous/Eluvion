@@ -2,10 +2,10 @@ using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
-/// <summary>An effect built from the given async function.</summary>
+/// <summary>Effect made of an async function.</summary>
 public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
 {
-    /// <summary>An effect built from the given synchronous action.</summary>
+    /// <summary>Effect made of a synchronous action.</summary>
     public AsEffect(Action<TIn> valueAsAct) : this(value =>
     {
         valueAsAct(value);
@@ -13,11 +13,11 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
     })
     { }
 
-    /// <summary>An effect built from a parameterless async action, ignoring its input.</summary>
+    /// <summary>Effect made of an async action without parameters, which ignores its input.</summary>
     public AsEffect(Func<Task> act) : this(async _ => await act())
     { }
 
-    /// <summary>An effect that calls the given function with its input and discards the result.</summary>
+    /// <summary>Effect that calls the given function and ignores both its own input and the result.</summary>
     public AsEffect(Func<TIn> act) : this(_ =>
     {
         act();
@@ -25,7 +25,7 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
     })
     { }
 
-    /// <summary>An effect that fires the given trigger, ignoring its input.</summary>
+    /// <summary>Effect that fires the given trigger and ignores its input.</summary>
     public AsEffect(ITrigger trigger) : this(async _ => await trigger.Fire())
     { }
 
@@ -44,9 +44,9 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
 
 public static partial class EffectSmarts
 {
-    /// <summary>An effect acting through this action.</summary>
+    /// <summary>Effect made of this action.</summary>
     public static IEffect<TIn> AsEffect<TIn>(this Action<TIn> valueAsAct) => new AsEffect<TIn>(valueAsAct);
 
-    /// <summary>An effect acting through this async function.</summary>
+    /// <summary>Effect made of this async function.</summary>
     public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, Task> valueAsAct) => new AsEffect<TIn>(valueAsAct);
 }

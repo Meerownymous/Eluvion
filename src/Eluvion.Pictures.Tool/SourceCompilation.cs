@@ -5,7 +5,7 @@ using Tonga.Scalar;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The compilation of the given sources against some libraries, whose classes stand behind those of the sources.</summary>
+/// <summary>Compilation of the sources with some libraries, where the sources win if both declare the same class.</summary>
 public sealed class SourceCompilation(string name, IEnumerable<SyntaxTree> sources, IEnumerable<MetadataReference> libraries) : ScalarEnvelope<Compilation>(() =>
     CSharpCompilation.Create(
         name,
@@ -15,7 +15,7 @@ public sealed class SourceCompilation(string name, IEnumerable<SyntaxTree> sourc
     )
 )
 {
-    /// <summary>The compilation of the given sources against some libraries and all that these are compiled against.</summary>
+    /// <summary>Compilation of the sources with some libraries and everything those libraries are compiled with.</summary>
     public SourceCompilation(string name, IEnumerable<SyntaxTree> sources, params Compilation[] libraries) : this(
         name,
         sources,

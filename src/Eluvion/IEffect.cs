@@ -1,24 +1,23 @@
 namespace Eluvion;
 
-/// <summary>A step that acts on the world outside and lets the value travel on unchanged.</summary>
+/// <summary>Step that acts on the outside world and passes the value on unchanged.</summary>
 /// <remarks>
-/// Name it for the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step writes or turns, never both. A check that
-/// fails throws.
-/// The design rules set it beside the other kinds of step:
-/// <see href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds">
-/// A step is one of five kinds</see>.
+/// Name it after the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step either writes or transforms, never both.
+/// A check that fails throws. The design rules compare it with the other kinds of step: <see
+/// href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds"> A step is one
+/// of five kinds</see>.
 /// </remarks>
 public interface IEffect<TIn>
 {
-    /// <summary>Acts on the world outside with the given input.</summary>
+    /// <summary>Acts on the outside world with the given input.</summary>
     Task Act(TIn value);
 
-    /// <summary>This effect with the given trigger appended to fire after acting.</summary>
+    /// <summary>This effect, followed by the given trigger.</summary>
     IEffect<TIn> Trigger(ITrigger trigger);
 
-    /// <summary>This effect with the given effect appended to act on the same input.</summary>
+    /// <summary>This effect, followed by the given one on the same input.</summary>
     IEffect<TIn> Effect(IEffect<TIn> effect);
 
-    /// <summary>A craft that applies this effect to its input before passing it through the given craft.</summary>
+    /// <summary>Craft that applies this effect to its input before the given craft transforms it.</summary>
     ICraft<TIn, TCrafted> Craft<TCrafted>(ICraft<TIn, TCrafted> craft);
 }

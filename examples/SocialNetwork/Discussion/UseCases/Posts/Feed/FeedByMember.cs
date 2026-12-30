@@ -4,7 +4,7 @@ using Tonga;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
-/// <summary>The feed of a member: the posts of everyone they follow, newest first.</summary>
+/// <summary>Feed of a member, with the posts of everyone they follow, newest first.</summary>
 public sealed class FeedByMember(IRecall recall)
     : UseCaseEnvelope<FeedByMember.Wish, IReadOnlyList<Post>>(seed =>
         seed
@@ -12,6 +12,6 @@ public sealed class FeedByMember(IRecall recall)
             .Craft(new PostsOfAuthors(recall))
     )
 {
-    /// <summary>A member's wish to read what the members they follow have posted.</summary>
+    /// <summary>Wish of a member to read the posts of everyone they follow.</summary>
     public sealed record Wish(Guid MemberId);
 }

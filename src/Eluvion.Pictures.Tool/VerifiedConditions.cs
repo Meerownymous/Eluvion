@@ -3,7 +3,7 @@ using Tonga.Enumerable;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>The conditions a use case is verified against, in their order, as the docs of their classes describe them.</summary>
+/// <summary>Conditions that a use case is verified against, in order, each described by the doc of its class.</summary>
 public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IEnumerable<ExpressionSyntax> conditions)
     : EnumerableEnvelope<Condition>(
         conditions.OfType<ObjectCreationExpressionSyntax>()

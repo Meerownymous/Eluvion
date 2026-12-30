@@ -1,7 +1,7 @@
 namespace Eluvion.Watch;
 
 /// <summary>
-/// A reversible section opened on a seed, whose further steps and reversals are each handed through the given extending.
+/// Reversible section opened on a seed, which passes each further step and reversal through the given extending.
 /// </summary>
 public sealed class ExtendedReversibleSeed<TOrigin, T>(IReversibleSeed<TOrigin, T> origin, IExtending extending)
     : IReversibleSeed<TOrigin, T>

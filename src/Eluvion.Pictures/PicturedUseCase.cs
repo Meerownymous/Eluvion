@@ -5,7 +5,7 @@ using Tonga;
 
 namespace Eluvion.Pictures;
 
-/// <summary>A use case whose run the given recording keeps as a picture: each step of its chain, and its own outcome last.</summary>
+/// <summary>Use case whose run is kept as a picture by the recording, with each step of its chain and its own outcome last.</summary>
 public sealed class PicturedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> origin, IRecording recording)
     : UseCaseEnvelope<TWish, TOutcome>(
         RecordedUseCase(origin, $"{origin}", recording)

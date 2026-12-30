@@ -3,12 +3,11 @@ using Tonga;
 namespace Eluvion.Craft;
 
 /// <summary>
-/// A craft that yields through the first of its cases that answers for the value, and through another craft where
-/// none does.
+/// Craft that yields the answer of the first case that has one for the value, or the result of another craft if none does.
 /// </summary>
 /// <remarks>
-/// Where <see cref="Seed.SeedSwitch{TSeed}"/> picks an origin by conditions that know nothing of a value, this one picks
-/// by the value itself.
+/// <see cref="Seed.SeedSwitch{TSeed}"/> picks an origin by conditions that don't know the value, while this one picks by the
+/// value itself.
 /// </remarks>
 public sealed class CraftSwitch<TIn, TOut>(
     IEnumerable<ICraft<TIn, IOptional<TOut>>> cases,
@@ -36,7 +35,8 @@ public sealed class CraftSwitch<TIn, TOut>(
 public static partial class CraftSmarts
 {
     /// <summary>
-    /// This craft with its output crafted further by the first case that answers for it, and by another craft where none does.
+    /// This craft, with its output transformed by the first case that has an answer for it, or by another craft if none
+    /// does.
     /// </summary>
     public static ICraft<TInput, TCraftedFurther> Switch<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin,

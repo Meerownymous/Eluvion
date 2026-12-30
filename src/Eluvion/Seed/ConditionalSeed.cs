@@ -3,10 +3,10 @@ using Tonga.Optional;
 
 namespace Eluvion.Seed;
 
-/// <summary>A case on its own: the outcome where its condition holds, and nothing where it does not.</summary>
+/// <summary>Single case that has an outcome if its condition holds, and nothing if it doesn't.</summary>
 /// <remarks>
-/// Name a case of your own after the situation it answers, such as <c>UnknownTimeline</c>, and let its
-/// <see cref="SeedEnvelope{T}"/> hold this one.
+/// Name your own case after the situation it answers, such as <c>UnknownTimeline</c>, and pass this one to its <see
+/// cref="SeedEnvelope{T}"/>.
 /// </remarks>
 public sealed class ConditionalSeed<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
     : SeedEnvelope<IOptional<TOut>>(async () =>
@@ -17,11 +17,11 @@ public sealed class ConditionalSeed<TOut>(Func<Task<bool>> holds, ISeed<TOut> ou
         return answered;
     })
 {
-    /// <summary>The given outcome where the question holds.</summary>
+    /// <summary>The given outcome, if the async condition holds.</summary>
     public ConditionalSeed(Func<Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
     { }
 
-    /// <summary>The given outcome where the condition holds.</summary>
+    /// <summary>The given outcome, if the condition holds.</summary>
     public ConditionalSeed(Func<bool> holds, TOut outcome) : this(() => Task.FromResult(holds()), outcome)
     { }
 }

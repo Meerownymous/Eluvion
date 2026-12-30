@@ -8,7 +8,7 @@ using Tonga;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
-/// <summary>The creation of a timeline for a person, who may have any number of them.</summary>
+/// <summary>Use case that creates a timeline for a person, who may have any number of them.</summary>
 public sealed class TimelineCreation(IBranch branch)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(seed =>
         seed
@@ -18,6 +18,6 @@ public sealed class TimelineCreation(IBranch branch)
             .Craft(new CommittedBranch<Timeline, Unacceptable>(branch))
     )
 {
-    /// <summary>A person's wish for a new timeline of the given title.</summary>
+    /// <summary>Wish of a person for a new timeline with this title.</summary>
     public sealed record Wish(Guid OwnerId, string Title);
 }
