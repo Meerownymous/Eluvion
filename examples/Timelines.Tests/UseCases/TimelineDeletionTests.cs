@@ -1,7 +1,7 @@
 using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Apia;
 using Apia.Memory.Blobs;
@@ -24,7 +24,7 @@ public sealed class TimelineDeletionTests
         var sunset = Guid.NewGuid();
         var beach = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost("Coast", new BelongingTags("sea"), new BelongingAttachment(sunset, 0, "sunset"), new BelongingAttachment(beach, 1, "beach"))
         ).Plant(memory);
@@ -67,8 +67,8 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(travel, new BelongingPost("Arrived")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
+            new PlantableEntity<Timeline>(travel, new BelongingPost("Arrived")),
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), travel.OwnerId, "Recipes"), new BelongingPost("Two eggs"))
         ).Plant(memory);
         await new TimelineDeletion(
             memory.Memorizing()
@@ -103,7 +103,7 @@ public sealed class TimelineDeletionTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost("Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost("Arrived"))
             .Plant(memory);
         Assert.True(
             (await new TimelineDeletion(

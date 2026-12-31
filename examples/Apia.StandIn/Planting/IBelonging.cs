@@ -1,4 +1,4 @@
-namespace Apia.StandIn.Seeding;
+namespace Apia.StandIn.Planting;
 
 /// <summary>Entities that belong to another entity.</summary>
 public interface IBelonging<T>

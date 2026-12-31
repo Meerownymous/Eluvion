@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.StandIn.Seeding;
+namespace Apia.StandIn.Planting;
 
 /// <summary>Plantable made of a function that stages its entities, all planted in one commit.</summary>
 public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
