@@ -12,7 +12,7 @@ dotnet new install Eluvion.Templates
 
 As a developer, I want my coding agent to write use cases the way Eluvion intends.
 
-The file says how to choose and name a step, how a use case refuses, and which namespace has which type. Before its first use case, the agent asks us once whether to add Eluvion.Rules. It writes our answer into the file.
+The file says how to choose and name a step, how a use case refuses, and which namespace has which type. Before its first use case, the agent asks us once whether to add the rules of Eluvion.Snippers. It writes our answer into the file.
 
 ```bash
 # We add the AGENTS.md in the root of our project.

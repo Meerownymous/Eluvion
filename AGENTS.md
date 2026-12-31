@@ -18,17 +18,27 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | if a member implements an interface, its comment is on the interface |
 | `Boxed` | one `is { }` on a recorded value | the compiler thinks that a value of an open `T` may be null |
 | `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
+| `examples`, in `.editorconfig` | `ELV25`, `ELV26` and `ELV27` | their use cases still hand out stored entities, until a later change |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | this is the edge where a caller runs a use case, just as `AnsweredOutcome` is the edge where it answers an outcome |
 | `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API returns null, and only this class accepts it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API returns null, and only these two accept it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `SNIP1022_ClassQuestion` around one check of the class of a value | a label is designed to write values of any class, and a passage passes its value on as `object` |
 | `NoSuch<T>`, `Unacceptable<T>`, `Forbidden<T>`, `Conflict<T>` and `GivenContent<T>` | `where T : notnull` | without it the compiler reports `CS8603`, because `Content()` could return null |
 | `EntityScopes` and `JoinedIdentity` of `examples/Apia.StandIn` | `SNIP1022_ClassQuestion` around one check of the class of the entity | the method is designed to take any entity, and the class handles only one |
-| `src/Eluvion.Rules` | the build doesn't check the rules of Eluvion here, so we check them by hand | a project can't analyze itself |
+| `src/Eluvion.Snippers` | the build doesn't check the rules of Eluvion here, so we check them by hand | a project can't analyze itself |
 
 If the pictures tool has nothing to store in its own data, it stores an empty `Doc`, an empty text or a similar value. What it needs from outside comes through `NoNull`, which stops the tool if the value is missing, or through `NullFallback`.
 
-For a new rule, add a method that breaks it to `tests/Eluvion.Canary`, and its id to the list in the CI step `Prove The Analyzer Runs`. The canary stays out of `Eluvion.sln`, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists.
+[Eluvion.Snippers](src/Eluvion.Snippers/README.md) has Eluvion's own rules, and one pack makes the packages `Harsh` and `Tolerant` of it. For a new rule, add these files. `scripts/package-check` finds it by them and proves that it runs:
+
+| File | What it contains |
+| --- | --- |
+| `src/Eluvion.Snippers/<Folder>/<Name>Rule.cs` | the rule, with a `PagedDescriptor` |
+| `tests/Eluvion.Tests/Rules/<Name>RuleTests.cs` | what it reports and what passes |
+| `docs/rules/<ID>.md` | its page |
+| `tests/Eluvion.Canary/<ID>.cs` | code that breaks it. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
+
+The files in `src/Eluvion.Snippers/Boilerplate` are copies from [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers). Change them there first. The package `Snippers.Boilerplate` is planned to replace them.
 
 ### Doc comments
 
@@ -112,5 +122,3 @@ The check skips two texts:
 | --- | --- |
 | `GLOSSARY.md` | it keeps the format of the domain-modeling skill, and the check would read its `**Term**:` lines as 25 sentences in a row |
 | `docs/agents/*` | they are copies of templates that the agent skills share across repos |
-
-The template `templates/eluvion-agents/AGENTS.md` has its own copy of the `.editorconfig` lines of Eluvion.Rules, because a project reads it without this repository.

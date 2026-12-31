@@ -15,6 +15,9 @@ These rules apply to every use case built on Eluvion. The general C# rules of [S
 | ELV13 | Nothing changes after it is built | [An object is built once](#an-object-is-built-once) |
 | ELV14 | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
 | ELV19 | An exception type ends in `Exception` | [A fact is asked](#a-fact-is-asked) |
+| ELV25 | A use case declares its own input and outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV26 | The parts of an input or an outcome are nested in it | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV27 | A use case shows only its input and its outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
 
 The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
@@ -473,7 +476,7 @@ A name that starts with `As` is for a wrapper that turns a function or a value i
 | `IExtending` | the steps it gives back | `RecordedSteps` |
 | `IText`, `IScalar`, `IMap` of Tonga | what makes it special, like Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
 
-If your project has its own classes for these Tonga interfaces, add `IText, IScalar, IMap` to the line shown in [the build holds three rules](#the-build-holds-three-rules).
+If your project has its own classes for these Tonga interfaces, add `IText, IScalar, IMap` to the line shown in [the build holds six rules](#the-build-holds-six-rules).
 
 A class never takes the bare name of an interface or a namespace (ELV8):
 
@@ -608,11 +611,26 @@ app.MapGet(
 
 You can use the same steps for a request and for a queue, because the transport is an `ISeed` or an `IFlow`. A named craft turns what the calling code receives into what the use case takes, so the use case knows nothing about HTTP.
 
-## The build holds three rules
+## A use case packs its data anew
 
-[Eluvion.Rules](../src/Eluvion.Rules/README.md) is an analyzer that checks ELV1, ELV4 and ELV14, and its README says what each of them flags. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
+A use case has at most two nested records: `Wish` for what it takes, and one for what it returns. Each has only the values that this use case needs (ELV25).
 
-If you install Eluvion.Rules, raise the three ids to `error` in your `.editorconfig`, as [Severity is yours](../src/Eluvion.Rules/README.md#severity-is-yours) shows.
+If a use case returns a stored record, its caller sees every value in it. The shape of the storage then decides the shape of the API, and neither can change alone.
+
+| What | Where it belongs |
+| --- | --- |
+| a part of the wish or of the outcome | nested in the record that contains it (ELV26) |
+| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27) |
+| a helper | in the use case, but private (ELV27) |
+
+- The outcome is a record of its own, even if it looks like the stored one today.
+- Plain values and enums need no record.
+- A decorator takes the use case in its constructor and has the same wish and outcome, so it declares none.
+- The use cases in `examples` don't follow these three rules yet.
+
+## The build holds six rules
+
+[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1, ELV4, ELV14, ELV25, ELV26 and ELV27. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
 
 If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 

@@ -22,10 +22,10 @@ export NUGET_PACKAGES="$work/cache"
 
 # A copy of the sources keeps the restore and the build of this check out of the folders of the repo.
 mkdir "$work/sources"
-tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig snippers.exceptions README.md src/Eluvion src/Eluvion.Rules \
+tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig snippers.exceptions README.md src/Eluvion src/Eluvion.Snippers \
     src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates |
     tar -C "$work/sources" -xf -
-for project in src/Eluvion src/Eluvion.Rules src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates/Eluvion.Templates.csproj; do
+for project in src/Eluvion src/Eluvion.Snippers src/Eluvion.Pictures src/Eluvion.Pictures.Tool templates/Eluvion.Templates.csproj; do
     dotnet pack "$work/sources/$project" --configuration Release --output "$work/packages" -p:Version="$version"
 done
 
@@ -85,13 +85,6 @@ answer=0
 [ "$answer" = 2 ] || failed "eluvion-pictures without arguments ended with $answer, where its usage ends with 2"
 grep -q "^usage: eluvion-pictures" usage.txt || failed "eluvion-pictures without arguments printed no usage"
 
-# An agent whose user says yes to Eluvion.Rules adds the package and the lines the AGENTS.md gives.
-dotnet add Shop package Eluvion.Rules --version "$version"
-{
-    echo "root = true"
-    echo
-    echo "[*.cs]"
-    grep -xE 'dotnet_diagnostic\.ELV[0-9]+\.severity = error' Shop/AGENTS.md || true
-} > Shop/.editorconfig
-[ "$(grep -c '^dotnet_diagnostic' Shop/.editorconfig)" = 3 ] || failed "the AGENTS.md lacks the three lines that raise ELV1, ELV4 and ELV14"
+# An agent whose user wants the rules adds one of the two packages.
+dotnet add Shop package Eluvion.Snippers.Harsh --version "$version"
 dotnet build Shop -warnaserror
