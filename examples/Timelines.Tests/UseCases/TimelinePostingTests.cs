@@ -1,6 +1,6 @@
 using Eluvion.UseCase;
 using Eluvion.Pictures;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia;
 using Apia.Memory.Blobs;
 using Apia.StandIn;
@@ -23,7 +23,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(
             memory.Memorizing()
@@ -46,7 +46,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         Assert.Equal(
             new JanuaryNoon(3)
@@ -85,7 +85,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         Assert.Equal(
             "A link needs a web address, and \"not a link\" is none.",
@@ -123,7 +123,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         Assert.True(
             (await new TimelinePosting(
@@ -147,7 +147,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         var postId = (await new TimelinePosting(
             memory.Memorizing()
@@ -173,7 +173,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         var postId = (await new TimelinePosting(
             memory.Memorizing()
@@ -201,7 +201,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         var postId = (await new TimelinePosting(
             memory.Memorizing()
@@ -234,7 +234,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         var postId = (await new TimelinePosting(
             memory.Memorizing()
@@ -261,7 +261,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         Assert.Equal(
             "A text needs some words or an attachment.",
@@ -284,7 +284,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         Assert.Equal(
             reason,
@@ -305,7 +305,7 @@ public sealed class TimelinePostingTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(
             memory.Memorizing()

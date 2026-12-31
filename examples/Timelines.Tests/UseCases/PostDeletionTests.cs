@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Apia;
 using Timelines.Tests.StandIn;
@@ -23,7 +23,7 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Arrived", new BelongingTags("travel"))
         ).Plant(memory);
@@ -47,7 +47,7 @@ public sealed class PostDeletionTests
         var sunset = Guid.NewGuid();
         var beach = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Coast", new BelongingAttachment(sunset, 0, "sunset"), new BelongingAttachment(beach, 1, "beach"))
         ).Plant(memory);
@@ -75,7 +75,7 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.Equal(
             postId,
@@ -108,7 +108,7 @@ public sealed class PostDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
             (await new PostDeletion(

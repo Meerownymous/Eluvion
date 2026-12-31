@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
@@ -20,7 +20,7 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         var follower = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         await new FollowCreation(
             memory.Memorizing()
@@ -42,7 +42,7 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Scenario(new Seed<Member>(ada), new Seed<Member>(grace))
+        await new Scenario(new PlantableEntity<Member>(ada), new PlantableEntity<Member>(grace))
             .Plant(memory);
         await new FollowCreation(
             memory.Memorizing()
@@ -93,7 +93,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         Assert.True(
             (await new FollowCreation(
@@ -110,7 +110,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         await new FollowCreation(
             memory.Memorizing()
@@ -129,7 +129,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         var followerId = Guid.NewGuid();
         await new FollowCreation(
@@ -151,7 +151,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         var followerId = Guid.NewGuid();
         await new FollowCreation(
@@ -176,7 +176,7 @@ public sealed class FollowCreationTests
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         Assert.True(
             (await new FollowCreation(

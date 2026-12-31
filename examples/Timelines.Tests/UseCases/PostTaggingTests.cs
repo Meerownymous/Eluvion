@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Apia;
 using Apia.Memory.Branch.Commit;
@@ -22,7 +22,7 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         await new PostTagging(memory.Memorizing())
             .Yield(new(travel.OwnerId, postId, "travel"));
@@ -42,7 +42,7 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
             (await new PostTagging(memory.Memorizing())
@@ -71,7 +71,7 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
             (await new PostTagging(
@@ -88,7 +88,7 @@ public sealed class PostTaggingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         await new PostTagging(
             new OvertakenMemorizing(memory.Memorizing())

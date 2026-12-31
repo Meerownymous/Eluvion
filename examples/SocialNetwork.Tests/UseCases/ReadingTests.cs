@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Apia;
 using Apia.StandIn;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using SocialNetwork.Tests.Scenarios;
 using SocialNetwork.Tests.StandIn;
 using Xunit;
@@ -98,9 +98,9 @@ public sealed class FollowerCountByMemberTests
         var ada = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
-            new Seed<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
-            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, Guid.NewGuid()))
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), Guid.NewGuid(), ada)),
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), ada, Guid.NewGuid()))
         ).Plant(memory);
         Assert.Equal(
             2,
@@ -121,9 +121,9 @@ public sealed class FeedByMemberTests
         var grace = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, ada)),
-            new Seed<Follow>(new Follow(Guid.NewGuid(), reader, grace)),
-            new Seed<Post>(
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), reader, ada)),
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), reader, grace)),
+            new PlantableEntity<Post>(
                 new Post(
                     Guid.NewGuid(),
                     ada,
@@ -132,7 +132,7 @@ public sealed class FeedByMemberTests
                         .Value()
                 )
             ),
-            new Seed<Post>(
+            new PlantableEntity<Post>(
                 new Post(
                     Guid.NewGuid(),
                     grace,
@@ -155,7 +155,7 @@ public sealed class FeedByMemberTests
     public async Task LeavesOutThePostsOfEveryoneElse()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Post>(
+        await new PlantableEntity<Post>(
             new Post(
                 Guid.NewGuid(),
                 Guid.NewGuid(),
@@ -178,8 +178,8 @@ public sealed class FeedByMemberTests
         var ada = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
-            new Seed<Post>(
+            new PlantableEntity<Follow>(new Follow(Guid.NewGuid(), ada, reader)),
+            new PlantableEntity<Post>(
                 new Post(
                     Guid.NewGuid(),
                     ada,
