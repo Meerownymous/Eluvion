@@ -109,6 +109,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
+| `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `NoNull`, `NullFallback`, `NullArrivedException` |
 | `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |

@@ -1,4 +1,5 @@
 using Eluvion.Craft;
+using Eluvion.Opening;
 using Tonga;
 
 namespace Eluvion.Seed;
@@ -7,13 +8,11 @@ namespace Eluvion.Seed;
 public sealed class SwitchOpening<T, TCrafted>(
     IEnumerable<ICraft<T, IOptional<TCrafted>>> cases,
     ICraft<T, TCrafted> otherwise
-) : IOpening<ISeed<T>, ISeed<TCrafted>>
-{
-    public ISeed<TCrafted> Opened(ISeed<T> origin, IExtending extending) =>
-        origin.Craft(
-            new CraftSwitch<T, TCrafted>(
-                cases.Select(extending.Extended),
-                extending.Extended(otherwise)
-            )
-        );
-}
+) : OpeningEnvelope<ISeed<T>, ISeed<TCrafted>>((origin, extending) =>
+    origin.Craft(
+        new CraftSwitch<T, TCrafted>(
+            cases.Select(extending.Extended),
+            extending.Extended(otherwise)
+        )
+    )
+);
