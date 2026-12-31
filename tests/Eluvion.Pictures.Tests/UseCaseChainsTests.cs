@@ -556,4 +556,27 @@ public sealed class UseCaseChainsTests
                 .Txt
         );
     }
+
+    [Fact]
+    public async Task ReadsTheRingsOfAUseCaseThatOpensItsBranch() =>
+        Assert.Equal(
+            ["wish", "WishAsTag", "InBranch"],
+            (
+                await new BranchOpeningChain()
+                    .Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public async Task ReadsWhatAStepDoesWithTheBranchThatItsUseCaseOpens() =>
+        Assert.Equal(
+            ["branch stages True"],
+            (
+                await new BranchOpeningChain()
+                    .Yield()
+            ).Rings[2]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How} {touch.Memory}")
+        );
 }
