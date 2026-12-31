@@ -327,7 +327,9 @@ If your project already has an `AGENTS.md`, keep it. Run `dotnet new eluvion-age
 
 ## A run over Apia commits its writes once
 
-[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. The use cases in `examples/Timelines` and `examples/SocialNetwork` store their data in its memory, and [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks you through both. Each run collects its writes and commits them once. If another run commits first, the use case tells you so with an outcome, and [`RetryingWhen`](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#an-outdated-outcome-runs-the-use-case-again) runs it again.
+[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. The use cases in `examples/Timelines` and `examples/SocialNetwork` store their data in its memory, and [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks you through both. Each run commits its writes once, and its outcome says if another run was faster.
+
+A use case that opens its own branch, such as `PostTagging`, can then run again with [`RetryingWhen`](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#an-outdated-outcome-runs-the-use-case-again).
 
 ## License
 
