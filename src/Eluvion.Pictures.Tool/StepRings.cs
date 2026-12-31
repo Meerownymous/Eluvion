@@ -20,7 +20,8 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
             ("Drained", call => RingNamedForCall(call, "flow", docs)),
             ("Matching", call => MatchingRingWithFact(call, docs, classes)),
             ("VerifiedAgainst", call => ConditionsRing(call, docs, classes)),
-            ("AtLeast", call => GateRingWithReactions(call, docs))
+            ("AtLeast", call => GateRingWithReactions(call, docs)),
+            ("AllAttempted", call => RingNamedForCall(call, "effect", docs))
         )
     )
 {

@@ -178,7 +178,7 @@ public sealed class ShapesDrawing(
                     new HandedExpressions(call)
                 )
             ],
-            "Effect" or "Trigger" or "AtLeast" or "Reversible" or "Settled" => [],
+            "Effect" or "Trigger" or "AtLeast" or "AllAttempted" or "Reversible" or "Settled" => [],
             _ => [[]]
         };
 

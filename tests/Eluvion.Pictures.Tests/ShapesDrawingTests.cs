@@ -218,6 +218,7 @@ public sealed class ShapesDrawingTests
     [InlineData(".Craft(craft)", "TIn")]
     [InlineData(".Craft(craft).Trigger(new Noticed())", "TIn")]
     [InlineData(".AtLeast(1, new Noticed(), new Noticed())")]
+    [InlineData(".AllAttempted(effect)")]
     [InlineData(".Switch([new HeldPost()], new WishAsPost())", "TIn")]
     [InlineData(".Branch(() => true, new WishAsPost(), new WishAsPost())", "TIn")]
     [InlineData(".Answered(post => post, stale => stale)", "TIn")]
@@ -283,6 +284,7 @@ public sealed class ShapesDrawingTests
     [InlineData(".Craft(new WishAsPost()).Branch(() => true, new InRepo(), new InRepo())", "Post")]
     [InlineData(".Craft(new WishAsPost()).Branch(() => true, new Noticed(), new Noticed())", "Post")]
     [InlineData(".Craft(new WishAsPosts()).AtLeast(1, new InArchive(), new InArchive())", "IEnumerable<Post>")]
+    [InlineData(".Craft(new WishAsPosts()).AllAttempted(new InRepo())", "IEnumerable<Post>")]
     public async Task WritesTheSwitchOfTheValueThatTravelsOn(string ahead, string value) =>
         Assert.Equal(
             [$"CraftSwitch<{value}, Stale>", $"ICraft<{value}, Stale>"],

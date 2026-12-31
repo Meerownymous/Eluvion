@@ -143,6 +143,19 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public async Task ReadsAnEffectOnEveryValueAsARingOfItsCall() =>
+        Assert.Equal(
+            ["wish", "WishAsPosts", "AllAttempted"],
+            (
+                await new ReadChain(
+                    "Archiving",
+                    "public sealed class Archiving(Wish wish) : UseCaseEnvelope<IEnumerable<Post>>(wish.AsSeed().Craft(new WishAsPosts()).AllAttempted(new InArchive(archive)));"
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
     public async Task ReadsEveryValueTheUseCaseCanYield() =>
         Assert.Equal(
             ["Post", "NoSuchTimeline", "Stale"],
