@@ -202,6 +202,7 @@ A database or a service fails now and then. The chain says right at the step wha
 | --- | --- | --- |
 | goes away by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again immediately. The first run counts as an attempt, and if the last attempt fails, its exception is thrown |
 | still leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft that takes the same input |
+| belongs to one of many values, and the others don't depend on it | `.AllAttempted(effect)` | applies the effect to every value sequentially. If some fail, it then throws an `AggregateException` with all failures |
 | is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | turns the exception type that the function takes, subclasses included, into a case of the outcome. Every other exception passes through |
 | is a fault nobody expects | none of them | the exception ends the run |
 
@@ -216,12 +217,21 @@ seed
     )
 ```
 
+A flow with `.Spread().Effect(…)` stops at the first value that fails. With `AllAttempted`, one unreachable customer doesn't keep the others from their reminder:
+
+```csharp
+seed
+    .Craft(new CustomersWithDebt(invoices))
+    .AllAttempted(new RemindedCustomer(mail))
+```
+
 An exception that a chain mentions belongs to the domain, because the use case knows nothing about HTTP or databases. The service is behind an interface of the domain, so `PaidPrice` takes an `IBank`. The HTTP implementation translates: it catches what its client throws, including a timeout, and throws a `BankDownException`.
 
 | Before you use it | What it means |
 | --- | --- |
 | a retry of an effect | A write can fail after it has reached the store, so a second one must do no harm |
 | a fallback | It swallows the exception, so no caller finds out about the failure |
+| `AllAttempted` | A timeout counts as a failure like any other. If the run is cancelled, no further value starts |
 | a retry or a fallback | An `OperationCanceledException` passes through. If a client throws it for a timeout, the implementation must translate it first |
 
 You can make these calls on a seed and on a section. Elsewhere, such as in a reversible section or on a flow, wrap the step in a decorator. You can also wrap one decorator in another:
