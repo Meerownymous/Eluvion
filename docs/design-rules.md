@@ -251,6 +251,7 @@ A database or a service fails now and then. The chain says right at the step wha
 | --- | --- | --- |
 | goes away by itself, such as a lost connection | `.CraftOrRetry(craft, attempts)`, `.EffectOrRetry(effect, attempts)` | runs the step again immediately. The first run counts as an attempt, and if the last attempt fails, its exception is thrown |
 | still leaves another answer that is good enough | `.CraftOrFallback(craft, fallback)` | goes on with the value of a function, or with another craft that takes the same input |
+| belongs to one of many values, and the others don't depend on it | `.AllAttempted(effect)` | applies the effect to every value sequentially. If some fail, it then throws an `AggregateException` with all failures |
 | is an answer the caller has to know | `.CraftOrElse(craft, failureAsCase)` | turns the exception type that the function takes, subclasses included, into a case of the outcome. Every other exception passes through |
 | is a fault nobody expects | none of them | the exception ends the run |
 
@@ -265,12 +266,21 @@ seed
     )
 ```
 
+A flow with `.Spread().Effect(…)` stops at the first value that fails. With `AllAttempted`, one unreachable customer doesn't keep the others from their reminder:
+
+```csharp
+seed
+    .Craft(new CustomersWithDebt(invoices))
+    .AllAttempted(new RemindedCustomer(mail))
+```
+
 An exception that a chain mentions belongs to the domain, because the use case knows nothing about HTTP or databases. The service is behind an interface of the domain, so `PaidPrice` takes an `IBank`. The HTTP implementation translates: it catches what its client throws, including a timeout, and throws a `BankDownException`.
 
 | Before you use it | What it means |
 | --- | --- |
 | a retry of an effect | A write can fail after it has reached the store, so a second one must do no harm |
 | a fallback | It swallows the exception, so no caller finds out about the failure |
+| `AllAttempted` | A timeout counts as a failure like any other, and so does an exception of a lazy sequence, which ends it. If the run is cancelled, no further value starts |
 | a retry or a fallback | An `OperationCanceledException` passes through. If a client throws it for a timeout, the implementation must translate it first |
 
 You can make these calls on a seed and on a section. Elsewhere, such as in a reversible section or on a flow, wrap the step in a decorator. You can also wrap one decorator in another:
@@ -289,7 +299,49 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 )
 ```
 
-`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step, and a picture draws the last one. If you pass a decorator as a step yourself, it shows up as one step.
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step. A picture draws the last attempt of a step, and one ring for `AllAttempted`, which names the effect. If you pass a decorator as a step yourself, it shows up as one step.
+
+## An outdated outcome runs the use case again
+
+Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. In the examples it is the `Stale` from a commit of [Apia](https://github.com/Meerownymous/Apia).
+
+A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
+
+```csharp
+// in PostTagging, which takes the memory
+seed =>
+{
+    var branch = memory.NewBranch();
+    return seed
+        .Craft(new WishAsTag())
+        .VerifiedAgainst(new UnknownPost(branch), new UnlabelledTag())
+        .Effect(new InBranch<Tag>(branch))
+        .Craft(
+            new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
+        );
+}
+```
+
+The caller wraps the use case in `RetryingWhen`, and the use case decides again on what is there now:
+
+```csharp
+await new PostTagging(memory.Memorizing())
+    .RetryingWhen(
+        outcome => outcome is { Value: Stale },
+        attempts: 2
+    ).Yield(wish, cancel)
+```
+
+If you pass an open branch to the use case, every attempt gets the same branch, and `RetryingWhen` doesn't help.
+
+The first run counts as an attempt. If the outcome of the last attempt is outdated too, the caller gets it like any other outcome. An exception ends the run, as [A chain meets a failing step](#a-chain-meets-a-failing-step) says.
+
+| Before you use it | What it means |
+| --- | --- |
+| each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
+| each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
+| the wish is read once | Each attempt gets the same wish |
+| a test pictures one run | Put `.Pictured(…)` on the use case itself |
 
 ## A run can be cancelled
 

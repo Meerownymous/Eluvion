@@ -5,6 +5,7 @@ using Timelines.Tests.Scenarios;
 using Apia.StandIn.Seeding;
 using Apia.StandIn;
 using Apia;
+using Apia.Memory.Branch.Commit;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.Tagging;
@@ -23,14 +24,10 @@ public sealed class PostTaggingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
-        await new PostTagging(
-            memory.Memorizing()
-                .NewBranch()
-        ).Yield(new(travel.OwnerId, postId, "travel"));
-        await new PostTagging(
-            memory.Memorizing()
-                .NewBranch()
-        ).Pictured("Keeps the same label on the same post as one tag")
+        await new PostTagging(memory.Memorizing())
+            .Yield(new(travel.OwnerId, postId, "travel"));
+        await new PostTagging(memory.Memorizing())
+            .Pictured("Keeps the same label on the same post as one tag")
             .Yield(new(travel.OwnerId, postId, "travel"));
         Assert.Single(
             await memory.Entities<Tag>()
@@ -48,10 +45,8 @@ public sealed class PostTaggingTests
         await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
-            (await new PostTagging(
-                memory.Memorizing()
-                    .NewBranch()
-            ).Pictured("Is unacceptable without a label")
+            (await new PostTagging(memory.Memorizing())
+                .Pictured("Is unacceptable without a label")
                 .Yield(new(travel.OwnerId, postId, " "))
             ).Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -64,7 +59,6 @@ public sealed class PostTaggingTests
             (await new PostTagging(
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
-                    .NewBranch()
             ).Pictured("Is no such post for an unknown post")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "travel"))
             ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
@@ -82,10 +76,28 @@ public sealed class PostTaggingTests
         Assert.True(
             (await new PostTagging(
                 new StaleAnsweringMemorizing(memory.Memorizing())
-                    .NewBranch()
             ).Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, postId, "travel"))
             ).Match(_ => false, _ => false, _ => false, stale => true)
+        );
+    }
+
+    [Fact]
+    public async Task TagsThePostInTheNextRunIfTheFirstCommitIsStale()
+    {
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var postId = Guid.NewGuid();
+        var memory = new StandInMemory(new BlueprintIdentity());
+        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+            .Plant(memory);
+        await new PostTagging(
+            new OvertakenMemorizing(memory.Memorizing())
+        ).RetryingWhen(outcome => outcome is { Value: Stale }, attempts: 2)
+            .Yield(new(travel.OwnerId, postId, "travel"));
+        Assert.Single(
+            await memory.Entities<Tag>()
+                .All()
+                .ToListAsync()
         );
     }
 }

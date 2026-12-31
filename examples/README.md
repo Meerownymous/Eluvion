@@ -56,6 +56,17 @@ var branch = memory.Memorizing().NewBranch();
 The caller opens the branch and passes it to the steps that read and write through it. So the value in the chain is
 only the entity, and a record never contains a branch.
 
+`PostTagging` takes the memory instead and opens the branch itself, once for each run. So you can run it again with
+`RetryingWhen` if its commit is stale:
+
+```csharp
+await new PostTagging(memory.Memorizing())
+    .RetryingWhen(
+        outcome => outcome is { Value: Stale },
+        attempts: 2
+    ).Yield(wish)
+```
+
 A post of any kind can have attachments. You pass them to the use case after the clock, or leave them out:
 
 ```csharp
@@ -124,7 +135,8 @@ seed
 ```
 
 Apia's tests let several runs race against its backends. We left those tests out, because the stand-in memory commits
-one run at a time. Instead, `StaleAnsweringMemorizing` simulates a stale commit.
+one run at a time. Instead, `StaleAnsweringMemorizing` simulates a stale commit, and
+`OvertakenMemorizing` one that is only stale in the first run.
 
 ## The use cases take their memory unscoped
 

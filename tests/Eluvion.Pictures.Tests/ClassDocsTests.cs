@@ -82,6 +82,7 @@ public sealed class ClassDocsTests
 
     [Theory]
     [InlineData(".AsSeed()")]
+    [InlineData("AllAttempted")]
     [InlineData("AtLeast")]
     [InlineData("CraftSwitch")]
     [InlineData("Drained")]

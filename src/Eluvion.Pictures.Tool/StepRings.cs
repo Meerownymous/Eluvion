@@ -18,9 +18,10 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
             ("Trigger", call => StepRing(call, "trigger", classes)),
             ("Spread", call => RingNamedForCall(call, "flow", docs)),
             ("Drained", call => RingNamedForCall(call, "flow", docs)),
-            ("Matching", call => MatchingRingWithFact(call, docs, classes)),
+            ("Matching", call => CallRingWithStep(call, "flow", docs, classes)),
             ("VerifiedAgainst", call => ConditionsRing(call, docs, classes)),
-            ("AtLeast", call => GateRingWithReactions(call, docs))
+            ("AtLeast", call => GateRingWithReactions(call, docs)),
+            ("AllAttempted", call => CallRingWithStep(call, "effect", docs, classes))
         )
     )
 {
@@ -60,19 +61,21 @@ public sealed class StepRings(IMap<string, Doc> docs, IAnswer<IReadOnlyList<Type
             ).FirstOrDefault(effect);
     }
 
-    private static Ring MatchingRingWithFact(MemberCall call, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes)
+    private static Ring CallRingWithStep(
+        MemberCall call, string kind, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
+    )
     {
-        var matching = RingNamedForCall(call, "flow", docs);
+        var ring = RingNamedForCall(call, kind, docs);
         return new HandedExpressions(call)
-            .AsMapped(fact =>
-                new MadeRing(fact, matching.Kind, matching.Code, classes)
+            .AsMapped(step =>
+                new MadeRing(step, ring.Kind, ring.Code, classes)
                     .Value()
-            ).AsMapped(fact =>
-                matching with
+            ).AsMapped(step =>
+                ring with
                 {
-                    Fact = new Condition(fact.Name, Txt: fact.Doc.Txt)
+                    Handed = new NamedDoc(step.Name, step.Doc.Txt)
                 }
-            ).FirstOrDefault(matching);
+            ).FirstOrDefault(ring);
     }
 
     private static Ring ConditionsRing(MemberCall call, IMap<string, Doc> docs, IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes) =>
