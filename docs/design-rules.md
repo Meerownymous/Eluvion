@@ -194,7 +194,7 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` turns the value that the craft took into the outcome |
 
-Eluvion has the refusals that most apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
+Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
 
 | Refusal | What it says |
 | --- | --- |
@@ -218,9 +218,23 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 | the caller only shows the reason | a text |
 | the caller reads a part of it, such as the field to mark | a record of your own |
 | a union has the same kind twice | a record of your own for each, such as `NoSuch<PostId>` and `NoSuch<TimelineId>`, so that the caller can tell them apart |
-| the caller reacts to it in a way that no kind says | a refusal of your own, such as `OutOfStock` |
+| none of the kinds says what the caller can do | a refusal of your own, such as `OutOfStock` |
 
 The caller reads whatever you put in. So never fill a refusal with the message of an exception or with an entity that you store.
+
+All of these refusals implement `IRefusal`, so a library can answer each kind in one place for the whole app. Leave the interface off a refusal of your own, so that the compiler can demand an answer for it.
+
+### A new kind of refusal
+
+The collection grows. If another app would refuse for the same reason as yours, propose the kind for Eluvion. It gets its own issue and pull request:
+
+| What it needs | Where |
+| --- | --- |
+| a record with a text and one with a type parameter, both with `IRefusal` | `src/Eluvion/Refusal` |
+| a test for both | `CommonRefusalTests` |
+| a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
+| its name for the coding agents | the template `eluvion-agents` |
+| an answer, once AspDeck.Eluvion answers the common refusals | AspDeck |
 
 ## A chain meets a failing step
 
