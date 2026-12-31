@@ -64,7 +64,7 @@ public sealed class UseCaseChain(
             .Concat(
                 new WrittenParameters([declared])
             ).Concat(
-                new OpenedBranches(declared)
+                new OpenedMemories(declared)
             ).DistinctBy(parameter => parameter.Name)
             .ToDictionary();
 
