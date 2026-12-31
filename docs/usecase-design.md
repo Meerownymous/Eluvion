@@ -204,7 +204,7 @@ A reversible section pairs each write with its reversal. We open it on the verif
 .Settled()
 ```
 
-If a write throws, the reversals run from that write back to the start. Then the caller gets the exception, with its type intact. If a reversal throws, its failure goes to the failure bucket, an effect that the caller passes in, and the remaining reversals still run.
+If a write throws, the reversals run from that write back to the start. Then the caller gets the exception. If a reversal throws, its failure goes to the failure bucket, an effect that the caller passes in, and the remaining reversals still run.
 
 The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 

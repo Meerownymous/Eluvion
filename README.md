@@ -202,7 +202,7 @@ The run reaches `InOrders`, and saving throws an exception. From there, the run 
 | `.Effect(effect, reversal)` | pairs a write with its reversal |
 | `.Settled()` | closes the section, and the chain goes on |
 
-If a write fails, the reversals run first. Then the caller gets the original exception, with its type intact. If a reversal throws too, its failure goes to the failure bucket, and the remaining reversals still run.
+If a write fails, the reversals run first. Then the caller gets the exception. If a reversal throws too, its failure goes to the failure bucket, and the remaining reversals still run.
 
 A reversal is an effect like any other:
 

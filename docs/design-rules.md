@@ -39,9 +39,9 @@ An effect writes, a craft transforms, and no step does both. If a write needs a 
 ```csharp
 // A craft that writes and returns its input hides the write
 public sealed class StoredOrder(IOrders orders)
-    : CraftEnvelope<Order, Order>(async order =>
+    : CraftEnvelope<Order, Order>(async (order, cancel) =>
     {
-        await orders.Save(order);
+        await orders.Save(order, cancel);
         return order;
     });
 
@@ -276,7 +276,7 @@ A token belongs to one run, so a step never takes it in its constructor. [ADR 00
 .Settled()
 ```
 
-If a step fails or the run is cancelled, the reversals run backwards from there, and the caller gets the exception unchanged. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
+If a step fails or the run is cancelled, the reversals run backwards from there, and then the caller gets the exception. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
 `Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
