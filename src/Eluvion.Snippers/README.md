@@ -24,12 +24,23 @@ dotnet add package Eluvion.Snippers.Harsh
 | [ELV25](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV25.md) | A use case declares its own input and outcome |
 | [ELV26](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV26.md) | The parts of an input or an outcome are nested in it |
 | [ELV27](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV27.md) | A use case shows only its input and its outcome |
+| [ELV28](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV28.md) | A stored record stays behind its boundary, once you say what is stored |
+| [ELV29](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV29.md) | An option does something |
 
 Each page says what the rule reports and what passes. The
 [design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) give the reasons.
 
 These rules are only about Eluvion. The general C# rules, for example about casts or layout, are in
 [Snippers](https://github.com/Meerownymous/Snippers), which has two packages as well.
+
+## Say what is stored
+
+ELV28 only works if your `.editorconfig` says what your storage keeps. Its page explains each key:
+
+```ini
+[*.cs]
+eluvion.stored_namespaces = Shop.Entities
+```
 
 ## Change the severity of a rule
 

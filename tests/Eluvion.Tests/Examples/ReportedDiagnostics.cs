@@ -7,10 +7,25 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>What a rule reports for a piece of C# with the lines of an .editorconfig, and every compiler error.</summary>
-public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, string snippet, string editorConfig = "") : IEnumerable<Diagnostic>
+/// <summary>What a rule reports for C# files with the lines of an .editorconfig, and every compiler error.</summary>
+public sealed class ReportedDiagnostics(
+    DiagnosticAnalyzer rule,
+    IEnumerable<SyntaxTree> files,
+    string editorConfig = "",
+    params MetadataReference[] projects
+) : IEnumerable<Diagnostic>
 {
     private const string THROWN_RULE = "AD0001";
+
+    public ReportedDiagnostics(DiagnosticAnalyzer rule, string snippet, string editorConfig = "")
+        : this(
+            rule,
+            [
+                CSharpSyntaxTree.ParseText(snippet, path: "Snippet.cs")
+            ],
+            editorConfig
+        )
+    { }
 
     public IEnumerator<Diagnostic> GetEnumerator() =>
         Reported()
@@ -27,24 +42,26 @@ public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, string snippet,
     private async Task<ImmutableArray<Diagnostic>> Reported()
     {
         using var workspace = new AdhocWorkspace();
-        var project = workspace.AddProject("Snippet", LanguageNames.CSharp)
-            .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-            .AddMetadataReferences(
-                $"{AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")}"
-                    .Split(Path.PathSeparator)
-                    .Select(path => MetadataReference.CreateFromFile(path))
-            ).AddAnalyzerConfigDocument(
-                ".editorconfig",
-                SourceText.From($"root = true\n[*.cs]\n{editorConfig}"),
-                filePath: "/.editorconfig"
-            ).Project
-            .AddAnalyzerConfigDocument(
-                ".globalconfig",
-                SourceText.From($"is_global = true\n{BuildProperties()}"),
-                filePath: "/.globalconfig"
-            ).Project
-            .AddDocument("Snippet.cs", snippet, filePath: "/Snippet.cs")
-            .Project;
+        var project = files.Aggregate(
+            workspace.AddProject("Snippet", LanguageNames.CSharp)
+                .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
+                .AddMetadataReferences(
+                    new PlatformReferences()
+                        .Concat(projects)
+                ).AddAnalyzerConfigDocument(
+                    ".editorconfig",
+                    SourceText.From($"root = true\n[*.cs]\n{editorConfig}"),
+                    filePath: "/.editorconfig"
+                ).Project
+                .AddAnalyzerConfigDocument(
+                    ".globalconfig",
+                    SourceText.From($"is_global = true\n{BuildProperties()}"),
+                    filePath: "/.globalconfig"
+                ).Project,
+            (known, file) =>
+                known.AddDocument(file.FilePath, file.GetText(), filePath: $"/{file.FilePath}")
+                    .Project
+        );
         var compiled = new[] { await project.GetCompilationAsync() }
             .OfType<Compilation>()
             .Single();

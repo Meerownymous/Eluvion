@@ -36,7 +36,7 @@ If the pictures tool has nothing to store in its own data, it stores an empty `D
 | `src/Eluvion.Snippers/<Folder>/<Name>Rule.cs` | the rule, with a `PagedDescriptor` |
 | `tests/Eluvion.Tests/Rules/<Name>RuleTests.cs` | what it reports and what passes |
 | `docs/rules/<ID>.md` | its page |
-| `tests/Eluvion.Canary/<ID>.cs` | code that breaks it. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
+| `tests/Eluvion.Canary/<ID>.cs` | code that breaks it, with its options in `<ID>.editorconfig`. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
 
 The files in `src/Eluvion.Snippers/Boilerplate` are copies from [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers). Change them there first. The package `Snippers.Boilerplate` is planned to replace them.
 

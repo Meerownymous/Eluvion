@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Packs Eluvion and both packages of its rules, and builds the canary with them, to prove that every rule runs.
 #
-# A rule is proven by two files: docs/rules/ID.md is its page, and tests/Eluvion.Canary/ID.cs breaks it.
+# A rule is proven by two files: docs/rules/ID.md is its page, and tests/Eluvion.Canary/ID.cs breaks it. The lines of the
+# .editorconfig that the breach needs are in ID.editorconfig beside it.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,6 +39,10 @@ project() {
     shift
     mkdir "$work/$name"
     cp "$repo"/tests/Eluvion.Canary/*.cs "$work/$name/"
+    for options in "$repo"/tests/Eluvion.Canary/*.editorconfig; do
+        echo "[$(basename "$options" .editorconfig).cs]"
+        cat "$options"
+    done > "$work/$name/.editorconfig"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
         echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework>'
@@ -69,7 +74,7 @@ breaks Harsh
 project Tolerant Eluvion.Snippers.Tolerant
 builds Tolerant
 project Raised Eluvion.Snippers.Tolerant
-{ echo '[*.cs]'; for rule in $rules; do echo "dotnet_diagnostic.$rule.severity = error"; done; } > "$work/Raised/.editorconfig"
+{ echo '[*.cs]'; for rule in $rules; do echo "dotnet_diagnostic.$rule.severity = error"; done; } >> "$work/Raised/.editorconfig"
 breaks Raised
 for rule in $rules; do
     reports Harsh "$rule" error
@@ -90,3 +95,15 @@ project Silenced Eluvion.Snippers.Harsh
 sed -i.bak 's|<TargetFramework>|<RunAnalyzers>false</RunAnalyzers><TargetFramework>|' "$work/Silenced/Silenced.csproj"
 breaks Silenced
 grep -q "error ELV902:" "$work/Silenced.log" || failed "RunAnalyzers=false was to end in ELV902" Silenced
+
+# A stored record in a record of another project of the code is found, so the rules get the names of the projects.
+project Referencing Eluvion.Snippers.Harsh
+rm "$work"/Referencing/*.cs
+mkdir "$work/Shop"
+echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>' > "$work/Shop/Shop.csproj"
+echo 'namespace Shop { public sealed record Page(Entities.Order Order); } namespace Shop.Entities { public sealed record Order(string CardNumber); }' > "$work/Shop/Page.cs"
+echo 'public sealed class PageByTitle(Eluvion.ICraft<string, Shop.Page> titleAsPage) : Eluvion.UseCase.UseCaseEnvelope<string, Shop.Page>(seed => Eluvion.Seed.SeedSmarts.Craft(seed, titleAsPage));' > "$work/Referencing/PageByTitle.cs"
+printf '[*.cs]\neluvion.stored_namespaces = Shop.Entities\n' > "$work/Referencing/.editorconfig"
+sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Shop/Shop.csproj" /></ItemGroup>|' "$work/Referencing/Referencing.csproj"
+breaks Referencing
+grep -q "error ELV28:.*Page.Order: Order is stored" "$work/Referencing.log" || failed "the stored record in a record of another project was to be found" Referencing

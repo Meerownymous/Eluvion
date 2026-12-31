@@ -17,6 +17,25 @@
         <CompilerVisibleProperty Include="IsTestProject" />
     </ItemGroup>
 
+    <!--
+      The rules tell the code from what a package or the SDK delivers, by the names of the projects that this one
+      references. Snippers gives them in the same property, so both can be installed.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="SnippersProjects" />
+    </ItemGroup>
+
+    <Target Name="NameEluvionSnippersProjects"
+            BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+            DependsOnTargets="ResolveAssemblyReferences">
+        <ItemGroup>
+            <EluvionSnippersProject Include="@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->'%(Filename)')" />
+        </ItemGroup>
+        <PropertyGroup>
+            <SnippersProjects>@(EluvionSnippersProject, ',')</SnippersProjects>
+        </PropertyGroup>
+    </Target>
+
     <!-- A build without analyzers would look like code without a breach. -->
     <Target Name="RunEluvionSnippers"
             BeforeTargets="CoreCompile"

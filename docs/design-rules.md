@@ -18,6 +18,8 @@ These rules apply to every use case built on Eluvion. The general C# rules of [S
 | ELV25 | A use case declares its own input and outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
 | ELV26 | The parts of an input or an outcome are nested in it | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
 | ELV27 | A use case shows only its input and its outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV28 | A stored record stays behind its boundary | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV29 | An option does something | [The build holds the rules](#the-build-holds-the-rules) |
 
 The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
@@ -476,7 +478,7 @@ A name that starts with `As` is for a wrapper that turns a function or a value i
 | `IExtending` | the steps it gives back | `RecordedSteps` |
 | `IText`, `IScalar`, `IMap` of Tonga | what makes it special, like Tonga's own `Trimmed` | `NoNull`, an `IScalar` |
 
-If your project has its own classes for these Tonga interfaces, add `IText, IScalar, IMap` to the line shown in [the build holds six rules](#the-build-holds-six-rules).
+If your project has its own classes for these Tonga interfaces, add `IText, IScalar, IMap` to the line shown in [the build holds the rules](#the-build-holds-the-rules).
 
 A class never takes the bare name of an interface or a namespace (ELV8):
 
@@ -615,7 +617,7 @@ You can use the same steps for a request and for a queue, because the transport 
 
 A use case has at most two nested records: `Wish` for what it takes, and one for what it returns. Each has only the values that this use case needs (ELV25).
 
-If a use case returns a stored record, its caller sees every value in it. The shape of the storage then decides the shape of the API, and neither can change alone.
+If a use case returns a stored record, its caller sees every value in it. The shape of the storage then decides the shape of the API, and neither can change alone (ELV28).
 
 | What | Where it belongs |
 | --- | --- |
@@ -623,14 +625,17 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 | a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27) |
 | a helper | in the use case, but private (ELV27) |
 
-- The outcome is a record of its own, even if it looks like the stored one today.
-- Plain values and enums need no record.
-- A decorator takes the use case in its constructor and has the same wish and outcome, so it declares none.
-- The use cases in `examples` don't follow these three rules yet.
+| Question | Answer |
+| --- | --- |
+| The outcome looks like the stored record today. | It is still a record of its own. |
+| What about plain values and enums? | They need no record. |
+| What does a decorator declare? | Nothing. It takes the use case in its constructor and has the same wish and outcome. |
+| How does ELV28 know what is stored? | Your `.editorconfig` says it, as [its page](rules/ELV28.md) shows. |
+| Do the use cases in `examples` follow the rules? | Not ELV25 yet. |
 
-## The build holds six rules
+## The build holds the rules
 
-[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1, ELV4, ELV14, ELV25, ELV26 and ELV27. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
+[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1, ELV4, ELV14 and ELV25 to ELV29. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
 
 If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 

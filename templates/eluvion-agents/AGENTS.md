@@ -16,7 +16,7 @@ If you are the agent that reads this status, ask the user once, before your firs
 | tolerant | a broken rule is a warning | `dotnet add package Eluvion.Snippers.Tolerant` |
 | no | nothing checks the rules | nothing |
 
-If the project already references one of the two packages, write its name as the answer and don't ask. If it references Eluvion.Rules, remove that package first, because these two replace it. This file keeps the answer, so later sessions must not ask again. [The build holds six rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-six-rules) says what the rules are.
+If the project already references one of the two packages, write its name as the answer and don't ask. If it references Eluvion.Rules, remove that package first, because these two replace it. This file keeps the answer, so later sessions must not ask again. [The build holds the rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-the-rules) says what the rules are.
 
 ## What comes out picks the step
 
