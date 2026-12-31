@@ -7,15 +7,28 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>What a rule reports for C# files with the lines of an .editorconfig, and every compiler error.</summary>
+/// <summary>What rules report for C# files with the lines of an .editorconfig, and every compiler error.</summary>
 public sealed class ReportedDiagnostics(
-    DiagnosticAnalyzer rule,
+    ImmutableArray<DiagnosticAnalyzer> rules,
     IEnumerable<SyntaxTree> files,
     string editorConfig = "",
     params MetadataReference[] projects
 ) : IEnumerable<Diagnostic>
 {
     private const string THROWN_RULE = "AD0001";
+
+    public ReportedDiagnostics(
+        DiagnosticAnalyzer rule,
+        IEnumerable<SyntaxTree> files,
+        string editorConfig = "",
+        params MetadataReference[] projects
+    ) : this(
+        [rule],
+        files,
+        editorConfig,
+        projects
+    )
+    { }
 
     public ReportedDiagnostics(DiagnosticAnalyzer rule, string snippet, string editorConfig = "")
         : this(
@@ -34,7 +47,8 @@ public sealed class ReportedDiagnostics(
             .Where(diagnostic =>
                 diagnostic.Severity == DiagnosticSeverity.Error
                 || diagnostic.Id == THROWN_RULE
-                || rule.SupportedDiagnostics.Any(known => known.Id == diagnostic.Id)
+                || rules.SelectMany(rule => rule.SupportedDiagnostics)
+                    .Any(known => known.Id == diagnostic.Id)
             ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -66,7 +80,7 @@ public sealed class ReportedDiagnostics(
             .OfType<Compilation>()
             .Single();
         return await compiled.WithAnalyzers(
-            ImmutableArray.Create(rule),
+            rules,
             project.AnalyzerOptions
         ).GetAllDiagnosticsAsync();
     }

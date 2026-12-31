@@ -45,13 +45,13 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
                             .Holds()
                     ).SelectMany(boundary =>
                         Foreign(symbol, new BoundaryInputs(boundary, unions), context.Options)
-                            .Select(part => ("takes", part.Name, $"{Origin(part, context.Options)}. Nest a record '{INPUT_NAME}' in '{symbol.Name}' for what it takes{DecoratorHint(part, context.Options)}"))
+                            .Select(part => ("takes", part.Name, $"{Origin(part, context.Options)}. Nest a record '{INPUT_NAME}' in '{symbol.Name}' for what it takes{DecoratorHint(symbol, part, context.Options)}"))
                             .Concat(
                                 Misnamed(symbol, new BoundaryInputs(boundary, unions))
                                     .Select(record => ("takes", record, $"has another name than '{INPUT_NAME}'. Rename it"))
                             ).Concat(
                                 Foreign(symbol, new BoundaryResults(boundary, unions), context.Options)
-                                    .Select(part => ("returns", part.Name, $"{Origin(part, context.Options)}. Nest a record in '{symbol.Name}' for what it returns{DecoratorHint(part, context.Options)}{UnionHint(boundary)}"))
+                                    .Select(part => ("returns", part.Name, $"{Origin(part, context.Options)}. Nest a record in '{symbol.Name}' for what it returns{DecoratorHint(symbol, part, context.Options)}{UnionHint(boundary)}"))
                             )
                     ).Distinct()
             )
@@ -64,8 +64,8 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
     private static string Origin(INamedTypeSymbol part, AnalyzerOptions options) =>
         IsOfUseCase(part, options) ? $"belongs to '{part.ContainingType.Name}'" : "is declared elsewhere";
 
-    private static string DecoratorHint(INamedTypeSymbol part, AnalyzerOptions options) =>
-        IsOfUseCase(part, options)
+    private static string DecoratorHint(INamedTypeSymbol symbol, INamedTypeSymbol part, AnalyzerOptions options) =>
+        symbol.TypeKind != TypeKind.Interface && IsOfUseCase(part, options)
             ? $". A decorator with the same input and outcome takes '{part.ContainingType.Name}' in its constructor instead"
             : string.Empty;
 

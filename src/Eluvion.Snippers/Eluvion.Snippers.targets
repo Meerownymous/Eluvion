@@ -39,7 +39,7 @@
     <!-- A build without analyzers would look like code without a breach. -->
     <Target Name="RunEluvionSnippers"
             BeforeTargets="CoreCompile"
-            Condition="'$(MSBuildThisFileName)' == 'Eluvion.Snippers.Harsh' And ('$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false')">
+            Condition="'$(MSBuildThisFileName)' == 'Eluvion.Snippers.Harsh' And ('$(RunAnalyzers)' == 'false' Or ('$(RunAnalyzers)' == '' And '$(RunAnalyzersDuringBuild)' == 'false'))">
         <Error Code="ELV902"
                Text="RunAnalyzers or RunAnalyzersDuringBuild switches every rule off. Remove it: Eluvion.Snippers.Harsh runs in each build." />
     </Target>
@@ -47,7 +47,7 @@
     <!-- Eluvion.Rules has older versions of the same rules, so it would report each breach a second time. -->
     <Target Name="ChooseOneEluvionSnippers" BeforeTargets="CoreCompile">
         <ItemGroup>
-            <EluvionSnippersPackage Include="@(PackageReference->WithMetadataValue('Identity', 'Eluvion.Rules'))" />
+            <EluvionSnippersPackage Include="@(Analyzer->WithMetadataValue('Filename', 'Eluvion.Rules')->'%(Filename)')" />
         </ItemGroup>
         <Error Code="ELV901"
                Condition="'@(EluvionSnippersPackage->Count())' != '1'"

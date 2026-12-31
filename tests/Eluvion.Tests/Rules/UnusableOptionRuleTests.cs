@@ -14,6 +14,8 @@ public sealed class UnusableOptionRuleTests
     [InlineData("eluvion.storing_types = Blueprint\neluvion.use_case_interfaces = IUsecase", "'IUsecase' in 'eluvion.use_case_interfaces' is spelled 'IUseCase' in the code.")]
     [InlineData("eluvion.storing_types = tuple", "'tuple' in 'eluvion.storing_types' is spelled 'Tuple' in the code.")]
     [InlineData("eluvion.stored_types = Blueprint<>", "'Blueprint<>' in 'eluvion.stored_types' is no name. Leave out the brackets.")]
+    [InlineData("eluvion.stored_types = Shop.entities.Blueprint", "'Shop.entities.Blueprint' in 'eluvion.stored_types' is spelled 'Shop.Entities.Blueprint' in the code.")]
+    [InlineData("eluvion.stored_types = Shop.Entities.blueprint", "'Shop.Entities.blueprint' in 'eluvion.stored_types' is spelled 'Shop.Entities.Blueprint' in the code.")]
     [InlineData("eluvion.stored_types = blueprint", "'blueprint' in 'eluvion.stored_types' is spelled 'Blueprint' in the code.")]
     [InlineData("eluvion.stored_namespaces = Shop.Entities.*", "'Shop.Entities.*' in 'eluvion.stored_namespaces' is no namespace. Write its full name.")]
     [InlineData("eluvion.stored_namespaces = Shop.entities", "'Shop.entities' in 'eluvion.stored_namespaces' is spelled 'Shop.Entities' in the code.")]
@@ -43,6 +45,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("other.use_case_interface = IUseCase")]
     [InlineData("eluvion.use_case_interfaces = IUseCase\neluvion.storing_types = Blueprint\neluvion.stored_namespaces = Shop.Data\neluvion.union_types = Result")]
     [InlineData("eluvion.stored_types =")]
+    [InlineData("eluvion.stored_types = Page, Storage.Page")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
         Assert.Empty(
             new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)

@@ -12,6 +12,8 @@ namespace Eluvion.Snippers.Options;
 /// <summary>Everything in one option that no rule can use, with one sentence for each mistake.</summary>
 public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Compilation compilation) : IEnumerable<string>
 {
+    private readonly SymbolDisplayFormat fullName = new(typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces);
+
     public IEnumerator<string> GetEnumerator() =>
         (
             key switch
@@ -34,7 +36,7 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
             .All(SyntaxFacts.IsValidIdentifier)
                 ? Misspelled(
                     name,
-                    SimilarNames(name)
+                    name.Contains('.') ? SimilarFullNames(name) : SimilarNames(name)
                 )
                 : new[] { $"'{name}' in '{key}' is no name. Leave out the brackets." };
 
@@ -71,6 +73,20 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
                 .Where(known => known.Equals(name, StringComparison.OrdinalIgnoreCase))
                 .ToArray()
             : Array.Empty<string>();
+
+    private string[] SimilarFullNames(string name)
+    {
+        var simpleName = name.Split('.')
+            .Last();
+        return compilation.SourceModule
+            .ReferencedAssemblySymbols
+            .Append(compilation.Assembly)
+            .Where(assembly => assembly.TypeNames.Contains(simpleName, StringComparer.OrdinalIgnoreCase))
+            .SelectMany(assembly => new DeclaredSymbols(assembly.GlobalNamespace))
+            .Select(symbol => symbol.ToDisplayString(fullName))
+            .Where(known => known.Equals(name, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+    }
 
     private string[] SimilarNamespaces(string name) =>
         name.Split('.')

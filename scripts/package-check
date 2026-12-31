@@ -62,6 +62,7 @@ builds() {
 
 breaks() {
     ! dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 built, so nothing stopped it" "$1"
+    ! grep -q "error CS" "$work/$1.log" || failed "$1 has a mistake of its own, so it doesn't prove a rule" "$1"
 }
 
 # The rule reports its own breach, at the given severity.
@@ -96,13 +97,35 @@ sed -i.bak 's|<TargetFramework>|<RunAnalyzers>false</RunAnalyzers><TargetFramewo
 breaks Silenced
 grep -q "error ELV902:" "$work/Silenced.log" || failed "RunAnalyzers=false was to end in ELV902" Silenced
 
+project Building Eluvion.Snippers.Harsh
+sed -i.bak 's|<TargetFramework>|<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild><TargetFramework>|' "$work/Building/Building.csproj"
+breaks Building
+grep -q "error ELV902:" "$work/Building.log" || failed "RunAnalyzersDuringBuild=false was to end in ELV902" Building
+sed -i.bak 's|<TargetFramework>|<RunAnalyzers>true</RunAnalyzers><TargetFramework>|' "$work/Building/Building.csproj"
+breaks Building
+grep -q "error ELV1:" "$work/Building.log" || failed "RunAnalyzers=true was to run the rules" Building
+
+# Eluvion.Rules comes along from another project, if that one passes its analyzers on.
+project Inheriting Eluvion.Snippers.Tolerant
+project Passing Eluvion.Rules@0.3.0
+rm "$work"/Passing/*.cs
+sed -i.bak 's|\(Include="Eluvion.Rules" [^/]*\)/>|\1PrivateAssets="none" />|' "$work/Passing/Passing.csproj"
+sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Passing/Passing.csproj" /></ItemGroup>|' "$work/Inheriting/Inheriting.csproj"
+breaks Inheriting
+grep -q "error ELV901:.*Eluvion.Rules" "$work/Inheriting.log" || failed "Eluvion.Rules of another project was to end in ELV901" Inheriting
+
 # A stored record in a record of another project of the code is found, so the rules get the names of the projects.
 project Referencing Eluvion.Snippers.Harsh
 rm "$work"/Referencing/*.cs
 mkdir "$work/Shop"
 echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>' > "$work/Shop/Shop.csproj"
 echo 'namespace Shop { public sealed record Page(Entities.Order Order); } namespace Shop.Entities { public sealed record Order(string CardNumber); }' > "$work/Shop/Page.cs"
-echo 'public sealed class PageByTitle(Eluvion.ICraft<string, Shop.Page> titleAsPage) : Eluvion.UseCase.UseCaseEnvelope<string, Shop.Page>(seed => Eluvion.Seed.SeedSmarts.Craft(seed, titleAsPage));' > "$work/Referencing/PageByTitle.cs"
+{
+    echo 'using Eluvion;'
+    echo 'using Eluvion.UseCase;'
+    echo 'public sealed class PageByTitle(ICraft<string, Shop.Page> titleAsPage)'
+    echo '    : UseCaseEnvelope<string, Shop.Page>(seed => seed.Craft(titleAsPage));'
+} > "$work/Referencing/PageByTitle.cs"
 printf '[*.cs]\neluvion.stored_namespaces = Shop.Entities\n' > "$work/Referencing/.editorconfig"
 sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Shop/Shop.csproj" /></ItemGroup>|' "$work/Referencing/Referencing.csproj"
 breaks Referencing
