@@ -16,11 +16,12 @@ public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<S
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => Of(node.Body);
 
     public override SyntaxNode VisitBlock(BlockSyntax node) =>
-        node.Statements
+        new[] { node }
+            .Where(new ShowsWholeChain().Holds)
+            .SelectMany(block => block.Statements)
             .OfType<ReturnStatementSyntax>()
             .SelectMany(returned => returned.ChildNodes())
-            .Select(Of)
-            .LastOrDefault(node);
+            .FirstOrDefault(node);
 
     public override SyntaxNode VisitAwaitExpression(AwaitExpressionSyntax node) => Of(node.Expression);
 
