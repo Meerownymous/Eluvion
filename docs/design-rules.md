@@ -231,7 +231,7 @@ An exception that a chain mentions belongs to the domain, because the use case k
 | --- | --- |
 | a retry of an effect | A write can fail after it has reached the store, so a second one must do no harm |
 | a fallback | It swallows the exception, so no caller finds out about the failure |
-| `AllAttempted` | A timeout counts as a failure like any other. If the run is cancelled, no further value starts |
+| `AllAttempted` | A timeout counts as a failure like any other, and so does an exception of a lazy sequence, which ends it. If the run is cancelled, no further value starts |
 | a retry or a fallback | An `OperationCanceledException` passes through. If a client throws it for a timeout, the implementation must translate it first |
 
 You can make these calls on a seed and on a section. Elsewhere, such as in a reversible section or on a flow, wrap the step in a decorator. You can also wrap one decorator in another:
@@ -250,7 +250,7 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 )
 ```
 
-`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step, and a picture draws the last one. If you pass a decorator as a step yourself, it shows up as one step.
+`FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step. A picture draws the last attempt of a step, and one ring for `AllAttempted`, which names the effect. If you pass a decorator as a step yourself, it shows up as one step.
 
 ## An outdated outcome runs the use case again
 
