@@ -59,19 +59,6 @@ Your `.editorconfig` can set each rule to another severity, for the whole projec
 dotnet_diagnostic.ELV4_BranchedChain.severity = none
 ```
 
-## If you used Eluvion.Rules
-
-These two packages replace Eluvion.Rules. Every id now ends in the name of its rule. A pragma or
-a line of the `.editorconfig` with an old id does nothing anymore.
-
-| Step | What you do |
-| --- | --- |
-| 1 | Remove the old package: `dotnet remove package Eluvion.Rules` |
-| 2 | Add `Eluvion.Snippers.Harsh` if you had raised the rules to `error`, and `Eluvion.Snippers.Tolerant` otherwise |
-| 3 | Delete the lines `dotnet_diagnostic.ELV….severity = error` from your `.editorconfig` |
-| 4 | Rename the ids in every pragma and in every other line of the `.editorconfig`: `ELV1` to `ELV1_ChainBool`, `ELV4` to `ELV4_BranchedChain`, `ELV14` to `ELV14_SmartRun` |
-| 5 | Set `ELV25_ForeignRecord`, `ELV26_ScatteredPart` and `ELV27_SurplusNesting` to `none` until your use cases follow them, because they are new |
-
 ## What stops the build
 
 | Id | When |
