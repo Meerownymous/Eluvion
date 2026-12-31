@@ -1,7 +1,7 @@
 using Eluvion;
 using Eluvion.UseCase;
 
-namespace Breaches.ELV26;
+namespace Breaches.ELV26_ScatteredPart;
 
 public sealed record Address(string City);
 

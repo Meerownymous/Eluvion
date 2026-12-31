@@ -1,6 +1,6 @@
 using Eluvion;
 
-namespace Breaches.ELV1;
+namespace Breaches.ELV1_ChainBool;
 
 public sealed class Stock
 {

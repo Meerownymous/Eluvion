@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Snippers.Chains;
 
 /// <summary>
-/// Rule ELV14, which flags every <c>await</c> in a smart and every call that yields, acts, fires or asks while the
+/// Rule ELV14_SmartRun, which flags every <c>await</c> in a smart and every call that yields, acts, fires or asks while the
 /// chain is written.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -32,13 +32,13 @@ public sealed class SmartRunRule(string[] primitives, (string Method, string[] O
     );
 
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV14",
+        "ELV14_SmartRun",
         "Smarts only wrap",
         "Hand the step on and let the chain run it at yield time - "
             + "a smart builds the objects a call needs and runs none of them"
     ).Value();
 
-    /// <summary>ELV14 for the library's own interfaces, the methods that run them and the scalar of Tonga.</summary>
+    /// <summary>ELV14_SmartRun for the library's own interfaces, the methods that run them and the scalar of Tonga.</summary>
     public SmartRunRule() : this(
         [
             "Eluvion.ISeed`1",

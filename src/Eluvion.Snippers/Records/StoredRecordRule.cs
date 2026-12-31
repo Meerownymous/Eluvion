@@ -16,7 +16,7 @@ namespace Eluvion.Snippers.Records;
 public sealed class StoredRecordRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV28",
+        "ELV28_StoredRecord",
         "A stored record stays behind its boundary",
         "'{0}' lets a stored record cross {1}: {2}. Copy the values that the caller needs into a record of its own."
     ).Value();

@@ -17,9 +17,9 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 | `SNIP4008_OneSentenceComment`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, see [Doc comments](#doc-comments) |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | if a member implements an interface, its comment is on the interface |
 | `Boxed` | one `is { }` on a recorded value | the compiler thinks that a value of an open `T` may be null |
-| `AnsweredOutcome` | `ELV14` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
-| `examples`, in `.editorconfig` | `ELV25`, `ELV26` and `ELV27` | their use cases still hand out stored entities, until a later change |
-| `UseCaseSmarts`, in `.editorconfig` | `ELV14` on `Yield(wish)` | this is the edge where a caller runs a use case, just as `AnsweredOutcome` is the edge where it answers an outcome |
+| `AnsweredOutcome` | `ELV14_SmartRun` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
+| `examples`, in `.editorconfig` | `ELV25_ForeignRecord`, `ELV26_ScatteredPart` and `ELV27_SurplusNesting` | their use cases still hand out stored entities, until a later change |
+| `UseCaseSmarts`, in `.editorconfig` | `ELV14_SmartRun` on `Yield(wish)` | this is the edge where a caller runs a use case, just as `AnsweredOutcome` is the edge where it answers an outcome |
 | `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API returns null, and only this class accepts it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API returns null, and only these two accept it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `SNIP1022_ClassQuestion` around one check of the class of a value | a label is designed to write values of any class, and a passage passes its value on as `object` |
@@ -38,7 +38,7 @@ If the pictures tool has nothing to store in its own data, it stores an empty `D
 | `docs/rules/<ID>.md` | its page |
 | `tests/Eluvion.Canary/<ID>.cs` | code that breaks it, with its options in `<ID>.editorconfig`. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
 
-The files in `src/Eluvion.Snippers/Boilerplate` are copies from [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers). Change them there first. The package `Snippers.Boilerplate` is planned to replace them.
+The files in `src/Eluvion.Snippers/Boilerplate` are copies from [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers). Change them there first. Only `ProjectNames.cs` and `IsTestProject.cs` no longer exist there, so change them here. The package `Snippers.Boilerplate` is planned to replace them.
 
 ### Doc comments
 

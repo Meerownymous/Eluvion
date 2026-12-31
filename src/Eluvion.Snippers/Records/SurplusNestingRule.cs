@@ -11,7 +11,7 @@ namespace Eluvion.Snippers.Records;
 public sealed class SurplusNestingRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV27",
+        "ELV27_SurplusNesting",
         "A use case shows only its input and its outcome",
         "'{0}' is nested in '{1}', but is neither its input nor its outcome. Nest a part in the record that contains it, make a helper private, and give a refusal its own file."
     ).Value();

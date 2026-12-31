@@ -1,6 +1,6 @@
 using Eluvion;
 
-namespace Breaches.ELV4;
+namespace Breaches.ELV4_BranchedChain;
 
 public sealed class Greeting
 {

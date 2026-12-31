@@ -13,7 +13,7 @@ namespace Eluvion.Snippers.Records;
 public sealed class ScatteredPartRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV26",
+        "ELV26_ScatteredPart",
         "The parts of an input or an outcome are nested in it",
         "'{0}' contains '{1}' in {2}, which is declared outside of it. Nest a record in '{0}' with the values that this part needs."
     ).Value();

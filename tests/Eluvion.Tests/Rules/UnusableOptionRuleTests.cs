@@ -54,7 +54,7 @@ public sealed class UnusableOptionRuleTests
     [Fact]
     public void Rule_ReportsAnOptionOfSeveralFilesOnce() =>
         Assert.Equal(
-            ["ELV29"],
+            ["ELV29_UnusableOption"],
             new ReportedIds(
                 new UnusableOptionRule(),
                 [

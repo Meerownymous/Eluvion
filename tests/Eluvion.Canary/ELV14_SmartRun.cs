@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Eluvion;
 
-namespace Breaches.ELV14;
+namespace Breaches.ELV14_SmartRun;
 
 public static class SeedSmarts
 {

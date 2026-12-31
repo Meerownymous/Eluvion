@@ -16,7 +16,7 @@ attachments to each post, and tag it.
 | `Apia.Steps/` | The Eluvion steps for Apia's memory that both examples share: `Missing`, `InBranch`, `CommittedBranch`, `Committed`, `Answers`, `Projected`, `Listed`, `DeletedEntities`. |
 | `Timelines.Tests/` | The tests. They run the use cases against `StandInMemory` from `Apia.StandIn/`, which keeps everything in the memory of the process. |
 
-If the code breaks `ELV1`, `ELV4`, `ELV14` or a rule of [Snippers](https://github.com/Meerownymous/Snippers), the
+If the code breaks `ELV1_ChainBool`, `ELV4_BranchedChain`, `ELV14_SmartRun` or a rule of [Snippers](https://github.com/Meerownymous/Snippers), the
 build fails. Each test creates its starting data with Apia's seeding, copied into `Apia.StandIn/Seeding`. It plants a
 `Seed`, which is an entity with everything that belongs to it, or a `Scenario` with several of them:
 `new Seed<Timeline>(travel, new BelongingPost("Coast", new BelongingTags("sea"))).Plant(memory)`.

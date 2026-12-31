@@ -14,7 +14,7 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
     private const string INPUT_NAME = "Wish";
 
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV25",
+        "ELV25_ForeignRecord",
         "A use case declares its own input and outcome",
         "'{0}' {1} '{2}', which {3}."
     ).Value();

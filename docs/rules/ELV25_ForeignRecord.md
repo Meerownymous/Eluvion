@@ -1,4 +1,4 @@
-# ELV25: A use case declares its own input and outcome
+# ELV25_ForeignRecord: A use case declares its own input and outcome
 
 | Tolerant | Harsh |
 | --- | --- |
@@ -21,7 +21,7 @@ public sealed class Ordering
 }
 ```
 
-[ELV26](ELV26.md) and [ELV27](ELV27.md) check the same use cases. Together, the three rules leave at most two nested
+[ELV26_ScatteredPart](ELV26_ScatteredPart.md) and [ELV27_SurplusNesting](ELV27_SurplusNesting.md) check the same use cases. Together, the three rules leave at most two nested
 records at a use case.
 
 | Case of a union | What it is |

@@ -1,4 +1,4 @@
-# ELV1: No bool in a chain's value
+# ELV1_ChainBool: No bool in a chain's value
 
 | Tolerant | Harsh |
 | --- | --- |

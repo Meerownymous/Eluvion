@@ -9,7 +9,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAChainBuiltInAnIf() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.ISeed<string> Built("
@@ -21,7 +21,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAChainBuiltInAConditional() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.ISeed<string> Built("
@@ -33,7 +33,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAChainBuiltInASwitchStatement() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.ISeed<string> Built("
@@ -45,7 +45,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAChainBuiltInASwitchExpression() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.ISeed<string> Built("
@@ -115,7 +115,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAUseCaseBuiltInAConditional() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.IUseCase<int, string> Built("
@@ -127,7 +127,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForASectionBuiltInAConditional() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.ISection<string, int> Built("
@@ -139,7 +139,7 @@ public sealed class BranchedChainRuleTests
     [Fact]
     public async Task ReportsElv4ForAReversibleSectionBuiltInAConditional() =>
         Assert.Equal<string>(
-            ["ELV4"],
+            ["ELV4_BranchedChain"],
             await new Diagnosed(
                 new BranchedChainRule(),
                 "class Used { Eluvion.IReversibleSection<string, string, int> Built("

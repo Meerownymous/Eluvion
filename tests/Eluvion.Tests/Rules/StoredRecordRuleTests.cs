@@ -124,7 +124,7 @@ public sealed class StoredRecordRuleTests
     [InlineData("public sealed class Counting : IUseCase<int, Order> { } public sealed class Ordering { public object UseCase() => new Retrying<int, Order>(new Counting()); }")]
     public void Rule_ReportsEachBoundaryOnce(string snippet) =>
         Assert.Equal(
-            ["ELV28"],
+            ["ELV28_StoredRecord"],
             new ReportedIds(
                 new StoredRecordRule(),
                 $$"""
@@ -169,8 +169,8 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("eluvion.use_case_interfaces = IUseCase\nsnippers.inner_namespaces = Shop.Entities", "ELV28,ELV28")]
-    [InlineData("eluvion.use_case_interfaces = IUseCase\nsnippers.inner_namespaces = Shop.Entities.Values", "ELV28,ELV28")]
+    [InlineData("eluvion.use_case_interfaces = IUseCase\nsnippers.inner_namespaces = Shop.Entities", "ELV28_StoredRecord,ELV28_StoredRecord")]
+    [InlineData("eluvion.use_case_interfaces = IUseCase\nsnippers.inner_namespaces = Shop.Entities.Values", "ELV28_StoredRecord,ELV28_StoredRecord")]
     [InlineData("eluvion.use_case_interfaces = IUseCase\nsnippers.inner_namespaces = Shop.Ent", "")]
     [InlineData("eluvion.use_case_interfaces = IUseCase", "")]
     [InlineData("snippers.inner_namespaces = Shop.Entities", "")]
@@ -198,7 +198,7 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("build_property.SnippersProjects = Shop", "ELV28")]
+    [InlineData("build_property.SnippersProjects = Shop", "ELV28_StoredRecord")]
     [InlineData("", "")]
     public void Rule_TellsAProjectOfTheCodeFromAPackage(string editorConfig, string ids) =>
         Assert.Equal(
@@ -291,10 +291,10 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("public IUseCase<int, Order> UseCase(IRun<int, Order> run) => run.UseCase();", "ELV28")]
-    [InlineData("public object UseCase() => new Views().Mapped(id => new Order(id));", "ELV28")]
-    [InlineData("public object UseCase() => new Views().Retried(id => new Order(id));", "ELV28")]
-    [InlineData("public object UseCase() => new Counting().Converted(id => new Order(id));", "ELV28")]
+    [InlineData("public IUseCase<int, Order> UseCase(IRun<int, Order> run) => run.UseCase();", "ELV28_StoredRecord")]
+    [InlineData("public object UseCase() => new Views().Mapped(id => new Order(id));", "ELV28_StoredRecord")]
+    [InlineData("public object UseCase() => new Views().Retried(id => new Order(id));", "ELV28_StoredRecord")]
+    [InlineData("public object UseCase() => new Counting().Converted(id => new Order(id));", "ELV28_StoredRecord")]
     [InlineData("public object UseCase(IUseCase<int, Order> inner) => inner.Retrying();", "")]
     [InlineData("public object UseCase(IUseCase<int, Order>[] inner) => First(inner); private static T First<T>(T[] useCases) => useCases[0];", "")]
     [InlineData("public object UseCase() => new Views().Mapped(id => $\"{id}\");", "")]
@@ -343,7 +343,7 @@ public sealed class StoredRecordRuleTests
     [InlineData("new Order(1).Stored()")]
     public void Rule_KnowsWhatACallStores(string stored) =>
         Assert.Equal(
-            ["ELV28"],
+            ["ELV28_StoredRecord"],
             new ReportedIds(
                 new StoredRecordRule(),
                 $$"""
@@ -416,7 +416,7 @@ public sealed class StoredRecordRuleTests
     [InlineData("Stamped", "class")]
     public void Rule_KnowsTheBaseAboveAGenericBase(string outcome, string kind) =>
         Assert.Equal(
-            ["ELV28"],
+            ["ELV28_StoredRecord"],
             new ReportedIds(
                 new StoredRecordRule(),
                 $$"""
@@ -439,7 +439,7 @@ public sealed class StoredRecordRuleTests
     [Fact]
     public void Rule_KnowsWhatAGenericRecordOfAListedNamespaceKeeps() =>
         Assert.Equal(
-            ["ELV28"],
+            ["ELV28_StoredRecord"],
             new ReportedIds(
                 new StoredRecordRule(),
                 """
@@ -460,7 +460,7 @@ public sealed class StoredRecordRuleTests
 
     [Theory]
     [InlineData("new Shop.Factory().Clients()", "")]
-    [InlineData("new Shop.Factory().Mapped(id => new Shop.Entities.Order(id))", "ELV28")]
+    [InlineData("new Shop.Factory().Mapped(id => new Shop.Entities.Order(id))", "ELV28_StoredRecord")]
     [InlineData("new Shop.Factory().Mapped(id => id)", "")]
     public void Rule_ReportsALeakOfAnotherProjectOnlyThere(string useCase, string ids) =>
         Assert.Equal(
@@ -505,7 +505,7 @@ public sealed class StoredRecordRuleTests
 
     [Theory]
     [InlineData("NoSuchOrder", "")]
-    [InlineData("Shop.Entities.Order", "ELV28")]
+    [InlineData("Shop.Entities.Order", "ELV28_StoredRecord")]
     public void Rule_PassesWhatABehaviourIsMadeFor(string outcome, string ids) =>
         Assert.Equal(
             ids,
@@ -583,7 +583,7 @@ public sealed class StoredRecordRuleTests
     [Fact]
     public void Rule_KnowsANamespaceThatOthersMayName() =>
         Assert.Equal(
-            ["ELV28"],
+            ["ELV28_StoredRecord"],
             new ReportedIds(
                 new StoredRecordRule(),
                 """
@@ -698,7 +698,7 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("Host", "ELV28")]
+    [InlineData("Host", "ELV28_StoredRecord")]
     [InlineData("SensorFault", "")]
     public void Rule_LooksIntoARefusal(string reason, string ids) =>
         Assert.Equal(
@@ -728,7 +728,7 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("eluvion.stored_types = Order", "ELV28")]
+    [InlineData("eluvion.stored_types = Order", "ELV28_StoredRecord")]
     [InlineData("", "")]
     public void Rule_KnowsTheUseCaseOfEluvion(string editorConfig, string ids) =>
         Assert.Equal(

@@ -4,22 +4,22 @@ These rules apply to every use case built on Eluvion. The general C# rules of [S
 
 | Id | Rule | Section |
 | --- | --- | --- |
-| ELV1 | No `bool` travels a chain | [A count makes the decision](#a-count-makes-the-decision) |
+| ELV1_ChainBool | No `bool` travels a chain | [A count makes the decision](#a-count-makes-the-decision) |
 | ELV2 | No `null` travels a chain | [Null stops at the boundary](#null-stops-at-the-boundary) |
 | ELV3 | No logic hides outside the steps | [A count makes the decision](#a-count-makes-the-decision) |
-| ELV4 | No `if`, `switch` or `?:` decides the shape of a chain | [A branch is a step](#a-branch-is-a-step) |
+| ELV4_BranchedChain | No `if`, `switch` or `?:` decides the shape of a chain | [A branch is a step](#a-branch-is-a-step) |
 | ELV5 | A step either transforms, selects, expands, acts or fires | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | ELV6 | A step is named for its result | [A step is named for its result](#a-step-is-named-for-its-result) |
 | ELV8 | No class takes the bare name of an interface or a namespace | [A step is named for its result](#a-step-is-named-for-its-result) |
 | ELV10 | A step implements an interface of Eluvion before one of its own | [An object is built once](#an-object-is-built-once) |
 | ELV13 | Nothing changes after it is built | [An object is built once](#an-object-is-built-once) |
-| ELV14 | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
+| ELV14_SmartRun | A smart only wraps | [A smart only wraps](#a-smart-only-wraps) |
 | ELV19 | An exception type ends in `Exception` | [A fact is asked](#a-fact-is-asked) |
-| ELV25 | A use case declares its own input and outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
-| ELV26 | The parts of an input or an outcome are nested in it | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
-| ELV27 | A use case shows only its input and its outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
-| ELV28 | A stored record stays behind its boundary | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
-| ELV29 | An option does something | [The build holds the rules](#the-build-holds-the-rules) |
+| ELV25_ForeignRecord | A use case declares its own input and outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV26_ScatteredPart | The parts of an input or an outcome are nested in it | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV27_SurplusNesting | A use case shows only its input and its outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV28_StoredRecord | A stored record stays behind its boundary | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
+| ELV29_UnusableOption | An option does something | [The build holds the rules](#the-build-holds-the-rules) |
 
 The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
@@ -125,11 +125,11 @@ If the reaction depends on how many values there are, that step is `AtLeast`. It
 .AtLeast(1, onMet: new Stored(repo), onShort: new NothingFound(log))
 ```
 
-The library lets the caller decide whether too few values are an error. The value of a chain is never a `bool`: no `ISeed<bool>`, no `ICraft<T, bool>` (ELV1).
+The library lets the caller decide whether too few values are an error. The value of a chain is never a `bool`: no `ISeed<bool>`, no `ICraft<T, bool>` (ELV1_ChainBool).
 
 ## A branch is a step
 
-If a use case branches, the branch is a step of the chain (ELV4). It takes both paths as parameters, so the code doesn't compile if you forget one:
+If a use case branches, the branch is a step of the chain (ELV4_BranchedChain). It takes both paths as parameters, so the code doesn't compile if you forget one:
 
 ```csharp
 // The language decides the shape of the chain
@@ -555,7 +555,7 @@ A step takes four constructor arguments at most. With six, it would be a chain i
 
 ## A smart only wraps
 
-A smart is an extension method on an interface of Eluvion. It builds an object and returns it. It runs nothing while the chain is being built (ELV14):
+A smart is an extension method on an interface of Eluvion. It builds an object and returns it. It runs nothing while the chain is being built (ELV14_SmartRun):
 
 ```csharp
 // Wraps: AsSeed asks the scalar at yield
@@ -576,7 +576,7 @@ public static ISeed<Invoice> Invoiced(
     origin.Craft(new OrderAsInvoice());
 ```
 
-[SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) of Snippers applies to every extension method. The method returns a new object of the class with its name, or passes one to the chain. ELV14 also applies in a project without Snippers: the smarts of a chain run nothing.
+[SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) of Snippers applies to every extension method. The method returns a new object of the class with its name, or passes one to the chain. ELV14_SmartRun also applies in a project without Snippers: the smarts of a chain run nothing.
 
 [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains the one exception, `.Yield(…)` with one answer for each case of a `OneOf` outcome.
 
@@ -615,27 +615,27 @@ You can use the same steps for a request and for a queue, because the transport 
 
 ## A use case packs its data anew
 
-A use case has at most two nested records: `Wish` for what it takes, and one for what it returns. Each has only the values that this use case needs (ELV25).
+A use case has at most two nested records: `Wish` for what it takes, and one for what it returns. Each has only the values that this use case needs (ELV25_ForeignRecord).
 
-If a use case returns a stored record, its caller sees every value in it. The shape of the storage then decides the shape of the API, and neither can change alone (ELV28).
+If a use case returns a stored record, its caller sees every value in it. The shape of the storage then decides the shape of the API, and neither can change alone (ELV28_StoredRecord).
 
 | What | Where it belongs |
 | --- | --- |
-| a part of the wish or of the outcome | nested in the record that contains it (ELV26) |
-| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27) |
-| a helper | in the use case, but private (ELV27) |
+| a part of the wish or of the outcome | nested in the record that contains it (ELV26_ScatteredPart) |
+| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27_SurplusNesting) |
+| a helper | in the use case, but private (ELV27_SurplusNesting) |
 
 | Question | Answer |
 | --- | --- |
 | The outcome looks like the stored record today. | It is still a record of its own. |
 | What about plain values and enums? | They need no record. |
 | What does a decorator declare? | Nothing. It takes the use case in its constructor and has the same wish and outcome. |
-| How does ELV28 know what is stored? | Your `.editorconfig` says it, as [its page](rules/ELV28.md) shows. |
-| Do the use cases in `examples` follow the rules? | Not ELV25 yet. |
+| How does ELV28_StoredRecord know what is stored? | Your `.editorconfig` says it, as [its page](rules/ELV28_StoredRecord.md) shows. |
+| Do the use cases in `examples` follow the rules? | Not ELV25_ForeignRecord yet. |
 
 ## The build holds the rules
 
-[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1, ELV4, ELV14 and ELV25 to ELV29. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
+[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1_ChainBool, ELV4_BranchedChain, ELV14_SmartRun and ELV25_ForeignRecord to ELV29_UnusableOption. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
 
 If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 

@@ -9,7 +9,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartThatYieldsWhatItIsCalledOn() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this ISeed<int> seed) => seed.Yield(); }")
                 .Yield()
         );
@@ -17,7 +17,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14OnceForASmartThatAwaitsAYield() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<int> Doubled(this ISeed<int> seed) => await seed.Yield() * 2; }")
                 .Yield()
         );
@@ -25,7 +25,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartThatReadsAScalarWhileTheChainIsBuilt() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using Eluvion; using Eluvion.Seed; using Tonga; public static class Smarts { public static ISeed<int> Seeded(this IScalar<int> scalar) => new AsSeed<int>(scalar.Value()); }")
                 .Yield()
         );
@@ -33,7 +33,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartThatAwaitsSomethingElse() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<ISeed<int>> Later(this ISeed<int> seed) { await Task.Delay(1); return seed; } }")
                 .Yield()
         );
@@ -41,7 +41,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartThatLetsAnEffectAct() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static IEffect<int> Acted(this IEffect<int> effect) { effect.Act(1); return effect; } }")
                 .Yield()
         );
@@ -77,7 +77,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartThatYieldsAUseCase() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static Task<int> Run(this IUseCase<string, int> useCase, ISeed<string> wish) => useCase.Outcome(wish); }")
                 .Yield()
         );
@@ -85,7 +85,7 @@ public sealed class SmartRunRuleTests
     [Fact]
     public async Task ReportsElv14ForASmartOnAReversibleSectionThatAwaits() =>
         Assert.Equal<string>(
-            ["ELV14"],
+            ["ELV14_SmartRun"],
             await new Diagnosed(new SmartRunRule(), "using System.Threading.Tasks; using Eluvion; public static class Smarts { public static async Task<IReversibleSection<int, int, string>> Later(this IReversibleSection<int, int, string> section) { await Task.Delay(1); return section; } }")
                 .Yield()
         );

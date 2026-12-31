@@ -1,4 +1,4 @@
-# ELV28: A stored record stays behind its boundary
+# ELV28_StoredRecord: A stored record stays behind its boundary
 
 | Tolerant | Harsh |
 | --- | --- |
@@ -39,7 +39,7 @@ eluvion.stored_namespaces = Shop.Entities
 | `eluvion.storing_types` | generic classes, without namespace. If the code names an `EntityBlueprint<Order>`, `Order` is stored |
 | `eluvion.stored_types` | names that are stored themselves, from your code or a package. If two have the same name, `Stale` means both, and the full name `Storage.Commits.Stale` only one |
 | `eluvion.stored_namespaces` | full namespaces. Everything in them and below them is stored. A namespace of a package works too, such as `Storage.Commits`. Choose a narrow one, because a very large one costs seconds in each build |
-| `eluvion.use_case_interfaces` | your own use-case interface, if you have one, as [ELV25](ELV25.md) explains |
+| `eluvion.use_case_interfaces` | your own use-case interface, if you have one, as [ELV25_ForeignRecord](ELV25_ForeignRecord.md) explains |
 
 If you use Snippers, the rule also reads `snippers.inner_namespaces`. What is in an inner namespace is stored, so you list
 it only once.
@@ -98,7 +98,7 @@ The rule only reports what is certain. Look for the rest in a review:
 | a property without a setter, in a stored record of a referenced project | It looks like a computed one. |
 
 A misspelled name reports nothing at all. Prove your options once: return a stored record from a use case, build, and
-undo it. [ELV29](ELV29.md)
+undo it. [ELV29_UnusableOption](ELV29_UnusableOption.md)
 finds some of these mistakes by itself.
 
 If several projects share the entities and only some of them may name them, set the key of Snippers for the others:

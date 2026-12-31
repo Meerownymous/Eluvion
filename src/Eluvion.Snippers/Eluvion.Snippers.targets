@@ -40,7 +40,7 @@
     <Target Name="RunEluvionSnippers"
             BeforeTargets="CoreCompile"
             Condition="'$(MSBuildThisFileName)' == 'Eluvion.Snippers.Harsh' And ('$(RunAnalyzers)' == 'false' Or ('$(RunAnalyzers)' == '' And '$(RunAnalyzersDuringBuild)' == 'false'))">
-        <Error Code="ELV902"
+        <Error Code="ELV902_SkippedRules"
                Text="RunAnalyzers or RunAnalyzersDuringBuild switches every rule off. Remove it: Eluvion.Snippers.Harsh runs in each build." />
     </Target>
 
@@ -49,7 +49,7 @@
         <ItemGroup>
             <EluvionSnippersPackage Include="@(Analyzer->WithMetadataValue('Filename', 'Eluvion.Rules')->'%(Filename)')" />
         </ItemGroup>
-        <Error Code="ELV901"
+        <Error Code="ELV901_PackageChoice"
                Condition="'@(EluvionSnippersPackage->Count())' != '1'"
                Text="This project references @(EluvionSnippersPackage, ' and '). Choose one: Eluvion.Snippers.Tolerant warns, Eluvion.Snippers.Harsh fails the build. Both replace Eluvion.Rules." />
     </Target>

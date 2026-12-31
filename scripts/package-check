@@ -86,24 +86,24 @@ done
 
 project Both Eluvion.Snippers.Harsh Eluvion.Snippers.Tolerant
 breaks Both
-grep -q "error ELV901:" "$work/Both.log" || failed "both packages at once were to end in ELV901" Both
+grep -q "error ELV901_PackageChoice:" "$work/Both.log" || failed "both packages at once were to end in ELV901_PackageChoice" Both
 
 project Former Eluvion.Snippers.Tolerant Eluvion.Rules@0.3.0
 breaks Former
-grep -q "error ELV901:.*Eluvion.Rules" "$work/Former.log" || failed "Eluvion.Rules beside a package was to end in ELV901" Former
+grep -q "error ELV901_PackageChoice:.*Eluvion.Rules" "$work/Former.log" || failed "Eluvion.Rules beside a package was to end in ELV901_PackageChoice" Former
 
 project Silenced Eluvion.Snippers.Harsh
 sed -i.bak 's|<TargetFramework>|<RunAnalyzers>false</RunAnalyzers><TargetFramework>|' "$work/Silenced/Silenced.csproj"
 breaks Silenced
-grep -q "error ELV902:" "$work/Silenced.log" || failed "RunAnalyzers=false was to end in ELV902" Silenced
+grep -q "error ELV902_SkippedRules:" "$work/Silenced.log" || failed "RunAnalyzers=false was to end in ELV902_SkippedRules" Silenced
 
 project Building Eluvion.Snippers.Harsh
 sed -i.bak 's|<TargetFramework>|<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild><TargetFramework>|' "$work/Building/Building.csproj"
 breaks Building
-grep -q "error ELV902:" "$work/Building.log" || failed "RunAnalyzersDuringBuild=false was to end in ELV902" Building
+grep -q "error ELV902_SkippedRules:" "$work/Building.log" || failed "RunAnalyzersDuringBuild=false was to end in ELV902_SkippedRules" Building
 sed -i.bak 's|<TargetFramework>|<RunAnalyzers>true</RunAnalyzers><TargetFramework>|' "$work/Building/Building.csproj"
 breaks Building
-grep -q "error ELV1:" "$work/Building.log" || failed "RunAnalyzers=true was to run the rules" Building
+grep -q "error ELV1_ChainBool:" "$work/Building.log" || failed "RunAnalyzers=true was to run the rules" Building
 
 # Eluvion.Rules comes along from another project, if that one passes its analyzers on.
 project Inheriting Eluvion.Snippers.Tolerant
@@ -112,7 +112,7 @@ rm "$work"/Passing/*.cs
 sed -i.bak 's|\(Include="Eluvion.Rules" [^/]*\)/>|\1PrivateAssets="none" />|' "$work/Passing/Passing.csproj"
 sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Passing/Passing.csproj" /></ItemGroup>|' "$work/Inheriting/Inheriting.csproj"
 breaks Inheriting
-grep -q "error ELV901:.*Eluvion.Rules" "$work/Inheriting.log" || failed "Eluvion.Rules of another project was to end in ELV901" Inheriting
+grep -q "error ELV901_PackageChoice:.*Eluvion.Rules" "$work/Inheriting.log" || failed "Eluvion.Rules of another project was to end in ELV901_PackageChoice" Inheriting
 
 # A stored record in a record of another project of the code is found, so the rules get the names of the projects.
 project Referencing Eluvion.Snippers.Harsh
@@ -129,4 +129,4 @@ echo 'namespace Shop { public sealed record Page(Entities.Order Order); } namesp
 printf '[*.cs]\neluvion.stored_namespaces = Shop.Entities\n' > "$work/Referencing/.editorconfig"
 sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Shop/Shop.csproj" /></ItemGroup>|' "$work/Referencing/Referencing.csproj"
 breaks Referencing
-grep -q "error ELV28:.*Page.Order: Order is stored" "$work/Referencing.log" || failed "the stored record in a record of another project was to be found" Referencing
+grep -q "error ELV28_StoredRecord:.*Page.Order: Order is stored" "$work/Referencing.log" || failed "the stored record in a record of another project was to be found" Referencing

@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Snippers.Chains;
 
 /// <summary>
-/// Rule ELV4, which flags every <c>if</c>, <c>switch</c> or conditional expression with a call that yields a chain
+/// Rule ELV4_BranchedChain, which flags every <c>if</c>, <c>switch</c> or conditional expression with a call that yields a chain
 /// in it.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -26,13 +26,13 @@ public sealed class BranchedChainRule(string[] primitives) : DiagnosticAnalyzer
     );
 
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV4",
+        "ELV4_BranchedChain",
         "No control flow deciding a chain's shape",
         "Build the chain once and have a step decide at yield time - "
             + "BranchAsCraft, BranchAsEffect and BranchAsTrigger take the condition and both steps, and Matching narrows a flow on a fact"
     ).Value();
 
-    /// <summary>ELV4 for the library's own interfaces that chains are built from.</summary>
+    /// <summary>ELV4_BranchedChain for the library's own interfaces that chains are built from.</summary>
     public BranchedChainRule() : this(
         [
             "Eluvion.ISeed`1",

@@ -14,7 +14,7 @@ namespace Eluvion.Snippers.Options;
 public sealed class UnusableOptionRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV29",
+        "ELV29_UnusableOption",
         "An option does something",
         "{0} As long as the option is wrong, a rule may miss code that breaks it."
     ).Value();

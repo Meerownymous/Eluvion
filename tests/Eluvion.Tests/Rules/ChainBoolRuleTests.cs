@@ -9,7 +9,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForASeedOfBool() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(new ChainBoolRule(), "class Used { void Takes(Eluvion.ISeed<bool> given) { } }")
                 .Yield()
         );
@@ -17,7 +17,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForAStepYieldingABoolThroughItsEnvelope() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(
                 new ChainBoolRule(),
                 "class Checked : Eluvion.Craft.CraftEnvelope<string, bool> "
@@ -28,7 +28,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForAStepBuiltInPlaceOnABool() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(new ChainBoolRule(), "class Used { object Built() => new Eluvion.Effect.AsEffect<bool>(given => { }); }")
                 .Yield()
         );
@@ -66,7 +66,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForAUseCaseOfBool() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(new ChainBoolRule(), "class Used { void Takes(Eluvion.IUseCase<int, bool> given) { } }")
                 .Yield()
         );
@@ -74,7 +74,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForASectionOfBool() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(new ChainBoolRule(), "class Used { void Takes(Eluvion.ISection<int, bool> given) { } }")
                 .Yield()
         );
@@ -82,7 +82,7 @@ public sealed class ChainBoolRuleTests
     [Fact]
     public async Task ReportsElv1ForAReversibleSectionOfBool() =>
         Assert.Equal<string>(
-            ["ELV1"],
+            ["ELV1_ChainBool"],
             await new Diagnosed(new ChainBoolRule(), "class Used { void Takes(Eluvion.IReversibleSection<int, bool, string> given) { } }")
                 .Yield()
         );

@@ -1,4 +1,4 @@
-# ELV26: The parts of an input or an outcome are nested in it
+# ELV26_ScatteredPart: The parts of an input or an outcome are nested in it
 
 | Tolerant | Harsh |
 | --- | --- |
@@ -19,7 +19,7 @@ public sealed record Placed(Guid Id, Placed.Line[] Lines)
 ```
 
 The rule looks at the nested input and the nested outcome of a use case. It follows their public properties and
-fields at any depth. [ELV25](ELV25.md) says what counts as a use case.
+fields at any depth. [ELV25_ForeignRecord](ELV25_ForeignRecord.md) says what counts as a use case.
 
 ## If the names collide
 

@@ -1,4 +1,4 @@
-# ELV27: A use case shows only its input and its outcome
+# ELV27_SurplusNesting: A use case shows only its input and its outcome
 
 | Tolerant | Harsh |
 | --- | --- |
@@ -23,7 +23,7 @@ public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Placed>
 | a refusal, such as `SoldOut` | in a file of its own, because several use cases may refuse for the same reason |
 | a helper | in the use case, but private |
 
-[ELV25](ELV25.md) says what counts as a use case.
+[ELV25_ForeignRecord](ELV25_ForeignRecord.md) says what counts as a use case.
 
 ## What passes
 

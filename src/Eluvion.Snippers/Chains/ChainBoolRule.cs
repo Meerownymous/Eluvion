@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Eluvion.Snippers.Chains;
 
 /// <summary>
-/// Rule ELV1, which flags every <c>bool</c> that a chain carries as its value through one of the library's own
+/// Rule ELV1_ChainBool, which flags every <c>bool</c> that a chain carries as its value through one of the library's own
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -24,13 +24,13 @@ public sealed class ChainBoolRule(string[] primitives) : DiagnosticAnalyzer
     );
 
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV1",
+        "ELV1_ChainBool",
         "No bool in a chain's value",
         "Drop the bool and have the chain carry an object - "
             + "an IFact<T> asks the question, and a branching step or Matching turns the answer into a chain"
     ).Value();
 
-    /// <summary>ELV1 for the library's own interfaces that carry a chain's value.</summary>
+    /// <summary>ELV1_ChainBool for the library's own interfaces that carry a chain's value.</summary>
     public ChainBoolRule() : this(
         [
             "Eluvion.ISeed`1",

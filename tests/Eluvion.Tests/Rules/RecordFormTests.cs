@@ -11,7 +11,7 @@ public sealed class RecordFormTests
     [Fact]
     public void Rules_ReportAPartBesideItsOwnerOnce() =>
         Assert.Equal(
-            ["ELV27"],
+            ["ELV27_SurplusNesting"],
             new ReportedDiagnostics(
                 [
                     new ForeignRecordRule(), new ScatteredPartRule(), new SurplusNestingRule()
