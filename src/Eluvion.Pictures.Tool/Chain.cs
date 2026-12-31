@@ -23,14 +23,14 @@ public sealed record Ring(
     [property: JsonPropertyName("br")] IReadOnlyList<string> Branches,
     [property: JsonPropertyName("src")] IReadOnlyList<Touch> Touches,
     [property: JsonPropertyName("parts")] IReadOnlyList<Part> Parts,
-    [property: JsonIgnore] Condition Fact,
+    [property: JsonIgnore] NamedDoc Handed,
     [property: JsonPropertyName("step")] string Step = "",
     [property: JsonPropertyName("back")] string Back = "",
     [property: JsonPropertyName("after")] string After = ""
 )
 {
     /// <summary>Ring with only a name, a kind and its code.</summary>
-    public Ring(string name, string kind, string code) : this(name, kind, code, new Doc(), new Doc(), [], [], [], [], new Condition(""))
+    public Ring(string name, string kind, string code) : this(name, kind, code, new Doc(), new Doc(), [], [], [], [], new NamedDoc(""))
     { }
 }
 
@@ -60,3 +60,6 @@ public sealed record Condition(
     [property: JsonPropertyName("y")] string Answer = "",
     [property: JsonPropertyName("txt")] string Txt = ""
 );
+
+/// <summary>Name of a class with the summary of its doc, which is empty if the class has none.</summary>
+public sealed record NamedDoc(string Name, string Txt = "");
