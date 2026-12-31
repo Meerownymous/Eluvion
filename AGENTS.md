@@ -12,7 +12,7 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 
 | Where | What passes | Why |
 | --- | --- | --- |
-| `SNIP4001_InterfaceNoun`, in `.editorconfig` | a class that implements `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending` or Tonga's `IText`, `IScalar`, `IMap`, and doesn't have that noun in its name | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` is named for the steps it returns, and Tonga itself calls its texts `Trimmed` and `Joined` |
+| `SNIP4001_InterfaceNoun`, in `.editorconfig` | a class that implements `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending`, `IRefusal` or Tonga's `IText`, `IScalar`, `IMap`, and doesn't have that noun in its name | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` is named for the steps it returns, a refusal is named for its kind, and Tonga itself calls its texts `Trimmed` and `Joined` |
 | `SNIP4006_EchoingMethod`, in `.editorconfig` | the methods `Craft`, `Effect` and `Trigger`, which have the name of what they take | they are the words of the chain |
 | `SNIP4008_OneSentenceComment`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, see [Doc comments](#doc-comments) |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | if a member implements an interface, its comment is on the interface |
