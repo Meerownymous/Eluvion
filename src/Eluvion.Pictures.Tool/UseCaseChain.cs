@@ -61,11 +61,9 @@ public sealed class UseCaseChain(
     private static Dictionary<string, TypeSyntax> ValuesInScope(ClassDeclarationSyntax declared) =>
         WishOrNone(declared)
             .AsMapped(wish => (Name: "wish", Written: wish))
-            .Concat(
-                new WrittenParameters([declared])
-            ).Concat(
-                new OpenedMemories(declared)
-            ).DistinctBy(parameter => parameter.Name)
+            .Concat(new WrittenParameters([declared]))
+            .Concat(new OpenedMemories(declared))
+            .DistinctBy(parameter => parameter.Name)
             .ToDictionary();
 
     private static ExpressionSyntax SeedOfChain(ExpressionSyntax chain) =>
