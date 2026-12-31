@@ -201,7 +201,7 @@ Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tel
 | `NoSuch` | Nothing has the name or the id in the wish |
 | `Unacceptable` | The wish breaks a rule, so the caller has to change it |
 | `Forbidden` | This person may not do it |
-| `Conflict` | The wish no longer fits the data. `new Conflict()` says that somebody else was faster |
+| `Conflict` | The wish no longer fits the data, for example because somebody else was faster |
 
 Fill each kind with a text, a value or a record of your own:
 
@@ -217,12 +217,19 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 | --- | --- |
 | the caller only shows the reason | a text |
 | the caller reads a part of it, such as the field to mark | a record of your own |
-| a union has the same kind twice | a record of your own for each, such as `NoSuch<PostId>` and `NoSuch<TimelineId>`, so that the caller can tell them apart |
+| a union has the same kind twice | a record of your own for each, such as `NoSuch<MissingPost>` and `NoSuch<MissingTimeline>`, so that the caller can tell them apart |
 | none of the kinds says what the caller can do | a refusal of your own, such as `OutOfStock` |
 
-The caller reads whatever you put in, so never use the message of an exception or an entity that you store.
+The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type, such as `PostId`. Hand out its `Guid`.
 
-All of these refusals implement `IRefusal`, and `Content()` returns what you put in. So a library can answer each kind in one place. Leave the interface off a refusal of your own, so that the compiler can demand an answer for it.
+`IRefusal` marks the common refusals, and `Content()` returns what you put in. It doesn't prove that a kind has an answer, so leave it off a refusal of your own.
+
+| Mind | Because |
+| --- | --- |
+| send `Content()` and not the refusal itself, until AspDeck.Eluvion answers the common refusals | the refusal itself becomes `{}` in JSON |
+| `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
+| every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
+| write `Eluvion.Refusal.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
 
 ### A new kind of refusal
 
@@ -230,8 +237,8 @@ The collection grows. If another app would refuse for the same reason as yours, 
 
 | What it needs | Where |
 | --- | --- |
-| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal` | `src/Eluvion/Refusal` |
-| a test for both | `CommonRefusalTests` |
+| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal`. A constructor with `[Obsolete("Say why.", true)]` keeps each from being created empty | `src/Eluvion/Refusal` |
+| both forms in the tests | `EveryRefusal`, `UnmadeRefusals` and `CommonRefusalTests` |
 | a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
 | its name for the coding agents | the template `eluvion-agents` |
 | an answer, once AspDeck.Eluvion answers the common refusals | AspDeck |
