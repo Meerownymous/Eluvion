@@ -2,15 +2,9 @@ using Eluvion.Craft;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>Craft that runs even if the token is cancelled, and notes each input in the given list.</summary>
-public sealed class TokenIgnoringCraft<TIn, TOut>(IList<TIn> inputs, Func<TIn, TOut> inputAsOutput)
-    : CraftEnvelope<TIn, TOut>((_, cancel) => Task.FromCanceled<TOut>(cancel)), ICraft<TIn, TOut>
+/// <summary>The given craft, which runs even if the token is cancelled.</summary>
+public sealed class TokenIgnoringCraft<TIn, TOut>(ICraft<TIn, TOut> craft)
+    : CraftEnvelope<TIn, TOut>(craft), ICraft<TIn, TOut>
 {
-    Task<TOut> ICraft<TIn, TOut>.Yield(TIn value, CancellationToken cancel)
-    {
-        inputs.Add(value);
-        return Task.FromResult(
-            inputAsOutput(value)
-        );
-    }
+    Task<TOut> ICraft<TIn, TOut>.Yield(TIn value, CancellationToken cancel) => Yield(value);
 }

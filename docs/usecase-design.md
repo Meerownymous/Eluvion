@@ -161,8 +161,9 @@ public sealed class ShortStock(IStock stock)
             Order,
             OneOf<Placed, Unacceptable, OutOfStock>
         >(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );

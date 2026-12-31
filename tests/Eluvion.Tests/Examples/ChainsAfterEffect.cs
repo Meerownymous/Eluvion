@@ -10,10 +10,10 @@ using Xunit;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>Chains that run the given effect and then a step that ignores the token and notes that it ran, with names.</summary>
-public sealed class ChainsBehindEffect : TheoryData<string, Func<IEffect<int>, IList<int>, ISeed<int>>>
+/// <summary>Named chains that run the given effect and then a step that ignores the token and notes that it ran.</summary>
+public sealed class ChainsAfterEffect : TheoryData<string, Func<IEffect<int>, IList<int>, ISeed<int>>>
 {
-    public ChainsBehindEffect()
+    public ChainsAfterEffect()
     {
         AddSteps();
         AddChoices();
@@ -138,7 +138,10 @@ public sealed class ChainsBehindEffect : TheoryData<string, Func<IEffect<int>, I
                 Full(
                     new ConditionalSeed<int>(
                         Asked(effect),
-                        new TokenIgnoringSeed<int>(ran, 1)
+                        new TokenIgnoringSeed<int>(
+                            One()
+                                .Effect(new InList<int>(ran))
+                        )
                     )
                 )
         );
@@ -178,11 +181,22 @@ public sealed class ChainsBehindEffect : TheoryData<string, Func<IEffect<int>, I
         );
     }
 
-    private static ICraft<int, int> Craft(IList<int> ran) => new TokenIgnoringCraft<int, int>(ran, value => value);
+    private static ICraft<int, int> Craft(IList<int> ran) =>
+        new TokenIgnoringCraft<int, int>(
+            new Unchanged<int>(
+                new InList<int>(ran)
+            )
+        );
 
-    private static IEffect<int> Effect(IList<int> ran) => new TokenIgnoringEffect<int>(ran);
+    private static IEffect<int> Effect(IList<int> ran) =>
+        new TokenIgnoringEffect<int>(
+            new InList<int>(ran)
+        );
 
-    private static ITrigger Trigger(IList<int> ran) => new TokenIgnoringTrigger(ran);
+    private static ITrigger Trigger(IList<int> ran) =>
+        new TokenIgnoringTrigger(
+            new AsTrigger(() => ran.Add(1))
+        );
 
     private static ISeed<int> One() => new AsSeed<int>(1);
 
@@ -206,7 +220,12 @@ public sealed class ChainsBehindEffect : TheoryData<string, Func<IEffect<int>, I
         });
 
     private static ICraft<int, IOptional<int>> Case(IList<int> ran) =>
-        new TokenIgnoringCraft<int, IOptional<int>>(ran, value => new OptFull<int>(value));
+        new TokenIgnoringCraft<int, IOptional<int>>(
+            new Effected<int, IOptional<int>>(
+                new InList<int>(ran),
+                new AsCraft<int, IOptional<int>>(value => new OptFull<int>(value))
+            )
+        );
 
     private static ICraft<int, int> Failing(IEffect<int> effect) =>
         new Unchanged<int>(

@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
+
 namespace Eluvion.Craft;
 
 /// <summary>Craft made of a cancellable async function.</summary>
+[method: OverloadResolutionPriority(1)]
 public sealed class AsCraft<TIn,TOut>(Func<TIn,CancellationToken,Task<TOut>> valueAsCrafted) : ICraft<TIn,TOut>
 {
     /// <summary>Craft made of an async function.</summary>

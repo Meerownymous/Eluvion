@@ -16,7 +16,7 @@ public sealed class RamOrders : IOrders
                 : new NoSuchOrder(orderId)
         );
 
-    public Task Save(Order order)
+    public Task Save(Order order, CancellationToken cancel = default)
     {
         saved[order.OrderId] = order;
         return Task.CompletedTask;

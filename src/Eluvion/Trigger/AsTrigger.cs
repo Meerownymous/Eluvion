@@ -1,9 +1,11 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 using Eluvion.Effect;
 
 namespace Eluvion.Trigger;
 
 /// <summary>Trigger made of a cancellable async action.</summary>
+[method: OverloadResolutionPriority(1)]
 public sealed class AsTrigger(Func<CancellationToken, Task> act) : ITrigger
 {
     /// <summary>Trigger made of an async action.</summary>

@@ -2,12 +2,8 @@ using Eluvion.Trigger;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>Trigger that fires even if the token is cancelled, and notes each time in the given list.</summary>
-public sealed class TokenIgnoringTrigger(IList<int> values) : TriggerEnvelope(() => { }), ITrigger
+/// <summary>The given trigger, which fires even if the token is cancelled.</summary>
+public sealed class TokenIgnoringTrigger(ITrigger trigger) : TriggerEnvelope(trigger), ITrigger
 {
-    Task ITrigger.Fire(CancellationToken cancel)
-    {
-        values.Add(1);
-        return Task.CompletedTask;
-    }
+    Task ITrigger.Fire(CancellationToken cancel) => Fire();
 }

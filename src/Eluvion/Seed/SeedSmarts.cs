@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Tonga;
 using Eluvion.Craft;
 using Eluvion.Effect;
@@ -23,6 +24,7 @@ public static partial class SeedSmarts
         origin.Trigger(new AsTrigger(act));
 
     /// <summary>This seed, followed by a cancellable async action.</summary>
+    [OverloadResolutionPriority(1)]
     public static ISeed<TSeed> Trigger<TSeed>(
         this ISeed<TSeed> origin, Func<CancellationToken, Task> act
     ) =>
@@ -41,6 +43,7 @@ public static partial class SeedSmarts
         origin.Effect(new AsEffect<TSeed>(valueAsAct));
 
     /// <summary>This seed, followed by a cancellable async function on its value.</summary>
+    [OverloadResolutionPriority(1)]
     public static ISeed<TSeed> Effect<TSeed>(
         this ISeed<TSeed> origin, Func<TSeed, CancellationToken, Task> valueAsAct
     ) =>
@@ -59,6 +62,7 @@ public static partial class SeedSmarts
         origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
 
     /// <summary>This seed, with its value transformed by a cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>

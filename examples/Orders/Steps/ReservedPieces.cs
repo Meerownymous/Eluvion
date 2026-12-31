@@ -7,4 +7,6 @@ namespace Orders.Steps;
 /// Effect that reserves the pieces of the order in the stock.
 /// </summary>
 public sealed class ReservedPieces(IStock stock)
-    : EffectEnvelope<Order>(order => stock.Reserve(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => stock.Reserve(order, cancel)
+    );

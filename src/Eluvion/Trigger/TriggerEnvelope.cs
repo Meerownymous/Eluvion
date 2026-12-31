@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 using Eluvion.Effect;
 
@@ -15,6 +16,7 @@ public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
     { }
 
     /// <summary>Trigger made of a cancellable async action.</summary>
+    [OverloadResolutionPriority(1)]
     public TriggerEnvelope(Func<CancellationToken, Task> act) : this(new AsTrigger(act))
     { }
 

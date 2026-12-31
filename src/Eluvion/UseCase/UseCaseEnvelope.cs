@@ -16,9 +16,16 @@ public abstract class UseCaseEnvelope<TWish, TOutcome>(Func<ISeed<TWish>, ISeed<
 
     public async Task<TOutcome> Outcome(ISeed<TWish> wish, CancellationToken cancel = default)
     {
-        var outcome = await seedAsChain(wish)
-            .Yield(cancel);
-        cancel.ThrowIfCancellationRequested();
-        return outcome;
+        try
+        {
+            var outcome = await seedAsChain(wish)
+                .Yield(cancel);
+            cancel.ThrowIfCancellationRequested();
+            return outcome;
+        }
+        catch (Exception failure) when (failure is not OperationCanceledException && cancel.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("The run was cancelled.", failure, cancel);
+        }
     }
 }

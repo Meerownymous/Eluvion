@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Eluvion.Seed;
 
 /// <summary>Seed that behaves like the given one.</summary>
@@ -17,6 +19,7 @@ public abstract class SeedEnvelope<TSeed>(ISeed<TSeed> inner) : ISeed<TSeed>
     { }
 
     /// <summary>Seed made of a cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
     public SeedEnvelope(Func<CancellationToken, Task<TSeed>> seed) : this(new AsSeed<TSeed>(seed))
     { }
 

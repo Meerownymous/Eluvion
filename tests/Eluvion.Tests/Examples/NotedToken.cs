@@ -1,11 +1,11 @@
-using Eluvion.Craft;
+using Eluvion.Effect;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>Craft that writes each token it gets into the given list and passes the value on.</summary>
-public sealed class NotedToken<T>(IList<CancellationToken> tokens) : CraftEnvelope<T, T>((value, cancel) =>
+/// <summary>Effect that writes each token it gets into the given list.</summary>
+public sealed class NotedToken<T>(IList<CancellationToken> tokens) : EffectEnvelope<T>((_, cancel) =>
 {
     tokens.Add(cancel);
-    return Task.FromResult(value);
+    return Task.CompletedTask;
 })
 { }

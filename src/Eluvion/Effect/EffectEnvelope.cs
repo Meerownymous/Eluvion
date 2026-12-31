@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 
 namespace Eluvion.Effect;
@@ -10,6 +11,7 @@ public abstract class EffectEnvelope<TIn>(IEffect<TIn> inner) : IEffect<TIn>
     { }
 
     /// <summary>Effect made of a cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
     public EffectEnvelope(Func<TIn, CancellationToken, Task> valueAsAct) : this(new AsEffect<TIn>(valueAsAct))
     { }
 

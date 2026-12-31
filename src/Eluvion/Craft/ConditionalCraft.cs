@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Fact;
 using Tonga;
 using Tonga.Optional;
@@ -6,6 +7,7 @@ namespace Eluvion.Craft;
 
 /// <summary>Case that crafts its outcome if a condition holds for the value, and nothing otherwise.</summary>
 /// <remarks>A case that knows nothing of the value is a seed: <see cref="Eluvion.Seed.ConditionalSeed{TOut}"/>.</remarks>
+[method: OverloadResolutionPriority(1)]
 public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, CancellationToken, Task<bool>> holds, ICraft<TIn, TOut> outcome)
     : CraftEnvelope<TIn, IOptional<TOut>>(async (value, cancel) =>
     {
@@ -47,6 +49,7 @@ public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, CancellationToken, Tas
     { }
 
     /// <summary>Outcome crafted from the value if the cancellable async condition holds for it.</summary>
+    [OverloadResolutionPriority(1)]
     public ConditionalCraft(Func<TIn, CancellationToken, Task<bool>> holds, Func<TIn, TOut> valueAsOutcome) : this(
         holds, new AsCraft<TIn, TOut>(valueAsOutcome)
     )

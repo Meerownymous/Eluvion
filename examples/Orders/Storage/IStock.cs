@@ -6,12 +6,14 @@ public interface IStock
     /// <summary>
     /// Number of pieces of the product that no order has reserved.
     /// </summary>
-    Task<int> Available(string product);
+    Task<int> Available(
+        string product, CancellationToken cancel = default
+    );
 
     /// <summary>
     /// Reserves the pieces of the order, so that no other order gets them.
     /// </summary>
-    Task Reserve(Order order);
+    Task Reserve(Order order, CancellationToken cancel = default);
 
     /// <summary>
     /// Ends the reservation of the order with this id, if it has one.

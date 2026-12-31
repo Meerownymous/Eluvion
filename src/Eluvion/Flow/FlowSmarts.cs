@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Trigger;
@@ -20,6 +21,7 @@ public static partial class FlowSmarts
         origin.Trigger(new AsTrigger(act));
 
     /// <summary>This flow with a cancellable async action fired after every spawned value.</summary>
+    [OverloadResolutionPriority(1)]
     public static IFlow<T> Trigger<T>(
         this IFlow<T> origin, Func<CancellationToken, Task> act
     ) =>
@@ -38,6 +40,7 @@ public static partial class FlowSmarts
         origin.Effect(new AsEffect<T>(valueAsAct));
 
     /// <summary>This flow with a cancellable async function applied to every spawned value.</summary>
+    [OverloadResolutionPriority(1)]
     public static IFlow<T> Effect<T>(
         this IFlow<T> origin, Func<T, CancellationToken, Task> valueAsAct
     ) =>
@@ -56,6 +59,7 @@ public static partial class FlowSmarts
         origin.Craft(new AsCraft<T, TSpawned>(valueAsCrafted));
 
     /// <summary>This flow with every spawned value transformed by a cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
     public static IFlow<TSpawned> Craft<T, TSpawned>(
         this IFlow<T> origin, Func<T, CancellationToken, Task<TSpawned>> valueAsCrafted
     ) =>

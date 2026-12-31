@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Eluvion.Tests.Examples;
 
-/// <summary>Chains that each run the given craft once, one for every way to do so, with a name.</summary>
+/// <summary>Named chains that each run the given craft once.</summary>
 public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICraft<int, int>, ISeed<int>>>
 {
     public ChainsAroundCraft()

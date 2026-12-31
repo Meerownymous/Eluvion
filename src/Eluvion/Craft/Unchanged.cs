@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
+
 namespace Eluvion.Craft;
 
 /// <summary>Craft that runs a cancellable async function and passes its input on unchanged.</summary>
+[method: OverloadResolutionPriority(1)]
 public sealed class Unchanged<T>(Func<T, CancellationToken, Task> valueAsAct)
     : CraftEnvelope<T, T>((value, cancel) => Act(valueAsAct, value, cancel))
 {

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 using Eluvion.Effect;
 
@@ -15,6 +16,7 @@ public static partial class TriggerSmarts
         origin.Trigger(new AsTrigger(act));
 
     /// <summary>This trigger, followed by a cancellable async action.</summary>
+    [OverloadResolutionPriority(1)]
     public static ITrigger Trigger(this ITrigger origin, Func<CancellationToken, Task> act) =>
         origin.Trigger(new AsTrigger(act));
 
@@ -27,6 +29,7 @@ public static partial class TriggerSmarts
         origin.Effect(new AsEffect<TInput>(valueAsAct));
 
     /// <summary>Effect that fires this trigger before a cancellable async function takes its input.</summary>
+    [OverloadResolutionPriority(1)]
     public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, CancellationToken, Task> valueAsAct) =>
         origin.Effect(new AsEffect<TInput>(valueAsAct));
 
@@ -45,6 +48,7 @@ public static partial class TriggerSmarts
         origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
 
     /// <summary>Craft that fires this trigger before a cancellable async function transforms its input.</summary>
+    [OverloadResolutionPriority(1)]
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this ITrigger origin,
         Func<TInput, CancellationToken, Task<TCrafted>> valueAsCrafted

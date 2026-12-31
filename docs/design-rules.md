@@ -47,7 +47,9 @@ public sealed class StoredOrder(IOrders orders)
 
 // The same write as an effect
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(order => orders.Save(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => orders.Save(order, cancel)
+    );
 ```
 
 A class implements one kind of step, because [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) allows it only one interface. If you need one kind of step in the place of another, use a bridge from the library:
@@ -256,7 +258,8 @@ After you cancel, no new step starts, and the caller gets an `OperationCanceledE
 | Where the run is | What happens |
 | --- | --- |
 | in a step that uses the token | the step stops |
-| in a step that ignores the token | the step runs to its end, and the chain stops after it |
+| in a step that ignores the token | the step runs to its end, and the chain stops after it, even if it was the last step of the use case |
+| in a step that fails after the cancellation | the failure is the `InnerException` of the `OperationCanceledException` |
 | in a reversible section | the reversals run without a token, so they run to their end |
 | in a retry or in front of a fallback | there is no further attempt and no fallback |
 
@@ -273,7 +276,7 @@ A token belongs to one run, so a step never takes it in its constructor. [ADR 00
 .Settled()
 ```
 
-If a step in the section fails or the run is cancelled, the reversals run backwards from there, and the caller gets the exception with its type intact. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
+If a step fails or the run is cancelled, the reversals run backwards from there, and the caller gets the exception unchanged. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
 `Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 

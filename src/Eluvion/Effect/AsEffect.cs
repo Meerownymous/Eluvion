@@ -1,8 +1,10 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
 /// <summary>Effect made of a cancellable async function.</summary>
+[method: OverloadResolutionPriority(1)]
 public sealed class AsEffect<TIn>(Func<TIn,CancellationToken,Task> valueAsAct) : IEffect<TIn>
 {
     /// <summary>Effect made of an async function.</summary>

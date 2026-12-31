@@ -3,7 +3,7 @@ using Orders.Storage;
 
 namespace Orders.Tests.Storage;
 
-/// <summary>Orders that answer nothing until the token is cancelled.</summary>
+/// <summary>Orders that never answer.</summary>
 public sealed class UnansweringOrders : IOrders
 {
     public async Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId, CancellationToken cancel = default)
@@ -12,7 +12,7 @@ public sealed class UnansweringOrders : IOrders
         return new NoSuchOrder(orderId);
     }
 
-    public Task Save(Order order) => Task.Delay(Timeout.Infinite);
+    public Task Save(Order order, CancellationToken cancel = default) => Task.Delay(Timeout.Infinite, cancel);
 
     public Task Remove(Guid orderId) => Task.Delay(Timeout.Infinite);
 }

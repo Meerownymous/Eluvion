@@ -7,11 +7,11 @@ public sealed class TeaStock : IStock
 {
     private readonly IStock stock = new RamStock("Tea", 5);
 
-    public Task<int> Available(string product) =>
-        stock.Available(product);
+    public Task<int> Available(string product, CancellationToken cancel = default) =>
+        stock.Available(product, cancel);
 
-    public Task Reserve(Order order) =>
-        stock.Reserve(order);
+    public Task Reserve(Order order, CancellationToken cancel = default) =>
+        stock.Reserve(order, cancel);
 
     public Task Release(Guid orderId) =>
         stock.Release(orderId);

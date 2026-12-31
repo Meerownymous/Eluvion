@@ -13,7 +13,7 @@ public interface IOrders
     );
 
     /// <summary>Saves the order under its id.</summary>
-    Task Save(Order order);
+    Task Save(Order order, CancellationToken cancel = default);
 
     /// <summary>
     /// Removes the order with this id, if there is one.

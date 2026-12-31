@@ -1,9 +1,11 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Watch;
 using Tonga;
 
 namespace Eluvion.Seed;
 
 /// <summary>Seed with the value the given cancellable async function returns.</summary>
+[method: OverloadResolutionPriority(1)]
 public sealed class AsSeed<TSeed>(Func<CancellationToken, Task<TSeed>> value) : ISeed<TSeed>
 {
     /// <summary>Seed with the value the given async function returns.</summary>

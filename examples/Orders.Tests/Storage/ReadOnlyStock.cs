@@ -9,10 +9,10 @@ public sealed class ReadOnlyStock(IStock inner) : IStock
 {
     private const string FAILURE_MESSAGE = "The stock is read only.";
 
-    public Task<int> Available(string product) =>
-        inner.Available(product);
+    public Task<int> Available(string product, CancellationToken cancel = default) =>
+        inner.Available(product, cancel);
 
-    public Task Reserve(Order order) =>
+    public Task Reserve(Order order, CancellationToken cancel = default) =>
         Task.FromException(new InvalidOperationException(FAILURE_MESSAGE));
 
     public Task Release(Guid orderId) =>

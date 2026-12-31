@@ -39,7 +39,7 @@ public interface IOrders
     );
 
     /// <summary>Saves the order under its id.</summary>
-    Task Save(Order order);
+    Task Save(Order order, CancellationToken cancel = default);
 
     /// <summary>
     /// Removes the order with this id, if there is one.
@@ -90,13 +90,17 @@ An effect changes something in the outside world, here with one call on an inter
 /// Effect that reserves the pieces of the order in the stock.
 /// </summary>
 public sealed class ReservedPieces(IStock stock)
-    : EffectEnvelope<Order>(order => stock.Reserve(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => stock.Reserve(order, cancel)
+    );
 ```
 
 ```csharp
 /// <summary>Effect that saves the order.</summary>
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(order => orders.Save(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => orders.Save(order, cancel)
+    );
 ```
 
 After `InOrders`, the order is in the orders, because [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result). [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
@@ -165,8 +169,9 @@ public sealed class ShortStock(IStock stock)
             Order,
             OneOf<Placed, Unacceptable, OutOfStock>
         >(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );
@@ -217,7 +222,7 @@ As a customer, I want to leave the page before my order shows up.
 
 As a developer, I want the server to stop working for a page that nobody sees.
 
-`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET has one for each request, so you call `Yield(orderId, cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
+`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET gives your endpoint one for each request, and you pass it on with `Yield(orderId, cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
 
 ```csharp
 (orderId, cancel) => orders.Order(orderId, cancel)

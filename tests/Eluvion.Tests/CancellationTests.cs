@@ -19,8 +19,14 @@ public sealed class CancellationTests
     {
         using var source = new CancellationTokenSource();
         var tokens = new List<CancellationToken>();
-        await new AsUseCase<int, int>(seed => chain(seed, new NotedToken<int>(tokens)))
-            .Yield(1, source.Token);
+        await new AsUseCase<int, int>(seed =>
+            chain(
+                seed,
+                new Unchanged<int>(
+                    new NotedToken<int>(tokens)
+                )
+            )
+        ).Yield(1, source.Token);
         Assert.Equal([source.Token], tokens);
     }
 
@@ -30,27 +36,16 @@ public sealed class CancellationTests
     {
         using var source = new CancellationTokenSource();
         var tokens = new List<CancellationToken>();
-        await new AsUseCase<int, int>(seed => chain(seed, new NotedToken<int>(tokens)))
-            .Extended(new RecordedSteps(new NoRecording()))
-            .Yield(1, source.Token);
-        Assert.Equal([source.Token], tokens);
-    }
-
-    [Theory]
-    [ClassData(typeof(ChainsAroundCraft))]
-    public async Task StartsNoStepAfterTheCancellation(string _, Func<ISeed<int>, ICraft<int, int>, ISeed<int>> chain)
-    {
-        using var source = new CancellationTokenSource();
-        var tokens = new List<CancellationToken>();
-        await Record.ExceptionAsync(() =>
-            new AsUseCase<int, int>(seed =>
-                chain(
-                    seed.Effect(new CancelledRun<int>(source)),
+        await new AsUseCase<int, int>(seed =>
+            chain(
+                seed,
+                new Unchanged<int>(
                     new NotedToken<int>(tokens)
                 )
-            ).Yield(1, source.Token)
-        );
-        Assert.Empty(tokens);
+            )
+        ).Extended(new RecordedSteps(new NoRecording()))
+            .Yield(1, source.Token);
+        Assert.Equal([source.Token], tokens);
     }
 
     [Theory]
@@ -71,8 +66,8 @@ public sealed class CancellationTests
     }
 
     [Theory]
-    [ClassData(typeof(ChainsBehindEffect))]
-    public async Task StartsNoStepThatIgnoresTheTokenAfterTheCancellation(
+    [ClassData(typeof(ChainsAfterEffect))]
+    public async Task StartsNoStepAfterTheCancellation(
         string _, Func<IEffect<int>, IList<int>, ISeed<int>> chain
     )
     {
@@ -86,8 +81,8 @@ public sealed class CancellationTests
     }
 
     [Theory]
-    [ClassData(typeof(ChainsBehindEffect))]
-    public async Task StartsAStepThatIgnoresTheTokenInARunningRun(
+    [ClassData(typeof(ChainsAfterEffect))]
+    public async Task StartsTheNextStepOfARunThatIsNotCancelled(
         string _, Func<IEffect<int>, IList<int>, ISeed<int>> chain
     )
     {
@@ -95,6 +90,46 @@ public sealed class CancellationTests
         await chain(new Kept<int>(), ran)
             .Yield();
         Assert.Equal([1], ran);
+    }
+
+    [Fact]
+    public async Task ReportsAFailureOfACancelledRunAsItsCause()
+    {
+        using var source = new CancellationTokenSource();
+        Assert.IsType<SectionBroke>(
+            (
+                await Assert.ThrowsAsync<OperationCanceledException>(() =>
+                    new AsUseCase<int, int>(seed =>
+                        seed.Effect(
+                            new BrokenAfter<int>(
+                                new CancelledRun<int>(source)
+                            )
+                        )
+                    ).Yield(1, source.Token)
+                )
+            ).InnerException
+        );
+    }
+
+    [Fact]
+    public async Task GivesTheTokenToAMethodThatAlsoWorksWithoutOne()
+    {
+        using var source = new CancellationTokenSource();
+        var run = Timeout.Infinite.AsSeed()
+            .Effect(Task.Delay)
+            .Yield(source.Token);
+        await source.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+    }
+
+    [Fact]
+    public async Task GivesTheTokenToAMethodInAnEnvelope()
+    {
+        using var source = new CancellationTokenSource();
+        var run = new Delay()
+            .Act(Timeout.Infinite, source.Token);
+        await source.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
     }
 
     [Fact]
@@ -114,15 +149,15 @@ public sealed class CancellationTests
     [Fact]
     public async Task RunsNoCraftInACancelledRun()
     {
-        var order = new List<string>();
+        var tokens = new List<CancellationToken>();
         await Record.ExceptionAsync(() =>
-            new AsCraft<int, int>(value =>
-            {
-                order.Add("crafted");
-                return value;
-            }).Yield(1, new CancellationToken(true))
+            new Unchanged<int>(
+                new TokenIgnoringEffect<int>(
+                    new NotedToken<int>(tokens)
+                )
+            ).Yield(1, new CancellationToken(true))
         );
-        Assert.Empty(order);
+        Assert.Empty(tokens);
     }
 
     [Fact]
@@ -148,7 +183,7 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task ThrowsWhereTheFailedStepOfACancelledRunHasACase()
+    public async Task MakesNoCaseFromAFailureInACancelledRun()
     {
         using var source = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -168,18 +203,21 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task TriesNoFailedStepOfACancelledRunAgain()
+    public async Task RetriesNothingInACancelledRun()
     {
         using var source = new CancellationTokenSource();
         var tries = new List<int>();
         await Record.ExceptionAsync(() =>
             1.AsSeed()
                 .CraftOrRetry(
-                    new TokenIgnoringCraft<int, int>(tries, _ =>
-                    {
-                        source.Cancel();
-                        throw new SectionBroke("down");
-                    }),
+                    new TokenIgnoringCraft<int, int>(
+                        new Unchanged<int>(
+                            new BrokenAfter<int>(
+                                new InList<int>(tries)
+                                    .Effect(new CancelledRun<int>(source))
+                            )
+                        )
+                    ),
                     3
                 ).Yield(source.Token)
         );
@@ -248,9 +286,7 @@ public sealed class CancellationTests
                 .Reversible(new Kept<ReversalFailure<int>>())
                 .Effect(
                     new CancelledRun<int>(source),
-                    new CraftAsEffect<int, int>(
-                        new NotedToken<int>(tokens)
-                    )
+                    new NotedToken<int>(tokens)
                 ).Settled()
                 .Yield(source.Token)
         );
@@ -258,7 +294,7 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task DrainsNoFlowInACancelledRun()
+    public async Task ThrowsWhereTheRunIsCancelledInADrainedFlow()
     {
         using var source = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -269,7 +305,7 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task LooksForNoLastValueInACancelledRun()
+    public async Task ThrowsWhereTheRunIsCancelledBeforeTheLastValue()
     {
         using var source = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -280,7 +316,7 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task SelectsNoValueInACancelledRun()
+    public async Task ThrowsWhereTheRunIsCancelledBeforeAMatch()
     {
         using var source = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
@@ -292,7 +328,7 @@ public sealed class CancellationTests
     }
 
     [Fact]
-    public async Task AnswersAnOutcomeWithTheToken() => await
+    public async Task ThrowsWhereTheRunOfAnAnsweredOutcomeIsCancelled() => await
         Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             OneOf<int, string>.FromT0(1)
                 .AsSeed()

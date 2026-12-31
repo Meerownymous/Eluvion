@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Eluvion.Craft;
 
 /// <summary>Craft that behaves like the given one.</summary>
@@ -8,6 +10,7 @@ public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> inner) : ICraft<
     { }
 
     /// <summary>Craft that behaves like the given cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
     public CraftEnvelope(Func<TIn, CancellationToken, Task<TOut>> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
     { }
 
