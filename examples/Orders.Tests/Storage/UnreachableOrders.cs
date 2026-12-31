@@ -8,10 +8,10 @@ public sealed class UnreachableOrders : IOrders
 {
     private const string FAILURE_MESSAGE = "The store is down.";
 
-    public Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId) =>
+    public Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId, CancellationToken cancel = default) =>
         Task.FromException<OneOf<Order, NoSuchOrder>>(new IOException(FAILURE_MESSAGE));
 
-    public Task Save(Order order) =>
+    public Task Save(Order order, CancellationToken cancel = default) =>
         Task.FromException(new IOException(FAILURE_MESSAGE));
 
     public Task Remove(Guid orderId) =>

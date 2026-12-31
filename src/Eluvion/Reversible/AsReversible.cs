@@ -5,7 +5,7 @@ public sealed class AsReversible<TOrigin>(IEffect<ReversalFailure<TOrigin>> fail
     : ReversibleEnvelope<TOrigin, TOrigin>(
         new GatheredReversible<TOrigin, TOrigin>(
             failureBucket,
-            entered =>
+            (entered, _) =>
                 Task.FromResult<IReachedValue<TOrigin>>(new AsReachedValue<TOrigin>(entered, new NothingTaken()))
         )
     )

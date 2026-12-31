@@ -66,8 +66,9 @@ so you can't forget one of them. At every yield, it counts the values and runs t
 _Avoid_: guard, check, ensure, require, assert
 
 **Reversible**:
-A section of a **Chain** where an **Effect** may have a **Reversal**. If a **Step** in it fails, the **Reversals**
-run in reverse order. They start with the **Reversal** of the failed **Step** and go back to the start of the section.
+A section of a **Chain** where an **Effect** may have a **Reversal**. If a **Step** in it fails or the run is cancelled,
+the **Reversals** run in reverse order. They start with the **Reversal** of the **Step** where the section stopped and go
+back to the start of the section.
 _Avoid_: transaction, saga, unit of work, atomic
 
 **Reversal**:

@@ -54,6 +54,10 @@ A step that turns one value into another is named `XAsY`, for example `OrderAsPl
 
 If the project uses [Snippers](https://github.com/Meerownymous/Snippers), add `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending` under `[*.cs]` in its `.editorconfig`. Steps, use cases and forms of `IExtending` then don't need the noun of their interface in their names. [A step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result) has more names.
 
+## A step passes the token on
+
+A run can be cancelled with the token of `Yield(wish, cancel)`. If a step reads, writes or waits, its function takes that token as the last parameter and passes it on: `(orderId, cancel) => orders.Order(orderId, cancel)`. Never take a token in the constructor of a step. [A run can be cancelled](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-run-can-be-cancelled) says what happens to the run.
+
 ## A refusal is a case
 
 A case is a craft that returns a refusal, or nothing if the value passes. `VerifiedAgainst` asks the cases in order. The first refusal ends the run before any write. Put each call of the chain on its own line, all at the same level, including the calls of the reversible section:
@@ -83,8 +87,9 @@ public sealed class ShortStock(IStock stock)
             Order,
             OneOf<Placed, Unacceptable, OutOfStock>
         >(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );
@@ -97,7 +102,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | Namespace | What is in it |
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
-| `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish)` on a use case |
+| `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional |
 | `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)` and `CraftOrElse(…)` on a seed or a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying` |

@@ -230,39 +230,43 @@ public static partial class SeedSmarts
     public static Task<TAnswer> Yield<T0, T1, TAnswer>(
         this ISeed<OneOf<T0, T1>> origin,
         Func<T0, TAnswer> case0AsAnswer,
-        Func<T1, TAnswer> case1AsAnswer
+        Func<T1, TAnswer> case1AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 2 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, TAnswer>(
         this ISection<OneOf<T0, T1>, OneOf<T0, T1>> section,
         Func<T0, TAnswer> case0AsAnswer,
-        Func<T1, TAnswer> case1AsAnswer
+        Func<T1, TAnswer> case1AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 3 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, TAnswer>(
         this ISeed<OneOf<T0, T1, T2>> origin,
         Func<T0, TAnswer> case0AsAnswer,
         Func<T1, TAnswer> case1AsAnswer,
-        Func<T2, TAnswer> case2AsAnswer
+        Func<T2, TAnswer> case2AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 3 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, TAnswer>(
         this ISection<OneOf<T0, T1, T2>, OneOf<T0, T1, T2>> section,
         Func<T0, TAnswer> case0AsAnswer,
         Func<T1, TAnswer> case1AsAnswer,
-        Func<T2, TAnswer> case2AsAnswer
+        Func<T2, TAnswer> case2AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 4 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, TAnswer>(
@@ -270,10 +274,11 @@ public static partial class SeedSmarts
         Func<T0, TAnswer> case0AsAnswer,
         Func<T1, TAnswer> case1AsAnswer,
         Func<T2, TAnswer> case2AsAnswer,
-        Func<T3, TAnswer> case3AsAnswer
+        Func<T3, TAnswer> case3AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 4 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, TAnswer>(
@@ -281,10 +286,11 @@ public static partial class SeedSmarts
         Func<T0, TAnswer> case0AsAnswer,
         Func<T1, TAnswer> case1AsAnswer,
         Func<T2, TAnswer> case2AsAnswer,
-        Func<T3, TAnswer> case3AsAnswer
+        Func<T3, TAnswer> case3AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 5 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, TAnswer>(
@@ -293,10 +299,11 @@ public static partial class SeedSmarts
         Func<T1, TAnswer> case1AsAnswer,
         Func<T2, TAnswer> case2AsAnswer,
         Func<T3, TAnswer> case3AsAnswer,
-        Func<T4, TAnswer> case4AsAnswer
+        Func<T4, TAnswer> case4AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 5 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, TAnswer>(
@@ -305,10 +312,11 @@ public static partial class SeedSmarts
         Func<T1, TAnswer> case1AsAnswer,
         Func<T2, TAnswer> case2AsAnswer,
         Func<T3, TAnswer> case3AsAnswer,
-        Func<T4, TAnswer> case4AsAnswer
+        Func<T4, TAnswer> case4AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 6 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, TAnswer>(
@@ -318,10 +326,11 @@ public static partial class SeedSmarts
         Func<T2, TAnswer> case2AsAnswer,
         Func<T3, TAnswer> case3AsAnswer,
         Func<T4, TAnswer> case4AsAnswer,
-        Func<T5, TAnswer> case5AsAnswer
+        Func<T5, TAnswer> case5AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 6 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, TAnswer>(
@@ -331,10 +340,11 @@ public static partial class SeedSmarts
         Func<T2, TAnswer> case2AsAnswer,
         Func<T3, TAnswer> case3AsAnswer,
         Func<T4, TAnswer> case4AsAnswer,
-        Func<T5, TAnswer> case5AsAnswer
+        Func<T5, TAnswer> case5AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 7 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
@@ -345,10 +355,11 @@ public static partial class SeedSmarts
         Func<T3, TAnswer> case3AsAnswer,
         Func<T4, TAnswer> case4AsAnswer,
         Func<T5, TAnswer> case5AsAnswer,
-        Func<T6, TAnswer> case6AsAnswer
+        Func<T6, TAnswer> case6AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 7 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, TAnswer>(
@@ -359,10 +370,11 @@ public static partial class SeedSmarts
         Func<T3, TAnswer> case3AsAnswer,
         Func<T4, TAnswer> case4AsAnswer,
         Func<T5, TAnswer> case5AsAnswer,
-        Func<T6, TAnswer> case6AsAnswer
+        Func<T6, TAnswer> case6AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 8 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
@@ -374,10 +386,11 @@ public static partial class SeedSmarts
         Func<T4, TAnswer> case4AsAnswer,
         Func<T5, TAnswer> case5AsAnswer,
         Func<T6, TAnswer> case6AsAnswer,
-        Func<T7, TAnswer> case7AsAnswer
+        Func<T7, TAnswer> case7AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 8 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, TAnswer>(
@@ -389,10 +402,11 @@ public static partial class SeedSmarts
         Func<T4, TAnswer> case4AsAnswer,
         Func<T5, TAnswer> case5AsAnswer,
         Func<T6, TAnswer> case6AsAnswer,
-        Func<T7, TAnswer> case7AsAnswer
+        Func<T7, TAnswer> case7AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 9 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
@@ -405,10 +419,11 @@ public static partial class SeedSmarts
         Func<T5, TAnswer> case5AsAnswer,
         Func<T6, TAnswer> case6AsAnswer,
         Func<T7, TAnswer> case7AsAnswer,
-        Func<T8, TAnswer> case8AsAnswer
+        Func<T8, TAnswer> case8AsAnswer,
+        CancellationToken cancel = default
     ) =>
         origin.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer, case8AsAnswer)
-            .Yield();
+            .Yield(cancel);
 
     /// <summary>Answer to the outcome of this section, from one function for each of the 9 cases.</summary>
     public static Task<TAnswer> Yield<T0, T1, T2, T3, T4, T5, T6, T7, T8, TAnswer>(
@@ -421,9 +436,10 @@ public static partial class SeedSmarts
         Func<T5, TAnswer> case5AsAnswer,
         Func<T6, TAnswer> case6AsAnswer,
         Func<T7, TAnswer> case7AsAnswer,
-        Func<T8, TAnswer> case8AsAnswer
+        Func<T8, TAnswer> case8AsAnswer,
+        CancellationToken cancel = default
     ) =>
         section.Answered(case0AsAnswer, case1AsAnswer, case2AsAnswer, case3AsAnswer, case4AsAnswer, case5AsAnswer, case6AsAnswer, case7AsAnswer, case8AsAnswer)
-            .Yield();
+            .Yield(cancel);
 #pragma warning restore ELV14, SNIP1025_InstantiatingSmart
 }

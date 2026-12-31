@@ -83,7 +83,9 @@ The shop can also find an order by its id. There may be no order with that id, a
 /// <summary>
 /// Order with this id, or NoSuchOrder if there is none.
 /// </summary>
-Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+Task<OneOf<Order, NoSuchOrder>> Order(
+    Guid orderId, CancellationToken cancel = default
+);
 ```
 
 `NoSuchOrder` is a separate record with the id that wasn't found:
@@ -98,7 +100,7 @@ The craft returns what the orders answer, without changing it:
 /// <summary>Order with this id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
     : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
+        (orderId, cancel) => orders.Order(orderId, cancel)
     );
 ```
 
@@ -159,8 +161,9 @@ public sealed class ShortStock(IStock stock)
             Order,
             OneOf<Placed, Unacceptable, OutOfStock>
         >(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );
@@ -201,7 +204,7 @@ A reversible section pairs each write with its reversal. We open it on the verif
 .Settled()
 ```
 
-If a write throws, the reversals run from that write back to the start. Then the caller gets the exception, with its type intact. If a reversal throws, its failure goes to the failure bucket, an effect that the caller passes in, and the remaining reversals still run.
+If a write throws, the reversals run from that write back to the start. Then the caller gets the exception. If a reversal throws, its failure goes to the failure bucket, an effect that the caller passes in, and the remaining reversals still run.
 
 The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why Eluvion takes them back and has no transaction.
 

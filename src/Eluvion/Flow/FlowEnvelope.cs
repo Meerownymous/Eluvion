@@ -7,7 +7,7 @@ public abstract class FlowEnvelope<T>(IFlow<T> inner) : IFlow<T>
     public FlowEnvelope(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : this(new AsFlow<T>(tokenAsValues))
     { }
 
-    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => inner.Yield(ct);
+    public IAsyncEnumerable<T> Yield(CancellationToken cancel = default) => inner.Yield(cancel);
 
     public IFlow<T> Trigger(ITrigger trigger) => inner.Trigger(trigger);
 

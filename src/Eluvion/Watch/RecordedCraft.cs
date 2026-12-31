@@ -8,8 +8,8 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
         Recorded(origin, $"{origin}", recording)
     )
 {
-    private static Func<TIn, Task<TOut>> Recorded(ICraft<TIn, TOut> origin, string step, IRecording recording) =>
-        async value =>
+    private static Func<TIn, CancellationToken, Task<TOut>> Recorded(ICraft<TIn, TOut> origin, string step, IRecording recording) =>
+        async (value, cancel) =>
         {
             await recording.Record(
                 new Passage(
@@ -22,7 +22,7 @@ public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecordin
             TOut crafted;
             try
             {
-                crafted = await origin.Yield(value);
+                crafted = await origin.Yield(value, cancel);
             }
             catch (Exception cause)
             {

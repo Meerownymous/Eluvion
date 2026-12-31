@@ -15,12 +15,12 @@ public sealed class RamStock(IReadOnlyDictionary<string, int> pieces)
 
     private readonly ConcurrentDictionary<Guid, Order> reserved = new();
 
-    public Task<int> Available(string product) =>
+    public Task<int> Available(string product, CancellationToken cancel = default) =>
         Task.FromResult(
             pieces.GetValueOrDefault(product) - Reserved(product)
         );
 
-    public Task Reserve(Order order)
+    public Task Reserve(Order order, CancellationToken cancel = default)
     {
         reserved[order.OrderId] = order;
         return Task.CompletedTask;

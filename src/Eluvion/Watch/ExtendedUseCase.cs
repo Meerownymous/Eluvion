@@ -7,8 +7,8 @@ namespace Eluvion.Watch;
 /// <summary>Use case that passes each step of its chain through the given extending.</summary>
 public sealed class ExtendedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> origin, IExtending extending)
     : UseCaseEnvelope<TWish, TOutcome>(seed =>
-        new AsSeed<TOutcome>(() =>
-            origin.Outcome(new ExtendedSeed<TWish>(seed, extending))
+        new AsSeed<TOutcome>(cancel =>
+            origin.Outcome(new ExtendedSeed<TWish>(seed, extending), cancel)
         )
     )
 { }

@@ -4,9 +4,10 @@ namespace Eluvion.Craft;
 public sealed class CraftLink<TIn,TInAndOut,TOut>(
     ICraft<TIn,TInAndOut> first,
     ICraft<TInAndOut,TOut> second
-) : CraftEnvelope<TIn, TOut>(async value =>
+) : CraftEnvelope<TIn, TOut>(async (value, cancel) =>
 {
-    var crafted = await first.Yield(value);
-    return await second.Yield(crafted);
+    var crafted = await first.Yield(value, cancel);
+    cancel.ThrowIfCancellationRequested();
+    return await second.Yield(crafted, cancel);
 })
 { }

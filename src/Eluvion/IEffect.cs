@@ -2,15 +2,16 @@ namespace Eluvion;
 
 /// <summary>Step that acts on the outside world and passes the value on unchanged.</summary>
 /// <remarks>
-/// Name it after the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step either writes or transforms, never both.
-/// A check that fails throws. The design rules compare it with the other kinds of step: <see
-/// href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds"> A step is one
-/// of five kinds</see>.
+/// Name it after the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step either writes or transforms, never
+/// both. A check that fails throws. Pass the token on to whatever it waits for. The design rules compare it with the
+/// other kinds of step: <see
+/// href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds"> A step is
+/// one of five kinds</see>.
 /// </remarks>
 public interface IEffect<TIn>
 {
     /// <summary>Acts on the outside world with the given input.</summary>
-    Task Act(TIn value);
+    Task Act(TIn value, CancellationToken cancel = default);
 
     /// <summary>This effect, followed by the given trigger.</summary>
     IEffect<TIn> Trigger(ITrigger trigger);

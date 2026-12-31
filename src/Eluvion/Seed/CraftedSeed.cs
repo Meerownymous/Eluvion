@@ -5,10 +5,11 @@ namespace Eluvion.Seed;
 /// <summary>Seed with its value transformed by a craft.</summary>
 public sealed class CraftedSeed<TSeed, TCrafted>(ISeed<TSeed> inner, ICraft<TSeed, TCrafted> craft) : ISeed<TCrafted>
 {
-    public async Task<TCrafted> Yield()
+    public async Task<TCrafted> Yield(CancellationToken cancel = default)
     {
-        var seeded = await inner.Yield();
-        return await craft.Yield(seeded);
+        var seeded = await inner.Yield(cancel);
+        cancel.ThrowIfCancellationRequested();
+        return await craft.Yield(seeded, cancel);
     }
 
     public ISeed<TCrafted> Trigger(ITrigger trigger) =>

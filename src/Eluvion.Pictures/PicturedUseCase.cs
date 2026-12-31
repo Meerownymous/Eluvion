@@ -15,23 +15,24 @@ public sealed class PicturedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> o
         IUseCase<TWish, TOutcome> origin, string useCase, IRecording recording
     ) =>
         seed =>
-            new AsSeed<TOutcome>(() =>
+            new AsSeed<TOutcome>(cancel =>
                 Outcome(
                     origin.Extended(new RecordedSteps(recording)),
                     useCase,
                     recording,
-                    seed
+                    seed,
+                    cancel
                 )
             );
 
     private static async Task<TOutcome> Outcome(
-        IUseCase<TWish, TOutcome> recorded, string useCase, IRecording recording, ISeed<TWish> wish
+        IUseCase<TWish, TOutcome> recorded, string useCase, IRecording recording, ISeed<TWish> wish, CancellationToken cancel
     )
     {
         TOutcome outcome;
         try
         {
-            outcome = await recorded.Outcome(wish);
+            outcome = await recorded.Outcome(wish, cancel);
         }
         catch (Exception cause)
         {

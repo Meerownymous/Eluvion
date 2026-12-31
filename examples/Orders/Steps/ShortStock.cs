@@ -12,8 +12,9 @@ namespace Orders.Steps;
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
         new ConditionalCraft<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );

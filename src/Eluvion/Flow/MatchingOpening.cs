@@ -8,14 +8,17 @@ public sealed class MatchingOpening<T>(IFact<T> fact) : IOpening<IFlow<T>, IFlow
 {
     public IFlow<T> Opened(IFlow<T> origin, IExtending extending) =>
         new ExtendedFlow<T>(
-            new AsFlow<T>(ct => Matched(origin, ct)),
+            new AsFlow<T>(cancel => Matched(origin, cancel)),
             extending
         );
 
-    private async IAsyncEnumerable<T> Matched(IFlow<T> origin, [EnumeratorCancellation] CancellationToken ct)
+    private async IAsyncEnumerable<T> Matched(IFlow<T> origin, [EnumeratorCancellation] CancellationToken cancel)
     {
-        await foreach (var spawned in origin.Yield(ct))
+        await foreach (var spawned in origin.Yield(cancel))
+        {
+            cancel.ThrowIfCancellationRequested();
             if (fact.Holds(spawned))
                 yield return spawned;
+        }
     }
 }

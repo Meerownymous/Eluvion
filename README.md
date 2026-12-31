@@ -34,10 +34,12 @@ public interface IOrders
     /// <summary>
     /// Order with this id, or NoSuchOrder if there is none.
     /// </summary>
-    Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+    Task<OneOf<Order, NoSuchOrder>> Order(
+        Guid orderId, CancellationToken cancel = default
+    );
 
     /// <summary>Saves the order under its id.</summary>
-    Task Save(Order order);
+    Task Save(Order order, CancellationToken cancel = default);
 
     /// <summary>
     /// Removes the order with this id, if there is one.
@@ -59,13 +61,13 @@ public sealed class OrderById(IOrders orders)
     );
 ```
 
-The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them:
+The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them. It also passes on `cancel`, the token that [can cancel the run](#a-caller-can-cancel-the-run):
 
 ```csharp
 /// <summary>Order with this id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
     : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
+        (orderId, cancel) => orders.Order(orderId, cancel)
     );
 ```
 
@@ -88,13 +90,17 @@ An effect changes something in the outside world, here with one call on an inter
 /// Effect that reserves the pieces of the order in the stock.
 /// </summary>
 public sealed class ReservedPieces(IStock stock)
-    : EffectEnvelope<Order>(order => stock.Reserve(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => stock.Reserve(order, cancel)
+    );
 ```
 
 ```csharp
 /// <summary>Effect that saves the order.</summary>
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(order => orders.Save(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => orders.Save(order, cancel)
+    );
 ```
 
 After `InOrders`, the order is in the orders, because [a step is named for its result](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-named-for-its-result). [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) say what an effect may change.
@@ -163,8 +169,9 @@ public sealed class ShortStock(IStock stock)
             Order,
             OneOf<Placed, Unacceptable, OutOfStock>
         >(
-            async order =>
-                await stock.Available(order.Product) < order.Count,
+            async (order, cancel) =>
+                await stock.Available(order.Product, cancel)
+                    < order.Count,
             order => new OutOfStock(order.Product)
         )
     );
@@ -195,7 +202,7 @@ The run reaches `InOrders`, and saving throws an exception. From there, the run 
 | `.Effect(effect, reversal)` | pairs a write with its reversal |
 | `.Settled()` | closes the section, and the chain goes on |
 
-If a write fails, the reversals run first. Then the caller gets the original exception, with its type intact. If a reversal throws too, its failure goes to the failure bucket, and the remaining reversals still run.
+If a write fails, the reversals run first. Then the caller gets the exception. If a reversal throws too, its failure goes to the failure bucket, and the remaining reversals still run.
 
 A reversal is an effect like any other:
 
@@ -208,6 +215,20 @@ public sealed class ReleasedPieces(IStock stock)
 ```
 
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why you write the section flat in the chain.
+
+## A caller can cancel the run
+
+As a customer, I want to leave the page before my order shows up.
+
+As a developer, I want the server to stop working for a page that nobody sees.
+
+`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET gives your endpoint one for each request, and you pass it on with `Yield(orderId, cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
+
+```csharp
+(orderId, cancel) => orders.Order(orderId, cancel)
+```
+
+After you cancel, no new step starts, and the caller gets an `OperationCanceledException`. If the run is inside a reversible section, the reversals run first. [ADR 0007](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0007-each-step-takes-the-token-of-its-run.md) explains how the token gets from step to step.
 
 ## A test pictures every outcome
 

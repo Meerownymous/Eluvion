@@ -10,13 +10,13 @@ public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)
     )
 {
     private static Func<CancellationToken, IAsyncEnumerable<T>> Recorded(IFlow<T> origin, string step, IRecording recording) =>
-        ct => Spawned(origin, step, recording, ct);
+        cancel => Spawned(origin, step, recording, cancel);
 
     private static async IAsyncEnumerable<T> Spawned(
-        IFlow<T> origin, string step, IRecording recording, [EnumeratorCancellation] CancellationToken ct
+        IFlow<T> origin, string step, IRecording recording, [EnumeratorCancellation] CancellationToken cancel
     )
     {
-        await foreach (var spawned in origin.Yield(ct))
+        await foreach (var spawned in origin.Yield(cancel))
         {
             await recording.Record(
                 new Passage(

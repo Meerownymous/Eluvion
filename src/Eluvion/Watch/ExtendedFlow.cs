@@ -3,7 +3,7 @@ namespace Eluvion.Watch;
 /// <summary>Flow that passes each further step through the given extending before it joins the chain.</summary>
 public sealed class ExtendedFlow<T>(IFlow<T> origin, IExtending extending) : IFlow<T>
 {
-    public IAsyncEnumerable<T> Yield(CancellationToken ct = default) => origin.Yield(ct);
+    public IAsyncEnumerable<T> Yield(CancellationToken cancel = default) => origin.Yield(cancel);
 
     public IFlow<T> Trigger(ITrigger trigger) =>
         new ExtendedFlow<T>(

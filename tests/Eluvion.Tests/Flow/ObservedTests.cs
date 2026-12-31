@@ -110,9 +110,8 @@ public sealed class ObservedTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>())),
-            cts.Token
-        ).Yield();
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>()))
+        ).Yield(cts.Token);
 
         await cts.CancelAsync();
 
@@ -142,9 +141,8 @@ public sealed class ObservedTests
         var cts = new CancellationTokenSource();
 
         var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>(), subscription)),
-            cts.Token
-        ).Yield();
+            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>(), subscription))
+        ).Yield(cts.Token);
 
         await cts.CancelAsync();
 

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 using Eluvion.Effect;
 
@@ -14,12 +15,22 @@ public static partial class TriggerSmarts
     public static ITrigger Trigger(this ITrigger origin, Func<Task> act) =>
         origin.Trigger(new AsTrigger(act));
 
+    /// <summary>This trigger, followed by a cancellable async action.</summary>
+    [OverloadResolutionPriority(1)]
+    public static ITrigger Trigger(this ITrigger origin, Func<CancellationToken, Task> act) =>
+        origin.Trigger(new AsTrigger(act));
+
     /// <summary>Effect that fires this trigger before an action takes its input.</summary>
     public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Action<TInput> valueAsAct) =>
         origin.Effect(new AsEffect<TInput>(valueAsAct));
 
     /// <summary>Effect that fires this trigger before an async function takes its input.</summary>
     public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, Task> valueAsAct) =>
+        origin.Effect(new AsEffect<TInput>(valueAsAct));
+
+    /// <summary>Effect that fires this trigger before a cancellable async function takes its input.</summary>
+    [OverloadResolutionPriority(1)]
+    public static IEffect<TInput> Effect<TInput>(this ITrigger origin, Func<TInput, CancellationToken, Task> valueAsAct) =>
         origin.Effect(new AsEffect<TInput>(valueAsAct));
 
     /// <summary>Craft that fires this trigger before a function transforms its input.</summary>
@@ -33,6 +44,14 @@ public static partial class TriggerSmarts
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this ITrigger origin,
         Func<TInput, Task<TCrafted>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
+
+    /// <summary>Craft that fires this trigger before a cancellable async function transforms its input.</summary>
+    [OverloadResolutionPriority(1)]
+    public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
+        this ITrigger origin,
+        Func<TInput, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
 

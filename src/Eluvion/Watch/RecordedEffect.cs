@@ -8,12 +8,12 @@ public sealed class RecordedEffect<T>(IEffect<T> origin, IRecording recording)
         Recorded(origin, $"{origin}", recording)
     )
 {
-    private static Func<T, Task> Recorded(IEffect<T> origin, string step, IRecording recording) =>
-        async value =>
+    private static Func<T, CancellationToken, Task> Recorded(IEffect<T> origin, string step, IRecording recording) =>
+        async (value, cancel) =>
         {
             try
             {
-                await origin.Act(value);
+                await origin.Act(value, cancel);
             }
             catch (Exception cause)
             {

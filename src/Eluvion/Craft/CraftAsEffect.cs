@@ -5,5 +5,5 @@ namespace Eluvion.Craft;
 /// <summary>Effect that runs the given craft on its input and discards the output.</summary>
 public sealed class CraftAsEffect<TIn,TOut>(
     ICraft<TIn, TOut> craft
-) : EffectEnvelope<TIn>(async value => await craft.Yield(value))
+) : EffectEnvelope<TIn>(async (value, cancel) => await craft.Yield(value, cancel))
 { }

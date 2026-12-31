@@ -8,12 +8,12 @@ public sealed class RecordedTrigger(ITrigger origin, IRecording recording)
         Recorded(origin, $"{origin}", recording)
     )
 {
-    private static Func<Task> Recorded(ITrigger origin, string step, IRecording recording) =>
-        async () =>
+    private static Func<CancellationToken, Task> Recorded(ITrigger origin, string step, IRecording recording) =>
+        async cancel =>
         {
             try
             {
-                await origin.Fire();
+                await origin.Fire(cancel);
             }
             catch (Exception cause)
             {

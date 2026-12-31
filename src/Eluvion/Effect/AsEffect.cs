@@ -1,10 +1,16 @@
+using System.Runtime.CompilerServices;
 using Eluvion.Craft;
 
 namespace Eluvion.Effect;
 
-/// <summary>Effect made of an async function.</summary>
-public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
+/// <summary>Effect made of a cancellable async function.</summary>
+[method: OverloadResolutionPriority(1)]
+public sealed class AsEffect<TIn>(Func<TIn,CancellationToken,Task> valueAsAct) : IEffect<TIn>
 {
+    /// <summary>Effect made of an async function.</summary>
+    public AsEffect(Func<TIn,Task> valueAsAct) : this((value, _) => valueAsAct(value))
+    { }
+
     /// <summary>Effect made of a synchronous action.</summary>
     public AsEffect(Action<TIn> valueAsAct) : this(value =>
     {
@@ -26,16 +32,20 @@ public sealed class AsEffect<TIn>(Func<TIn,Task> valueAsAct) : IEffect<TIn>
     { }
 
     /// <summary>Effect that fires the given trigger and ignores its input.</summary>
-    public AsEffect(ITrigger trigger) : this(async _ => await trigger.Fire())
+    public AsEffect(ITrigger trigger) : this((_, cancel) => trigger.Fire(cancel))
     { }
 
-    public async Task Act(TIn value) => await valueAsAct(value);
+    public async Task Act(TIn value, CancellationToken cancel = default)
+    {
+        cancel.ThrowIfCancellationRequested();
+        await valueAsAct(value, cancel);
+    }
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
         new EffectLink<TIn>(this, new AsEffect<TIn>(trigger));
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
-        new EffectLink<TIn>(this, new AsEffect<TIn>(async value => await effect.Act(value)));
+        new EffectLink<TIn>(this, effect);
 
     public ICraft<TIn, TOut> Craft<TOut>(ICraft<TIn, TOut> craft) =>
         new Effected<TIn, TOut>(this, craft);
@@ -49,4 +59,8 @@ public static partial class EffectSmarts
 
     /// <summary>Effect made of this async function.</summary>
     public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, Task> valueAsAct) => new AsEffect<TIn>(valueAsAct);
+
+    /// <summary>Effect made of this cancellable async function.</summary>
+    public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, CancellationToken, Task> valueAsAct) =>
+        new AsEffect<TIn>(valueAsAct);
 }

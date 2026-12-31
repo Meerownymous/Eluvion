@@ -39,15 +39,17 @@ An effect writes, a craft transforms, and no step does both. If a write needs a 
 ```csharp
 // A craft that writes and returns its input hides the write
 public sealed class StoredOrder(IOrders orders)
-    : CraftEnvelope<Order, Order>(async order =>
+    : CraftEnvelope<Order, Order>(async (order, cancel) =>
     {
-        await orders.Save(order);
+        await orders.Save(order, cancel);
         return order;
     });
 
 // The same write as an effect
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(order => orders.Save(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => orders.Save(order, cancel)
+    );
 ```
 
 A class implements one kind of step, because [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) allows it only one interface. If you need one kind of step in the place of another, use a bridge from the library:
@@ -240,6 +242,29 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 `FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step, and a picture draws the last one. If you pass a decorator as a step yourself, it shows up as one step.
 
+## A run can be cancelled
+
+You pass a `CancellationToken` to `Yield(wish, cancel)`, and every step of the chain gets it. If a step waits for something, its function takes the token as the last parameter and passes it on:
+
+```csharp
+public sealed class FoundOrder(IOrders orders)
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
+        (orderId, cancel) => orders.Order(orderId, cancel)
+    );
+```
+
+After you cancel, no new step starts, and the caller gets an `OperationCanceledException`:
+
+| Where the run is | What happens |
+| --- | --- |
+| in a step that uses the token | the step stops |
+| in a step that ignores the token | the step runs to its end, and the chain stops after it, even if it was the last step of the use case |
+| in a step that fails after the cancellation | the failure is the `InnerException` of the `OperationCanceledException` |
+| in a reversible section | the reversals run without a token, so they run to their end |
+| in a retry or in front of a fallback | there is no further attempt and no fallback |
+
+A token belongs to one run, so a step never takes it in its constructor. [ADR 0007](adr/0007-each-step-takes-the-token-of-its-run.md) gives the reasons.
+
 ## A reversible section takes its writes back
 
 `.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for parts of the library that take a craft. A use case writes the section directly in its chain, up to the `.Settled()` that closes it, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) says:
@@ -251,7 +276,7 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 .Settled()
 ```
 
-If a step in the section fails, the reversals run backwards from that step, and then the caller gets the exception with its type intact. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
+If a step fails or the run is cancelled, the reversals run backwards from there, and then the caller gets the exception. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
 `Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
@@ -471,10 +496,12 @@ public sealed class OrderById(IOrders orders)
 A controller, a consumer or a scheduler builds the use case and passes the wish to `Yield(…)`. If the wish is a record, write `Yield(new("Tea", 2))` and leave out its type. We keep this calling code thin, so it doesn't need its own test:
 
 ```csharp
-app.MapGet("/orders/{id}", async (Guid id) =>
-    Results.Ok(
-        await new OrderById(orders).Yield(id)
-    )
+app.MapGet(
+    "/orders/{id}",
+    async (Guid id, CancellationToken cancel) =>
+        Results.Ok(
+            await new OrderById(orders).Yield(id, cancel)
+        )
 );
 ```
 
@@ -506,4 +533,5 @@ In a review, look for these signals. Each one links to the section that tells yo
 | one class that is two kinds of step | [A step is one of five kinds](#a-step-is-one-of-five-kinds) |
 | a field that a step changes | [An object is built once](#an-object-is-built-once) |
 | more than four constructor arguments | [An object is built once](#an-object-is-built-once) |
+| a `CancellationToken` in the constructor of a step | [A run can be cancelled](#a-run-can-be-cancelled) |
 | a smart that yields, acts or awaits | [A smart only wraps](#a-smart-only-wraps) |

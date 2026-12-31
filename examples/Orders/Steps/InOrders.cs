@@ -5,4 +5,6 @@ namespace Orders.Steps;
 
 /// <summary>Effect that saves the order.</summary>
 public sealed class InOrders(IOrders orders)
-    : EffectEnvelope<Order>(order => orders.Save(order));
+    : EffectEnvelope<Order>(
+        (order, cancel) => orders.Save(order, cancel)
+    );
