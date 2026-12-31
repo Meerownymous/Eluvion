@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Eluvion.Pictures.Tool;
 
-/// <summary>Node without its lambdas, its awaits and its outer Yield.</summary>
+/// <summary>Node without the lambdas, blocks, awaits and outer Yield around it.</summary>
 public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<SyntaxNode>
 {
     public SyntaxNode Of(SyntaxNode node) =>
@@ -14,6 +14,13 @@ public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<S
     public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => Of(node.Body);
 
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => Of(node.Body);
+
+    public override SyntaxNode VisitBlock(BlockSyntax node) =>
+        node.Statements
+            .OfType<ReturnStatementSyntax>()
+            .SelectMany(returned => returned.ChildNodes())
+            .Select(Of)
+            .LastOrDefault(node);
 
     public override SyntaxNode VisitAwaitExpression(AwaitExpressionSyntax node) => Of(node.Expression);
 

@@ -58,11 +58,13 @@ public sealed class UseCaseChain(
             .AsMapped(envelope => envelope.TypeArgumentList.Arguments[0])
             .Take(1);
 
-    private static Dictionary<string, TypeSyntax> WishAndConstructorParameters(ClassDeclarationSyntax declared) =>
+    private static Dictionary<string, TypeSyntax> ValuesInScope(ClassDeclarationSyntax declared) =>
         WishOrNone(declared)
             .AsMapped(wish => (Name: "wish", Written: wish))
             .Concat(
                 new WrittenParameters([declared])
+            ).Concat(
+                new OpenedBranches(declared)
             ).DistinctBy(parameter => parameter.Name)
             .ToDictionary();
 
@@ -95,7 +97,7 @@ public sealed class UseCaseChain(
         IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes
     )
     {
-        var parameters = WishAndConstructorParameters(useCase);
+        var parameters = ValuesInScope(useCase);
         var seed = HeadSeed(useCase, chain);
         var calls = new ChainCalls(chain)
             .ToList();
