@@ -6,10 +6,9 @@ using OneOf;
 namespace Apia.StandIn;
 
 /// <summary>Memorizing whose branches answer every commit with Stale and write nothing.</summary>
-public sealed class StaleAnsweringMemorizing(IMemorizing inner) : IMemorizing
+public sealed class StaleAnsweringMemorizing(IMemorizing inner)
+    : MemorizingEnvelope(() => new StaleAnsweringBranch(inner.NewBranch()))
 {
-    public IBranch NewBranch() => new StaleAnsweringBranch(inner.NewBranch());
-
     /// <summary>Branch that answers its commit with Stale and writes nothing.</summary>
     private sealed class StaleAnsweringBranch(IBranch inner) : IBranch
     {

@@ -9,7 +9,4 @@ public sealed class StandInMemorizing(
     Dictionary<(Type, Guid), object> kept,
     IIdentity<object> identity,
     IReadOnlyList<IScopes> scopes
-) : IMemorizing
-{
-    public IBranch NewBranch() => new StandInBranch(kept, identity, scopes);
-}
+) : MemorizingEnvelope(() => new StandInBranch(kept, identity, scopes));
