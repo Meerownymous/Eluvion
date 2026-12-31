@@ -1,4 +1,5 @@
 using Eluvion.Craft;
+using Eluvion.Opening;
 
 namespace Eluvion.Seed;
 
@@ -7,14 +8,12 @@ public sealed class BranchAsCraftOpening<T, TCrafted>(
     Func<bool> condition,
     ICraft<T, TCrafted> onTrue,
     ICraft<T, TCrafted> onFalse
-) : IOpening<ISeed<T>, ISeed<TCrafted>>
-{
-    public ISeed<TCrafted> Opened(ISeed<T> origin, IExtending extending) =>
-        origin.Craft(
-            new BranchAsCraft<T, TCrafted>(
-                condition,
-                extending.Extended(onTrue),
-                extending.Extended(onFalse)
-            )
-        );
-}
+) : OpeningEnvelope<ISeed<T>, ISeed<TCrafted>>((origin, extending) =>
+    origin.Craft(
+        new BranchAsCraft<T, TCrafted>(
+            condition,
+            extending.Extended(onTrue),
+            extending.Extended(onFalse)
+        )
+    )
+);
