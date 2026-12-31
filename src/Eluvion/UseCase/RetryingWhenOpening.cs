@@ -25,7 +25,10 @@ public sealed class RetryingWhenOpening<TWish, TOutcome>(
             );
         var outcome = await useCase.Outcome(wish, cancel);
         for (var attempt = 1; attempt < attempts && outdated(outcome); attempt++)
+        {
+            cancel.ThrowIfCancellationRequested();
             outcome = await useCase.Outcome(wish, cancel);
+        }
         return outcome;
     }
 }

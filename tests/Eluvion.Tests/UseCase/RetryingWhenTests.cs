@@ -106,6 +106,50 @@ public sealed class RetryingWhenTests
     }
 
     [Fact]
+    public async Task BuildsNoFurtherChainAfterACancellation()
+    {
+        using var source = new CancellationTokenSource();
+        var built = 0;
+        await Record.ExceptionAsync(() =>
+            new AsUseCase<int, int>(seed =>
+            {
+                built++;
+                return seed;
+            }).RetryingWhen(
+                _ =>
+                {
+                    source.Cancel();
+                    return true;
+                },
+                attempts: 3
+            ).Yield(7, source.Token)
+        );
+        Assert.Equal(1, built);
+    }
+
+    [Fact]
+    public async Task RecordsTheStepsAfterTheLastAttempt()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<int, int>(seed =>
+            seed
+                .Opened(
+                    new RetryingWhenOpening<int, int>(
+                        new NumberDoubling(),
+                        _ => false,
+                        attempts: 1
+                    )
+                ).Effect(new InList<int>(new List<int>()))
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield(3);
+        Assert.Contains(
+            $"{typeof(InList<int>)}",
+            passages.Select(passage => passage.Step)
+        );
+    }
+
+    [Fact]
     public async Task RecordsTheStepsOfEachAttempt()
     {
         var passages = new List<Passage>();
