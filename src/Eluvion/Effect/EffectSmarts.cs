@@ -20,6 +20,13 @@ public static partial class EffectSmarts
     ) =>
         origin.Trigger(new AsTrigger(act));
 
+    /// <summary>This effect, followed by a cancellable async action.</summary>
+    public static IEffect<TInput> Trigger<TInput>(
+        this IEffect<TInput> origin,
+        Func<CancellationToken, Task> act
+    ) =>
+        origin.Trigger(new AsTrigger(act));
+
     /// <summary>This effect, followed by an action on the same input.</summary>
     public static IEffect<TInput> Effect<TInput>(
         this IEffect<TInput> origin,
@@ -34,6 +41,13 @@ public static partial class EffectSmarts
     ) =>
         origin.Effect(new AsEffect<TInput>(valueAsAct));
 
+    /// <summary>This effect, followed by a cancellable async function on the same input.</summary>
+    public static IEffect<TInput> Effect<TInput>(
+        this IEffect<TInput> origin,
+        Func<TInput, CancellationToken, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TInput>(valueAsAct));
+
     /// <summary>Craft that applies this effect to its input before a function transforms it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this IEffect<TInput> origin,
@@ -45,6 +59,13 @@ public static partial class EffectSmarts
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this IEffect<TInput> origin,
         Func<TInput, Task<TCrafted>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
+
+    /// <summary>Craft that applies this effect to its input before a cancellable async function transforms it.</summary>
+    public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
+        this IEffect<TInput> origin,
+        Func<TInput, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
 

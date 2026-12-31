@@ -19,6 +19,12 @@ public static partial class FlowSmarts
     ) =>
         origin.Trigger(new AsTrigger(act));
 
+    /// <summary>This flow with a cancellable async action fired after every spawned value.</summary>
+    public static IFlow<T> Trigger<T>(
+        this IFlow<T> origin, Func<CancellationToken, Task> act
+    ) =>
+        origin.Trigger(new AsTrigger(act));
+
     /// <summary>This flow with an action applied to every spawned value.</summary>
     public static IFlow<T> Effect<T>(
         this IFlow<T> origin, Action<T> valueAsAct
@@ -31,6 +37,12 @@ public static partial class FlowSmarts
     ) =>
         origin.Effect(new AsEffect<T>(valueAsAct));
 
+    /// <summary>This flow with a cancellable async function applied to every spawned value.</summary>
+    public static IFlow<T> Effect<T>(
+        this IFlow<T> origin, Func<T, CancellationToken, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<T>(valueAsAct));
+
     /// <summary>This flow with every spawned value transformed by a function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
         this IFlow<T> origin, Func<T, TSpawned> valueAsCrafted
@@ -40,6 +52,12 @@ public static partial class FlowSmarts
     /// <summary>This flow with every spawned value transformed by an async function.</summary>
     public static IFlow<TSpawned> Craft<T, TSpawned>(
         this IFlow<T> origin, Func<T, Task<TSpawned>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<T, TSpawned>(valueAsCrafted));
+
+    /// <summary>This flow with every spawned value transformed by a cancellable async function.</summary>
+    public static IFlow<TSpawned> Craft<T, TSpawned>(
+        this IFlow<T> origin, Func<T, CancellationToken, Task<TSpawned>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<T, TSpawned>(valueAsCrafted));
 

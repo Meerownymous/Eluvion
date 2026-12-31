@@ -3,7 +3,7 @@ namespace Eluvion.Watch;
 /// <summary>Seed that passes each further step through the given extending before it joins the chain.</summary>
 public sealed class ExtendedSeed<T>(ISeed<T> origin, IExtending extending) : ISeed<T>
 {
-    public Task<T> Yield() => origin.Yield();
+    public Task<T> Yield(CancellationToken cancel = default) => origin.Yield(cancel);
 
     public ISeed<T> Trigger(ITrigger trigger) =>
         new ExtendedSeed<T>(

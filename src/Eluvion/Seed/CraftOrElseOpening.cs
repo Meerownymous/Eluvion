@@ -19,8 +19,8 @@ public sealed class CraftOrElseOpening<T, TFailed, TAnswer, TOutcome>(
         );
 
     private AsCraft<T, TOutcome> Answered(ICraft<T, OneOf<T, TFailed>> extended) =>
-        new(async value =>
-            (await extended.Yield(value))
+        new(async (value, cancel) =>
+            (await extended.Yield(value, cancel))
                 .Match(
                     craftedAsOutcome,
                     _ =>

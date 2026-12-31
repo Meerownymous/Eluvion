@@ -5,7 +5,7 @@ namespace Eluvion.Reversible;
 /// <summary>Section still being built, which runs the steps added so far.</summary>
 public sealed class GatheredReversible<TOrigin, T>(
     IEffect<ReversalFailure<TOrigin>> failureBucket,
-    Func<TOrigin, Task<IReachedValue<T>>> originAsReachedValue
+    Func<TOrigin, CancellationToken, Task<IReachedValue<T>>> originAsReachedValue
 ) : IReversible<TOrigin, T>
 {
     public IReversible<TOrigin, T> Effect(IEffect<T> effect) => Effect(effect, new Kept<T>());
@@ -13,13 +13,14 @@ public sealed class GatheredReversible<TOrigin, T>(
     public IReversible<TOrigin, T> Effect(IEffect<T> effect, IEffect<T> reversal) =>
         new GatheredReversible<TOrigin, T>(
             failureBucket,
-            async origin =>
+            async (origin, cancel) =>
             {
-                var reached = await originAsReachedValue(origin);
+                var reached = await originAsReachedValue(origin, cancel);
                 var taken = new TriggerLink(new Taken<TOrigin, T>(failureBucket, origin, reversal, reached.Value()), reached.Reversal());
                 try
                 {
-                    await effect.Act(reached.Value());
+                    await effect.Act(reached.Value(), cancel);
+                    cancel.ThrowIfCancellationRequested();
                 }
                 catch
                 {
@@ -33,15 +34,14 @@ public sealed class GatheredReversible<TOrigin, T>(
     public IReversible<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new GatheredReversible<TOrigin, TNext>(
             failureBucket,
-            async origin =>
+            async (origin, cancel) =>
             {
-                var reached = await originAsReachedValue(origin);
+                var reached = await originAsReachedValue(origin, cancel);
                 try
                 {
-                    return new AsReachedValue<TNext>(
-                        await craft.Yield(reached.Value()),
-                        reached.Reversal()
-                    );
+                    var crafted = await craft.Yield(reached.Value(), cancel);
+                    cancel.ThrowIfCancellationRequested();
+                    return new AsReachedValue<TNext>(crafted, reached.Reversal());
                 }
                 catch
                 {

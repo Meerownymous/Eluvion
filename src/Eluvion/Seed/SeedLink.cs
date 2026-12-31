@@ -2,21 +2,26 @@ using Eluvion.Watch;
 
 namespace Eluvion.Seed;
 
-/// <summary>Seed that acts on the value it yields.</summary>
-public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, Task> valueAsAct) : ISeed<TSeed>
+/// <summary>Seed that runs a cancellable async function on the value it yields.</summary>
+public sealed class SeedLink<TSeed>(ISeed<TSeed> inner, Func<TSeed, CancellationToken, Task> valueAsAct) : ISeed<TSeed>
 {
+    /// <summary>Seed that runs an async function on the value it yields.</summary>
+    public SeedLink(ISeed<TSeed> inner, Func<TSeed, Task> valueAsAct) : this(inner, (value, _) => valueAsAct(value))
+    { }
+
     /// <summary>Seed that fires the given trigger after yielding.</summary>
-    public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(inner, async _ => await trigger.Fire())
+    public SeedLink(ISeed<TSeed> inner, ITrigger trigger) : this(inner, (_, cancel) => trigger.Fire(cancel))
     { }
 
     /// <summary>Seed that applies the given effect to its value after yielding.</summary>
-    public SeedLink(ISeed<TSeed> inner, IEffect<TSeed> effect) : this(inner, async seed => await effect.Act(seed))
+    public SeedLink(ISeed<TSeed> inner, IEffect<TSeed> effect) : this(inner, effect.Act)
     { }
 
-    public async Task<TSeed> Yield()
+    public async Task<TSeed> Yield(CancellationToken cancel = default)
     {
-        var result = await inner.Yield();
-        await valueAsAct(result);
+        var result = await inner.Yield(cancel);
+        cancel.ThrowIfCancellationRequested();
+        await valueAsAct(result, cancel);
         return result;
     }
 

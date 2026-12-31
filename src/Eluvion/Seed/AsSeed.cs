@@ -3,9 +3,13 @@ using Tonga;
 
 namespace Eluvion.Seed;
 
-/// <summary>Seed with the value the given async function returns.</summary>
-public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
+/// <summary>Seed with the value the given cancellable async function returns.</summary>
+public sealed class AsSeed<TSeed>(Func<CancellationToken, Task<TSeed>> value) : ISeed<TSeed>
 {
+    /// <summary>Seed with the value the given async function returns.</summary>
+    public AsSeed(Func<Task<TSeed>> value) : this(_ => value())
+    { }
+
     /// <summary>Seed with the result of the given task.</summary>
     public AsSeed(Task<TSeed> task) : this(() => task)
     { }
@@ -22,7 +26,11 @@ public sealed class AsSeed<TSeed>(Func<Task<TSeed>> value) : ISeed<TSeed>
     public AsSeed(IScalar<TSeed> scalar) : this(async () => await Task.FromResult(scalar.Value()))
     { }
 
-    public Task<TSeed> Yield() => value();
+    public async Task<TSeed> Yield(CancellationToken cancel = default)
+    {
+        cancel.ThrowIfCancellationRequested();
+        return await value(cancel);
+    }
 
     public ISeed<TSeed> Trigger(ITrigger trigger) =>
         new SeedLink<TSeed>(this, trigger);
@@ -49,6 +57,9 @@ public static partial class SeedSmarts
 
     /// <summary>Seed with the value this async function returns.</summary>
     public static ISeed<TSeed> AsSeed<TSeed>(this Func<Task<TSeed>> value) => new AsSeed<TSeed>(value);
+
+    /// <summary>Seed with the value this cancellable async function returns.</summary>
+    public static ISeed<TSeed> AsSeed<TSeed>(this Func<CancellationToken, Task<TSeed>> value) => new AsSeed<TSeed>(value);
 
     /// <summary>Seed with the value of this scalar.</summary>
     public static ISeed<TSeed> AsSeed<TSeed>(this IScalar<TSeed> scalar) => new AsSeed<TSeed>(scalar);

@@ -11,7 +11,7 @@ namespace Eluvion;
 public interface IFlow<TSpawned>
 {
     /// <summary>Values this flow spawns.</summary>
-    IAsyncEnumerable<TSpawned> Yield(CancellationToken ct = default);
+    IAsyncEnumerable<TSpawned> Yield(CancellationToken cancel = default);
 
     /// <summary>This flow with the given trigger fired after every spawned value.</summary>
     IFlow<TSpawned> Trigger(ITrigger trigger);

@@ -83,7 +83,9 @@ The shop can also find an order by its id. There may be no order with that id, a
 /// <summary>
 /// Order with this id, or NoSuchOrder if there is none.
 /// </summary>
-Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+Task<OneOf<Order, NoSuchOrder>> Order(
+    Guid orderId, CancellationToken cancel = default
+);
 ```
 
 `NoSuchOrder` is a separate record with the id that wasn't found:
@@ -98,7 +100,7 @@ The craft returns what the orders answer, without changing it:
 /// <summary>Order with this id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
     : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
+        (orderId, cancel) => orders.Order(orderId, cancel)
     );
 ```
 

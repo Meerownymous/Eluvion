@@ -8,14 +8,15 @@ public sealed class EffectLink<TIn>(
     IEffect<TIn> second
 ) : IEffect<TIn>
 {
-    public async Task Act(TIn value)
+    public async Task Act(TIn value, CancellationToken cancel = default)
     {
-        await first.Act(value);
-        await second.Act(value);
+        await first.Act(value, cancel);
+        cancel.ThrowIfCancellationRequested();
+        await second.Act(value, cancel);
     }
 
     public IEffect<TIn> Trigger(ITrigger trigger) =>
-        new EffectLink<TIn>(this, new AsEffect<TIn>(_ => trigger.Fire()));
+        new EffectLink<TIn>(this, new AsEffect<TIn>(trigger));
 
     public IEffect<TIn> Effect(IEffect<TIn> effect) =>
         new EffectLink<TIn>(this, effect);

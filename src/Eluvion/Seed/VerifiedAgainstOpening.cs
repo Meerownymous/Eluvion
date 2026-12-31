@@ -10,7 +10,7 @@ public sealed class VerifiedAgainstOpening<TSeed, TOutcome>(IEnumerable<ICraft<T
 {
     /// <summary>Verified section to open on a seed, with refusals that don't look at its value.</summary>
     public VerifiedAgainstOpening(IEnumerable<ISeed<IOptional<TOutcome>>> refusals) : this(
-        refusals.Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>(_ => refusal.Yield()))
+        refusals.Select(refusal => new AsCraft<TSeed, IOptional<TOutcome>>((_, cancel) => refusal.Yield(cancel)))
     )
     { }
 

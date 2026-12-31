@@ -8,7 +8,9 @@ public interface IOrders
     /// <summary>
     /// Order with this id, or NoSuchOrder if there is none.
     /// </summary>
-    Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+    Task<OneOf<Order, NoSuchOrder>> Order(
+        Guid orderId, CancellationToken cancel = default
+    );
 
     /// <summary>Saves the order under its id.</summary>
     Task Save(Order order);

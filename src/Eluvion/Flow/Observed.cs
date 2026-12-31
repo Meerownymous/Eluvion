@@ -4,16 +4,16 @@ using System.Threading.Channels;
 namespace Eluvion.Flow;
 
 /// <summary>Flow that spawns every value an observable emits and stays subscribed for as long as it is enumerated.</summary>
-public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(ct => Emitted(source, ct))
+public sealed class Observed<T>(IObservable<T> source) : FlowEnvelope<T>(cancel => Emitted(source, cancel))
 {
     private static async IAsyncEnumerable<T> Emitted(
-        IObservable<T> source, [EnumeratorCancellation] CancellationToken ct
+        IObservable<T> source, [EnumeratorCancellation] CancellationToken cancel
     )
     {
         var channel = Channel.CreateUnbounded<T>();
         using var subscription = source.Subscribe(new ChannelObserver(channel.Writer));
 
-        await foreach (var spawned in channel.Reader.ReadAllAsync(ct))
+        await foreach (var spawned in channel.Reader.ReadAllAsync(cancel))
             yield return spawned;
     }
 

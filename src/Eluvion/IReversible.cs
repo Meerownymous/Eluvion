@@ -1,6 +1,6 @@
 namespace Eluvion;
 
-/// <summary>Section of a chain that takes back what it did if one of its steps fails.</summary>
+/// <summary>Section of a chain that takes back what it did if one of its steps fails or the run is cancelled.</summary>
 public interface IReversible<TOrigin, T>
 {
     /// <summary>This section, followed by the given effect, which has nothing to take back.</summary>

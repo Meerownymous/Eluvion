@@ -8,15 +8,28 @@ namespace Eluvion.Seed;
 /// Name your own case after the situation it answers, such as <c>UnknownTimeline</c>, and pass this one to its <see
 /// cref="SeedEnvelope{T}"/>.
 /// </remarks>
-public sealed class ConditionalSeed<TOut>(Func<Task<bool>> holds, ISeed<TOut> outcome)
-    : SeedEnvelope<IOptional<TOut>>(async () =>
+public sealed class ConditionalSeed<TOut>(Func<CancellationToken, Task<bool>> holds, ISeed<TOut> outcome)
+    : SeedEnvelope<IOptional<TOut>>(async cancel =>
     {
         IOptional<TOut> answered = new OptEmpty<TOut>();
-        if (await holds())
-            answered = new OptFull<TOut>(await outcome.Yield());
+        if (await holds(cancel))
+        {
+            cancel.ThrowIfCancellationRequested();
+            answered = new OptFull<TOut>(
+                await outcome.Yield(cancel)
+            );
+        }
         return answered;
     })
 {
+    /// <summary>The outcome of the seed, if the async condition holds.</summary>
+    public ConditionalSeed(Func<Task<bool>> holds, ISeed<TOut> outcome) : this(_ => holds(), outcome)
+    { }
+
+    /// <summary>The given outcome, if the cancellable async condition holds.</summary>
+    public ConditionalSeed(Func<CancellationToken, Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
+    { }
+
     /// <summary>The given outcome, if the async condition holds.</summary>
     public ConditionalSeed(Func<Task<bool>> holds, TOut outcome) : this(holds, new AsSeed<TOut>(outcome))
     { }

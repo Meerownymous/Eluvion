@@ -14,7 +14,11 @@ public abstract class UseCaseEnvelope<TWish, TOutcome>(Func<ISeed<TWish>, ISeed<
     )
     { }
 
-    public Task<TOutcome> Outcome(ISeed<TWish> wish) =>
-        seedAsChain(wish)
-            .Yield();
+    public async Task<TOutcome> Outcome(ISeed<TWish> wish, CancellationToken cancel = default)
+    {
+        var outcome = await seedAsChain(wish)
+            .Yield(cancel);
+        cancel.ThrowIfCancellationRequested();
+        return outcome;
+    }
 }

@@ -6,34 +6,34 @@ namespace Eluvion.Flow;
 public sealed class Spread<T> : FlowEnvelope<T>
 {
     /// <summary>Flow that spawns every item of the collection the given seed yielded.</summary>
-    public Spread(ISeed<IEnumerable<T>> origin) : base(ct => Spawned(origin, ct))
+    public Spread(ISeed<IEnumerable<T>> origin) : base(cancel => Spawned(origin, cancel))
     { }
 
     /// <summary>Flow that spawns every value of the async sequence the given seed yielded, as it arrives.</summary>
-    public Spread(ISeed<IAsyncEnumerable<T>> origin) : base(ct => Spawned(origin, ct))
+    public Spread(ISeed<IAsyncEnumerable<T>> origin) : base(cancel => Spawned(origin, cancel))
     { }
 
     private static async IAsyncEnumerable<T> Spawned(
-        ISeed<IEnumerable<T>> origin, [EnumeratorCancellation] CancellationToken ct
+        ISeed<IEnumerable<T>> origin, [EnumeratorCancellation] CancellationToken cancel
     )
     {
-        foreach (var spawned in await origin.Yield())
+        foreach (var spawned in await origin.Yield(cancel))
         {
-            ct.ThrowIfCancellationRequested();
+            cancel.ThrowIfCancellationRequested();
             yield return spawned;
         }
     }
 
     private static async IAsyncEnumerable<T> Spawned(
-        ISeed<IAsyncEnumerable<T>> origin, [EnumeratorCancellation] CancellationToken ct
+        ISeed<IAsyncEnumerable<T>> origin, [EnumeratorCancellation] CancellationToken cancel
     )
     {
         await foreach (var spawned in
-            (await origin.Yield())
-                .WithCancellation(ct)
+            (await origin.Yield(cancel))
+                .WithCancellation(cancel)
         )
         {
-            ct.ThrowIfCancellationRequested();
+            cancel.ThrowIfCancellationRequested();
             yield return spawned;
         }
     }

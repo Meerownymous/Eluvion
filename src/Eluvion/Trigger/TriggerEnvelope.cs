@@ -14,12 +14,16 @@ public abstract class TriggerEnvelope(ITrigger inner) : ITrigger
     public TriggerEnvelope(Func<Task> act) : this(new AsTrigger(act))
     { }
 
-    public Task Fire() => inner.Fire();
+    /// <summary>Trigger made of a cancellable async action.</summary>
+    public TriggerEnvelope(Func<CancellationToken, Task> act) : this(new AsTrigger(act))
+    { }
+
+    public Task Fire(CancellationToken cancel = default) => inner.Fire(cancel);
 
     public ITrigger Trigger(ITrigger trigger) => new TriggerLink(this, trigger);
 
     public IEffect<TIn> Effect<TIn>(IEffect<TIn> effect) =>
-        new EffectLink<TIn>(new AsEffect<TIn>(_ => Fire()), effect);
+        new EffectLink<TIn>(new AsEffect<TIn>(this), effect);
 
     public ICraft<TIn, TOut> Craft<TIn, TOut>(ICraft<TIn, TOut> craft) =>
         new Triggered<TIn, TOut>(this, craft);

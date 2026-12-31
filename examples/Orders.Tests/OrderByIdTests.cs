@@ -34,4 +34,14 @@ public sealed class OrderByIdTests
                 .Yield(orderId)
         );
     }
+
+    [Fact]
+    public async Task GivesTheOrdersTheTokenOfTheRun()
+    {
+        using var source = new CancellationTokenSource();
+        var run = new OrderById(new UnansweringOrders())
+            .Yield(Guid.NewGuid(), source.Token);
+        await source.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+    }
 }

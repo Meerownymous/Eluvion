@@ -18,6 +18,12 @@ public static partial class CraftSmarts
     ) =>
         origin.Trigger(new AsTrigger(act));
 
+    /// <summary>This craft, followed by a cancellable async action that runs after crafting.</summary>
+    public static ICraft<TInput, TCrafted> Trigger<TInput, TCrafted>(
+        this ICraft<TInput, TCrafted> origin, Func<CancellationToken, Task> act
+    ) =>
+        origin.Trigger(new AsTrigger(act));
+
     /// <summary>This craft, followed by an action on its output.</summary>
     public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
         this ICraft<TInput, TCrafted> origin, Action<TCrafted> valueAsAct
@@ -30,6 +36,12 @@ public static partial class CraftSmarts
     ) =>
         origin.Effect(new AsEffect<TCrafted>(valueAsAct));
 
+    /// <summary>This craft, followed by a cancellable async function on its output.</summary>
+    public static ICraft<TInput, TCrafted> Effect<TInput, TCrafted>(
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, CancellationToken, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TCrafted>(valueAsAct));
+
     /// <summary>This craft, with its output crafted further by a function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> valueAsCrafted
@@ -39,6 +51,12 @@ public static partial class CraftSmarts
     /// <summary>This craft, with its output crafted further by an async function.</summary>
     public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
         this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
+
+    /// <summary>This craft, with its output crafted further by a cancellable async function.</summary>
+    public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, CancellationToken, Task<TCraftedFurther>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
 

@@ -7,11 +7,15 @@ public abstract class CraftEnvelope<TIn, TOut>(ICraft<TIn,TOut> inner) : ICraft<
     public CraftEnvelope(Func<TIn, Task<TOut>> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
     { }
 
+    /// <summary>Craft that behaves like the given cancellable async function.</summary>
+    public CraftEnvelope(Func<TIn, CancellationToken, Task<TOut>> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
+    { }
+
     /// <summary>Craft that behaves like the given synchronous function.</summary>
     public CraftEnvelope(Func<TIn, TOut> valueAsCrafted) : this(new AsCraft<TIn, TOut>(valueAsCrafted))
     { }
     
-    public Task<TOut> Yield(TIn value) => inner.Yield(value);
+    public Task<TOut> Yield(TIn value, CancellationToken cancel = default) => inner.Yield(value, cancel);
     
     public ICraft<TIn, TOut> Trigger(ITrigger trigger) =>
         new CraftLink<TIn, TOut, TOut>(this, new Unchanged<TOut>(trigger));

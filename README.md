@@ -34,7 +34,9 @@ public interface IOrders
     /// <summary>
     /// Order with this id, or NoSuchOrder if there is none.
     /// </summary>
-    Task<OneOf<Order, NoSuchOrder>> Order(Guid orderId);
+    Task<OneOf<Order, NoSuchOrder>> Order(
+        Guid orderId, CancellationToken cancel = default
+    );
 
     /// <summary>Saves the order under its id.</summary>
     Task Save(Order order);
@@ -59,13 +61,13 @@ public sealed class OrderById(IOrders orders)
     );
 ```
 
-The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them:
+The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them. It also passes on `cancel`, the token that [can cancel the run](#a-caller-can-cancel-the-run):
 
 ```csharp
 /// <summary>Order with this id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
     : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        orderId => orders.Order(orderId)
+        (orderId, cancel) => orders.Order(orderId, cancel)
     );
 ```
 
@@ -208,6 +210,20 @@ public sealed class ReleasedPieces(IStock stock)
 ```
 
 [ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why you write the section flat in the chain.
+
+## A caller can cancel the run
+
+As a customer, I want to leave the page before my order shows up.
+
+As a developer, I want the server to stop working for a page that nobody sees.
+
+`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET has one for each request, so you call `Yield(orderId, cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
+
+```csharp
+(orderId, cancel) => orders.Order(orderId, cancel)
+```
+
+After you cancel, no new step starts, and the caller gets an `OperationCanceledException`. If the run is inside a reversible section, the reversals run first. [ADR 0007](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0007-each-step-takes-the-token-of-its-run.md) explains how the token gets from step to step.
 
 ## A test pictures every outcome
 

@@ -22,6 +22,12 @@ public static partial class SeedSmarts
     ) =>
         origin.Trigger(new AsTrigger(act));
 
+    /// <summary>This seed, followed by a cancellable async action.</summary>
+    public static ISeed<TSeed> Trigger<TSeed>(
+        this ISeed<TSeed> origin, Func<CancellationToken, Task> act
+    ) =>
+        origin.Trigger(new AsTrigger(act));
+
     /// <summary>This seed, followed by an action on its value.</summary>
     public static ISeed<TSeed> Effect<TSeed>(
         this ISeed<TSeed> origin, Action<TSeed> valueAsAct
@@ -34,6 +40,12 @@ public static partial class SeedSmarts
     ) =>
         origin.Effect(new AsEffect<TSeed>(valueAsAct));
 
+    /// <summary>This seed, followed by a cancellable async function on its value.</summary>
+    public static ISeed<TSeed> Effect<TSeed>(
+        this ISeed<TSeed> origin, Func<TSeed, CancellationToken, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TSeed>(valueAsAct));
+
     /// <summary>This seed, with its value transformed by a function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, TCrafted> valueAsCrafted
@@ -43,6 +55,12 @@ public static partial class SeedSmarts
     /// <summary>This seed, with its value transformed by an async function.</summary>
     public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
         this ISeed<TSeed> origin, Func<TSeed, Task<TCrafted>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
+
+    /// <summary>This seed, with its value transformed by a cancellable async function.</summary>
+    public static ISeed<TCrafted> Craft<TSeed, TCrafted>(
+        this ISeed<TSeed> origin, Func<TSeed, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
 
