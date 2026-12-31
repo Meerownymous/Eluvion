@@ -16,7 +16,7 @@ public sealed class FollowCreation(IBranch socialGraph)
             .VerifiedAgainst(new UnknownMember(socialGraph), new SelfFollow(), new FollowedBefore(socialGraph))
             .Craft(new WishAsFollow())
             .Effect(new InBranch<Follow>(socialGraph))
-            .CraftOrElse(new Committed<Follow>(socialGraph), _ => new Conflict("You already follow this member."))
+            .CraftOrElse(new Committed<Follow>(socialGraph), (_, _) => new Conflict("You already follow this member."))
     )
 {
     /// <summary>Wish of a member to follow another one.</summary>

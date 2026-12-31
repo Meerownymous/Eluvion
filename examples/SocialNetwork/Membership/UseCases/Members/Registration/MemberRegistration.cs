@@ -15,7 +15,7 @@ public sealed class MemberRegistration(IBranch membership)
             .Craft(new WishAsMember())
             .VerifiedAgainst(new BlankUsername(), new HeldUsername(membership))
             .Effect(new InBranch<Member>(membership))
-            .CraftOrElse(new Committed<Member>(membership), member => new Conflict($"The username {member.Username} is taken."))
+            .CraftOrElse(new Committed<Member>(membership), (member, _) => new Conflict($"The username {member.Username} is taken."))
     )
 {
     /// <summary>Wish of a person to join the network under a username.</summary>

@@ -123,7 +123,7 @@ public sealed class UseCaseChainsTests
             (
                 await new ReadChain(
                     "Following",
-                    "public sealed class Following(Wish wish) : UseCaseEnvelope<Follow>(wish.AsSeed().VerifiedAgainst(new SelfFollow(wish)).Craft(new WishAsFollow()).CraftOrElse(new Committed<Follow>(graph), follow => new AlreadyFollowed(follow.FollowedId)));"
+                    "public sealed class Following(Wish wish) : UseCaseEnvelope<Follow>(wish.AsSeed().VerifiedAgainst(new SelfFollow(wish)).Craft(new WishAsFollow()).CraftOrElse(new Committed<Follow>(graph), (follow, _) => new AlreadyFollowed(follow.FollowedId)));"
                 ).Yield()
             ).Rings
                 .Select(ring => ring.Name)
