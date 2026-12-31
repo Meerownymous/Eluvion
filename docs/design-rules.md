@@ -194,6 +194,34 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` turns the value that the craft took into the outcome |
 
+Eluvion has the refusals that most apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
+
+| Refusal | What it says |
+| --- | --- |
+| `NoSuch` | Nothing has the name or the id in the wish |
+| `Unacceptable` | The wish breaks a rule, so the caller has to change it |
+| `Forbidden` | This person may not do it |
+| `Conflict` | The wish no longer fits the data. `new Conflict()` says that somebody else was faster |
+
+Fill each kind with a text, a value or a record of your own:
+
+```csharp
+new Unacceptable("A post needs a text.")
+
+new NoSuch<Guid>(like.PostId)
+
+new Unacceptable<SensorFault>(new SensorFault(name, reason))
+```
+
+| Situation | Take |
+| --- | --- |
+| the caller only shows the reason | a text |
+| the caller reads a part of it, such as the field to mark | a record of your own |
+| a union has the same kind twice | a record of your own for each, such as `NoSuch<PostId>` and `NoSuch<TimelineId>`, so that the caller can tell them apart |
+| the caller reacts to it in a way that no kind says | a refusal of your own, such as `OutOfStock` |
+
+The caller reads whatever you put in. So never fill a refusal with the message of an exception or with an entity that you store.
+
 ## A chain meets a failing step
 
 A database or a service fails now and then. The chain says right at the step what happens then. A `try` around the `Yield()` would hide it:
