@@ -148,4 +148,41 @@ public sealed class AllAttemptedTests
                 .Select(passage => passage.Deed)
         );
     }
+
+    [Fact]
+    public async Task RecordsTheEffectOnEachValueOfASection()
+    {
+        var passages = new List<Passage>();
+        await new AsUseCase<IEnumerable<int>, string>(seed =>
+            seed
+                .VerifiedAgainst(new ConditionalCraft<IEnumerable<int>, string>(numbers => numbers.Any() is false, _ => "empty"))
+                .AllAttempted(new InList<int>(new List<int>()))
+                .Settled(new AsCraft<IEnumerable<int>, string>(_ => "listed"))
+        ).Extended(
+            new RecordedSteps(new ListRecording(passages))
+        ).Yield([1, 2]);
+        Assert.Equal(
+            2,
+            passages
+                .Count(passage => passage.Step == $"{typeof(InList<int>)}" && passage.Deed == Deed.Acted)
+        );
+    }
+
+    [Fact]
+    public async Task ThrowsTheFailureOfTheSequenceAfterThoseOfItsValues() =>
+        Assert.Equal(
+            ["1 is down", "2 is down", "no more"],
+            (
+                await Assert.ThrowsAsync<AggregateException>(() =>
+                    new AllAttempted<int>(new BrokenNumber())
+                        .Act(
+                            new[] { 1, 2 }
+                                .Concat(
+                                    new BrokenSequence<int>(new SectionBroke("no more"))
+                                )
+                        )
+                )
+            ).InnerExceptions
+                .Select(failure => failure.Message)
+        );
 }
