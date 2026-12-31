@@ -220,7 +220,7 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 | a union has the same kind twice | a record of your own for each, such as `NoSuch<MissingPost>` and `NoSuch<MissingTimeline>`, so that the caller can tell them apart |
 | none of the kinds says what the caller can do | a refusal of your own, such as `OutOfStock` |
 
-The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type, such as `PostId`. Hand out its `Guid`.
+The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type: hand out the `Guid` of a `PostId`.
 
 `IRefusal` marks the common refusals, and `Content()` returns what you put in. It doesn't prove that a kind has an answer, so leave it off a refusal of your own.
 
