@@ -58,7 +58,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers conflict when a member holds it")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "The username grace is taken.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 
@@ -76,7 +76,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers conflict when a member holds it in other capitals")
                 .Yield(new("GRACE"))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "The username GRACE is taken.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username GRACE is taken.")
         );
     }
 
@@ -94,7 +94,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers conflict when a member holds it in other capitals of another alphabet")
                 .Yield(new("ÖDÖN"))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "The username ÖDÖN is taken.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username ÖDÖN is taken.")
         );
     }
 
@@ -112,7 +112,7 @@ public sealed class MemberRegistrationTests
                     .NewBranch()
             ).Pictured("Answers conflict when a member holds it without the blanks around")
                 .Yield(new(" grace  "))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "The username grace is taken.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 
@@ -197,7 +197,7 @@ public sealed class MemberRegistrationTests
                 ).NewBranch()
             ).Pictured("Answers conflict where another run committed the username first")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "The username grace is taken.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 }

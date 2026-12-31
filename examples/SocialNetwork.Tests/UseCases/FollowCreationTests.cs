@@ -142,7 +142,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers conflict when the member follows again")
                 .Yield(new(followerId, ada.MemberId))
-            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Reason == "You already follow this member.")
+            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Content() is "You already follow this member.")
         );
     }
 
@@ -184,7 +184,7 @@ public sealed class FollowCreationTests
                     .NewBranch()
             ).Pictured("Answers conflict where another run committed the follow first")
                 .Yield(new(Guid.NewGuid(), ada.MemberId))
-            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Reason == "You already follow this member.")
+            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Content() is "You already follow this member.")
         );
     }
 }

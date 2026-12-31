@@ -53,7 +53,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers conflict when the member likes the post again")
                 .Yield(new(memberId, postId))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "You already like this post.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "You already like this post.")
         );
     }
 
@@ -148,7 +148,7 @@ public sealed class PostLikingTests
                     .NewBranch()
             ).Pictured("Answers conflict where another run committed the like first")
                 .Yield(new(Guid.NewGuid(), postId))
-            ).Match(_ => false, _ => false, conflict => conflict.Reason == "You already like this post.")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "You already like this post.")
         );
     }
 }

@@ -1,3 +1,4 @@
+using Eluvion.Refusal;
 using Eluvion.Watch;
 using Eluvion.Tests.Flow;
 using Xunit;
@@ -65,6 +66,19 @@ public sealed class CountLabelTests
         Assert.Empty(
             new CountLabel()
                 .Written(7)
+        );
+}
+
+public sealed class RefusalLabelTests
+{
+    [Fact]
+    public void WritesTheContentOfARefusal() =>
+        Assert.Equal(
+            ["NoSuch { 92d6… }"],
+            new ValueLabel()
+                .Written(
+                    new NoSuch<Guid>(new Guid("92d65918-d469-49f5-a334-feaaba433dd4"))
+                )
         );
 }
 

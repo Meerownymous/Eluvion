@@ -220,9 +220,9 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 | a union has the same kind twice | a record of your own for each, such as `NoSuch<PostId>` and `NoSuch<TimelineId>`, so that the caller can tell them apart |
 | none of the kinds says what the caller can do | a refusal of your own, such as `OutOfStock` |
 
-The caller reads whatever you put in. So never fill a refusal with the message of an exception or with an entity that you store.
+The caller reads whatever you put in, so never use the message of an exception or an entity that you store.
 
-All of these refusals implement `IRefusal`, so a library can answer each kind in one place for the whole app. Leave the interface off a refusal of your own, so that the compiler can demand an answer for it.
+All of these refusals implement `IRefusal`, and `Content()` returns what you put in. So a library can answer each kind in one place. Leave the interface off a refusal of your own, so that the compiler can demand an answer for it.
 
 ### A new kind of refusal
 
@@ -230,7 +230,7 @@ The collection grows. If another app would refuse for the same reason as yours, 
 
 | What it needs | Where |
 | --- | --- |
-| a record with a text and one with a type parameter, both with `IRefusal` | `src/Eluvion/Refusal` |
+| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal` | `src/Eluvion/Refusal` |
 | a test for both | `CommonRefusalTests` |
 | a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
 | its name for the coding agents | the template `eluvion-agents` |

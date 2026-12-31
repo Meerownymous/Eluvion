@@ -9,6 +9,7 @@ public sealed class ConflictTests
     public void SaysWithoutAReasonThatSomebodyElseWasFaster() =>
         Assert.Equal(
             "Somebody else changed the data in the meantime.",
-            new Conflict().Reason
+            new Conflict()
+                .Content()
         );
 }
