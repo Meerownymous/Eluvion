@@ -266,7 +266,7 @@ seed
     )
 ```
 
-A flow with `.Spread().Effect(…)` stops at the first value that fails. With `AllAttempted`, one unreachable customer doesn't keep the others from their reminder:
+A flow with `.Spread().Effect(…)` stops at the first value that fails. The effect can't collect the failures instead: it sees one value and never the end, so they would get lost. With `AllAttempted`, one unreachable customer doesn't keep the others from their reminder:
 
 ```csharp
 seed
