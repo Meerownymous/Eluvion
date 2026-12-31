@@ -273,7 +273,7 @@ A token belongs to one run, so a step never takes it in its constructor. [ADR 00
 .Settled()
 ```
 
-If a step in the section fails or the run is cancelled, the reversals run backwards from that step. Then the caller gets the exception with its type intact. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
+If a step in the section fails or the run is cancelled, the reversals run backwards from there, and the caller gets the exception with its type intact. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
 `Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
 
