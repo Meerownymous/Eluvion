@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
@@ -20,7 +20,7 @@ public sealed class PostsByTagTests
         var owner = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Travel"),
                 new BelongingPost(
                     new JanuaryNoon(1)
@@ -29,7 +29,7 @@ public sealed class PostsByTagTests
                     new BelongingTags("austria")
                 )
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), owner, "Recipes"),
                 new BelongingPost(
                     new JanuaryNoon(2)

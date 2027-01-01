@@ -1,7 +1,7 @@
 using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Posts;
@@ -19,7 +19,7 @@ public sealed class PostsByTimelineTests
     {
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(
                 new JanuaryNoon(1)

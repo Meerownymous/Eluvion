@@ -2,7 +2,7 @@ using Eluvion.UseCase;
 using Eluvion.Pictures;
 using Timelines.UseCases.Timelines;
 using Timelines.Tests.Scenarios;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Apia.StandIn;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Attachments.ByPost;
@@ -22,7 +22,7 @@ public sealed class AttachmentByPostTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Arrived"))
+        await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
             (await new AttachmentByPost(memory.Recall())
@@ -38,8 +38,8 @@ public sealed class AttachmentByPostTests
         var orphan = new PostAttachment(Guid.NewGuid(), Guid.NewGuid(), 0);
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<PostAttachment>(orphan),
-            new Seed<IBlob<Attachment>>(
+            new PlantableEntity<PostAttachment>(orphan),
+            new PlantableEntity<IBlob<Attachment>>(
                 new AttachmentBlob(orphan.AttachmentId, new JpegBlob("sunset"))
             )
         ).Plant(memory);
@@ -57,7 +57,7 @@ public sealed class AttachmentByPostTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Sunset", new BelongingAttachment(Guid.NewGuid(), 0, "sunset"))
         ).Plant(memory);

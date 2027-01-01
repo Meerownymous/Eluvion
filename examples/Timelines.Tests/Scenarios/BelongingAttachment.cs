@@ -1,5 +1,5 @@
 using Apia.Memory.Blobs;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Timelines.Tests.StandIn;
 using Timelines.UseCases.Attachments;
 using Timelines.UseCases.Posts;
@@ -11,8 +11,8 @@ namespace Timelines.Tests.Scenarios;
 public sealed class BelongingAttachment(Guid attachmentId, int position, string raw)
     : BelongingEnvelope<Post>(post =>
         new Scenario(
-            new Seed<PostAttachment>(new PostAttachment(attachmentId, post.PostId, position)),
-            new Seed<IBlob<Attachment>>(
+            new PlantableEntity<PostAttachment>(new PostAttachment(attachmentId, post.PostId, position)),
+            new PlantableEntity<IBlob<Attachment>>(
                 new AttachmentBlob(attachmentId, new JpegBlob(raw))
             )
         )

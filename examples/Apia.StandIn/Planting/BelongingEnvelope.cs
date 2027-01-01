@@ -1,4 +1,4 @@
-namespace Apia.StandIn.Seeding;
+namespace Apia.StandIn.Planting;
 
 /// <summary>Belonging that a function makes for its owner.</summary>
 public abstract class BelongingEnvelope<T>(Func<T, IPlantable> ownerAsBelonging) : IBelonging<T>

@@ -1,6 +1,6 @@
 using Apia;
 using Apia.StandIn;
-using Apia.StandIn.Seeding;
+using Apia.StandIn.Planting;
 using Timelines.UseCases.Timelines;
 using Xunit;
 
@@ -14,8 +14,8 @@ public sealed class StandInMemoryTests
         var owner = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), owner, "Travel")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden"))
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), owner, "Travel")),
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Garden"))
         ).Plant(memory);
         Assert.Equal(
             ["Travel"],
