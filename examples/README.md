@@ -3,6 +3,8 @@
 `Orders/` is the shop from the [README](../README.md). It has its own two interfaces for stock and orders, and its tests in
 `Orders.Tests/` draw a picture of every outcome of its use cases.
 
+`Reminders/` is the program from the README of `Eluvion.Pushkin`, which sends a push to a phone.
+
 [Apia](https://github.com/Meerownymous/Apia) is a storage library for .NET, and two of its examples write their use cases
 as Eluvion chains:
 

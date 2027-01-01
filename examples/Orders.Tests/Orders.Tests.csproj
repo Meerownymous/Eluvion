@@ -38,12 +38,14 @@
         <EmbeddedResource Include="..\..\README.md" Link="Guides\README.md" />
         <EmbeddedResource Include="..\..\docs\usecase-design.md" Link="Guides\usecase-design.md" />
         <EmbeddedResource Include="..\..\src\Eluvion.Pictures\README.md" Link="Guides\pictures-README.md" />
+        <EmbeddedResource Include="..\..\src\Eluvion.Pushkin\README.md" Link="Guides\pushkin-README.md" />
         <EmbeddedResource Include="..\..\templates\*\AGENTS.md"
                           Link="Guides\templates\%(RecursiveDir)%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\..\docs\images\*.svg" Link="Images\%(Filename)%(Extension)" />
         <EmbeddedResource Include="..\Orders\**\*.cs"
                           Exclude="..\Orders\bin\**;..\Orders\obj\**"
                           Link="Sources\%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\Reminders\Program.cs" Link="Sources\Reminders\Program.cs" />
         <EmbeddedResource Include="**\*.cs"
                           Exclude="bin\**;obj\**"
                           Link="Tests\%(RecursiveDir)%(Filename)%(Extension)" />
