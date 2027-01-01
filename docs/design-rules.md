@@ -313,7 +313,7 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 ## An outdated outcome runs the use case again
 
-Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. In the examples it is the `Stale` from a commit of [Apia](https://github.com/Meerownymous/Apia).
+Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. With [Apia](https://github.com/Meerownymous/Apia), it comes from the step `CommittedBranch` of the package `Apia.Eluvion`.
 
 A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
 
@@ -321,13 +321,17 @@ A branch of Apia commits only once, so each attempt needs a new one. The use cas
 // in PostTagging, which takes the memory
 seed =>
 {
-    var branch = memory.NewBranch();
+    var branch = memorizing.NewBranch();
     return seed
+        .VerifiedAgainst(new UnknownPost(branch), new BlankLabel())
         .Craft(new WishAsTag())
-        .VerifiedAgainst(new UnknownPost(branch), new UnlabelledTag())
         .Effect(new InBranch<Tag>(branch))
-        .Craft(
-            new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
+        .Craft(new Succeeded<Tag>())
+        .CraftOrElse(
+            new CommittedBranch<Success>(
+                branch, "The post changed in the meantime."
+            ),
+            (_, conflict) => conflict
         );
 }
 ```
@@ -337,17 +341,17 @@ The caller wraps the use case in `RetryingWhen`, and the use case decides again 
 ```csharp
 await new PostTagging(memory.Memorizing())
     .RetryingWhen(
-        outcome => outcome is { Value: Stale },
+        outcome => outcome is { Value: Conflict },
         attempts: 2
     ).Yield(wish, cancel)
 ```
 
-If you pass an open branch to the use case, every attempt gets the same branch, and `RetryingWhen` doesn't help.
-
-The first run counts as an attempt. If the outcome of the last attempt is outdated too, the caller gets it like any other outcome. An exception ends the run, as [A chain meets a failing step](#a-chain-meets-a-failing-step) says.
+[Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) has the whole use case. If you pass it an open branch, every attempt gets the same one, and `RetryingWhen` doesn't help.
 
 | Before you use it | What it means |
 | --- | --- |
+| the first run counts as an attempt | If the last one is outdated too, the caller gets its outcome like any other |
+| an exception ends the run | [A chain meets a failing step](#a-chain-meets-a-failing-step) says more |
 | each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
 | each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
 | the wish is read once | Each attempt gets the same wish |
@@ -359,8 +363,19 @@ You pass a `CancellationToken` to `Yield(wish, cancel)`, and every step of the c
 
 ```csharp
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        (orderId, cancel) => orders.Order(orderId, cancel)
+    : CraftEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(async (wish, cancel) =>
+        (
+            await orders.Order(wish.OrderId, cancel)
+        ).Match<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            order =>
+                new OrderById.OrderedPieces(
+                    order.Product, order.Count
+                ),
+            missing => missing
+        )
     );
 ```
 
@@ -606,10 +621,20 @@ The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda 
 
 ```csharp
 public sealed class OrderById(IOrders orders)
-    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+    : UseCaseEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(seed =>
         seed
             .Craft(new FoundOrder(orders))
-    );
+    )
+{
+    /// <summary>Wish to see an order again.</summary>
+    public sealed record Wish(Guid OrderId);
+
+    /// <summary>Pieces of one product that were ordered.</summary>
+    public sealed record OrderedPieces(string Product, int Count);
+}
 ```
 
 A controller, a consumer or a scheduler builds the use case and passes the wish to `Yield(…)`. If the wish is a record, write `Yield(new("Tea", 2))` and leave out its type. We keep this calling code thin, so it doesn't need its own test:
@@ -619,7 +644,8 @@ app.MapGet(
     "/orders/{id}",
     async (Guid id, CancellationToken cancel) =>
         Results.Ok(
-            await new OrderById(orders).Yield(id, cancel)
+            await new OrderById(orders)
+                .Yield(new(id), cancel)
         )
 );
 ```

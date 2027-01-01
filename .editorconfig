@@ -11,9 +11,3 @@ snippers.interfaces_with_remarks = ISeed, ICraft, IEffect, ITrigger, IFlow, IFac
 # Yield is the edge where a caller runs a use case, as AnsweredOutcome is where it answers an outcome.
 [src/Eluvion/UseCase/UseCaseSmarts.cs]
 dotnet_diagnostic.ELV14_SmartRun.severity = none
-
-# The use cases of the examples still hand out stored entities. They get records of their own in a later change.
-[examples/**.cs]
-dotnet_diagnostic.ELV25_ForeignRecord.severity = none
-dotnet_diagnostic.ELV26_ScatteredPart.severity = none
-dotnet_diagnostic.ELV27_SurplusNesting.severity = none

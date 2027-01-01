@@ -1,9 +1,19 @@
 using Eluvion.Craft;
 using OneOf;
 using Orders.Storage;
+using Orders.UseCases;
 
 namespace Orders.Steps;
 
-/// <summary>Order with this id, or NoSuchOrder.</summary>
+/// <summary>
+/// Pieces of the order that the wish names, or NoSuchOrder.
+/// </summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>((orderId, cancel) => orders.Order(orderId, cancel));
+    : CraftEnvelope<OrderById.Wish, OneOf<OrderById.OrderedPieces, NoSuchOrder>>(async (wish, cancel) =>
+        (
+            await orders.Order(wish.OrderId, cancel)
+        ).Match<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            order => new OrderById.OrderedPieces(order.Product, order.Count),
+            missing => missing
+        )
+    );
