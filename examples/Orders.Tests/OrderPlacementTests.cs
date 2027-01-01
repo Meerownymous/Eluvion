@@ -64,7 +64,7 @@ public sealed class OrderPlacementTests
 
     [Fact]
     public async Task RefusesMorePiecesThanTheStockHas() =>
-        Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
+        Assert.Equal<OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>>(
             new OutOfStock("Tea"),
             await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
                 .Pictured("Refuses more pieces than the stock has")

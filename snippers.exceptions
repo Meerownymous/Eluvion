@@ -8,8 +8,5 @@ SNIP1022_ClassQuestion  src/Eluvion.Pictures/TextLabel.cs  writes values of any 
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/ThrownLabel.cs  writes values of any class by design, which a passage hands on as an object
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/UnionLabel.cs  writes values of any class by design, which a passage hands on as an object
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/VerbatimTextLabel.cs  writes values of any class by design, which a passage hands on as an object
-SNIP1022_ClassQuestion  examples/Apia.StandIn/EntityScopes.cs  takes any entity by design and handles one, and only the type tells whether it fits
-SNIP1022_ClassQuestion  examples/Apia.StandIn/JoinedIdentity.cs  takes any entity by design and handles one, and only the type tells whether it fits
 SNIP1025_InstantiatingSmart  src/Eluvion/Seed/AnsweredOutcome.cs  Yield runs the chain and answers its outcome in one call, as ADR 0002 decides
 SNIP1025_InstantiatingSmart  src/Eluvion/UseCase/UseCaseSmarts.cs  Yield runs a use case for a wish, at the edge where a caller asks for the outcome
-SNIP1025_InstantiatingSmart  examples/Apia/OutcomeSmarts.cs  answers a Task, which no class of ours is

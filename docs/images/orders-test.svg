@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 708" width="760" height="708" role="img" aria-labelledby="title desc">
 <title id="title">Every outcome of Orders with its test</title>
-<desc id="desc">OrderById ends in Order or NoSuchOrder, OrderPlacement in Unacceptable, OutOfStock, the IOException of a store that is down or Placed. Each outcome leaves its step and gets a mark for every test that reaches it.</desc>
+<desc id="desc">OrderById ends in OrderedPieces or NoSuchOrder, OrderPlacement in Unacceptable, OutOfStock, the IOException of a store that is down or Placed. Each outcome leaves its step and gets a mark for every test that reaches it.</desc>
 <style>
 svg{--bg:#f7f7fa;--ink:#15132b;--card:#fff;--rule:#d9d8e4;--seed:#ffc61a;--craft:#1b3fd0;--effect:#d62a16;--good:#108a3a}
 @media (prefers-color-scheme:dark){svg{--bg:#0e1116;--ink:#f3f0ff;--card:#17172a;--rule:#33324d;--seed:#ffd84d;--craft:#7f9dff;--effect:#ff7660;--good:#3ccf6a}}
@@ -37,10 +37,10 @@ text{font-family:'Avenir Next',Avenir,system-ui,-apple-system,'Segoe UI',Roboto,
 <defs><g id="g"><circle cy="-9" r="9"/><circle class="pale" cx="9" r="9"/><circle class="pale" cy="9" r="9"/><circle class="pale" cx="-9" r="9"/><circle class="pk" r="6"/></g></defs>
 <rect class="bg" width="760" height="708"/><text class="h1" x="24" y="44">Every outcome has a test</text><text class="doc" x="24" y="70">Each outcome leaves its step, beside the tests that reach it.</text>
 <text class="h3" x="24" y="114">OrderById</text>
-<rect class="card" x="24" y="130" width="214" height="36" rx="11"/><path class="seed" d="M30 132A11 11 0 0 0 24 141V155A11 11 0 0 0 30 164Z"/><text class="mini" x="42" y="153">orderId</text>
+<rect class="card" x="24" y="130" width="214" height="36" rx="11"/><path class="seed" d="M30 132A11 11 0 0 0 24 141V155A11 11 0 0 0 30 164Z"/><text class="mini" x="42" y="153">wish</text>
 <path class="line" style="opacity:.4" d="M48 166V176"/>
 <rect class="card" x="24" y="176" width="214" height="36" rx="11"/><path class="craft" d="M30 178A11 11 0 0 0 24 187V201A11 11 0 0 0 30 210Z"/><text class="mini step" x="42" y="199">FoundOrder</text>
-<path class="dash" d="M238 194H264V194H300"/><rect class="ink" x="300" y="182" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="198.5">Order</text>
+<path class="dash" d="M238 194H264V194H300"/><rect class="ink" x="300" y="182" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="198.5">OrderedPieces</text>
 <circle class="mk" cx="456" cy="194" r="9"/><g class="k1"><circle class="ok" cx="456" cy="194" r="9"/><path class="tick" d="M452 194l3 3l5-6"/></g><text class="if test" x="472" y="199">Finds the saved order</text>
 <path class="dash" d="M238 194H264V228H300"/><rect class="ink" x="300" y="216" width="132" height="24" rx="12"/><text class="o on outcome" x="366" y="232.5">NoSuchOrder</text>
 <circle class="mk" cx="456" cy="228" r="9"/><g class="k2"><circle class="ok" cx="456" cy="228" r="9"/><path class="tick" d="M452 228l3 3l5-6"/></g><text class="if test" x="472" y="233">Answers NoSuchOrder for an unknown id</text>

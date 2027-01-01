@@ -41,7 +41,7 @@ Wish     the wish of the customer, the seed
 → Order  EmptyOrder, ShortStock: the order no refusal answers
 → Order  ReservedPieces: its pieces reserved
 → Order  InOrders: saved
-→ OneOf<Placed, Unacceptable, OutOfStock>  OrderAsPlaced, or a refusal
+→ Placed, Unacceptable or OutOfStock  OrderAsPlaced, or a refusal
 ```
 
 [A step is one of five kinds](design-rules.md#a-step-is-one-of-five-kinds) lists every kind with its shape.
@@ -54,7 +54,7 @@ Each step below is named for what it yields, because [a step is named for its re
 
 | Step | What it yields | The name it avoids |
 | --- | --- | --- |
-| `FoundOrder` | the order with the given id | `LoadOrder`, `OrderLoader` |
+| `FoundOrder` | the pieces of the order with the given id | `LoadOrder`, `OrderLoader` |
 | `InOrders` | the order after it was added to the orders | `SaveOrder`, `OrderSaver` |
 | `ReservedPieces` | the pieces of the order, reserved | `ReserveStock`, `StockReserver` |
 | `OrderAsPlaced` | the order as the outcome `Placed` | `AsPlaced`, `MarkPlaced`, `PlacedMapper` |
@@ -64,9 +64,10 @@ A craft that turns one value into another is named `XAsY`. A name that starts wi
 ```csharp
 /// <summary>Placed, as the outcome of the order.</summary>
 public sealed class OrderAsPlaced()
-    : CraftEnvelope<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
-        order => new Placed(order.OrderId)
-    );
+    : CraftEnvelope<
+        Order,
+        OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+    >(order => new OrderPlacement.Placed(order.OrderId));
 ```
 
 A use case is named for its wish: `OrderPlacement` places an order, and `OrderById` finds one by its id.
@@ -94,25 +95,48 @@ Task<OneOf<Order, NoSuchOrder>> Order(
 public sealed record NoSuchOrder(Guid OrderId);
 ```
 
-The craft returns what the orders answer, without changing it:
+The craft packs the order into a record that the use case declares for its caller. A missing order goes through unchanged:
 
 ```csharp
-/// <summary>Order with this id, or NoSuchOrder.</summary>
+/// <summary>
+/// Pieces of the order that the wish names, or NoSuchOrder.
+/// </summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        (orderId, cancel) => orders.Order(orderId, cancel)
+    : CraftEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(async (wish, cancel) =>
+        (
+            await orders.Order(wish.OrderId, cancel)
+        ).Match<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            order =>
+                new OrderById.OrderedPieces(
+                    order.Product, order.Count
+                ),
+            missing => missing
+        )
     );
 ```
 
-The use case starts with the id from the wish and ends with one of the two:
+The use case starts with the wish and ends with one of the two. [It packs its data anew](design-rules.md#a-use-case-packs-its-data-anew), so the stored `Order` stays inside:
 
 ```csharp
-/// <summary>Order with this id.</summary>
+/// <summary>Pieces of the order with this id.</summary>
 public sealed class OrderById(IOrders orders)
-    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+    : UseCaseEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(seed =>
         seed
             .Craft(new FoundOrder(orders))
-    );
+    )
+{
+    /// <summary>Wish to see an order again.</summary>
+    public sealed record Wish(Guid OrderId);
+
+    /// <summary>Pieces of one product that were ordered.</summary>
+    public sealed record OrderedPieces(string Product, int Count);
+}
 ```
 
 There is no null in the code, so the caller handles both cases with `Match`. If you forget `NoSuchOrder`, your code doesn't compile.
@@ -137,11 +161,13 @@ A case combines the fact with an outcome. If the fact is true, the case gives th
 public sealed class EmptyOrder()
     : CraftEnvelope<
         Order,
-        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        IOptional<
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+        >
     >(
         new ConditionalCraft<
             Order,
-            OneOf<Placed, Unacceptable, OutOfStock>
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
         >(
             new IsEmpty(),
             new Unacceptable("An order holds one piece at least.")
@@ -155,11 +181,13 @@ If a case has to ask the outside world, it takes a function instead of the fact:
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<
         Order,
-        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        IOptional<
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+        >
     >(
         new ConditionalCraft<
             Order,
-            OneOf<Placed, Unacceptable, OutOfStock>
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
         >(
             async (order, cancel) =>
                 await stock.Available(order.Product, cancel)
@@ -221,7 +249,7 @@ public sealed class OrderPlacement(
     IEffect<ReversalFailure<Order>> failureBucket
 ) : UseCaseEnvelope<
     OrderPlacement.Wish,
-    OneOf<Placed, Unacceptable, OutOfStock>
+    OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
 >(seed =>
     seed
         .Craft(new WishAsOrder())
@@ -235,6 +263,9 @@ public sealed class OrderPlacement(
 {
     /// <summary>Wish for some pieces of one product.</summary>
     public sealed record Wish(string Product, int Count);
+
+    /// <summary>Outcome when the order is placed.</summary>
+    public sealed record Placed(Guid OrderId);
 }
 ```
 
@@ -260,7 +291,7 @@ We write a test for each case of an outcome type, and also for a run that throws
 
 | Outcome | Its tests |
 | --- | --- |
-| `Order` | `FindsTheSavedOrder` |
+| `OrderedPieces` | `FindsTheSavedOrder` |
 | `NoSuchOrder` | `AnswersNoSuchOrderForAnUnknownId` |
 | `Placed` | `SavesThePlacedOrder`, `ReservesThePiecesOfTheOrder` |
 | `Unacceptable` | `RefusesAnOrderOfNoPiece`, `WritesNothingWhenUnacceptable` |
@@ -274,11 +305,11 @@ We write a test for each case of an outcome type, and also for a run that throws
 public async Task AnswersNoSuchOrderForAnUnknownId()
 {
     var orderId = Guid.NewGuid();
-    Assert.Equal<OneOf<Order, NoSuchOrder>>(
+    Assert.Equal<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
         new NoSuchOrder(orderId),
         await new OrderById(new RamOrders())
             .Pictured("Answers NoSuchOrder for an unknown id")
-            .Yield(orderId)
+            .Yield(new(orderId))
     );
 }
 ```
@@ -326,5 +357,5 @@ Its `index.html` marks each outcome that a test reaches, so you see at a glance 
 ## Where to go next
 
 - [docs/design-rules.md](design-rules.md): the rules every step follows, with flows, branches and counts
-- [examples/README.md](../examples/README.md): use cases with the storage library Apia, which give you an outcome if another run commits first
+- [Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion): use cases with the storage library Apia, which give you an outcome if another run commits first
 - [docs/adr](adr): the decisions, each with its reason

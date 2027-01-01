@@ -15,7 +15,7 @@ public sealed class OrderPlacement(
     IOrders orders,
     IStock stock,
     IEffect<ReversalFailure<Order>> failureBucket
-) : UseCaseEnvelope<OrderPlacement.Wish, OneOf<Placed, Unacceptable, OutOfStock>>(seed =>
+) : UseCaseEnvelope<OrderPlacement.Wish, OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>>(seed =>
     seed
         .Craft(new WishAsOrder())
         .VerifiedAgainst(new EmptyOrder(), new ShortStock(stock))
@@ -28,4 +28,7 @@ public sealed class OrderPlacement(
 {
     /// <summary>Wish for some pieces of one product.</summary>
     public sealed record Wish(string Product, int Count);
+
+    /// <summary>Outcome when the order is placed.</summary>
+    public sealed record Placed(Guid OrderId);
 }
