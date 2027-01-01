@@ -125,9 +125,8 @@ public sealed class ShapesDrawing(
             .AsMapped(call =>
                 CraftSwitchShape(
                     values.Of(call.Call)
-                        .Concat(
-                            OutcomeOfMadeRefusals(call)
-                        ).Append("TOut")
+                        .Concat(OutcomeOfMadeRefusals(call))
+                        .Append("TOut")
                         .First(),
                     values.Of(call.On)
                         .Concat(ValueBeforeVerification())
@@ -174,9 +173,7 @@ public sealed class ShapesDrawing(
         {
             "Craft" =>
             [
-                YieldOfFirstMade(
-                    new HandedExpressions(call)
-                )
+                YieldOfFirstMade(new HandedExpressions(call))
             ],
             "Effect" or "Trigger" or "AtLeast" or "AllAttempted" or "Reversible" or "Settled" => [],
             _ => [[]]
@@ -186,17 +183,16 @@ public sealed class ShapesDrawing(
         steps.OfType<ObjectCreationExpressionSyntax>()
             .Take(1)
             .SelectMany(made =>
-                GenericEluvionEnvelope(
-                    classes.Of(made.Type)
-                ).AsMapped(envelope =>
-                    WithArgumentsFilledIn(
-                        LastArgument(envelope),
-                        ArgumentsByParameter(
-                            classes.Of(made.Type),
-                            made.Type
+                GenericEluvionEnvelope(classes.Of(made.Type))
+                    .AsMapped(envelope =>
+                        WithArgumentsFilledIn(
+                            LastArgument(envelope),
+                            ArgumentsByParameter(
+                                classes.Of(made.Type),
+                                made.Type
+                            )
                         )
                     )
-                )
             );
 
     private static string LastArgument(GenericNameSyntax envelope) =>

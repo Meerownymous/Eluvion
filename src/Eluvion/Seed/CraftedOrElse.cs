@@ -622,9 +622,7 @@ public static partial class SeedSmarts
         ICraft<T, TCrafted> craft,
         Func<TException, TCase> failureAsCase
     ) where TException : Exception =>
-        origin.Opened(
-            new Failure.CraftOrElseOpening<T, TCrafted, TException, TCase>(craft, failureAsCase)
-        );
+        origin.Opened(new Failure.CraftOrElseOpening<T, TCrafted, TException, TCase>(craft, failureAsCase));
 
     /// <summary>
     /// This section, with its value crafted, or case 1 of its outcome made from the exception if the craft throws it.

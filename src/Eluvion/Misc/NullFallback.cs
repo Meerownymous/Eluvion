@@ -21,7 +21,5 @@ public sealed class NullFallback<TValue, TResult>(Func<TValue?> value, Func<TVal
 #pragma warning disable SNIP1026_NullableSignature
 public sealed class NullFallback<TValue>(Func<TValue?> value, Func<TValue> fallback)
 #pragma warning restore SNIP1026_NullableSignature
-    : ScalarEnvelope<TValue>(
-        new NullFallback<TValue, TValue>(value, taken => taken, fallback)
-    )
+    : ScalarEnvelope<TValue>(new NullFallback<TValue, TValue>(value, taken => taken, fallback))
     where TValue : notnull;

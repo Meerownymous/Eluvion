@@ -12,8 +12,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["FromJson", "AsPost", "InRepo", "Published"],
             (
-                await new PostCreationChain()
-                    .Yield()
+                await new PostCreationChain().Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -23,8 +22,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             "OutOfRepo",
             (
-                await new PostCreationChain()
-                    .Yield()
+                await new PostCreationChain().Yield()
             ).Rings[2]
                 .Back
         );
@@ -34,8 +32,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             "An effect that adds the post it is given to the given repo.",
             (
-                await new PostCreationChain()
-                    .Yield()
+                await new PostCreationChain().Yield()
             ).Rings[2]
                 .Doc?.Txt
         );
@@ -88,8 +85,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ".VerifiedAgainst(\n    new UnknownPost(branch, wish.PostId),\n    new UnlabelledTag(wish)\n)",
             (
-                await new LaidTaggingChain()
-                    .Yield()
+                await new LaidTaggingChain().Yield()
             ).Rings[1]
                 .Code
         );
@@ -99,8 +95,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             "await new Tagged(wish.PostId)\n    .AsSeed()",
             (
-                await new LaidTaggingChain()
-                    .Yield()
+                await new LaidTaggingChain().Yield()
             ).Rings[0]
                 .Code
         );
@@ -110,8 +105,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "VerifiedAgainst", "InRepo"],
             (
-                await new ChainWithConditions()
-                    .Yield()
+                await new ChainWithConditions().Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -197,8 +191,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsPost", "InRepo"],
             (
-                await new ChainFromWish()
-                    .Yield()
+                await new ChainFromWish().Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -208,8 +201,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish Wish string Text"],
             (
-                await new ChainFromWish()
-                    .Yield()
+                await new ChainFromWish().Yield()
             ).Rings[0]
                 .Parts
                 .Select(part => $"{part.Parameter} {part.ClassName} {new Joined(", ", part.Fields).Str()}")
@@ -220,8 +212,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish takes"],
             (
-                await new ChainFromWish()
-                    .Yield()
+                await new ChainFromWish().Yield()
             ).Rings[0]
                 .Touches
                 .Select(touch => $"{touch.Parameter} {touch.How}")
@@ -311,8 +302,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsOrder", "VerifiedAgainst", "ReservedPieces < ReleasedPieces", "InOrders < RemovedOrder", "OrderAsPlaced"],
             (
-                await new OrderPlacementChain()
-                    .Yield()
+                await new OrderPlacementChain().Yield()
             ).Rings
                 .Select(ring => ring.Back.Length > 0 ? $"{ring.Name} < {ring.Back}" : ring.Name)
         );
@@ -322,8 +312,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             [3, 4],
             (
-                await new OrderPlacementChain()
-                    .Yield()
+                await new OrderPlacementChain().Yield()
             ).Section
         );
 
@@ -575,8 +564,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["wish", "WishAsTag", "InBranch"],
             (
-                await new BranchOpeningChain()
-                    .Yield()
+                await new BranchOpeningChain().Yield()
             ).Rings
                 .Select(ring => ring.Name)
         );
@@ -586,8 +574,7 @@ public sealed class UseCaseChainsTests
         Assert.Equal(
             ["branch stages True"],
             (
-                await new BranchOpeningChain()
-                    .Yield()
+                await new BranchOpeningChain().Yield()
             ).Rings[2]
                 .Touches
                 .Select(touch => $"{touch.Parameter} {touch.How} {touch.Memory}")

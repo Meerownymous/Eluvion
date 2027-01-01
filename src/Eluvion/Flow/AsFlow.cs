@@ -7,11 +7,7 @@ namespace Eluvion.Flow;
 public sealed class AsFlow<T>(Func<CancellationToken, IAsyncEnumerable<T>> tokenAsValues) : IFlow<T>
 {
     /// <summary>Flow that spawns the values of the given async sequence.</summary>
-    public AsFlow(IAsyncEnumerable<T> source) : this(
-        new Spread<T>(
-            new AsSeed<IAsyncEnumerable<T>>(source)
-        ).Yield
-    )
+    public AsFlow(IAsyncEnumerable<T> source) : this(new Spread<T>(new AsSeed<IAsyncEnumerable<T>>(source)).Yield)
     { }
 
     /// <summary>Flow that spawns everything the given observable emits.</summary>

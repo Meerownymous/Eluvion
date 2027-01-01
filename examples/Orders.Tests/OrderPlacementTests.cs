@@ -113,9 +113,8 @@ public sealed class OrderPlacementTests
     {
         var passages = new List<Passage>();
         await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
-            .Extended(
-                new RecordedSteps(new ListRecording(passages))
-            ).Yield(new("Tea", 2));
+            .Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(new("Tea", 2));
         Assert.Equal(
             [$"{typeof(ReservedPieces)}", $"{typeof(InOrders)}"],
             passages.Where(passage => passage.Deed == Deed.Acted)

@@ -12,9 +12,7 @@ public sealed class DeletedTags<TValue>(IBranch branch, Func<TValue, IReadOnlyCo
         branch,
         value =>
             branch.Aggregate(
-                new TagsByPostsQuery(
-                    valueAsPostIds(value)
-                )
+                new TagsByPostsQuery(valueAsPostIds(value))
             ).Select(tag => tag.TagId)
     )
 );

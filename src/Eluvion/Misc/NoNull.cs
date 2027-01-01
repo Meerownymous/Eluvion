@@ -7,7 +7,5 @@ namespace Eluvion.Misc;
 #pragma warning disable SNIP1026_NullableSignature
 public sealed class NoNull<TValue>(Func<TValue?> value)
 #pragma warning restore SNIP1026_NullableSignature
-    : ScalarEnvelope<TValue>(
-        new NullFallback<TValue>(value, () => throw new NullArrivedException(typeof(TValue)))
-    )
+    : ScalarEnvelope<TValue>(new NullFallback<TValue>(value, () => throw new NullArrivedException(typeof(TValue))))
     where TValue : notnull;

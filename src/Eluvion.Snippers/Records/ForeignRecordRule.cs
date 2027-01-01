@@ -55,9 +55,7 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
                             )
                     ).Distinct()
             )
-                context.ReportDiagnostic(
-                    Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake)
-                );
+                context.ReportDiagnostic(Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake));
         }
     }
 

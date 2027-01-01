@@ -12,8 +12,7 @@ public sealed class PictureRecording(string title, string folder) : IRecording
     public PictureRecording(string title)
         : this(
             title,
-            new PicturesFolder()
-                .Value()
+            new PicturesFolder().Value()
         )
     { }
 

@@ -60,9 +60,7 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
     private static IEnumerable<ISymbol> MeantOrInaccessible(SymbolInfo named) =>
         new[] { named.Symbol }
             .OfType<ISymbol>()
-            .Concat(
-                named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible)
-            );
+            .Concat(named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible));
 
     private static IReadOnlyList<TypeDeclarationSyntax> Parts(IEnumerable<ISymbol> meant) =>
         meant.OfType<INamedTypeSymbol>()
@@ -77,9 +75,8 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
             .Count() == arguments.Count
         && new ClassParameters(parts)
             .AsFiltered(parameter => !IsOptional(parameter))
-            .Except(
-                new FilledParameters(parts, arguments)
-            ).Any() is false;
+            .Except(new FilledParameters(parts, arguments))
+            .Any() is false;
 
     private static bool IsOptional(ParameterSyntax parameter) =>
         parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)

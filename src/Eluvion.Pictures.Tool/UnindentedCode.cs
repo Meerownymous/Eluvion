@@ -9,9 +9,7 @@ public sealed class UnindentedCode(SyntaxNode node, Func<SyntaxToken> from) : Te
     new Unindented(
         new AsText(() =>
             node.SyntaxTree.GetText()
-                .ToString(
-                    TextSpan.FromBounds(from().SpanStart, node.Span.End)
-                )
+                .ToString(TextSpan.FromBounds(from().SpanStart, node.Span.End))
         ),
         new AsText(() =>
             node.SyntaxTree.GetText()

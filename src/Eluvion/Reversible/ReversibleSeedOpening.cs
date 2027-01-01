@@ -9,9 +9,7 @@ public sealed class ReversibleSeedOpening<T>(IEffect<ReversalFailure<T>> failure
         new ExtendedReversibleSeed<T, T>(
             new OpenedReversibleSeed<T, T>(
                 origin,
-                new AsReversible<T>(
-                    extending.Extended(failureBucket)
-                )
+                new AsReversible<T>(extending.Extended(failureBucket))
             ),
             extending
         )

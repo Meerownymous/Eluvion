@@ -9,7 +9,6 @@ public sealed class ConflictTests
     public void HasAnEmptyTextIfItIsMadeWithoutAReason() =>
         Assert.Equal(
             "",
-            new Conflict()
-                .Content()
+            new Conflict().Content()
         );
 }

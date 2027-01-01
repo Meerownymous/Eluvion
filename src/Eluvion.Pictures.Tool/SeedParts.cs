@@ -12,12 +12,9 @@ public sealed class SeedParts(
     new MadeObjectAnswer()
         .Of(seed)
         .SelectMany(made =>
-            new WrittenParameters(
-                classes.Of(made)
-            )
-        ).Concat(
-            ParametersMadeSeeds(seed, parameters)
-        ).AsMapped(parameter =>
+            new WrittenParameters(classes.Of(made))
+        ).Concat(ParametersMadeSeeds(seed, parameters))
+        .AsMapped(parameter =>
             new Part(
                 parameter.Name,
                 new MadeClassAnswer()

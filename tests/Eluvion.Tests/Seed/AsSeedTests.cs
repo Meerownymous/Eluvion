@@ -44,9 +44,8 @@ public sealed class AsSeedTests
     public async Task Yield_WithTask_ReturnsResult() =>
         Assert.Equal(
             42,
-            await new AsSeed<int>(
-                Task.FromResult(42)
-            ).Yield()
+            await new AsSeed<int>(Task.FromResult(42))
+                .Yield()
         );
 
     [Fact]

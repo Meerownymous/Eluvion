@@ -7,11 +7,8 @@ public sealed class ArrivalLabel : ILabel
         new ClassLabel(AsyncSequenceOrEmpty)
             .Written(value)
             .Where(sequence => sequence.Length > 0)
-            .SelectMany(
-                new PluralLabel(
-                    new HeldLabel(new VerbatimTextLabel())
-                ).Written
-            ).Select(items => $"{items}, as they come");
+            .SelectMany(new PluralLabel(new HeldLabel(new VerbatimTextLabel())).Written)
+            .Select(items => $"{items}, as they come");
 
     private static string AsyncSequenceOrEmpty(Type made) =>
         string.Concat(

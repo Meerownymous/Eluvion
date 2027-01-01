@@ -7,9 +7,7 @@ namespace Eluvion.Seed;
 public sealed class AllAttemptedOpening<T>(IEffect<T> effect)
     : OpeningEnvelope<ISeed<IEnumerable<T>>, ISeed<IEnumerable<T>>>((origin, extending) =>
         origin.Effect(
-            new AllAttempted<T>(
-                extending.Extended(effect)
-            )
+            new AllAttempted<T>(extending.Extended(effect))
         )
     );
 
@@ -17,9 +15,7 @@ public sealed class AllAttemptedOpening<T>(IEffect<T> effect)
 public sealed class AllAttemptedOpening<T, TOutcome>(IEffect<T> effect)
     : OpeningEnvelope<ISection<IEnumerable<T>, TOutcome>, ISection<IEnumerable<T>, TOutcome>>((origin, extending) =>
         origin.Effect(
-            new AllAttempted<T>(
-                extending.Extended(effect)
-            )
+            new AllAttempted<T>(extending.Extended(effect))
         )
     );
 

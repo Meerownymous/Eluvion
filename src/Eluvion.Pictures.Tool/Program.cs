@@ -43,8 +43,7 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
             ]
         );
         test.Environment[
-            new FolderVariable()
-                .Str()
+            new FolderVariable().Str()
         ] = passages;
         using var run = new NoNull<Process>(() => Process.Start(test))
             .Value();
@@ -57,13 +56,10 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
     var steps = options.TryGetValue("with", out var with)
         ? new Split(with, ",")
             .SelectMany(folder =>
-                new ParsedSources(
-                    Path.GetFullPath(folder)
-                )
+                new ParsedSources(Path.GetFullPath(folder))
             ).ToList()
         : [];
-    var eluvion = new EluvionCompilation()
-        .Value();
+    var eluvion = new EluvionCompilation().Value();
     var models = new SourceModels(
         new AppCompilation(trees, steps, eluvion)
             .Value()
@@ -71,18 +67,14 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
     var classes = new ClassPartsAnswer(models);
     var values = new YieldedValueAnswer(models);
     var docs = new ClassDocs(eluvion.SyntaxTrees, classes);
-    var useCases = new AsDictionary<string, Chain>(
-        new UseCaseChains(trees, docs, classes)
-    );
+    var useCases = new AsDictionary<string, Chain>(new UseCaseChains(trees, docs, classes));
     var tests = new PicturingTests(
         options.TryGetValue("tests", out var testProject)
             ? new ParsedSources(
                 Directory.Exists(testProject)
                     ? Path.GetFullPath(testProject)
                     : new NoNull<string>(() =>
-                        Path.GetDirectoryName(
-                            Path.GetFullPath(testProject)
-                        )
+                        Path.GetDirectoryName(Path.GetFullPath(testProject))
                     ).Value()
             )
             : []
@@ -92,9 +84,8 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
             .OrderBy(File.GetLastWriteTimeUtc)
             .SelectMany(path =>
                 new Stretched(
-                    new Deserialized<Picture>(
-                        File.ReadAllText(path)
-                    ).Value(),
+                    new Deserialized<Picture>(File.ReadAllText(path))
+                        .Value(),
                     useCases.Keys
                 )
             ).ToList()

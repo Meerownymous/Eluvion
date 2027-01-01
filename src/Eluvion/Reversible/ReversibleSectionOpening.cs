@@ -9,9 +9,7 @@ public sealed class ReversibleSectionOpening<T, TOutcome>(IEffect<ReversalFailur
         new ExtendedReversibleSection<T, T, TOutcome>(
             new OpenedReversibleSection<T, T, TOutcome>(
                 origin,
-                new AsReversible<T>(
-                    extending.Extended(failureBucket)
-                )
+                new AsReversible<T>(extending.Extended(failureBucket))
             ),
             extending
         )

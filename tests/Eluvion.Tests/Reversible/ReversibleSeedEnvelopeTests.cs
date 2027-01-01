@@ -42,9 +42,8 @@ public sealed class ReversibleSeedEnvelopeTests
         await Record.ExceptionAsync(() =>
             new BookedSeed(3, ledger)
                 .Effect(new InOrder<int>(ledger, "pay"), new InOrder<int>(ledger, "refund"))
-                .Effect(
-                    new Broken<int>(new SectionBroke("report"))
-                ).Settled()
+                .Effect(new Broken<int>(new SectionBroke("report")))
+                .Settled()
                 .Yield()
         );
         Assert.Equal(["book", "pay", "refund", "unbook"], ledger);

@@ -10,9 +10,8 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>Tests that picture a use case, found by the run they picture, each with the lines of its picture.</summary>
 public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
     new FirstPairMap<TitledRun, PicturingTest>(() =>
-        new MemberCalls(
-            new SourceNodes<SyntaxNode>(trees)
-        ).AsFiltered(call => call.Name == "Pictured")
+        new MemberCalls(new SourceNodes<SyntaxNode>(trees))
+            .AsFiltered(call => call.Name == "Pictured")
             .SelectMany(call =>
                 TitledRuns(call)
                     .SelectMany(picturing =>

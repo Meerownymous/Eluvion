@@ -29,9 +29,7 @@ public sealed class ConditionalCraft<TIn, TOut>(Func<TIn, CancellationToken, Tas
     /// <summary>Outcome crafted from the value if the fact holds for it.</summary>
     public ConditionalCraft(IFact<TIn> fact, ICraft<TIn, TOut> outcome) : this(
         (value, _) =>
-            Task.FromResult(
-                fact.Holds(value)
-            ),
+            Task.FromResult(fact.Holds(value)),
         outcome
     )
     { }

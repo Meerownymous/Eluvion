@@ -74,9 +74,8 @@ public sealed class PostTaggingTests
         await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
         Assert.True(
-            (await new PostTagging(
-                new StaleAnsweringMemorizing(memory.Memorizing())
-            ).Pictured("Is stale where the commit is stale")
+            (await new PostTagging(new StaleAnsweringMemorizing(memory.Memorizing()))
+                .Pictured("Is stale where the commit is stale")
                 .Yield(new(travel.OwnerId, postId, "travel"))
             ).Match(_ => false, _ => false, _ => false, stale => true)
         );
@@ -90,9 +89,8 @@ public sealed class PostTaggingTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new PlantableEntity<Timeline>(travel, new BelongingPost(postId, "Arrived"))
             .Plant(memory);
-        await new PostTagging(
-            new OvertakenMemorizing(memory.Memorizing())
-        ).RetryingWhen(outcome => outcome is { Value: Stale }, attempts: 2)
+        await new PostTagging(new OvertakenMemorizing(memory.Memorizing()))
+            .RetryingWhen(outcome => outcome is { Value: Stale }, attempts: 2)
             .Yield(new(travel.OwnerId, postId, "travel"));
         Assert.Single(
             await memory.Entities<Tag>()

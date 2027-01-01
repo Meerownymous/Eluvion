@@ -20,9 +20,7 @@ public sealed class PictureLabels(string kind, IEnumerable<XElement> elements) :
     /// <summary>Names on all labels of one kind in the README's pictures.</summary>
     public PictureLabels(string kind) : this(
         kind,
-        new XmlElements(
-            new ResourceTexts("Images")
-        )
+        new XmlElements(new ResourceTexts("Images"))
     )
     { }
 }

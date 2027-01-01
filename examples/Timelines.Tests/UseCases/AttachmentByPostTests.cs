@@ -39,9 +39,7 @@ public sealed class AttachmentByPostTests
         var memory = new StandInMemory(new BlueprintIdentity());
         await new Scenario(
             new PlantableEntity<PostAttachment>(orphan),
-            new PlantableEntity<IBlob<Attachment>>(
-                new AttachmentBlob(orphan.AttachmentId, new JpegBlob("sunset"))
-            )
+            new PlantableEntity<IBlob<Attachment>>(new AttachmentBlob(orphan.AttachmentId, new JpegBlob("sunset")))
         ).Plant(memory);
         Assert.True(
             (await new AttachmentByPost(memory.Recall())

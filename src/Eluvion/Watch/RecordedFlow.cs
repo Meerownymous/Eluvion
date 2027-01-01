@@ -5,9 +5,7 @@ namespace Eluvion.Watch;
 
 /// <summary>Flow that records each value it spawns.</summary>
 public sealed class RecordedFlow<T>(IFlow<T> origin, IRecording recording)
-    : FlowEnvelope<T>(
-        Recorded(origin, $"{origin}", recording)
-    )
+    : FlowEnvelope<T>(Recorded(origin, $"{origin}", recording))
 {
     private static Func<CancellationToken, IAsyncEnumerable<T>> Recorded(IFlow<T> origin, string step, IRecording recording) =>
         cancel => Spawned(origin, step, recording, cancel);

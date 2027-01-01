@@ -19,9 +19,7 @@ public sealed class SyntaxInspection(
                 context =>
                 {
                     if (decided(context))
-                        context.ReportDiagnostic(
-                            Diagnostic.Create(finding, context.Node.GetLocation())
-                        );
+                        context.ReportDiagnostic(Diagnostic.Create(finding, context.Node.GetLocation()));
                 },
                 kinds
             );

@@ -11,23 +11,20 @@ public sealed class PicturesFolderTests
     {
         using var folder = new TempDirectory();
         Environment.SetEnvironmentVariable(
-            new FolderVariable()
-                .Str(),
+            new FolderVariable().Str(),
             folder.Value().FullName
         );
         try
         {
             Assert.Equal(
                 folder.Value().FullName,
-                new PicturesFolder()
-                    .Value()
+                new PicturesFolder().Value()
             );
         }
         finally
         {
             Environment.SetEnvironmentVariable(
-                new FolderVariable()
-                    .Str(),
+                new FolderVariable().Str(),
                 ""
             );
         }

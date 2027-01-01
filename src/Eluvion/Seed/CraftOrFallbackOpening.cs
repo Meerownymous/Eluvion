@@ -6,9 +6,7 @@ namespace Eluvion.Seed;
 /// <summary>Craft to open on a seed, replaced by a fallback if it throws.</summary>
 public sealed class CraftOrFallbackOpening<T, TCrafted>(Func<IExtending, ICraft<T, TCrafted>> extendingAsCraft)
     : OpeningEnvelope<ISeed<T>, ISeed<TCrafted>>((origin, extending) =>
-        origin.Craft(
-            extendingAsCraft(extending)
-        )
+        origin.Craft(extendingAsCraft(extending))
     )
 {
     /// <summary>Craft to open on a seed, replaced by the fallback craft if it throws.</summary>
@@ -35,9 +33,7 @@ public sealed class CraftOrFallbackOpening<T, TCrafted>(Func<IExtending, ICraft<
 /// <summary>Craft to open on a section, replaced by a fallback if it throws.</summary>
 public sealed class CraftOrFallbackOpening<T, TCrafted, TOutcome>(Func<IExtending, ICraft<T, TCrafted>> extendingAsCraft)
     : OpeningEnvelope<ISection<T, TOutcome>, ISection<TCrafted, TOutcome>>((origin, extending) =>
-        origin.Craft(
-            extendingAsCraft(extending)
-        )
+        origin.Craft(extendingAsCraft(extending))
     )
 {
     /// <summary>Craft to open on a section, replaced by the fallback craft if it throws.</summary>

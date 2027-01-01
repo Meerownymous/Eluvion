@@ -37,9 +37,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             var placed = runs[k];
             var tail = placed[^1];
             if (k < runs.Count - 1 && tail.Kind == "out" && tail.Ring + 1 < n && Name(tail.Ring + 1) == "Matching")
-                placed.Add(
-                    new PlacedPassage(tail.Ring + 1, "stays", tail.Value)
-                );
+                placed.Add(new PlacedPassage(tail.Ring + 1, "stays", tail.Value));
             runs[k] = placed.SelectMany((a, at) =>
                 new[] { a }
                     .Concat(
@@ -143,10 +141,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             else pulled[$"{from}"] = "pulls the next";
             var says = new JsonArray();
             if (ui == 0)
-                says.Add(
-                    new InboundYield()
-                        .Str()
-                );
+                says.Add(new InboundYield().Str());
             says.Add(
                 (ui == 0 ? "" : $"{Name(from)} pulls again. ") + (
                     last.Kind == "throw"

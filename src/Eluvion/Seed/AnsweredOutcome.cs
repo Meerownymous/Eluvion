@@ -20,9 +20,7 @@ public static partial class SeedSmarts
         Func<T1, TAnswer> case1AsAnswer
     ) =>
         section.Opened(
-            new AnsweredOpening<OneOf<T0, T1>, TAnswer>(
-                new Answered<T0, T1, TAnswer>(case0AsAnswer, case1AsAnswer)
-            )
+            new AnsweredOpening<OneOf<T0, T1>, TAnswer>(new Answered<T0, T1, TAnswer>(case0AsAnswer, case1AsAnswer))
         );
 
     /// <summary>This seed, with its outcome answered by one function for each of the 3 cases.</summary>

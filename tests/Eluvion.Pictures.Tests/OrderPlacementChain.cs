@@ -4,9 +4,7 @@ using Eluvion.Seed;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>Chain of an order placement, with its refusals, reversible writes and outcome in one chain without nesting.</summary>
-public sealed class OrderPlacementChain() : SeedEnvelope<Chain>(
-    new ReadChain("OrderPlacement", USE_CASE)
-)
+public sealed class OrderPlacementChain() : SeedEnvelope<Chain>(new ReadChain("OrderPlacement", USE_CASE))
 {
     private const string USE_CASE = """
         public sealed class OrderPlacement(IOrders orders, IStock stock, IEffect<ReversalFailure<Order>> failureBucket)

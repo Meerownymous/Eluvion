@@ -42,9 +42,7 @@ public sealed class StoredSymbols(
 
     private IEnumerable<ITypeSymbol> StoredArguments()
     {
-        var storing = new HashSet<string>(
-            new ProjectNames(compilation, options, "eluvion.storing_types")
-        );
+        var storing = new HashSet<string>(new ProjectNames(compilation, options, "eluvion.storing_types"));
         var writtenByName = compilation.SyntaxTrees
             .Where(_ => storing.Count > 0)
             .SelectMany(file =>

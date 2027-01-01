@@ -14,9 +14,7 @@ public sealed class DeclaredSymbols(INamespaceOrTypeSymbol container) : IEnumera
             .SelectMany(member =>
                 new[] { member }
                     .OfType<INamedTypeSymbol>()
-                    .Concat(
-                        new DeclaredSymbols(member)
-                    )
+                    .Concat(new DeclaredSymbols(member))
             ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

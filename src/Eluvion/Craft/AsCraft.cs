@@ -12,9 +12,7 @@ public sealed class AsCraft<TIn,TOut>(Func<TIn,CancellationToken,Task<TOut>> val
 
     /// <summary>Craft made of a synchronous function.</summary>
     public AsCraft(Func<TIn,TOut> valueAsCrafted) : this(value =>
-        Task.FromResult(
-            valueAsCrafted(value)
-        )
+        Task.FromResult(valueAsCrafted(value))
     )
     { }
 

@@ -16,9 +16,7 @@ public sealed class CraftOrElseOpening<T, TFailed, TAnswer, TOutcome>(
             extending.Extended(craft),
             craftedAsOutcome,
             (value, failed) =>
-                answerAsOutcome(
-                    failedAsAnswer(value, failed)
-                )
+                answerAsOutcome(failedAsAnswer(value, failed))
         )
     )
 )
