@@ -5,31 +5,21 @@ public sealed class FailureAsCase<TIn, TOut, TException, TOutcome>(
     ICraft<TIn, TOut> craft,
     Func<TOut, TOutcome> craftedAsOutcome,
     Func<TException, TOutcome> failureAsOutcome
-) : CraftEnvelope<TIn, TOutcome>((value, cancel) =>
-    Crafted(craft, craftedAsOutcome, failureAsOutcome, value, cancel)
-)
-    where TException : Exception
+) : CraftEnvelope<TIn, TOutcome>(async (value, cancel) =>
 {
-    private static async Task<TOutcome> Crafted(
-        ICraft<TIn, TOut> craft,
-        Func<TOut, TOutcome> craftedAsOutcome,
-        Func<TException, TOutcome> failureAsOutcome,
-        TIn value,
-        CancellationToken cancel
-    )
+    TOutcome outcome;
+    try
     {
-        TOutcome outcome;
-        try
-        {
-            outcome = craftedAsOutcome(
-                await craft.Yield(value, cancel)
-            );
-        }
-        catch (TException failure)
-        {
-            cancel.ThrowIfCancellationRequested();
-            outcome = failureAsOutcome(failure);
-        }
-        return outcome;
+        outcome = craftedAsOutcome(
+            await craft.Yield(value, cancel)
+        );
     }
-}
+    catch (TException failure)
+    {
+        cancel.ThrowIfCancellationRequested();
+        outcome = failureAsOutcome(failure);
+    }
+    return outcome;
+})
+    where TException : Exception
+{ }
