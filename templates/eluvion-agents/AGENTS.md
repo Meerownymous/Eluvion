@@ -112,7 +112,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `NoNull`, `NullFallback`, `NullArrivedException` |
-| `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
+| `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `RecordingEnvelope`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
 | `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, `PicturedUseCase`, and `Pictured(…)` on a use case |
 
 An extension method on a craft, an effect, a flow or a trigger is in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.

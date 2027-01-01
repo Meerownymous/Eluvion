@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -9,8 +10,8 @@ namespace Eluvion.Pictures.Tool;
 public sealed class DocWordsAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
     public string Of(SyntaxNode node) =>
-        new VisitedAnswer<string>(this)
-            .Of(node);
+        new NoNull<string>(() => Visit(node))
+            .Value();
 
     public override string VisitXmlText(XmlTextSyntax node) =>
         string.Concat(node.TextTokens.Select(token => token.Text));

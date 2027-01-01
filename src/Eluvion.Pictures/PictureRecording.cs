@@ -6,7 +6,7 @@ using Eluvion.Watch;
 namespace Eluvion.Pictures;
 
 /// <summary>Recording that writes the passages of a run as a picture with this title, but only if a folder is named.</summary>
-public sealed class PictureRecording(string title, string folder) : IRecording
+public sealed class PictureRecording : RecordingEnvelope
 {
     /// <summary>Recording of a picture with this title, written to the folder that ELUVION_PICTURES names.</summary>
     public PictureRecording(string title)
@@ -16,33 +16,34 @@ public sealed class PictureRecording(string title, string folder) : IRecording
         )
     { }
 
-    private readonly JsonSerializerOptions indented = new() { WriteIndented = true };
+    /// <summary>Recording of a picture with this title, written to this folder, or nowhere if its name is empty.</summary>
+    public PictureRecording(string title, string folder)
+        : this(title, folder, new Lazy<string>(() => Path.Combine(folder, $"{Guid.NewGuid()}.json")))
+    { }
 
-    private readonly string end = $"{Environment.NewLine}  ]{Environment.NewLine}}}";
-
-    private readonly Lazy<string> path = new(() => Path.Combine(folder, $"{Guid.NewGuid()}.json"));
-
-    public Task Record(Passage passage) =>
-        folder.Length == 0
-            ? Task.CompletedTask
-            : WritePassage(passage);
-
-    private async Task WritePassage(Passage passage)
+    private PictureRecording(string title, string folder, Lazy<string> path) : base(async passage =>
     {
-        Directory.CreateDirectory(folder);
-        await using var picture = new FileStream(path.Value, FileMode.OpenOrCreate, FileAccess.Write);
-        var begun = picture.Length > 0;
-        picture.Seek(begun ? -end.Length : 0, SeekOrigin.End);
-        await picture.WriteAsync(
-            Encoding.UTF8.GetBytes($"{(begun ? $",{Environment.NewLine}" : OpeningUpToPassages())}{IndentedEntry(passage)}{end}")
-        );
-    }
+        if (folder.Length > 0)
+        {
+            Directory.CreateDirectory(folder);
+            await using var picture = new FileStream(path.Value, FileMode.OpenOrCreate, FileAccess.Write);
+            var end = $"{Environment.NewLine}  ]{Environment.NewLine}}}";
+            var begun = picture.Length > 0;
+            picture.Seek(begun ? -end.Length : 0, SeekOrigin.End);
+            await picture.WriteAsync(
+                Encoding.UTF8.GetBytes($"{(begun ? $",{Environment.NewLine}" : OpeningUpToPassages(title))}{IndentedEntry(passage)}{end}")
+            );
+        }
+    })
+    { }
 
-    private string OpeningUpToPassages() =>
-        $"{{{Environment.NewLine}  \"title\": {JsonValue.Create(title).ToJsonString(indented)},{Environment.NewLine}  \"passages\": [{Environment.NewLine}";
+    private static string OpeningUpToPassages(string title) =>
+        $"{{{Environment.NewLine}  \"title\": {JsonValue.Create(title).ToJsonString(Indented())},{Environment.NewLine}  \"passages\": [{Environment.NewLine}";
 
-    private string IndentedEntry(Passage passage) =>
-        $"    {PassageAsJson(passage).ToJsonString(indented).Replace(Environment.NewLine, $"{Environment.NewLine}    ")}";
+    private static string IndentedEntry(Passage passage) =>
+        $"    {PassageAsJson(passage).ToJsonString(Indented()).Replace(Environment.NewLine, $"{Environment.NewLine}    ")}";
+
+    private static JsonSerializerOptions Indented() => new() { WriteIndented = true };
 
     private static JsonObject PassageAsJson(Passage passage) =>
         new()

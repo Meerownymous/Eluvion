@@ -16,29 +16,33 @@ public sealed class ShapesDrawing(
     Compilation eluvion,
     IReadOnlyList<MemberCall> calls,
     IMap<string, Doc> docs
-) : IDrawing
-{
-    public JsonNode Json() =>
-        new JsonArray(
-            ShapesInOrder()
-                .AsMapped(shape =>
+) : DrawingEnvelope(() =>
+    new JsonArray(
+        calls.TakeLast(1)
+            .SelectMany(call => Creations(call.Call))
+            .AsFiltered(made => !IsDeclaredByEluvion(classes, eluvion, made.Type))
+            .SelectMany(made => EnvelopedShape(classes, made.Type))
+            .DistinctBy(shape => shape.Name)
+            .Concat(SwitchesOfVerifications(classes, values, calls, docs))
+            .AsMapped(shape =>
+                new JsonArray(
+                    shape.Name,
+                    shape.Interface,
+                    shape.Pattern,
                     new JsonArray(
-                        shape.Name,
-                        shape.Interface,
-                        shape.Pattern,
-                        new JsonArray(
-                            shape.Takes.AsMapped(taken => (JsonNode)taken)
-                                .ToArray()
-                        ),
-                        shape.Doc,
-                        0,
-                        1,
-                        shape.Typed,
-                        shape.TypedInterface
-                    )
-                ).ToArray<JsonNode>()
-        );
-
+                        shape.Takes.AsMapped(taken => (JsonNode)taken)
+                            .ToArray()
+                    ),
+                    shape.Doc,
+                    0,
+                    1,
+                    shape.Typed,
+                    shape.TypedInterface
+                )
+            ).ToArray<JsonNode>()
+    )
+)
+{
     // a class as it appears on the shapes page
     private sealed record Shape(
         string Name,
@@ -50,19 +54,11 @@ public sealed class ShapesDrawing(
         string TypedInterface
     );
 
-    private IEnumerable<Shape> ShapesInOrder() =>
-        calls.TakeLast(1)
-            .SelectMany(call => Creations(call.Call))
-            .AsFiltered(made => !IsDeclaredByEluvion(made.Type))
-            .SelectMany(made => EnvelopedShape(made.Type))
-            .DistinctBy(shape => shape.Name)
-            .Concat(SwitchesOfVerifications());
-
-    private bool IsDeclaredByEluvion(TypeSyntax written) =>
+    private static bool IsDeclaredByEluvion(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, Compilation eluvion, TypeSyntax written) =>
         classes.Of(written)
             .Any(part => eluvion.ContainsSyntaxTree(part.SyntaxTree));
 
-    private IEnumerable<Shape> EnvelopedShape(TypeSyntax written)
+    private static IEnumerable<Shape> EnvelopedShape(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, TypeSyntax written)
     {
         var parts = classes.Of(written);
         return InterfaceOfClass(parts)
@@ -119,31 +115,34 @@ public sealed class ShapesDrawing(
                 (parameter, argument) => (parameter.Identifier.Text, $"{argument}")
             ).ToDictionary();
 
-    private IEnumerable<Shape> SwitchesOfVerifications() =>
+    private static IEnumerable<Shape> SwitchesOfVerifications(
+        IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IAnswer<IEnumerable<string>> values, IReadOnlyList<MemberCall> calls, IMap<string, Doc> docs
+    ) =>
         calls.AsFiltered(call => call.Name == "VerifiedAgainst")
             .Take(1)
             .AsMapped(call =>
                 CraftSwitchShape(
+                    docs,
                     values.Of(call.Call)
-                        .Concat(OutcomeOfMadeRefusals(call))
+                        .Concat(OutcomeOfMadeRefusals(classes, call))
                         .Append("TOut")
                         .First(),
                     values.Of(call.On)
-                        .Concat(ValueBeforeVerification())
+                        .Concat(ValueBeforeVerification(classes, calls))
                         .Append("TIn")
                         .First()
                 )
             );
 
-    private IEnumerable<string> OutcomeOfMadeRefusals(MemberCall call) =>
+    private static IEnumerable<string> OutcomeOfMadeRefusals(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, MemberCall call) =>
         new HandedExpressions(call)
-            .SelectMany(refusal => YieldOfFirstMade([refusal]))
+            .SelectMany(refusal => YieldOfFirstMade(classes, [refusal]))
             .AsMapped(answer => SyntaxFactory.ParseTypeName(answer))
             .OfType<GenericNameSyntax>()
             .AsFiltered(answer => answer.Identifier.Text == "IOptional")
             .AsMapped(answer => $"{answer.TypeArgumentList.Arguments[0]}");
 
-    private Shape CraftSwitchShape(string outcome, string value)
+    private static Shape CraftSwitchShape(IMap<string, Doc> docs, string outcome, string value)
     {
         var arguments = new Dictionary<string, string> { ["TIn"] = value, ["TOut"] = outcome };
         return new Shape(
@@ -160,26 +159,26 @@ public sealed class ShapesDrawing(
         );
     }
 
-    private IEnumerable<string> ValueBeforeVerification() =>
+    private static IEnumerable<string> ValueBeforeVerification(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IReadOnlyList<MemberCall> calls) =>
         calls.Take(1)
-            .AsMapped(call => YieldOfFirstMade([call.On]))
+            .AsMapped(call => YieldOfFirstMade(classes, [call.On]))
             .Concat(
                 calls.TakeWhile(call => call.Name != "VerifiedAgainst")
-                    .SelectMany(ValueAfterCall)
+                    .SelectMany(call => ValueAfterCall(classes, call))
             ).Last();
 
-    private IEnumerable<IEnumerable<string>> ValueAfterCall(MemberCall call) =>
+    private static IEnumerable<IEnumerable<string>> ValueAfterCall(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, MemberCall call) =>
         call.Name switch
         {
             "Craft" =>
             [
-                YieldOfFirstMade(new HandedExpressions(call))
+                YieldOfFirstMade(classes, new HandedExpressions(call))
             ],
             "Effect" or "Trigger" or "AtLeast" or "AllAttempted" or "Reversible" or "Settled" => [],
             _ => [[]]
         };
 
-    private IEnumerable<string> YieldOfFirstMade(IEnumerable<ExpressionSyntax> steps) =>
+    private static IEnumerable<string> YieldOfFirstMade(IAnswer<IReadOnlyList<TypeDeclarationSyntax>> classes, IEnumerable<ExpressionSyntax> steps) =>
         steps.OfType<ObjectCreationExpressionSyntax>()
             .Take(1)
             .SelectMany(made =>

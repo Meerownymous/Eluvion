@@ -8,20 +8,20 @@ using Eluvion.Misc;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>Value as a page draws it, without its empty properties.</summary>
-public sealed class AsDrawing<T>(T value) : IDrawing
+public sealed class AsDrawing<T>(T value) : DrawingEnvelope(() =>
+    new NoNull<JsonNode>(() =>
+        JsonSerializer.SerializeToNode(value, WithoutEmptyProperties())
+    ).Value()
+)
 {
-    private readonly JsonSerializerOptions options = new()
-    {
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+    private static JsonSerializerOptions WithoutEmptyProperties() =>
+        new()
         {
-            Modifiers = { OmitEmptyProperties }
-        }
-    };
-
-    public JsonNode Json() =>
-        new NoNull<JsonNode>(() =>
-            JsonSerializer.SerializeToNode(value, options)
-        ).Value();
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver
+            {
+                Modifiers = { OmitEmptyProperties }
+            }
+        };
 
     private static void OmitEmptyProperties(JsonTypeInfo described)
     {

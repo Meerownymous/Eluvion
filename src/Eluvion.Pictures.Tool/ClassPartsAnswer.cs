@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,8 +15,8 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
     { }
 
     public IReadOnlyList<TypeDeclarationSyntax> Of(SyntaxNode node) =>
-        new VisitedAnswer<IReadOnlyList<TypeDeclarationSyntax>>(this)
-            .Of(node);
+        new NoNull<IReadOnlyList<TypeDeclarationSyntax>>(() => Visit(node))
+            .Value();
 
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         HeadTakesArguments(
