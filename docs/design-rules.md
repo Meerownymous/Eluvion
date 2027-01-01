@@ -227,11 +227,16 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 
 The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type: hand out the `Guid` of a `PostId`.
 
-`IRefusal` marks the common refusals, and `Content()` returns what you put in. It doesn't prove that a kind has an answer, so leave it off a refusal of your own.
+`IRefusal` marks the common refusals, and `Content()` returns what you put in. A refusal of your own can implement it too:
+
+| The HTTP answer to your refusal | `IRefusal` |
+| --- | --- |
+| is the same in the whole app, such as 409 for `OutOfStock` | yes, and AspDeck.Eluvion answers it in one place |
+| depends on the route | no, and each route names its answer |
 
 | Mind | Because |
 | --- | --- |
-| send `Content()` and not the refusal itself, until AspDeck.Eluvion answers the common refusals | the refusal itself becomes `{}` in JSON |
+| without AspDeck.Eluvion, send `Content()` and not the refusal itself | the refusal itself becomes `{}` in JSON |
 | `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
 | every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
 | write `Eluvion.Refusal.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
@@ -246,7 +251,7 @@ The collection grows. If another app would refuse for the same reason as yours, 
 | both forms in the tests | `EveryRefusal`, `UnmadeRefusals` and `CommonRefusalTests` |
 | a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
 | its name for the coding agents | the template `eluvion-agents` |
-| an answer, once AspDeck.Eluvion answers the common refusals | AspDeck |
+| its usual answer in AspDeck.Eluvion | AspDeck |
 
 ## A chain meets a failing step
 
