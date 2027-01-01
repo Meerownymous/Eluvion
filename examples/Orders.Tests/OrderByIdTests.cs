@@ -15,11 +15,11 @@ public sealed class OrderByIdTests
         var order = new Order(Guid.NewGuid(), "Tea", 2);
         var orders = new RamOrders();
         await orders.Save(order);
-        Assert.Equal<OneOf<Order, NoSuchOrder>>(
-            order,
+        Assert.Equal<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            new OrderById.OrderedPieces("Tea", 2),
             await new OrderById(orders)
                 .Pictured("Finds the saved order")
-                .Yield(order.OrderId)
+                .Yield(new(order.OrderId))
         );
     }
 
@@ -27,11 +27,11 @@ public sealed class OrderByIdTests
     public async Task AnswersNoSuchOrderForAnUnknownId()
     {
         var orderId = Guid.NewGuid();
-        Assert.Equal<OneOf<Order, NoSuchOrder>>(
+        Assert.Equal<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
             new NoSuchOrder(orderId),
             await new OrderById(new RamOrders())
                 .Pictured("Answers NoSuchOrder for an unknown id")
-                .Yield(orderId)
+                .Yield(new(orderId))
         );
     }
 
@@ -40,7 +40,7 @@ public sealed class OrderByIdTests
     {
         using var source = new CancellationTokenSource();
         var run = new OrderById(new UnansweringOrders())
-            .Yield(Guid.NewGuid(), source.Token);
+            .Yield(new(Guid.NewGuid()), source.Token);
         await source.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
     }

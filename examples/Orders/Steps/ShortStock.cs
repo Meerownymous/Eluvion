@@ -1,7 +1,8 @@
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using OneOf;
 using Orders.Storage;
+using Orders.UseCases;
+using Replycate;
 using Tonga;
 
 namespace Orders.Steps;
@@ -11,8 +12,8 @@ namespace Orders.Steps;
 /// for.
 /// </summary>
 public sealed class ShortStock(IStock stock)
-    : CraftEnvelope<Order, IOptional<OneOf<Placed, Unacceptable, OutOfStock>>>(
-        new ConditionalCraft<Order, OneOf<Placed, Unacceptable, OutOfStock>>(
+    : CraftEnvelope<Order, IOptional<OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>>>(
+        new ConditionalCraft<Order, OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>>(
             async (order, cancel) =>
                 await stock.Available(order.Product, cancel)
                     < order.Count,

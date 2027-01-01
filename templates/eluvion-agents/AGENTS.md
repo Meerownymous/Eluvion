@@ -2,7 +2,7 @@
 
 This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion): each one has a single chain of steps, and each step is an object. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) has the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows them to design the use cases of a small shop.
 
-This page describes Eluvion 0.3.0. Version 0.2.0 has no flows, facts, refusals or reversible section, so a project on it must move to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
+This page describes Eluvion 0.5.0. Before that version, the refusals were in `Eluvion.Refusal`, so a project on an older one must move first: `dotnet add package Eluvion --version 0.5.0`.
 
 ## Eluvion.Snippers
 
@@ -43,7 +43,7 @@ A step that turns one value into another is named `XAsY`, for example `OrderAsPl
 
 | Name | What it is | Instead of |
 | --- | --- | --- |
-| `FoundOrder` | the order found under the id | `FindOrder`, `OrderFinder` |
+| `FoundOrder` | the pieces of the order found under the id | `FindOrder`, `OrderFinder` |
 | `InOrders` | the order saved in the orders | `SaveOrder`, `OrderSaver` |
 | `ReservedPieces` | the pieces reserved in the stock | `ReserveStock`, `StockReserver` |
 | `OrderAsPlaced` | the order as the outcome `Placed` | `AsPlaced`, `ToPlaced`, `PlacedMapper` |
@@ -55,7 +55,7 @@ If the project uses [Snippers](https://github.com/Meerownymous/Snippers), add `s
 
 ## A step passes the token on
 
-A run can be cancelled with the token of `Yield(wish, cancel)`. If a step reads, writes or waits, its function takes that token as the last parameter and passes it on: `(orderId, cancel) => orders.Order(orderId, cancel)`. Never take a token in the constructor of a step. [A run can be cancelled](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-run-can-be-cancelled) says what happens to the run.
+A run can be cancelled with the token of `Yield(wish, cancel)`. If a step reads, writes or waits, its function takes that token as the last parameter and passes it on: `(wish, cancel) => orders.Order(wish.OrderId, cancel)`. Never take a token in the constructor of a step. [A run can be cancelled](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-run-can-be-cancelled) says what happens to the run.
 
 ## A refusal is a case
 
@@ -80,11 +80,13 @@ seed
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<
         Order,
-        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        IOptional<
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+        >
     >(
         new ConditionalCraft<
             Order,
-            OneOf<Placed, Unacceptable, OutOfStock>
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
         >(
             async (order, cancel) =>
                 await stock.Available(order.Product, cancel)
@@ -100,7 +102,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 
 | Namespace | What is in it |
 | --- | --- |
-| `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection`, `IRefusal` |
+| `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional; `RetryingWhen(outdated, attempts)` on a use case whose outcome can be outdated |
 | `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
@@ -108,7 +110,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
-| `Eluvion.Refusal` | `NoSuch`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
+| `Replycate`, a package that Eluvion brings along | `IRefusal`, `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
 | `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `NoNull`, `NullFallback`, `NullArrivedException` |

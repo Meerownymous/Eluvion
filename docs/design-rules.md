@@ -199,11 +199,12 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict` |
 
-Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
+The refusals that apps share come from the package [Replycate](https://github.com/Meerownymous/Replycate), which Eluvion brings along. Write `using Replycate;` to use them. The kind tells the caller what to do, and the content says what it is about:
 
 | Refusal | What it says |
 | --- | --- |
 | `NoSuch` | Nothing has the name or the id in the wish |
+| `Incomplete` | It is there but not complete yet, so the caller can try again later |
 | `Unacceptable` | The wish breaks a rule, so the caller has to change it |
 | `Forbidden` | This person may not do it |
 | `Conflict` | The wish no longer fits the data, for example because somebody else was faster |
@@ -239,19 +240,11 @@ The caller reads whatever you put in. Never use the message of an exception, a s
 | without AspDeck.Eluvion, send `Content()` and not the refusal itself | the refusal itself becomes `{}` in JSON |
 | `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
 | every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
-| write `Eluvion.Refusal.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
+| write `Replycate.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
 
 ### A new kind of refusal
 
-The collection grows. If another app would refuse for the same reason as yours, propose the kind for Eluvion. It gets its own issue and pull request:
-
-| What it needs | Where |
-| --- | --- |
-| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal`. A constructor with `[Obsolete("Say why.", true)]` keeps each from being created empty | `src/Eluvion/Refusal` |
-| both forms in the tests | `EveryRefusal`, `UnmadeRefusals` and `CommonRefusalTests` |
-| a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
-| its name for the coding agents | the template `eluvion-agents` |
-| its usual answer in AspDeck.Eluvion | AspDeck |
+The collection grows. If another app would refuse for the same reason as yours, propose the kind for Replycate. Its `AGENTS.md` says what a new kind needs.
 
 ## A chain meets a failing step
 
@@ -313,7 +306,7 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 ## An outdated outcome runs the use case again
 
-Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. In the examples it is the `Stale` from a commit of [Apia](https://github.com/Meerownymous/Apia).
+Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. With [Apia](https://github.com/Meerownymous/Apia), it comes from the step `CommittedBranch` of the package `Apia.Eluvion`.
 
 A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
 
@@ -321,13 +314,17 @@ A branch of Apia commits only once, so each attempt needs a new one. The use cas
 // in PostTagging, which takes the memory
 seed =>
 {
-    var branch = memory.NewBranch();
+    var branch = memorizing.NewBranch();
     return seed
+        .VerifiedAgainst(new UnknownPost(branch), new BlankLabel())
         .Craft(new WishAsTag())
-        .VerifiedAgainst(new UnknownPost(branch), new UnlabelledTag())
         .Effect(new InBranch<Tag>(branch))
-        .Craft(
-            new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
+        .Craft(new Succeeded<Tag>())
+        .CraftOrElse(
+            new CommittedBranch<Success>(
+                branch, "The post changed in the meantime."
+            ),
+            (_, conflict) => conflict
         );
 }
 ```
@@ -337,17 +334,17 @@ The caller wraps the use case in `RetryingWhen`, and the use case decides again 
 ```csharp
 await new PostTagging(memory.Memorizing())
     .RetryingWhen(
-        outcome => outcome is { Value: Stale },
+        outcome => outcome is { Value: Conflict },
         attempts: 2
     ).Yield(wish, cancel)
 ```
 
-If you pass an open branch to the use case, every attempt gets the same branch, and `RetryingWhen` doesn't help.
-
-The first run counts as an attempt. If the outcome of the last attempt is outdated too, the caller gets it like any other outcome. An exception ends the run, as [A chain meets a failing step](#a-chain-meets-a-failing-step) says.
+[Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) has the whole use case. If you pass it an open branch, every attempt gets the same one, and `RetryingWhen` doesn't help.
 
 | Before you use it | What it means |
 | --- | --- |
+| the first run counts as an attempt | If the last one is outdated too, the caller gets its outcome like any other |
+| an exception ends the run | [A chain meets a failing step](#a-chain-meets-a-failing-step) says more |
 | each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
 | each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
 | the wish is read once | Each attempt gets the same wish |
@@ -359,8 +356,19 @@ You pass a `CancellationToken` to `Yield(wish, cancel)`, and every step of the c
 
 ```csharp
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        (orderId, cancel) => orders.Order(orderId, cancel)
+    : CraftEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(async (wish, cancel) =>
+        (
+            await orders.Order(wish.OrderId, cancel)
+        ).Match<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            order =>
+                new OrderById.OrderedPieces(
+                    order.Product, order.Count
+                ),
+            missing => missing
+        )
     );
 ```
 
@@ -606,10 +614,20 @@ The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda 
 
 ```csharp
 public sealed class OrderById(IOrders orders)
-    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+    : UseCaseEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(seed =>
         seed
             .Craft(new FoundOrder(orders))
-    );
+    )
+{
+    /// <summary>Wish to see an order again.</summary>
+    public sealed record Wish(Guid OrderId);
+
+    /// <summary>Pieces of one product that were ordered.</summary>
+    public sealed record OrderedPieces(string Product, int Count);
+}
 ```
 
 A controller, a consumer or a scheduler builds the use case and passes the wish to `Yield(…)`. If the wish is a record, write `Yield(new("Tea", 2))` and leave out its type. We keep this calling code thin, so it doesn't need its own test:
@@ -619,7 +637,8 @@ app.MapGet(
     "/orders/{id}",
     async (Guid id, CancellationToken cancel) =>
         Results.Ok(
-            await new OrderById(orders).Yield(id, cancel)
+            await new OrderById(orders)
+                .Yield(new(id), cancel)
         )
 );
 ```
@@ -635,7 +654,7 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 | What | Where it belongs |
 | --- | --- |
 | a part of the wish or of the outcome | nested in the record that contains it (ELV26_ScatteredPart) |
-| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27_SurplusNesting) |
+| a refusal | from `Replycate`, or in a file of its own (ELV27_SurplusNesting) |
 | a helper | in the use case, but private (ELV27_SurplusNesting) |
 
 | Question | Answer |

@@ -22,9 +22,9 @@ As a customer, I want to see my order again.
 
 As a developer, I want a name for each step that finds the order.
 
-![The id of the order is the seed, and FoundOrder turns it into the order or NoSuchOrder](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
+![The wish is the seed, and FoundOrder turns it into the ordered pieces or NoSuchOrder](https://raw.githubusercontent.com/Meerownymous/Eluvion/main/docs/images/orders-read.svg)
 
-The chain starts at the top with the seed, which is the id of the order here. Below it, the craft `FoundOrder` turns the id into the order.
+The chain starts at the top with the seed, which is the wish with the id of the order. Below it, the craft `FoundOrder` turns the wish into the ordered pieces.
 
 The shop accesses its orders through its own interface:
 
@@ -50,28 +50,51 @@ public interface IOrders
 
 `OneOf<Order, NoSuchOrder>` comes from the OneOf package and contains one of the two. So a missing order is a value that goes through the chain like any other.
 
-The use case is a class that passes its chain to `UseCaseEnvelope`. The envelope gives the chain its seed, made from the wish. Here, the wish is the id:
+The use case is a class that passes its chain to `UseCaseEnvelope`. The envelope gives the chain its seed, made from the wish. It has a record for what comes in and one for what goes out, with only the values that the caller needs:
 
 ```csharp
-/// <summary>Order with this id.</summary>
+/// <summary>Pieces of the order with this id.</summary>
 public sealed class OrderById(IOrders orders)
-    : UseCaseEnvelope<Guid, OneOf<Order, NoSuchOrder>>(seed =>
+    : UseCaseEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(seed =>
         seed
             .Craft(new FoundOrder(orders))
-    );
+    )
+{
+    /// <summary>Wish to see an order again.</summary>
+    public sealed record Wish(Guid OrderId);
+
+    /// <summary>Pieces of one product that were ordered.</summary>
+    public sealed record OrderedPieces(string Product, int Count);
+}
 ```
 
-The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them. It also passes on `cancel`, the token that [can cancel the run](#a-caller-can-cancel-the-run):
+The constructor takes what the use case needs, which is the orders here. The craft looks up the id in them and packs what it finds into `OrderedPieces`. It also passes on `cancel`, the token that [can cancel the run](#a-caller-can-cancel-the-run):
 
 ```csharp
-/// <summary>Order with this id, or NoSuchOrder.</summary>
+/// <summary>
+/// Pieces of the order that the wish names, or NoSuchOrder.
+/// </summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        (orderId, cancel) => orders.Order(orderId, cancel)
+    : CraftEnvelope<
+        OrderById.Wish,
+        OneOf<OrderById.OrderedPieces, NoSuchOrder>
+    >(async (wish, cancel) =>
+        (
+            await orders.Order(wish.OrderId, cancel)
+        ).Match<OneOf<OrderById.OrderedPieces, NoSuchOrder>>(
+            order =>
+                new OrderById.OrderedPieces(
+                    order.Product, order.Count
+                ),
+            missing => missing
+        )
     );
 ```
 
-You can build a use case anywhere and pass it around, because it reads nothing until you call `Yield(orderId)` with the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) show the shape of each kind of step.
+You can build a use case anywhere and pass it around, because it reads nothing until you call `Yield(new(orderId))` with the wish. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds) show the shape of each kind of step.
 
 ## An effect writes the order
 
@@ -122,7 +145,7 @@ public sealed class OrderPlacement(
     IEffect<ReversalFailure<Order>> failureBucket
 ) : UseCaseEnvelope<
     OrderPlacement.Wish,
-    OneOf<Placed, Unacceptable, OutOfStock>
+    OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
 >(seed =>
     seed
         .Craft(new WishAsOrder())
@@ -136,6 +159,9 @@ public sealed class OrderPlacement(
 {
     /// <summary>Wish for some pieces of one product.</summary>
     public sealed record Wish(string Product, int Count);
+
+    /// <summary>Outcome when the order is placed.</summary>
+    public sealed record Placed(Guid OrderId);
 }
 ```
 
@@ -163,11 +189,13 @@ A refusal is a case: it gives an outcome if its condition is true, and nothing i
 public sealed class ShortStock(IStock stock)
     : CraftEnvelope<
         Order,
-        IOptional<OneOf<Placed, Unacceptable, OutOfStock>>
+        IOptional<
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+        >
     >(
         new ConditionalCraft<
             Order,
-            OneOf<Placed, Unacceptable, OutOfStock>
+            OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
         >(
             async (order, cancel) =>
                 await stock.Available(order.Product, cancel)
@@ -222,10 +250,10 @@ As a customer, I want to leave the page before my order shows up.
 
 As a developer, I want the server to stop working for a page that nobody sees.
 
-`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET gives your endpoint one for each request, and you pass it on with `Yield(orderId, cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
+`Yield` takes a `CancellationToken` as its last, optional parameter. ASP.NET gives your endpoint one for each request, and you pass it on with `Yield(new(orderId), cancel)`. Every step gets the token, and `FoundOrder` passes it on to the orders:
 
 ```csharp
-(orderId, cancel) => orders.Order(orderId, cancel)
+await orders.Order(wish.OrderId, cancel)
 ```
 
 After you cancel, no new step starts, and the caller gets an `OperationCanceledException`. If the run is inside a reversible section, the reversals run first. [ADR 0007](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0007-each-step-takes-the-token-of-its-run.md) explains how the token gets from step to step.
@@ -247,7 +275,9 @@ The flow page shows the steps of a use case from top to bottom, with what each s
 ```csharp
 [Fact]
 public async Task RefusesMorePiecesThanTheStockHas() =>
-    Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
+    Assert.Equal<
+        OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>
+    >(
         new OutOfStock("Tea"),
         await new OrderPlacement(
             new RamOrders(),
@@ -328,7 +358,12 @@ If your project already has an `AGENTS.md`, keep it. Run `dotnet new eluvion-age
 
 ## A run over Apia commits its writes once
 
-[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. The use cases in `examples/Timelines` and `examples/SocialNetwork` store their data in its memory, and [examples/README.md](https://github.com/Meerownymous/Eluvion/blob/main/examples/README.md) walks you through both. Each run commits its writes once, and its outcome says if another run was faster.
+[Apia](https://github.com/Meerownymous/Apia) is the sister library of Eluvion, a storage library for .NET. Its package `Apia.Eluvion` has the steps that write to its memory. Each run commits its writes once, and its outcome says if another run was faster.
+
+| Example in Apia | What it shows |
+| --- | --- |
+| [Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) | places, links, texts and images in timelines, with tags |
+| [SocialNetwork.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/SocialNetwork.Eluvion) | members who follow each other, post, comment and like |
 
 A use case that opens its own branch, such as `PostTagging`, can then run again with [`RetryingWhen`](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#an-outdated-outcome-runs-the-use-case-again).
 

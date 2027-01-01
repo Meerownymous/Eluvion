@@ -1,13 +1,13 @@
 using Eluvion.Effect;
-using Eluvion.Refusal;
-using Eluvion.Watch;
 using Eluvion.Pictures;
 using Eluvion.Reversible;
 using Eluvion.UseCase;
+using Eluvion.Watch;
 using OneOf;
 using Orders.Steps;
 using Orders.Tests.Storage;
 using Orders.UseCases;
+using Replycate;
 using Xunit;
 
 namespace Orders.Tests;
@@ -64,7 +64,7 @@ public sealed class OrderPlacementTests
 
     [Fact]
     public async Task RefusesMorePiecesThanTheStockHas() =>
-        Assert.Equal<OneOf<Placed, Unacceptable, OutOfStock>>(
+        Assert.Equal<OneOf<OrderPlacement.Placed, Unacceptable, OutOfStock>>(
             new OutOfStock("Tea"),
             await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
                 .Pictured("Refuses more pieces than the stock has")
