@@ -8,3 +8,10 @@ namespace Eluvion.Seed;
 public sealed class LastSpawnedOpening<T>() : OpeningEnvelope<IFlow<T>, ISeed<IOptional<T>>>((origin, extending) =>
     new ExtendedSeed<IOptional<T>>(new LastSpawned<T>(origin), extending)
 );
+
+public static partial class SeedSmarts
+{
+    /// <summary>Seed with the last value this flow spawns, if there is one.</summary>
+    public static ISeed<IOptional<T>> LastSpawned<T>(this IFlow<T> flow) =>
+        flow.Opened(new LastSpawnedOpening<T>());
+}

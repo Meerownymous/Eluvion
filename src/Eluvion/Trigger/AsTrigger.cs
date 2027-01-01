@@ -45,4 +45,17 @@ public static partial class TriggerSmarts
 
     /// <summary>Trigger made of this cancellable async action.</summary>
     public static ITrigger AsTrigger(this Func<CancellationToken, Task> act) => new AsTrigger(act);
+
+    /// <summary>This trigger, followed by an action.</summary>
+    public static ITrigger Trigger(this ITrigger origin, Action act) =>
+        origin.Trigger(new AsTrigger(act));
+
+    /// <summary>This trigger, followed by an async action.</summary>
+    public static ITrigger Trigger(this ITrigger origin, Func<Task> act) =>
+        origin.Trigger(new AsTrigger(act));
+
+    /// <summary>This trigger, followed by a cancellable async action.</summary>
+    [OverloadResolutionPriority(1)]
+    public static ITrigger Trigger(this ITrigger origin, Func<CancellationToken, Task> act) =>
+        origin.Trigger(new AsTrigger(act));
 }

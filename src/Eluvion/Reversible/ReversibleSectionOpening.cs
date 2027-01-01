@@ -14,3 +14,12 @@ public sealed class ReversibleSectionOpening<T, TOutcome>(IEffect<ReversalFailur
             extending
         )
     );
+
+public static partial class ReversibleSmarts
+{
+    /// <summary>Reversible section opened on this section, which sends its failed reversals to the given failure bucket.</summary>
+    public static IReversibleSection<T, T, TOutcome> Reversible<T, TOutcome>(
+        this ISection<T, TOutcome> origin, IEffect<ReversalFailure<T>> failureBucket
+    ) =>
+        origin.Opened(new ReversibleSectionOpening<T, TOutcome>(failureBucket));
+}

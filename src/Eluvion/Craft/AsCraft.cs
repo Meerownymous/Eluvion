@@ -46,4 +46,23 @@ public static partial class CraftSmarts
     /// <summary>Craft made of this cancellable async function.</summary>
     public static ICraft<TIn, TOut> AsCraft<TIn, TOut>(this Func<TIn, CancellationToken, Task<TOut>> valueAsCrafted) =>
         new AsCraft<TIn, TOut>(valueAsCrafted);
+
+    /// <summary>This craft, with its output crafted further by a function.</summary>
+    public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, TCraftedFurther> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
+
+    /// <summary>This craft, with its output crafted further by an async function.</summary>
+    public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, Task<TCraftedFurther>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
+
+    /// <summary>This craft, with its output crafted further by a cancellable async function.</summary>
+    [OverloadResolutionPriority(1)]
+    public static ICraft<TInput, TCraftedFurther> Craft<TInput, TCrafted, TCraftedFurther>(
+        this ICraft<TInput, TCrafted> origin, Func<TCrafted, CancellationToken, Task<TCraftedFurther>> valueAsCrafted
+    ) =>
+        origin.Craft(new AsCraft<TCrafted, TCraftedFurther>(valueAsCrafted));
 }

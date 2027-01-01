@@ -14,3 +14,12 @@ public sealed class ReversibleSeedOpening<T>(IEffect<ReversalFailure<T>> failure
             extending
         )
     );
+
+public static partial class ReversibleSmarts
+{
+    /// <summary>Reversible section opened on this seed, which sends its failed reversals to the given failure bucket.</summary>
+    public static IReversibleSeed<T, T> Reversible<T>(
+        this ISeed<T> origin, IEffect<ReversalFailure<T>> failureBucket
+    ) =>
+        origin.Opened(new ReversibleSeedOpening<T>(failureBucket));
+}
