@@ -12,12 +12,4 @@ public static class EntitySmarts
 
     /// <summary>Entities in this memory.</summary>
     public static IEntities<T> Entities<T>(this IMemory memory) => new EntitiesOfMemory<T>(memory);
-
-    /// <summary>Entity with this id, or a <see cref="KeyNotFoundException"/> if there is none.</summary>
-    // This returns a Task, and none of our classes is one.
-#pragma warning disable SNIP1025_InstantiatingSmart
-    public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
-        entities.Entity(id)
-            .Match(entity => entity, missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}."));
-#pragma warning restore SNIP1025_InstantiatingSmart
 }
