@@ -10,6 +10,8 @@ namespace Eluvion.Snippers.Records;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SurplusNestingRule : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SymbolInspection(Report);
+
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
         "ELV27_SurplusNesting",
         "A use case shows only its input and its outcome",
@@ -22,7 +24,7 @@ public sealed class SurplusNestingRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolAction(symbol => Report(symbol, descriptor), SymbolKind.NamedType);
+        inspection.Begin(context, descriptor);
     }
 
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)

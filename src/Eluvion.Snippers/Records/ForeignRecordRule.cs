@@ -13,6 +13,8 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
 {
     private const string INPUT_NAME = "Wish";
 
+    private readonly IInspection inspection = new SymbolInspection(Report);
+
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
         "ELV25_ForeignRecord",
         "A use case declares its own input and outcome",
@@ -25,7 +27,7 @@ public sealed class ForeignRecordRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolAction(symbol => Report(symbol, descriptor), SymbolKind.NamedType);
+        inspection.Begin(context, descriptor);
     }
 
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
