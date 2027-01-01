@@ -119,8 +119,7 @@ follow each other, post, comment and like, and read a feed of the people they fo
 | `SocialNetwork.Tests/` | The tests. They run the use cases against `StandInMemory`. |
 
 If a commit is stale, another run was faster. It took what this run still saw as free: the same like, the same follow
-or the same username. The use case then answers with the matching refusal, as Apia's version does. Here, it makes the
-refusal from the like:
+or the same username. The use case then answers `Conflict`, with the same reason as if it had seen the change itself:
 
 ```csharp
 seed
@@ -131,7 +130,7 @@ seed
     ).Effect(new InBranch<Like>(discussion))
     .CraftOrElse(
         new Committed<Like>(discussion),
-        like => new AlreadyLiked(like.PostId)
+        _ => new Conflict("You already like this post.")
     )
 ```
 

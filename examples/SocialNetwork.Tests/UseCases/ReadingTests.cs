@@ -57,13 +57,13 @@ public sealed class CommentsByPostTests
     }
 
     [Fact]
-    public async Task AnswersNoSuchPostWhenThereIsNone()
+    public async Task AnswersNoSuchWhenThereIsNone()
     {
         Assert.True(
             (await new CommentsByPost(
                 new StandInMemory(new BlueprintIdentity())
                     .Recall()
-            ).Pictured("Answers no such post when there is none")
+            ).Pictured("Answers no such when there is none")
                 .Yield(new(Guid.NewGuid()))
             ).Match(_ => false, noSuchPost => true)
         );

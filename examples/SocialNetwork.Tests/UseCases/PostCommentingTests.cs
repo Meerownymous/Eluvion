@@ -39,7 +39,7 @@ public sealed class PostCommentingTests
     }
 
     [Fact]
-    public async Task AnswersNoSuchPostWhenThereIsNone()
+    public async Task AnswersNoSuchWhenThereIsNone()
     {
         Assert.True(
             (await new PostCommenting(
@@ -49,7 +49,7 @@ public sealed class PostCommentingTests
                 () =>
                     new JanuaryNoon(2)
                         .Value()
-            ).Pictured("Answers no such post when there is none")
+            ).Pictured("Answers no such when there is none")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid(), "Hi"))
             ).Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );

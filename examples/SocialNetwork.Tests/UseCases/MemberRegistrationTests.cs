@@ -45,7 +45,7 @@ public sealed class MemberRegistrationTests
     }
 
     [Fact]
-    public async Task AnswersUsernameTakenWhenAMemberHoldsIt()
+    public async Task AnswersConflictWhenAMemberHoldsIt()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
@@ -56,14 +56,14 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers username taken when a member holds it")
+            ).Pictured("Answers conflict when a member holds it")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 
     [Fact]
-    public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitals()
+    public async Task AnswersConflictWhenAMemberHoldsItInOtherCapitals()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
@@ -74,14 +74,14 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers username taken when a member holds it in other capitals")
+            ).Pictured("Answers conflict when a member holds it in other capitals")
                 .Yield(new("GRACE"))
-            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "GRACE")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username GRACE is taken.")
         );
     }
 
     [Fact]
-    public async Task AnswersUsernameTakenWhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet()
+    public async Task AnswersConflictWhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
@@ -92,14 +92,14 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers username taken when a member holds it in other capitals of another alphabet")
+            ).Pictured("Answers conflict when a member holds it in other capitals of another alphabet")
                 .Yield(new("ÖDÖN"))
-            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "ÖDÖN")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username ÖDÖN is taken.")
         );
     }
 
     [Fact]
-    public async Task AnswersUsernameTakenWhenAMemberHoldsItWithoutTheBlanksAround()
+    public async Task AnswersConflictWhenAMemberHoldsItWithoutTheBlanksAround()
     {
         var memory = new StandInMemory(new BlueprintIdentity());
         await new MemberRegistration(
@@ -110,9 +110,9 @@ public sealed class MemberRegistrationTests
             (await new MemberRegistration(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers username taken when a member holds it without the blanks around")
+            ).Pictured("Answers conflict when a member holds it without the blanks around")
                 .Yield(new(" grace  "))
-            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 
@@ -187,7 +187,7 @@ public sealed class MemberRegistrationTests
     }
 
     [Fact]
-    public async Task AnswersUsernameTakenWhereAnotherRunCommittedTheUsernameFirst()
+    public async Task AnswersConflictWhereAnotherRunCommittedTheUsernameFirst()
     {
         Assert.True(
             (await new MemberRegistration(
@@ -195,9 +195,9 @@ public sealed class MemberRegistrationTests
                     new StandInMemory(new BlueprintIdentity())
                         .Memorizing()
                 ).NewBranch()
-            ).Pictured("Answers username taken where another run committed the username first")
+            ).Pictured("Answers conflict where another run committed the username first")
                 .Yield(new("grace"))
-            ).Match(_ => false, _ => false, usernameTaken => usernameTaken.Username == "grace")
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "The username grace is taken.")
         );
     }
 }

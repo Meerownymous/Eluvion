@@ -36,7 +36,7 @@ public sealed class PostLikingTests
     }
 
     [Fact]
-    public async Task AnswersAlreadyLikedWhenTheMemberLikesThePostAgain()
+    public async Task AnswersConflictWhenTheMemberLikesThePostAgain()
     {
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
@@ -51,9 +51,9 @@ public sealed class PostLikingTests
             (await new PostLiking(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers already liked when the member likes the post again")
+            ).Pictured("Answers conflict when the member likes the post again")
                 .Yield(new(memberId, postId))
-            ).Match(_ => false, _ => false, alreadyLiked => alreadyLiked.PostId == postId)
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "You already like this post.")
         );
     }
 
@@ -106,14 +106,14 @@ public sealed class PostLikingTests
     }
 
     [Fact]
-    public async Task AnswersNoSuchPostWhenThereIsNone()
+    public async Task AnswersNoSuchWhenThereIsNone()
     {
         Assert.True(
             (await new PostLiking(
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Pictured("Answers no such post when there is none")
+            ).Pictured("Answers no such when there is none")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(_ => false, noSuchPost => true, _ => false)
         );
@@ -136,7 +136,7 @@ public sealed class PostLikingTests
     }
 
     [Fact]
-    public async Task AnswersAlreadyLikedWhereAnotherRunCommittedTheLikeFirst()
+    public async Task AnswersConflictWhereAnotherRunCommittedTheLikeFirst()
     {
         var postId = Guid.NewGuid();
         var memory = new StandInMemory(new BlueprintIdentity());
@@ -146,9 +146,9 @@ public sealed class PostLikingTests
             (await new PostLiking(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Pictured("Answers already liked where another run committed the like first")
+            ).Pictured("Answers conflict where another run committed the like first")
                 .Yield(new(Guid.NewGuid(), postId))
-            ).Match(_ => false, _ => false, alreadyLiked => alreadyLiked.PostId == postId)
+            ).Match(_ => false, _ => false, conflict => conflict.Content() is "You already like this post.")
         );
     }
 }

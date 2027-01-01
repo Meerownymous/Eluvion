@@ -12,7 +12,7 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 
 | Where | What passes | Why |
 | --- | --- | --- |
-| `SNIP4001_InterfaceNoun`, in `.editorconfig` | a class that implements `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending` or Tonga's `IText`, `IScalar`, `IMap`, and doesn't have that noun in its name | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` is named for the steps it returns, and Tonga itself calls its texts `Trimmed` and `Joined` |
+| `SNIP4001_InterfaceNoun`, in `.editorconfig` | a class that implements `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `IUseCase`, `IExtending`, `IRefusal` or Tonga's `IText`, `IScalar`, `IMap`, and doesn't have that noun in its name | [a step is named for its result](docs/design-rules.md#a-step-is-named-for-its-result), a form of `IExtending` is named for the steps it returns, a refusal is named for its kind, and Tonga itself calls its texts `Trimmed` and `Joined` |
 | `SNIP4006_EchoingMethod`, in `.editorconfig` | the methods `Craft`, `Effect` and `Trigger`, which have the name of what they take | they are the words of the chain |
 | `SNIP4008_OneSentenceComment`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, see [Doc comments](#doc-comments) |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | if a member implements an interface, its comment is on the interface |
@@ -22,6 +22,7 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 | `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API returns null, and only this class accepts it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API returns null, and only these two accept it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `SNIP1022_ClassQuestion` around one check of the class of a value | a label is designed to write values of any class, and a passage passes its value on as `object` |
+| `NoSuch<T>`, `Unacceptable<T>`, `Forbidden<T>`, `Conflict<T>` and `GivenContent<T>` | `where T : notnull` | without it the compiler reports `CS8603`, because `Content()` could return null |
 | `EntityScopes` and `JoinedIdentity` of `examples/Apia.StandIn` | `SNIP1022_ClassQuestion` around one check of the class of the entity | the method is designed to take any entity, and the class handles only one |
 | `src/Eluvion.Rules` | the build doesn't check the rules of Eluvion here, so we check them by hand | a project can't analyze itself |
 

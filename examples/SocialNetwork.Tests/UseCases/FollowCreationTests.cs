@@ -59,14 +59,14 @@ public sealed class FollowCreationTests
     }
 
     [Fact]
-    public async Task AnswersNoSuchMemberWhenNobodyHasTheId()
+    public async Task AnswersNoSuchWhenNobodyHasTheId()
     {
         Assert.True(
             (await new FollowCreation(
                 new StandInMemory(new BlueprintIdentity())
                     .Memorizing()
                     .NewBranch()
-            ).Pictured("Answers no such member when nobody has the id")
+            ).Pictured("Answers no such when nobody has the id")
                 .Yield(new(Guid.NewGuid(), Guid.NewGuid()))
             ).Match(_ => false, noSuchMember => true, _ => false, _ => false)
         );
@@ -125,7 +125,7 @@ public sealed class FollowCreationTests
     }
 
     [Fact]
-    public async Task AnswersAlreadyFollowedWhenTheMemberFollowsAgain()
+    public async Task AnswersConflictWhenTheMemberFollowsAgain()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
@@ -140,9 +140,9 @@ public sealed class FollowCreationTests
             (await new FollowCreation(
                 memory.Memorizing()
                     .NewBranch()
-            ).Pictured("Answers already followed when the member follows again")
+            ).Pictured("Answers conflict when the member follows again")
                 .Yield(new(followerId, ada.MemberId))
-            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => alreadyFollowed.FollowedId == ada.MemberId)
+            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Content() is "You already follow this member.")
         );
     }
 
@@ -172,7 +172,7 @@ public sealed class FollowCreationTests
     }
 
     [Fact]
-    public async Task AnswersAlreadyFollowedWhereAnotherRunCommittedTheFollowFirst()
+    public async Task AnswersConflictWhereAnotherRunCommittedTheFollowFirst()
     {
         var ada = new Member(Guid.NewGuid(), "ada");
         var memory = new StandInMemory(new BlueprintIdentity());
@@ -182,9 +182,9 @@ public sealed class FollowCreationTests
             (await new FollowCreation(
                 new StaleAnsweringMemorizing(memory.Memorizing())
                     .NewBranch()
-            ).Pictured("Answers already followed where another run committed the follow first")
+            ).Pictured("Answers conflict where another run committed the follow first")
                 .Yield(new(Guid.NewGuid(), ada.MemberId))
-            ).Match(_ => false, _ => false, _ => false, alreadyFollowed => alreadyFollowed.FollowedId == ada.MemberId)
+            ).Match(_ => false, _ => false, _ => false, conflict => conflict.Content() is "You already follow this member.")
         );
     }
 }

@@ -97,7 +97,7 @@ public sealed class TimelinePostingTests
                         .Value()
             ).Pictured("Is unacceptable for a link that is no web address")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "not a link"))
-            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
+            ).Match(_ => "", _ => "", unacceptable => $"{unacceptable.Content()}", _ => "")
         );
     }
 
@@ -273,7 +273,7 @@ public sealed class TimelinePostingTests
                         .Value()
             ).Pictured("Is unacceptable for an empty text alone")
                 .Yield(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "))
-            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
+            ).Match(_ => "", _ => "", unacceptable => $"{unacceptable.Content()}", _ => "")
         );
     }
 
@@ -296,7 +296,7 @@ public sealed class TimelinePostingTests
                         .Value(),
                 new JpegBlob("sunset")
             ).Yield(new(travel.OwnerId, travel.TimelineId, kind, ""))
-            ).Match(_ => "", _ => "", unacceptable => unacceptable.Reason, _ => "")
+            ).Match(_ => "", _ => "", unacceptable => $"{unacceptable.Content()}", _ => "")
         );
     }
 
