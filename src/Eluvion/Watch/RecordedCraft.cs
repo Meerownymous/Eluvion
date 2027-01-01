@@ -4,9 +4,7 @@ namespace Eluvion.Watch;
 
 /// <summary>Craft that records what it took, and what it yielded or threw.</summary>
 public sealed class RecordedCraft<TIn, TOut>(ICraft<TIn, TOut> origin, IRecording recording)
-    : CraftEnvelope<TIn, TOut>(
-        Recorded(origin, $"{origin}", recording)
-    )
+    : CraftEnvelope<TIn, TOut>(Recorded(origin, $"{origin}", recording))
 {
     private static Func<TIn, CancellationToken, Task<TOut>> Recorded(ICraft<TIn, TOut> origin, string step, IRecording recording) =>
         async (value, cancel) =>

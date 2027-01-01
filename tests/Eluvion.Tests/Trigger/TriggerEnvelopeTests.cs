@@ -58,9 +58,8 @@ public sealed class TriggerEnvelopeTests
                 new WrittenLine(new List<string>(), "first")
                     .Trigger(new WrittenLine(new List<string>(), "second"))
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(TriggerLink)}"],
             passages.Select(passage => passage.Step)
@@ -77,9 +76,8 @@ public sealed class TriggerEnvelopeTests
                 new WrittenLine(new List<string>(), "written")
                     .Effect(new InList<int>(new List<int>()))
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(EffectLink<int>)}"],
             passages.Select(passage => passage.Step)
@@ -96,9 +94,8 @@ public sealed class TriggerEnvelopeTests
                 new WrittenLine(new List<string>(), "written")
                     .Craft(new Doubled())
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(Triggered<int, int>)}"],
             passages.Select(passage => passage.Step)

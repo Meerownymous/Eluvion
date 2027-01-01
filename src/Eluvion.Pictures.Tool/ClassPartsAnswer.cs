@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,8 +15,8 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
     { }
 
     public IReadOnlyList<TypeDeclarationSyntax> Of(SyntaxNode node) =>
-        new VisitedAnswer<IReadOnlyList<TypeDeclarationSyntax>>(this)
-            .Of(node);
+        new NoNull<IReadOnlyList<TypeDeclarationSyntax>>(() => Visit(node))
+            .Value();
 
     public override IReadOnlyList<TypeDeclarationSyntax> VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         HeadTakesArguments(
@@ -60,9 +61,7 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
     private static IEnumerable<ISymbol> MeantOrInaccessible(SymbolInfo named) =>
         new[] { named.Symbol }
             .OfType<ISymbol>()
-            .Concat(
-                named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible)
-            );
+            .Concat(named.CandidateSymbols.AsFiltered(_ => named.CandidateReason == CandidateReason.Inaccessible));
 
     private static IReadOnlyList<TypeDeclarationSyntax> Parts(IEnumerable<ISymbol> meant) =>
         meant.OfType<INamedTypeSymbol>()
@@ -77,9 +76,8 @@ public sealed class ClassPartsAnswer(IMap<SyntaxTree, IReadOnlyList<SemanticMode
             .Count() == arguments.Count
         && new ClassParameters(parts)
             .AsFiltered(parameter => !IsOptional(parameter))
-            .Except(
-                new FilledParameters(parts, arguments)
-            ).Any() is false;
+            .Except(new FilledParameters(parts, arguments))
+            .Any() is false;
 
     private static bool IsOptional(ParameterSyntax parameter) =>
         parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)

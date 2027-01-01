@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Tonga;
 using Eluvion.Craft;
 using Eluvion.Effect;
 using Eluvion.Trigger;
@@ -7,7 +6,7 @@ using Eluvion.Trigger;
 namespace Eluvion.Seed;
 
 /// <summary>
-/// Extension methods on a seed: steps written as functions, a branch, a switch, a section and the answers to an outcome.
+/// Extension methods on a seed: steps written as functions, a section and the answers to an outcome.
 /// </summary>
 public static partial class SeedSmarts
 {
@@ -67,46 +66,4 @@ public static partial class SeedSmarts
         this ISeed<TSeed> origin, Func<TSeed, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TSeed, TCrafted>(valueAsCrafted));
-
-    /// <summary>This seed, followed by one of two effects on its value, chosen by the condition at every yield.</summary>
-    public static ISeed<TSeed> Branch<TSeed>(
-        this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
-    ) =>
-        origin.Opened(new BranchAsEffectOpening<TSeed>(condition, onTrue, onFalse));
-
-    /// <summary>This seed, with its value transformed by one of two crafts, chosen by the condition at every yield.</summary>
-    public static ISeed<TCrafted> Branch<TSeed, TCrafted>(
-        this ISeed<TSeed> origin,
-        Func<bool> condition,
-        ICraft<TSeed, TCrafted> onTrue,
-        ICraft<TSeed, TCrafted> onFalse
-    ) =>
-        origin.Opened(new BranchAsCraftOpening<TSeed, TCrafted>(condition, onTrue, onFalse));
-
-    /// <summary>This seed, followed by one of two triggers, chosen by the condition at every yield.</summary>
-    public static ISeed<TSeed> Branch<TSeed>(
-        this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
-    ) =>
-        origin.Opened(new BranchAsTriggerOpening<TSeed>(condition, onTrue, onFalse));
-
-    /// <summary>
-    /// This seed, followed by one effect if it has at least as many values as the bound, and another if it has fewer.
-    /// </summary>
-    public static ISeed<IEnumerable<T>> AtLeast<T>(
-        this ISeed<IEnumerable<T>> origin,
-        int bound,
-        IEffect<IEnumerable<T>> onMet,
-        IEffect<IEnumerable<T>> onShort
-    ) =>
-        origin.Opened(new AtLeastOpening<T>(bound, onMet, onShort));
-
-    /// <summary>
-    /// This seed, with its value transformed by the first case that has an answer for it, or by another craft if none does.
-    /// </summary>
-    public static ISeed<TCrafted> Switch<TSeed, TCrafted>(
-        this ISeed<TSeed> origin,
-        IEnumerable<ICraft<TSeed, IOptional<TCrafted>>> cases,
-        ICraft<TSeed, TCrafted> otherwise
-    ) =>
-        origin.Opened(new SwitchOpening<TSeed, TCrafted>(cases, otherwise));
 }

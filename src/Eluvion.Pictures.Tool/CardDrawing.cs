@@ -6,54 +6,52 @@ using Tonga.Text;
 namespace Eluvion.Pictures.Tool;
 
 /// <summary>Use case as the overview draws it, with its place, its doc, the steps of its chain and the outcomes its runs reached.</summary>
-public sealed class CardDrawing(string name, string place, string doc, Chain chain, IReadOnlyList<Picture> runs) : IDrawing
+public sealed class CardDrawing(string name, string place, string doc, Chain chain, IReadOnlyList<Picture> runs) : DrawingEnvelope(() =>
 {
-    public JsonNode Json()
+    var folders = new Split(place, @"\.")
+        .ToList();
+    var at = folders.IndexOf("UseCases");
+    var reached = runs.AsMapped(run =>
+        WithoutMembers(
+            new RunEnd(run)
+                .Str()
+        )
+    ).ToList();
+    var plain = chain.Yields
+        .AsFiltered(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
+        .ToList();
+    var many = reached.Any(end => !plain.Contains(end));
+    return new JsonObject
     {
-        var folders = new Split(place, @"\.")
-            .ToList();
-        var at = folders.IndexOf("UseCases");
-        var reached = runs.AsMapped(run =>
-            WithoutMembers(
-                new RunEnd(run)
-                    .Str()
-            )
-        ).ToList();
-        var plain = chain.Yields
-            .AsFiltered(outcome => !Regex.IsMatch(outcome, @"[\[<]"))
-            .ToList();
-        var many = reached.Any(end => !plain.Contains(end));
-        return new JsonObject
-        {
-            ["n"] = name,
-            ["ctx"] = new Joined(
-                ".",
-                folders.Take(at)
-            ).Str(),
-            ["ent"] = at >= 0
-                ? (at + 1 < folders.Count ? folders[at + 1] : "")
-                : folders.FirstOrDefault(""),
-            ["doc"] = doc,
-            ["writes"] = chain.Rings.Any(ring => ring.Kind == "effect"),
-            ["rings"] = new JsonArray(
-                chain.Rings
-                    .AsMapped(ring => new JsonObject { ["n"] = ring.Name, ["k"] = ring.Kind })
-                    .ToArray<JsonNode>()
-            ),
-            ["outs"] = new JsonArray(
-                chain.Yields
-                    .AsMapped(outcome =>
-                        new JsonObject
-                        {
-                            ["y"] = outcome,
-                            ["hit"] = reached.Contains(outcome) || chain.Yields.Count == 1 || many && !plain.Contains(outcome)
-                        }
-                    ).ToArray<JsonNode>()
-            ),
-            ["runs"] = runs.Count
-        };
-    }
-
+        ["n"] = name,
+        ["ctx"] = new Joined(
+            ".",
+            folders.Take(at)
+        ).Str(),
+        ["ent"] = at >= 0
+            ? (at + 1 < folders.Count ? folders[at + 1] : "")
+            : folders.FirstOrDefault(""),
+        ["doc"] = doc,
+        ["writes"] = chain.Rings.Any(ring => ring.Kind == "effect"),
+        ["rings"] = new JsonArray(
+            chain.Rings
+                .AsMapped(ring => new JsonObject { ["n"] = ring.Name, ["k"] = ring.Kind })
+                .ToArray<JsonNode>()
+        ),
+        ["outs"] = new JsonArray(
+            chain.Yields
+                .AsMapped(outcome =>
+                    new JsonObject
+                    {
+                        ["y"] = outcome,
+                        ["hit"] = reached.Contains(outcome) || chain.Yields.Count == 1 || many && !plain.Contains(outcome)
+                    }
+                ).ToArray<JsonNode>()
+        ),
+        ["runs"] = runs.Count
+    };
+})
+{
     private static string WithoutMembers(string end) =>
         Regex.Replace(end, @"^(\w+) \{[\s\S]*\}$", "$1");
 }

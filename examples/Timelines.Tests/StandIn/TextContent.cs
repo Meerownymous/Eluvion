@@ -8,8 +8,6 @@ public sealed class TextContent(string raw) : IContent
 {
     public Task<Stream> Stream() =>
         Task.FromResult<Stream>(
-            new MemoryStream(
-                Encoding.UTF8.GetBytes(raw)
-            )
+            new MemoryStream(Encoding.UTF8.GetBytes(raw))
         );
 }

@@ -15,10 +15,3 @@ public sealed class FirstSpawned<T>(IFlow<T> flow) : SeedEnvelope<IOptional<T>>(
     return first;
 })
 { }
-
-public static partial class SeedSmarts
-{
-    /// <summary>Seed with the first value this flow spawns, if there is one.</summary>
-    public static ISeed<IOptional<T>> FirstSpawned<T>(this IFlow<T> flow) =>
-        flow.Opened(new FirstSpawnedOpening<T>());
-}

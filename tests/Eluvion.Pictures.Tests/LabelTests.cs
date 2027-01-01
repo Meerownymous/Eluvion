@@ -1,6 +1,7 @@
-using Eluvion.Refusal;
-using Eluvion.Watch;
+using System.Text.Json.Nodes;
 using Eluvion.Tests.Flow;
+using Eluvion.Watch;
+using Replycate;
 using Xunit;
 
 namespace Eluvion.Pictures.Tests;
@@ -12,9 +13,7 @@ public sealed class UnionLabelTests
         Assert.Equal(
             ["7"],
             new UnionLabel(new ReadableLabel())
-                .Written(
-                    OneOf.OneOf<int, string>.FromT0(7)
-                )
+                .Written(OneOf.OneOf<int, string>.FromT0(7))
         );
 
     [Fact]
@@ -76,9 +75,7 @@ public sealed class RefusalLabelTests
         Assert.Equal(
             ["NoSuch { 92d6… }"],
             new ValueLabel()
-                .Written(
-                    new NoSuch<Guid>(new Guid("92d65918-d469-49f5-a334-feaaba433dd4"))
-                )
+                .Written(new NoSuch<Guid>(new Guid("92d65918-d469-49f5-a334-feaaba433dd4")))
         );
 }
 
@@ -107,9 +104,7 @@ public sealed class ReadableLabelTests
         Assert.Equal(
             ["Like { Id = 7 }"],
             new ReadableLabel()
-                .Written(
-                    OneOf.OneOf<Like, int>.FromT0(new Like(7))
-                )
+                .Written(OneOf.OneOf<Like, int>.FromT0(new Like(7)))
         );
 
     [Fact]
@@ -118,10 +113,8 @@ public sealed class ReadableLabelTests
             [""],
             new ReadableLabel()
                 .Written(
-                    new Boxed<Like?>(
-                        Array.Empty<Like>()
-                            .FirstOrDefault()
-                    ).Value()
+                    new Boxed<JsonNode?>(JsonNode.Parse("null"))
+                        .Value()
                 )
         );
 }
@@ -162,9 +155,7 @@ public sealed class ValueLabelTests
         Assert.Equal(
             ["2 Strings"],
             new ValueLabel()
-                .Written(
-                    OneOf.OneOf<List<string>, int>.FromT0(["Hi", "Ho"])
-                )
+                .Written(OneOf.OneOf<List<string>, int>.FromT0(["Hi", "Ho"]))
         );
 
     [Fact]
@@ -172,9 +163,7 @@ public sealed class ValueLabelTests
         Assert.Equal(
             ["Likes, as they come"],
             new ValueLabel()
-                .Written(
-                    new AsAsyncEnumerable<Like>([new Like(1), new Like(2)])
-                )
+                .Written(new AsAsyncEnumerable<Like>([new Like(1), new Like(2)]))
         );
 
     [Fact]
@@ -190,9 +179,7 @@ public sealed class ValueLabelTests
         Assert.Equal(
             ["PostAndLabels, as they come"],
             new ValueLabel()
-                .Written(
-                    new AsAsyncEnumerable<PostAndLabels>([new PostAndLabels("Hi", [])])
-                )
+                .Written(new AsAsyncEnumerable<PostAndLabels>([new PostAndLabels("Hi", [])]))
         );
 
     [Fact]

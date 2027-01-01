@@ -14,3 +14,12 @@ public sealed class BranchAsEffectOpening<T>(Func<bool> condition, IEffect<T> on
             )
         )
     );
+
+public static partial class SeedSmarts
+{
+    /// <summary>This seed, followed by one of two effects on its value, chosen by the condition at every yield.</summary>
+    public static ISeed<TSeed> Branch<TSeed>(
+        this ISeed<TSeed> origin, Func<bool> condition, IEffect<TSeed> onTrue, IEffect<TSeed> onFalse
+    ) =>
+        origin.Opened(new BranchAsEffectOpening<TSeed>(condition, onTrue, onFalse));
+}

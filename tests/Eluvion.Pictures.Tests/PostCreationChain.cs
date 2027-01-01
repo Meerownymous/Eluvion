@@ -4,9 +4,7 @@ using Eluvion.Seed;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>Chain of a post creation that stores the post, with a way back, and publishes it.</summary>
-public sealed class PostCreationChain() : SeedEnvelope<Chain>(
-    new ReadChain("PostCreation", USE_CASE)
-)
+public sealed class PostCreationChain() : SeedEnvelope<Chain>(new ReadChain("PostCreation", USE_CASE))
 {
     private const string USE_CASE = """
         /// <summary>A post taken from the given body and stored.</summary>

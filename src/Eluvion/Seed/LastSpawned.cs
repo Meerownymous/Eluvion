@@ -15,10 +15,3 @@ public sealed class LastSpawned<T>(IFlow<T> flow) : SeedEnvelope<IOptional<T>>(a
     return last;
 })
 { }
-
-public static partial class SeedSmarts
-{
-    /// <summary>Seed with the last value this flow spawns, if there is one.</summary>
-    public static ISeed<IOptional<T>> LastSpawned<T>(this IFlow<T> flow) =>
-        flow.Opened(new LastSpawnedOpening<T>());
-}

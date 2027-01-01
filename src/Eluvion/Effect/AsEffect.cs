@@ -63,4 +63,26 @@ public static partial class EffectSmarts
     /// <summary>Effect made of this cancellable async function.</summary>
     public static IEffect<TIn> AsEffect<TIn>(this Func<TIn, CancellationToken, Task> valueAsAct) =>
         new AsEffect<TIn>(valueAsAct);
+
+    /// <summary>This effect, followed by an action on the same input.</summary>
+    public static IEffect<TInput> Effect<TInput>(
+        this IEffect<TInput> origin,
+        Action<TInput> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TInput>(valueAsAct));
+
+    /// <summary>This effect, followed by an async function on the same input.</summary>
+    public static IEffect<TInput> Effect<TInput>(
+        this IEffect<TInput> origin,
+        Func<TInput, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TInput>(valueAsAct));
+
+    /// <summary>This effect, followed by a cancellable async function on the same input.</summary>
+    [OverloadResolutionPriority(1)]
+    public static IEffect<TInput> Effect<TInput>(
+        this IEffect<TInput> origin,
+        Func<TInput, CancellationToken, Task> valueAsAct
+    ) =>
+        origin.Effect(new AsEffect<TInput>(valueAsAct));
 }

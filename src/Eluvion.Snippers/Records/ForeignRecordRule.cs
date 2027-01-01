@@ -43,9 +43,7 @@ public sealed class ForeignRecordRule() : RuleEnvelope(
                         )
                 ).Distinct()
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake));
     }
 
     private static string Origin(INamedTypeSymbol part, AnalyzerOptions options) =>

@@ -12,10 +12,3 @@ public sealed class Drained<T>(IFlow<T> flow) : SeedEnvelope<IEnumerable<T>>(asy
     return drained;
 })
 { }
-
-public static partial class SeedSmarts
-{
-    /// <summary>Seed with everything this flow spawns.</summary>
-    public static ISeed<IEnumerable<T>> Drained<T>(this IFlow<T> flow) =>
-        flow.Opened(new DrainedOpening<T>());
-}

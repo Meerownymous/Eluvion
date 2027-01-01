@@ -10,9 +10,7 @@ public sealed class ExtendedReversibleSection<TOrigin, T, TOutcome>(
 {
     public IReversibleSection<TOrigin, T, TOutcome> Effect(IEffect<T> effect) =>
         new ExtendedReversibleSection<TOrigin, T, TOutcome>(
-            origin.Effect(
-                extending.Extended(effect)
-            ),
+            origin.Effect(extending.Extended(effect)),
             extending
         );
 
@@ -27,9 +25,7 @@ public sealed class ExtendedReversibleSection<TOrigin, T, TOutcome>(
 
     public IReversibleSection<TOrigin, TNext, TOutcome> Craft<TNext>(ICraft<T, TNext> craft) =>
         new ExtendedReversibleSection<TOrigin, TNext, TOutcome>(
-            origin.Craft(
-                extending.Extended(craft)
-            ),
+            origin.Craft(extending.Extended(craft)),
             extending
         );
 

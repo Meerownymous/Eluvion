@@ -17,7 +17,7 @@ public sealed class RamStock(IReadOnlyDictionary<string, int> pieces)
 
     public Task<int> Available(string product, CancellationToken cancel = default) =>
         Task.FromResult(
-            pieces.GetValueOrDefault(product) - Reserved(product)
+            pieces.GetValueOrDefault(product, 0) - Reserved(product)
         );
 
     public Task Reserve(Order order, CancellationToken cancel = default)

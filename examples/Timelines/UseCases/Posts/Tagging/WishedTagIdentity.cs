@@ -8,9 +8,7 @@ namespace Timelines.UseCases.Posts.Tagging;
 public sealed class WishedTagIdentity() : IdentityEnvelope<PostTagging.Wish>(
     new AsIdentity<PostTagging.Wish>(wish =>
         new Guid(
-            MD5.HashData(
-                Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
-            )
+            MD5.HashData(Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}"))
         )
     )
 );

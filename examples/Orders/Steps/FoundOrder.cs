@@ -6,6 +6,4 @@ namespace Orders.Steps;
 
 /// <summary>Order with this id, or NoSuchOrder.</summary>
 public sealed class FoundOrder(IOrders orders)
-    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>(
-        (orderId, cancel) => orders.Order(orderId, cancel)
-    );
+    : CraftEnvelope<Guid, OneOf<Order, NoSuchOrder>>((orderId, cancel) => orders.Order(orderId, cancel));

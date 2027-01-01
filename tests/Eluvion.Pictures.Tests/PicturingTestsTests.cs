@@ -11,8 +11,7 @@ public sealed class PicturingTestsTests
         Assert.Equal(
             "[Fact]\npublic async Task IsStaleWhereTheCommitIsStale()\n    => Assert.True((await new PostTagging(branch).Pictured(\"Is stale where the commit is stale\").Yield(new(ownerId, postId, \"trip\"))).IsT3);",
             (
-                await new StaleCommitTestSources()
-                    .Yield()
+                await new StaleCommitTestSources().Yield()
             )[new TitledRun("PostTagging", "Is stale where the commit is stale")]
                 .Source
         );
@@ -22,8 +21,7 @@ public sealed class PicturingTestsTests
         Assert.Contains(
             "var memory = new StandInMemory();",
             (
-                await new StaleCommitTestSources()
-                    .Yield()
+                await new StaleCommitTestSources().Yield()
             )[new TitledRun("PostDeletion", "Is stale where the commit is stale")]
                 .Source
         );
@@ -32,8 +30,7 @@ public sealed class PicturingTestsTests
     public async Task HasNoTestForATitleNoTestPictures() =>
         Assert.False(
             (
-                await new StaleCommitTestSources()
-                    .Yield()
+                await new StaleCommitTestSources().Yield()
             ).Keys()
                 .Contains(new TitledRun("PostTagging", "Keeps the tag"))
         );
@@ -61,8 +58,7 @@ public sealed class PicturingTestsTests
                 new TitledRun("PostTagging", "Is stale where the commit is stale")
             ],
             (
-                await new StaleCommitTestSources()
-                    .Yield()
+                await new StaleCommitTestSources().Yield()
             ).Keys()
                 .OrderBy(run => run.UseCase)
         );

@@ -24,3 +24,18 @@ public sealed class CraftOrRetryOpening<T, TCrafted, TOutcome>(ICraft<T, TCrafte
             )
         )
     );
+
+public static partial class SeedSmarts
+{
+    /// <summary>This seed, with its value crafted, tried up to the given number of times if the craft throws.</summary>
+    public static ISeed<TCrafted> CraftOrRetry<T, TCrafted>(
+        this ISeed<T> origin, ICraft<T, TCrafted> craft, int attempts
+    ) =>
+        origin.Opened(new CraftOrRetryOpening<T, TCrafted>(craft, attempts));
+
+    /// <summary>This section, with its value crafted, tried up to the given number of times if the craft throws.</summary>
+    public static ISection<TCrafted, TOutcome> CraftOrRetry<T, TCrafted, TOutcome>(
+        this ISection<T, TOutcome> origin, ICraft<T, TCrafted> craft, int attempts
+    ) =>
+        origin.Opened(new CraftOrRetryOpening<T, TCrafted, TOutcome>(craft, attempts));
+}

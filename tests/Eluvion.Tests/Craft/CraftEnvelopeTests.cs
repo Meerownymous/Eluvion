@@ -57,9 +57,8 @@ public sealed class CraftEnvelopeTests
                 new Doubled()
                     .Craft(new Doubled())
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)
@@ -76,9 +75,8 @@ public sealed class CraftEnvelopeTests
                 new Doubled()
                     .Effect(new InList<int>(new List<int>()))
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)
@@ -95,9 +93,8 @@ public sealed class CraftEnvelopeTests
                 new Doubled()
                     .Trigger(new WrittenLine(new List<string>(), "written"))
             )
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(21);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(21);
         Assert.Equal(
             [$"{typeof(CraftLink<int, int, int>)}"],
             passages.Select(passage => passage.Step)

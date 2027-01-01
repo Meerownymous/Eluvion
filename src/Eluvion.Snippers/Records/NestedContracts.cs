@@ -16,9 +16,8 @@ public sealed class NestedContracts(
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
         First(boundary => new BoundaryInputs(boundary, unions))
-            .Concat(
-                First(boundary => new BoundaryResults(boundary, unions))
-            ).GetEnumerator();
+            .Concat(First(boundary => new BoundaryResults(boundary, unions)))
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

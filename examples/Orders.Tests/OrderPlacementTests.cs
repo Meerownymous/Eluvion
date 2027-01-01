@@ -1,13 +1,13 @@
 using Eluvion.Effect;
-using Eluvion.Refusal;
-using Eluvion.Watch;
 using Eluvion.Pictures;
 using Eluvion.Reversible;
 using Eluvion.UseCase;
+using Eluvion.Watch;
 using OneOf;
 using Orders.Steps;
 using Orders.Tests.Storage;
 using Orders.UseCases;
+using Replycate;
 using Xunit;
 
 namespace Orders.Tests;
@@ -113,9 +113,8 @@ public sealed class OrderPlacementTests
     {
         var passages = new List<Passage>();
         await new OrderPlacement(new RamOrders(), new TeaStock(), new IgnoredFailures())
-            .Extended(
-                new RecordedSteps(new ListRecording(passages))
-            ).Yield(new("Tea", 2));
+            .Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(new("Tea", 2));
         Assert.Equal(
             [$"{typeof(ReservedPieces)}", $"{typeof(InOrders)}"],
             passages.Where(passage => passage.Deed == Deed.Acted)

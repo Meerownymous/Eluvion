@@ -29,28 +29,6 @@ public static partial class EffectSmarts
     ) =>
         origin.Trigger(new AsTrigger(act));
 
-    /// <summary>This effect, followed by an action on the same input.</summary>
-    public static IEffect<TInput> Effect<TInput>(
-        this IEffect<TInput> origin,
-        Action<TInput> valueAsAct
-    ) =>
-        origin.Effect(new AsEffect<TInput>(valueAsAct));
-
-    /// <summary>This effect, followed by an async function on the same input.</summary>
-    public static IEffect<TInput> Effect<TInput>(
-        this IEffect<TInput> origin,
-        Func<TInput, Task> valueAsAct
-    ) =>
-        origin.Effect(new AsEffect<TInput>(valueAsAct));
-
-    /// <summary>This effect, followed by a cancellable async function on the same input.</summary>
-    [OverloadResolutionPriority(1)]
-    public static IEffect<TInput> Effect<TInput>(
-        this IEffect<TInput> origin,
-        Func<TInput, CancellationToken, Task> valueAsAct
-    ) =>
-        origin.Effect(new AsEffect<TInput>(valueAsAct));
-
     /// <summary>Craft that applies this effect to its input before a function transforms it.</summary>
     public static ICraft<TInput, TCrafted> Craft<TInput, TCrafted>(
         this IEffect<TInput> origin,
@@ -72,12 +50,6 @@ public static partial class EffectSmarts
         Func<TInput, CancellationToken, Task<TCrafted>> valueAsCrafted
     ) =>
         origin.Craft(new AsCraft<TInput, TCrafted>(valueAsCrafted));
-
-    /// <summary>This effect, followed by one of two effects on the same input, chosen by the condition at every yield.</summary>
-    public static IEffect<TInput> Branch<TInput>(
-        this IEffect<TInput> origin, Func<bool> condition, IEffect<TInput> onTrue, IEffect<TInput> onFalse
-    ) =>
-        origin.Effect(new BranchAsEffect<TInput>(condition, onTrue, onFalse));
 
     /// <summary>This effect, with its input then transformed by one of two crafts, chosen by the condition at every yield.</summary>
     public static ICraft<TInput, TCrafted> Branch<TInput, TCrafted>(

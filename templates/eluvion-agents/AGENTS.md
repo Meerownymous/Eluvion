@@ -2,7 +2,7 @@
 
 This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion): each one has a single chain of steps, and each step is an object. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) has the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows them to design the use cases of a small shop.
 
-This page describes Eluvion 0.3.0. Version 0.2.0 has no flows, facts, refusals or reversible section, so a project on it must move to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
+This page describes Eluvion 0.5.0. Before that version, the refusals were in `Eluvion.Refusal`, so a project on an older one must move first: `dotnet add package Eluvion --version 0.5.0`.
 
 ## Eluvion.Snippers
 
@@ -100,7 +100,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 
 | Namespace | What is in it |
 | --- | --- |
-| `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection`, `IRefusal` |
+| `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional; `RetryingWhen(outdated, attempts)` on a use case whose outcome can be outdated |
 | `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
@@ -108,11 +108,11 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
-| `Eluvion.Refusal` | `NoSuch`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
+| `Replycate`, a package that Eluvion brings along | `IRefusal`, `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
 | `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `NoNull`, `NullFallback`, `NullArrivedException` |
-| `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
+| `Eluvion.Watch` | `Unextending` and `RecordedSteps`, the forms of `IExtending`; `IRecording`, `RecordingEnvelope`, `ListRecording`, `NoRecording`, `Passage`, `Deed`; the extended and recorded decorators; and `Extended(extending)` on a use case |
 | `Eluvion.Pictures`, from the package Eluvion.Pictures | `PictureRecording`, `PicturedUseCase`, and `Pictured(…)` on a use case |
 
 An extension method on a craft, an effect, a flow or a trigger is in the namespace of that step: `Branch(…)` on a craft is in `Eluvion.Craft`.

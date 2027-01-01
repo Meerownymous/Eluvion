@@ -10,8 +10,7 @@ public sealed class ClassDocsTests
         Assert.Equal(
             new Doc("WrittenPost(string text)", "A post written from an authored command."),
             (
-                await new PostClassDocs()
-                    .Yield()
+                await new PostClassDocs().Yield()
             )["WrittenPost"]
         );
 
@@ -20,8 +19,7 @@ public sealed class ClassDocsTests
         Assert.Equal(
             new Doc(),
             (
-                await new PostClassDocs()
-                    .Yield()
+                await new PostClassDocs().Yield()
             )["Undocumented"]
         );
 
@@ -49,8 +47,7 @@ public sealed class ClassDocsTests
         Assert.Equal(
             new Doc("Tag(string Name)", "The tag of a post."),
             (
-                await new PostClassDocs()
-                    .Yield()
+                await new PostClassDocs().Yield()
             )["Tag"]
         );
 
@@ -91,9 +88,6 @@ public sealed class ClassDocsTests
     public void AnswersTheDocOfWhatACallOfEluvionStandsFor(string name) =>
         Assert.NotEqual(
             new Doc(),
-            new ClassDocs(
-                new EluvionCompilation()
-                    .Value()
-            )[name]
+            new ClassDocs(new EluvionCompilation().Value())[name]
         );
 }

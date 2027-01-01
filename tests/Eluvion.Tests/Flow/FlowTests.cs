@@ -86,9 +86,8 @@ public sealed class FlowTests
     public async Task Spread_TurnsASeedOfManyIntoAFlow() =>
         Assert.Equal(
             [1, 2, 3],
-            await new Drained<int>(
-                new Spread<int>(new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 }))
-            ).Yield()
+            await new Drained<int>(new Spread<int>(new AsSeed<IEnumerable<int>>(new List<int> { 1, 2, 3 })))
+                .Yield()
         );
 
     [Fact]
@@ -129,9 +128,8 @@ public sealed class FlowTests
     public async Task LastSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new LastSpawned<int>(
-                    new AsFlow<int>(new AsAsyncEnumerable<int>([]))
-                ).Yield()
+                await new LastSpawned<int>(new AsFlow<int>(new AsAsyncEnumerable<int>([])))
+                    .Yield()
             ).Has()
         );
 
@@ -147,9 +145,8 @@ public sealed class FlowTests
     public async Task FirstSpawned_IsEmptyOnAnEmptyFlow() =>
         Assert.False(
             (
-                await new FirstSpawned<int>(
-                    new AsFlow<int>(new AsAsyncEnumerable<int>([]))
-                ).Yield()
+                await new FirstSpawned<int>(new AsFlow<int>(new AsAsyncEnumerable<int>([])))
+                    .Yield()
             ).Has()
         );
 
@@ -167,8 +164,7 @@ public sealed class FlowTests
     [Fact]
     public async Task Drained_IsEmptyOnAnEmptyFlow() =>
         Assert.Empty(
-            await new Drained<int>(
-                new AsFlow<int>(new AsAsyncEnumerable<int>([]))
-            ).Yield()
+            await new Drained<int>(new AsFlow<int>(new AsAsyncEnumerable<int>([])))
+                .Yield()
         );
 }

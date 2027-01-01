@@ -13,4 +13,3 @@ SNIP1022_ClassQuestion  examples/Apia.StandIn/JoinedIdentity.cs  takes any entit
 SNIP1025_InstantiatingSmart  src/Eluvion/Seed/AnsweredOutcome.cs  Yield runs the chain and answers its outcome in one call, as ADR 0002 decides
 SNIP1025_InstantiatingSmart  src/Eluvion/UseCase/UseCaseSmarts.cs  Yield runs a use case for a wish, at the edge where a caller asks for the outcome
 SNIP1025_InstantiatingSmart  examples/Apia/OutcomeSmarts.cs  answers a Task, which no class of ours is
-SNIP1025_InstantiatingSmart  examples/Apia/EntitySmarts.cs  answers a Task, which no class of ours is

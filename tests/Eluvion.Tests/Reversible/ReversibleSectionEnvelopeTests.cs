@@ -46,9 +46,8 @@ public sealed class ReversibleSectionEnvelopeTests
         await Record.ExceptionAsync(() =>
             new BookedSection(3, ledger)
                 .Effect(new InOrder<int>(ledger, "pay"), new InOrder<int>(ledger, "refund"))
-                .Effect(
-                    new Broken<int>(new SectionBroke("report"))
-                ).Settled()
+                .Effect(new Broken<int>(new SectionBroke("report")))
+                .Settled()
                 .Settled(new AsCraft<int, string>(number => number.ToString()))
                 .Yield()
         );

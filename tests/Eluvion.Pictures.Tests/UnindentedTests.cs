@@ -10,8 +10,7 @@ public sealed class UnindentedTests
     public void LeavesATextWithoutWordsAsItStands() =>
         Assert.Equal(
             "  \n    ",
-            new Unindented(
-                new AsText("  \n    ")
-            ).Str()
+            new Unindented(new AsText("  \n    "))
+                .Str()
         );
 }

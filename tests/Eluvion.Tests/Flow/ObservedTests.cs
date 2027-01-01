@@ -93,9 +93,8 @@ public sealed class ObservedTests
     {
         var subscribers = new List<IObserver<int>>();
 
-        var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers))
-        ).Yield();
+        var task = new Drained<int>(new Observed<int>(new ListedObservable<int>(subscribers)))
+            .Yield();
 
         subscribers[0].OnNext(1);
         subscribers[0].OnCompleted();
@@ -109,9 +108,8 @@ public sealed class ObservedTests
     {
         var cts = new CancellationTokenSource();
 
-        var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>()))
-        ).Yield(cts.Token);
+        var task = new Drained<int>(new Observed<int>(new ListedObservable<int>(new List<IObserver<int>>())))
+            .Yield(cts.Token);
 
         await cts.CancelAsync();
 
@@ -124,9 +122,8 @@ public sealed class ObservedTests
         var subscribers = new List<IObserver<int>>();
         var subscription = new MemoryStream();
 
-        var task = new Drained<int>(
-            new Observed<int>(new ListedObservable<int>(subscribers, subscription))
-        ).Yield();
+        var task = new Drained<int>(new Observed<int>(new ListedObservable<int>(subscribers, subscription)))
+            .Yield();
 
         subscribers[0].OnCompleted();
         await task;

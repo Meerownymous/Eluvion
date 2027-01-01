@@ -3,8 +3,8 @@ namespace Eluvion;
 /// <summary>Step that acts on the outside world and passes the value on unchanged.</summary>
 /// <remarks>
 /// Name it after the state it reaches: <c>InRepo</c>, <c>ReservedStock</c>. A step either writes or transforms, never
-/// both. A check that fails throws. Pass the token on to whatever it waits for. The design rules compare it with the
-/// other kinds of step: <see
+/// both. It throws only what the caller can't expect, and refusing is the work of a case. Pass the token on to whatever
+/// it waits for. The design rules compare it with the other kinds of step: <see
 /// href="https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-step-is-one-of-five-kinds"> A step is
 /// one of five kinds</see>.
 /// </remarks>

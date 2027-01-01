@@ -7,8 +7,6 @@ namespace Timelines.UseCases.Timelines.Posting;
 public sealed class AttachmentPositionIdentity() : IdentityEnvelope<(Guid PostId, int Position)>(
     new AsIdentity<(Guid PostId, int Position)>(place =>
         new BytesIdentity()
-            .Of(
-                Encoding.UTF8.GetBytes($"{place.PostId:N}/{place.Position}")
-            )
+            .Of(Encoding.UTF8.GetBytes($"{place.PostId:N}/{place.Position}"))
     )
 );

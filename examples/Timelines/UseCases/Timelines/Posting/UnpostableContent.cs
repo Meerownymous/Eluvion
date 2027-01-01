@@ -1,8 +1,8 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using OneOf;
+using Replycate;
 using Timelines.UseCases.Posts;
 using Tonga;
 
@@ -14,9 +14,7 @@ public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachm
         new ConditionalCraft<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
             post => !FitsItsKind(post, attachments.Count),
             post =>
-                new Unacceptable(
-                    RefusalReason(post)
-                )
+                new Unacceptable(RefusalReason(post))
         )
     )
 {

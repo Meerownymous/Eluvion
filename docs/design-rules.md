@@ -199,11 +199,12 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict` |
 
-Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
+The refusals that apps share come from the package [Replycate](https://github.com/Meerownymous/Replycate), which Eluvion brings along. Write `using Replycate;` to use them. The kind tells the caller what to do, and the content says what it is about:
 
 | Refusal | What it says |
 | --- | --- |
 | `NoSuch` | Nothing has the name or the id in the wish |
+| `Incomplete` | It is there but not complete yet, so the caller can try again later |
 | `Unacceptable` | The wish breaks a rule, so the caller has to change it |
 | `Forbidden` | This person may not do it |
 | `Conflict` | The wish no longer fits the data, for example because somebody else was faster |
@@ -227,26 +228,23 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 
 The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type: hand out the `Guid` of a `PostId`.
 
-`IRefusal` marks the common refusals, and `Content()` returns what you put in. It doesn't prove that a kind has an answer, so leave it off a refusal of your own.
+`IRefusal` marks the common refusals, and `Content()` returns what you put in. A refusal of your own can implement it too:
+
+| The HTTP answer to your refusal | `IRefusal` |
+| --- | --- |
+| is the same in the whole app, such as 409 for `OutOfStock` | yes, and AspDeck.Eluvion answers it in one place |
+| depends on the route | no, and each route names its answer |
 
 | Mind | Because |
 | --- | --- |
-| send `Content()` and not the refusal itself, until AspDeck.Eluvion answers the common refusals | the refusal itself becomes `{}` in JSON |
+| without AspDeck.Eluvion, send `Content()` and not the refusal itself | the refusal itself becomes `{}` in JSON |
 | `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
 | every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
-| write `Eluvion.Refusal.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
+| write `Replycate.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
 
 ### A new kind of refusal
 
-The collection grows. If another app would refuse for the same reason as yours, propose the kind for Eluvion. It gets its own issue and pull request:
-
-| What it needs | Where |
-| --- | --- |
-| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal`. A constructor with `[Obsolete("Say why.", true)]` keeps each from being created empty | `src/Eluvion/Refusal` |
-| both forms in the tests | `EveryRefusal`, `UnmadeRefusals` and `CommonRefusalTests` |
-| a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
-| its name for the coding agents | the template `eluvion-agents` |
-| an answer, once AspDeck.Eluvion answers the common refusals | AspDeck |
+The collection grows. If another app would refuse for the same reason as yours, propose the kind for Replycate. Its `AGENTS.md` says what a new kind needs.
 
 ## A chain meets a failing step
 
@@ -390,16 +388,17 @@ If a step fails or the run is cancelled, the reversals run backwards from there,
 
 A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` says whether the statement is true for a value, and how an error message describes it if it isn't.
 
-`Validated<T>` asks its facts in order and stops the run at the first one that is false. It is an effect, so the value goes on if every fact is true:
+`Validated<T>` is for what always holds if the code is right. It asks its facts in order and stops the run at the first one that is false. It is an effect, so the value goes on if every fact is true:
 
 ```csharp
+.Craft(new OrderAsInvoice())
 .Effect(
-    new Validated<CreatePost>(
-        new AsFact<CreatePost>(
-            post => post.Title.Length > 0,
-            "title given"
+    new Validated<Invoice>(
+        new AsFact<Invoice>(
+            invoice => invoice.Total >= 0,
+            "total not negative"
         ),
-        new TitleWithinLimit()
+        new TotalAddsUp()
     )
 )
 
@@ -409,16 +408,23 @@ A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` 
 You can pass a fact as a function or as an object. There is a constructor for each, so you don't need a cast. If a fact has its own class, it passes its class name as the description. A bare function gets the description `AsFact`:
 
 ```csharp
-public sealed class TitleWithinLimit()
-    : FactEnvelope<CreatePost>(
-        post => post.Title.Length <= 120,
-        nameof(TitleWithinLimit)
+public sealed class TotalAddsUp()
+    : FactEnvelope<Invoice>(
+        invoice =>
+            invoice.Total == invoice.Lines.Sum(line => line.Price),
+        nameof(TotalAddsUp)
     );
 ```
 
 If a fact is false, `Validated<T>` throws an `UnfulfilledFactException`, and its message contains the description of the fact. The name of an exception type ends in `Exception` (ELV19).
 
-You can use the same facts to select from a flow with `Matching`, because both take an `IFact<T>`. Nothing in the library reads an attribute.
+| What you check | Take |
+| --- | --- |
+| what always holds if the code is right, such as the total of an invoice | `Validated<T>`, which throws |
+| what a person entered, such as an empty title | `.VerifiedAgainst(…)`, because [a refusal is a case](#a-refusal-is-a-case) |
+| which values of a flow go on | `Matching`, which takes the same facts |
+
+Nothing in the library reads an attribute.
 
 ## Null stops at the boundary
 
@@ -622,7 +628,7 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 | What | Where it belongs |
 | --- | --- |
 | a part of the wish or of the outcome | nested in the record that contains it (ELV26_ScatteredPart) |
-| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27_SurplusNesting) |
+| a refusal | from `Replycate`, or in a file of its own (ELV27_SurplusNesting) |
 | a helper | in the use case, but private (ELV27_SurplusNesting) |
 
 | Question | Answer |

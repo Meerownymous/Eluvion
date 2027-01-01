@@ -39,8 +39,7 @@ public sealed class AnsweredOutcomeTests
     public async Task AnswersAnOutcomeOfFourCases() =>
         Assert.Equal(
             "late",
-            await new AsSeed<OneOf<int, string, DateTime, TimeSpan>>(
-                TimeSpan.FromHours(1)
-            ).Yield(_ => "number", _ => "text", _ => "moment", _ => "late")
+            await new AsSeed<OneOf<int, string, DateTime, TimeSpan>>(TimeSpan.FromHours(1))
+                .Yield(_ => "number", _ => "text", _ => "moment", _ => "late")
         );
 }

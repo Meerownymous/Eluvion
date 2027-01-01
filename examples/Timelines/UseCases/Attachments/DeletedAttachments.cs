@@ -11,9 +11,7 @@ public sealed class DeletedAttachments<TValue>(IBranch branch, Func<TValue, IRea
 {
     await foreach (var attachment in
         branch.Aggregate(
-            new PostAttachmentsQuery(
-                valueAsPostIds(value)
-            )
+            new PostAttachmentsQuery(valueAsPostIds(value))
         )
     )
     {

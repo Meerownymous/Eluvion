@@ -1,10 +1,10 @@
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using Eluvion.Seed;
 using Eluvion.Tests.Examples;
 using Eluvion.UseCase;
 using Eluvion.Watch;
 using OneOf;
+using Replycate;
 using Xunit;
 
 namespace Eluvion.Tests.Seed;
@@ -121,9 +121,8 @@ public sealed class CraftedOrElseTests
             seed.VerifiedAgainst(new ConditionalCraft<int, OneOf<int, string, DateTime>>(number => number < 0, _ => "negative"))
                 .CraftOrElse(new Halved(), (_, _) => DateTime.UnixEpoch)
                 .Settled()
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(3);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Contains(passages, passage => passage.Step == $"{typeof(Halved)}");
     }
 
@@ -547,9 +546,8 @@ public sealed class CraftedOrElseTests
         var passages = new List<Passage>();
         await new AsUseCase<int, OneOf<int, string>>(seed =>
             seed.CraftOrElse(new AfterFailures(1), (SectionBroke failure) => failure.Message)
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(3);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Contains(passages, passage => passage.Step == $"{typeof(AfterFailures)}");
     }
 }
