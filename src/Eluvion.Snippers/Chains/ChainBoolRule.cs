@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Chains;
 
@@ -11,9 +11,13 @@ namespace Eluvion.Snippers.Chains;
 /// interfaces.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ChainBoolRule(string[] primitives) : DiagnosticAnalyzer
-{
-    private readonly IInspection inspection = new SyntaxInspection(
+public sealed class ChainBoolRule(string[] primitives) : RuleEnvelope(
+    "ELV1_ChainBool",
+    "No bool in a chain's value",
+    "Drop the bool and have the chain carry an object - "
+        + "an IFact<T> asks the question, and a branching step or Matching turns the answer into a chain",
+    DiagnosticSeverity.Error,
+    new SyntaxInspection(
         compilation =>
             CarriesBool(
                 new ResolvedSymbols(compilation, primitives)
@@ -21,15 +25,9 @@ public sealed class ChainBoolRule(string[] primitives) : DiagnosticAnalyzer
             ),
         SyntaxKind.GenericName,
         SyntaxKind.ObjectCreationExpression
-    );
-
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV1_ChainBool",
-        "No bool in a chain's value",
-        "Drop the bool and have the chain carry an object - "
-            + "an IFact<T> asks the question, and a branching step or Matching turns the answer into a chain"
-    ).Value();
-
+    )
+)
+{
     /// <summary>ELV1_ChainBool for the library's own interfaces that carry a chain's value.</summary>
     public ChainBoolRule() : this(
         [
@@ -45,15 +43,6 @@ public sealed class ChainBoolRule(string[] primitives) : DiagnosticAnalyzer
         ]
     )
     { }
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        inspection.Begin(context, descriptor);
-    }
 
     private static Func<SyntaxNodeAnalysisContext, bool> CarriesBool(ImmutableHashSet<ISymbol> primitives) =>
         context =>

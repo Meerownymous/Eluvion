@@ -33,12 +33,12 @@ If the pictures tool has nothing to store in its own data, it stores an empty `D
 
 | File | What it contains |
 | --- | --- |
-| `src/Eluvion.Snippers/<Folder>/<Name>Rule.cs` | the rule, with a `PagedDescriptor` |
+| `src/Eluvion.Snippers/<Folder>/<Name>Rule.cs` | the rule, a `RuleEnvelope` |
 | `tests/Eluvion.Tests/Rules/<Name>RuleTests.cs` | what it reports and what passes |
 | `docs/rules/<ID>.md` | its page |
 | `tests/Eluvion.Canary/<ID>.cs` | code that breaks it, with its options in `<ID>.editorconfig`. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
 
-The files in `src/Eluvion.Snippers/Boilerplate` are copies from [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers). Change them there first. Only `ProjectNames.cs` and `IsTestProject.cs` no longer exist there, so change them here. The package `Snippers.Boilerplate` is planned to replace them.
+The code around each rule comes from the package `Snippers.Boilerplate`, as sources. Change it in [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers.Boilerplate).
 
 ### Doc comments
 

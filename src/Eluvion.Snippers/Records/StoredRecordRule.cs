@@ -1,33 +1,24 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Records;
 
 /// <summary>Rule that reports a stored record that a use case takes or returns, even inside another record.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class StoredRecordRule : DiagnosticAnalyzer
-{
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV28_StoredRecord",
-        "A stored record stays behind its boundary",
-        "'{0}' lets a stored record cross {1}: {2}. Copy the values that the caller needs into a record of its own."
-    ).Value();
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        context.RegisterCompilationStartAction(start =>
+public sealed class StoredRecordRule() : RuleEnvelope(
+    "ELV28_StoredRecord",
+    "A stored record stays behind its boundary",
+    "'{0}' lets a stored record cross {1}: {2}. Copy the values that the caller needs into a record of its own.",
+    DiagnosticSeverity.Error,
+    (analysis, descriptor) =>
+        analysis.RegisterCompilationStartAction(start =>
         {
             var boundaryAsCrossings = BoundaryAsCrossings(start.Compilation, start.Options);
             start.RegisterSymbolAction(
@@ -39,9 +30,9 @@ public sealed class StoredRecordRule : DiagnosticAnalyzer
                 OperationKind.ObjectCreation,
                 OperationKind.Invocation
             );
-        });
-    }
-
+        })
+)
+{
     private static Func<INamedTypeSymbol, CancellationToken, IEnumerable<string>> BoundaryAsCrossings(
         Compilation compilation,
         AnalyzerOptions options

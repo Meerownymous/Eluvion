@@ -1,64 +1,51 @@
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Records;
 
 /// <summary>Rule that reports a class whose input or result is a record that isn't nested in it.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ForeignRecordRule : DiagnosticAnalyzer
+public sealed class ForeignRecordRule() : RuleEnvelope(
+    "ELV25_ForeignRecord",
+    "A use case declares its own input and outcome",
+    "'{0}' {1} '{2}', which {3}.",
+    DiagnosticSeverity.Error,
+    new SymbolInspection<INamedTypeSymbol>(Report, SymbolKind.NamedType)
+)
 {
     private const string INPUT_NAME = "Wish";
 
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV25_ForeignRecord",
-        "A use case declares its own input and outcome",
-        "'{0}' {1} '{2}', which {3}."
-    ).Value();
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        context.RegisterSymbolAction(symbol => Report(symbol, descriptor), SymbolKind.NamedType);
-    }
-
-    private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
-    {
-        if (context.Symbol is INamedTypeSymbol symbol)
-        {
-            var place = new AuthoredLocation(symbol, context.Options)
-                .Value();
-            var unions = new ListedNames(context.Options, place, "eluvion.union_types")
-                .ToArray();
-            foreach (var (verb, record, mistake) in
-                new ShapedBoundaries(symbol, place, context.Options)
-                    .Where(boundary =>
-                        !new IsInheritedInterface(symbol, boundary)
-                            .Holds()
-                        && !new IsDecorator(symbol, boundary, unions, context.Options)
-                            .Holds()
-                    ).SelectMany(boundary =>
-                        Foreign(symbol, new BoundaryInputs(boundary, unions), context.Options)
-                            .Select(part => ("takes", part.Name, $"{Origin(part, context.Options)}. Nest a record '{INPUT_NAME}' in '{symbol.Name}' for what it takes{DecoratorHint(symbol, part, context.Options)}"))
-                            .Concat(
-                                Misnamed(symbol, new BoundaryInputs(boundary, unions))
-                                    .Select(record => ("takes", record, $"has another name than '{INPUT_NAME}'. Rename it"))
-                            ).Concat(
-                                Foreign(symbol, new BoundaryResults(boundary, unions), context.Options)
-                                    .Select(part => ("returns", part.Name, $"{Origin(part, context.Options)}. Nest a record in '{symbol.Name}' for what it returns{DecoratorHint(symbol, part, context.Options)}{UnionHint(boundary)}"))
-                            )
-                    ).Distinct()
-            )
-                context.ReportDiagnostic(
-                    Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake)
-                );
-        }
+        var place = new AuthoredLocation(symbol, context.Options)
+            .Value();
+        var unions = new ListedNames(context.Options, place, "eluvion.union_types")
+            .ToArray();
+        foreach (var (verb, record, mistake) in
+            new ShapedBoundaries(symbol, place, context.Options)
+                .Where(boundary =>
+                    !new IsInheritedInterface(symbol, boundary)
+                        .Holds()
+                    && !new IsDecorator(symbol, boundary, unions, context.Options)
+                        .Holds()
+                ).SelectMany(boundary =>
+                    Foreign(symbol, new BoundaryInputs(boundary, unions), context.Options)
+                        .Select(part => ("takes", part.Name, $"{Origin(part, context.Options)}. Nest a record '{INPUT_NAME}' in '{symbol.Name}' for what it takes{DecoratorHint(symbol, part, context.Options)}"))
+                        .Concat(
+                            Misnamed(symbol, new BoundaryInputs(boundary, unions))
+                                .Select(record => ("takes", record, $"has another name than '{INPUT_NAME}'. Rename it"))
+                        ).Concat(
+                            Foreign(symbol, new BoundaryResults(boundary, unions), context.Options)
+                                .Select(part => ("returns", part.Name, $"{Origin(part, context.Options)}. Nest a record in '{symbol.Name}' for what it returns{DecoratorHint(symbol, part, context.Options)}{UnionHint(boundary)}"))
+                        )
+                ).Distinct()
+        )
+            context.ReportDiagnostic(
+                Diagnostic.Create(descriptor, place, symbol.Name, verb, record, mistake)
+            );
     }
 
     private static string Origin(INamedTypeSymbol part, AnalyzerOptions options) =>

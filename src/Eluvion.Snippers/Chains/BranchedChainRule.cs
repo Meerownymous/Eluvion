@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Chains;
 
@@ -11,9 +11,13 @@ namespace Eluvion.Snippers.Chains;
 /// in it.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class BranchedChainRule(string[] primitives) : DiagnosticAnalyzer
-{
-    private readonly IInspection inspection = new SyntaxInspection(
+public sealed class BranchedChainRule(string[] primitives) : RuleEnvelope(
+    "ELV4_BranchedChain",
+    "No control flow deciding a chain's shape",
+    "Build the chain once and have a step decide at yield time - "
+        + "BranchAsCraft, BranchAsEffect and BranchAsTrigger take the condition and both steps, and Matching narrows a flow on a fact",
+    DiagnosticSeverity.Error,
+    new SyntaxInspection(
         compilation =>
             HoldsChainCall(
                 new ResolvedSymbols(compilation, primitives)
@@ -23,15 +27,9 @@ public sealed class BranchedChainRule(string[] primitives) : DiagnosticAnalyzer
         SyntaxKind.SwitchStatement,
         SyntaxKind.SwitchExpression,
         SyntaxKind.ConditionalExpression
-    );
-
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV4_BranchedChain",
-        "No control flow deciding a chain's shape",
-        "Build the chain once and have a step decide at yield time - "
-            + "BranchAsCraft, BranchAsEffect and BranchAsTrigger take the condition and both steps, and Matching narrows a flow on a fact"
-    ).Value();
-
+    )
+)
+{
     /// <summary>ELV4_BranchedChain for the library's own interfaces that chains are built from.</summary>
     public BranchedChainRule() : this(
         [
@@ -48,15 +46,6 @@ public sealed class BranchedChainRule(string[] primitives) : DiagnosticAnalyzer
         ]
     )
     { }
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        inspection.Begin(context, descriptor);
-    }
 
     private static Func<SyntaxNodeAnalysisContext, bool> HoldsChainCall(ImmutableHashSet<ISymbol> primitives) =>
         context =>
