@@ -12,32 +12,33 @@ Both libraries come along with it.
 
 As a customer, I want to hear when my order is ready.
 
-The step `SentPush` takes the push and yields what Firebase answers. Save the JSON of your service account as `account.json`, and pass the installation id of the phone as the first argument:
+The effect `PushMessage` sends the push and passes it on unchanged. What Firebase answers goes to a second effect, here `PrintedAnswer`. Save the JSON of your service account as `account.json`, and pass the installation id of the phone as the first argument:
 
 ```csharp
 using Eluvion;
 using Eluvion.Craft;
+using Eluvion.Effect;
 using Eluvion.Pushkin;
+using Eluvion.Seed;
 using Eluvion.UseCase;
-using OneOf;
+using OneOf.Types;
 using Pushkin;
 
-Console.WriteLine(
-    await new PickupReminding(
-        new FirebaseMessaging(File.ReadAllText("account.json"))
-    ).Yield(new(Guid.NewGuid(), args[0], "Tea"))
-);
+await new PickupReminding(
+    new FirebaseMessaging(File.ReadAllText("account.json")),
+    new PrintedAnswer()
+).Yield(new(Guid.NewGuid(), args[0], "Tea"));
 
 /// <summary>Use case that says that an order is ready.</summary>
-public sealed class PickupReminding(IMessaging messaging)
-    : UseCaseEnvelope<
-        PickupReminding.Wish,
-        OneOf<Accepted, NoSuchPhone, Failed>
-    >(seed =>
-        seed
-            .Craft(new WishAsPush())
-            .Craft(new SentPush(messaging))
-    )
+public sealed class PickupReminding(
+    IMessaging messaging,
+    IEffect<AnsweredPush> onAnswer
+) : UseCaseEnvelope<PickupReminding.Wish, Success>(seed =>
+    seed
+        .Craft(new WishAsPush())
+        .Effect(new PushMessage(messaging, onAnswer))
+        .Craft(_ => new Success())
+)
 {
     /// <summary>Wish to tell a phone about a finished order.</summary>
     public sealed record Wish(
@@ -60,24 +61,38 @@ public sealed class WishAsPush()
             )
         )
     );
+
+/// <summary>Effect that prints what came of a push.</summary>
+public sealed class PrintedAnswer()
+    : EffectEnvelope<AnsweredPush>(answered =>
+        Console.WriteLine(
+            answered.Answer.Match(
+                accepted => $"Sent as {accepted.MessageId}",
+                noSuchPhone => $"Unknown phone: {noSuchPhone.Reason}",
+                failed => $"Not sent: {failed.Reason}"
+            )
+        )
+    );
 ```
 
-## The answer is the outcome
+## Your effect gets every answer
 
-`SentPush` never turns an answer into an exception:
+`PushMessage` needs an effect for the answers, so you can't overlook a push that failed. That effect gets an `AnsweredPush`, which holds the `Push` and its `Answer`. An app can therefore store what came of each push:
 
-| Answer | What it means | What you do |
+| Answer | What it means | What your effect does |
 | --- | --- | --- |
-| `Accepted` | Firebase took the push | nothing |
+| `Accepted` | Firebase took the push | nothing, or it notes that the push is sent |
 | `NoSuchPhone` | Firebase no longer knows the installation id | delete the phone |
-| `Failed` | Firebase refused the push or couldn't be reached | wait for `RetryAfter`, then run the use case again with the same wish |
+| `Failed` | Firebase refused the push or couldn't be reached | note the push, and send it again after `RetryAfter` |
 
-`Failed` is a value and no exception, so `.CraftOrRetry(…)` doesn't repeat it. The program takes the id of the order as the id of the push. A second run with the same wish therefore replaces the push on the phone.
+If you send a push again with the same id, it replaces the one on the phone. The program takes the id of the order for that.
 
-## More about the step
+## What stops the chain
 
-| If you | Then |
+| What happens | What the chain does |
 | --- | --- |
-| cancel the use case | it throws an `OperationCanceledException` |
-| test the use case | pass it an `IMessaging` of your own that sends nothing |
-| want to know the parts of a push | read the [README of Pushkin](https://www.nuget.org/packages/Pushkin) |
+| Firebase refuses the push | It goes on, because an answer is never an exception. `.EffectOrRetry(…)` therefore doesn't repeat it |
+| your effect throws | It ends with that exception, and the push is already sent |
+| you cancel the use case | It ends with an `OperationCanceledException` |
+
+In a test, pass an `IMessaging` of your own that sends nothing. The [README of Pushkin](https://www.nuget.org/packages/Pushkin) explains the parts of a push.

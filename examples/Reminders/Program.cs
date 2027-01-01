@@ -1,26 +1,27 @@
 using Eluvion;
 using Eluvion.Craft;
+using Eluvion.Effect;
 using Eluvion.Pushkin;
+using Eluvion.Seed;
 using Eluvion.UseCase;
-using OneOf;
+using OneOf.Types;
 using Pushkin;
 
-Console.WriteLine(
-    await new PickupReminding(
-        new FirebaseMessaging(File.ReadAllText("account.json"))
-    ).Yield(new(Guid.NewGuid(), args[0], "Tea"))
-);
+await new PickupReminding(
+    new FirebaseMessaging(File.ReadAllText("account.json")),
+    new PrintedAnswer()
+).Yield(new(Guid.NewGuid(), args[0], "Tea"));
 
 /// <summary>Use case that says that an order is ready.</summary>
-public sealed class PickupReminding(IMessaging messaging)
-    : UseCaseEnvelope<
-        PickupReminding.Wish,
-        OneOf<Accepted, NoSuchPhone, Failed>
-    >(seed =>
-        seed
-            .Craft(new WishAsPush())
-            .Craft(new SentPush(messaging))
-    )
+public sealed class PickupReminding(
+    IMessaging messaging,
+    IEffect<AnsweredPush> onAnswer
+) : UseCaseEnvelope<PickupReminding.Wish, Success>(seed =>
+    seed
+        .Craft(new WishAsPush())
+        .Effect(new PushMessage(messaging, onAnswer))
+        .Craft(_ => new Success())
+)
 {
     /// <summary>Wish to tell a phone about a finished order.</summary>
     public sealed record Wish(
@@ -40,6 +41,18 @@ public sealed class WishAsPush()
                 new Dictionary<string, string>(),
                 "orders",
                 DateTimeOffset.UtcNow.AddHours(1)
+            )
+        )
+    );
+
+/// <summary>Effect that prints what came of a push.</summary>
+public sealed class PrintedAnswer()
+    : EffectEnvelope<AnsweredPush>(answered =>
+        Console.WriteLine(
+            answered.Answer.Match(
+                accepted => $"Sent as {accepted.MessageId}",
+                noSuchPhone => $"Unknown phone: {noSuchPhone.Reason}",
+                failed => $"Not sent: {failed.Reason}"
             )
         )
     );
