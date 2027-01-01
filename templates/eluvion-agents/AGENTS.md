@@ -103,9 +103,9 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional; `RetryingWhen(outdated, attempts)` on a use case whose outcome can be outdated |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)` and `CraftOrElse(…)` on a seed or a section |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
-| `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying` |
+| `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying`, `AllAttempted` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact` |

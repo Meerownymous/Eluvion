@@ -309,4 +309,26 @@ public sealed class RunDrawingTests
                 ).Yield()
             )["runs"]?[0]?["out"]?["1"]
         );
+
+    [Fact]
+    public async Task DescribesTheEffectOfAnAllAttempted() =>
+        Assert.Equal(
+            "InArchive runs on every value (archives the post)",
+            (string?)(
+                await new DrawnArchiving("/// <summary>Effect that archives the post.</summary>")
+                    .Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
+
+    [Fact]
+    public async Task NamesTheEffectOfAnAllAttemptedThatFails() =>
+        Assert.Equal(
+            "InArchive runs on every value, and AllAttempted throws AggregateException",
+            (string?)(
+                await new DrawnArchiving(
+                    "",
+                    """[{"step":"AllAttempted","deed":"Threw","value":"AggregateException"}]"""
+                ).Yield()
+            )["runs"]?[0]?["out"]?["1"]
+        );
 }

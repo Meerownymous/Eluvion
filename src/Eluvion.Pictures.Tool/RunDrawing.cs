@@ -95,9 +95,15 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
                     held.Remove(i);
                     if (value.Length > 0) held[i] = value;
                 }
-                if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
+                if (e.Kind == "throw" && Name(i) == "AllAttempted")
+                {
+                    said[$"{i}"] = $"{ring.Handed.Name} runs on every value, and AllAttempted throws {note}";
+                    value = carried.LastOrDefault("");
+                }
+                else if (e.Kind == "throw") { said[$"{i}"] = $"throws {note}"; value = carried.LastOrDefault(""); }
                 else if (e.Kind == "fire") said[$"{i}"] = does;
                 else if (e.Kind == "stays") said[$"{i}"] = $"{FactSentence(ring, "does not hold")}, {value} stays here";
+                else if (Name(i) == "AllAttempted") said[$"{i}"] = $"{ring.Handed.Name} runs on every value ({new StepDescription(ring.Handed.Txt, "acts").Str()})";
                 else if (Name(i) == "Matching") said[$"{i}"] = $"{FactSentence(ring, "holds")}, {value} travels on";
                 else if (note.StartsWith("instead of ")) said[$"{i}"] = $"throws {note["instead of ".Length..]}, and {value} takes its place";
                 else if (note == "pass") said[$"{i}"] = $"no refusal answers, {value} travels on";
@@ -205,7 +211,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
     }
 
     private static string FactSentence(Ring matching, string answer) =>
-        $"{matching.Fact.Name} {answer} ({new StepDescription(matching.Fact.Txt, matching.Fact.Name).Str()})";
+        $"{matching.Handed.Name} {answer} ({new StepDescription(matching.Handed.Txt, matching.Handed.Name).Str()})";
 
     private static JsonNode WithPickedBranch(Ring ring, IEnumerable<KeyValuePair<int, int>> picks)
     {
