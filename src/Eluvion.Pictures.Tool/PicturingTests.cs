@@ -92,11 +92,11 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
     private static string UnindentedWithAttributes(MethodDeclarationSyntax test) =>
         new Unindented(
             new AsText(() =>
-                test.GetLeadingTrivia()
-                    .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-                    .ToString() + test.WithoutLeadingTrivia()
-                        .WithoutTrailingTrivia()
-                        .ToString()
+                string.Concat(
+                    test.GetLeadingTrivia()
+                        .Where(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                        .TakeLast(1)
+                ) + $"{test.WithoutLeadingTrivia().WithoutTrailingTrivia()}"
             )
         ).Str();
 }

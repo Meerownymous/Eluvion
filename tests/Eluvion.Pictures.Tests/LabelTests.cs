@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Eluvion.Refusal;
 using Eluvion.Watch;
 using Eluvion.Tests.Flow;
@@ -112,10 +113,8 @@ public sealed class ReadableLabelTests
             [""],
             new ReadableLabel()
                 .Written(
-                    new Boxed<Like?>(
-                        Array.Empty<Like>()
-                            .FirstOrDefault()
-                    ).Value()
+                    new Boxed<JsonNode?>(JsonNode.Parse("null"))
+                        .Value()
                 )
         );
 }

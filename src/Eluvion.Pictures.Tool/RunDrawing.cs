@@ -120,7 +120,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             else
             {
                 up = Collector(last.Ring);
-                said[$"{up}"] = $"gathers {carried.LastOrDefault()}";
+                said[$"{up}"] = $"gathers {carried.LastOrDefault("")}";
             }
             if (last.Kind == "throw") u[revs.Count > 0 ? "hit" : "esc"] = 1;
             if (last.Kind == "stays") u["stays"] = 1;
@@ -145,16 +145,16 @@ public sealed class RunDrawing(Chain chain, Picture picture) : IDrawing
             says.Add(
                 (ui == 0 ? "" : $"{Name(from)} pulls again. ") + (
                     last.Kind == "throw"
-                        ? $"{carried.LastOrDefault()} gets as far as {Name(up)}, which throws."
+                        ? $"{carried.LastOrDefault("")} gets as far as {Name(up)}, which throws."
                         : last.Kind == "stays"
-                            ? $"{Name(up)} does not let {carried.LastOrDefault()} through."
+                            ? $"{Name(up)} does not let {carried.LastOrDefault("")} through."
                             : idling.Count > 0
                                 ? $"{Name(idling.Min() - 1)} spawns no value, so {string.Join(", ", idling.Distinct().Select(Name))} does not run. Out comes {result}."
                                 : up == n && runs.Count == 1
                                     ? $"Every ring does its part, and out comes {result}."
                                     : up == n
-                                        ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs through, and out comes {result}."
-                                        : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault()} runs as far as {Name(up)}."
+                                        ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs through, and out comes {result}."
+                                        : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs as far as {Name(up)}."
                 )
             );
             if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
