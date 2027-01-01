@@ -390,16 +390,17 @@ If a step fails or the run is cancelled, the reversals run backwards from there,
 
 A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` says whether the statement is true for a value, and how an error message describes it if it isn't.
 
-`Validated<T>` asks its facts in order and stops the run at the first one that is false. It is an effect, so the value goes on if every fact is true:
+`Validated<T>` is for what always holds if the code is right. It asks its facts in order and stops the run at the first one that is false. It is an effect, so the value goes on if every fact is true:
 
 ```csharp
+.Craft(new OrderAsInvoice())
 .Effect(
-    new Validated<CreatePost>(
-        new AsFact<CreatePost>(
-            post => post.Title.Length > 0,
-            "title given"
+    new Validated<Invoice>(
+        new AsFact<Invoice>(
+            invoice => invoice.Total >= 0,
+            "total not negative"
         ),
-        new TitleWithinLimit()
+        new TotalAddsUp()
     )
 )
 
@@ -409,16 +410,23 @@ A fact is a statement about a value, and the chain asks it at yield. `IFact<T>` 
 You can pass a fact as a function or as an object. There is a constructor for each, so you don't need a cast. If a fact has its own class, it passes its class name as the description. A bare function gets the description `AsFact`:
 
 ```csharp
-public sealed class TitleWithinLimit()
-    : FactEnvelope<CreatePost>(
-        post => post.Title.Length <= 120,
-        nameof(TitleWithinLimit)
+public sealed class TotalAddsUp()
+    : FactEnvelope<Invoice>(
+        invoice =>
+            invoice.Total == invoice.Lines.Sum(line => line.Price),
+        nameof(TotalAddsUp)
     );
 ```
 
 If a fact is false, `Validated<T>` throws an `UnfulfilledFactException`, and its message contains the description of the fact. The name of an exception type ends in `Exception` (ELV19).
 
-You can use the same facts to select from a flow with `Matching`, because both take an `IFact<T>`. Nothing in the library reads an attribute.
+| What you check | Take |
+| --- | --- |
+| what always holds if the code is right, such as the total of an invoice | `Validated<T>`, which throws |
+| what a person entered, such as an empty title | `.VerifiedAgainst(…)`, because [a refusal is a case](#a-refusal-is-a-case) |
+| which values of a flow go on | `Matching`, which takes the same facts |
+
+Nothing in the library reads an attribute.
 
 ## Null stops at the boundary
 
