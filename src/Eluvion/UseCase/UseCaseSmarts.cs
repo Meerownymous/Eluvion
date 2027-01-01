@@ -3,7 +3,7 @@ using Eluvion.Seed;
 namespace Eluvion.UseCase;
 
 /// <summary>Extension methods on a use case.</summary>
-public static class UseCaseSmarts
+public static partial class UseCaseSmarts
 {
     /// <summary>Outcome of this use case for the given wish.</summary>
     // A caller asks for the outcome here, at the edge, so this smart runs what it extends.

@@ -556,4 +556,63 @@ public sealed class UseCaseChainsTests
                 .Txt
         );
     }
+
+    [Fact]
+    public async Task ReadsTheRingsOfAUseCaseThatOpensItsBranch() =>
+        Assert.Equal(
+            ["wish", "WishAsTag", "InBranch"],
+            (
+                await new BranchOpeningChain()
+                    .Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public async Task ReadsWhatAStepDoesWithTheBranchThatItsUseCaseOpens() =>
+        Assert.Equal(
+            ["branch stages True"],
+            (
+                await new BranchOpeningChain()
+                    .Yield()
+            ).Rings[2]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How} {touch.Memory}")
+        );
+
+    [Fact]
+    public async Task ReadsWhatAStepDoesWithTheRecallThatItsUseCaseOpens() =>
+        Assert.Equal(
+            ["recall reads True"],
+            (
+                await new ReadChain(
+                    "Titling",
+                    """
+                    public sealed class Titled(IRecall recall) : CraftEnvelope<Wish, string>(wish => recall.Entities<Post>());
+                    public sealed class Titling(IMemory memory) : UseCaseEnvelope<Wish, string>(seed =>
+                    {
+                        var recall = memory.Recall();
+                        return seed.Craft(new Titled(recall));
+                    });
+                    """
+                ).Yield()
+            ).Rings[1]
+                .Touches
+                .Select(touch => $"{touch.Parameter} {touch.How} {touch.Memory}")
+        );
+
+    [Theory]
+    [InlineData("var tag = seed.Craft(new WishAsTag()); return tag.Effect(new Logged());")]
+    [InlineData("if (loud) return seed.Craft(new Loud()); return seed.Craft(new Quiet());")]
+    [InlineData("if (loud) { return seed.Craft(new Loud()); } else throw new LoudException();")]
+    [InlineData("var step = new WishAsTag(); return seed.Craft(step);")]
+    public void LeavesOutABlockThatHidesAPartOfItsChain(string block) =>
+        Assert.Empty(
+            new UseCaseChains(
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources([$"public sealed class Tagging(bool loud) : UseCaseEnvelope<Wish, Tag>(seed => {{ {block} }});"])
+                ).Value()
+            ).Pairs()
+        );
 }

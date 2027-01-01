@@ -242,6 +242,48 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 `FailureAsCase` is the decorator behind `.CraftOrElse(craft, failureAsCase)`. If you use one of these calls, a recorded run keeps each attempt of the step, and a picture draws the last one. If you pass a decorator as a step yourself, it shows up as one step.
 
+## An outdated outcome runs the use case again
+
+Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. In the examples it is the `Stale` from a commit of [Apia](https://github.com/Meerownymous/Apia).
+
+A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
+
+```csharp
+// in PostTagging, which takes the memory
+seed =>
+{
+    var branch = memory.NewBranch();
+    return seed
+        .Craft(new WishAsTag())
+        .VerifiedAgainst(new UnknownPost(branch), new UnlabelledTag())
+        .Effect(new InBranch<Tag>(branch))
+        .Craft(
+            new CommittedBranch<Tag, NoSuchPost, Unacceptable>(branch)
+        );
+}
+```
+
+The caller wraps the use case in `RetryingWhen`, and the use case decides again on what is there now:
+
+```csharp
+await new PostTagging(memory.Memorizing())
+    .RetryingWhen(
+        outcome => outcome is { Value: Stale },
+        attempts: 2
+    ).Yield(wish, cancel)
+```
+
+If you pass an open branch to the use case, every attempt gets the same branch, and `RetryingWhen` doesn't help.
+
+The first run counts as an attempt. If the outcome of the last attempt is outdated too, the caller gets it like any other outcome. An exception ends the run, as [A chain meets a failing step](#a-chain-meets-a-failing-step) says.
+
+| Before you use it | What it means |
+| --- | --- |
+| each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
+| each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
+| the wish is read once | Each attempt gets the same wish |
+| a test pictures one run | Put `.Pictured(…)` on the use case itself |
+
 ## A run can be cancelled
 
 You pass a `CancellationToken` to `Yield(wish, cancel)`, and every step of the chain gets it. If a step waits for something, its function takes the token as the last parameter and passes it on:
