@@ -22,7 +22,6 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 | `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API returns null, and only this class accepts it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API returns null, and only these two accept it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `ClassLabel`, `TextLabel`, `VerbatimTextLabel`, `ThrownLabel`, `UnionLabel` and `CountLabel` of the pictures | `SNIP1022_ClassQuestion` around one check of the class of a value | a label is designed to write values of any class, and a passage passes its value on as `object` |
-| `NoSuch<T>`, `Unacceptable<T>`, `Forbidden<T>`, `Conflict<T>` and `GivenContent<T>` | `where T : notnull` | without it the compiler reports `CS8603`, because `Content()` could return null |
 | `src/Eluvion.Snippers` | the build doesn't check the rules of Eluvion here, so we check them by hand | a project can't analyze itself |
 
 If the pictures tool has nothing to store in its own data, it stores an empty `Doc`, an empty text or a similar value. What it needs from outside comes through `NoNull`, which stops the tool if the value is missing, or through `NullFallback`.

@@ -199,11 +199,12 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
 | `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict` |
 
-Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
+The refusals that apps share come from the package [Replycate](https://github.com/Meerownymous/Replycate), which Eluvion brings along. Write `using Replycate;` to use them. The kind tells the caller what to do, and the content says what it is about:
 
 | Refusal | What it says |
 | --- | --- |
 | `NoSuch` | Nothing has the name or the id in the wish |
+| `Incomplete` | It is there but not complete yet, so the caller can try again later |
 | `Unacceptable` | The wish breaks a rule, so the caller has to change it |
 | `Forbidden` | This person may not do it |
 | `Conflict` | The wish no longer fits the data, for example because somebody else was faster |
@@ -239,19 +240,11 @@ The caller reads whatever you put in. Never use the message of an exception, a s
 | without AspDeck.Eluvion, send `Content()` and not the refusal itself | the refusal itself becomes `{}` in JSON |
 | `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
 | every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
-| write `Eluvion.Refusal.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
+| write `Replycate.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
 
 ### A new kind of refusal
 
-The collection grows. If another app would refuse for the same reason as yours, propose the kind for Eluvion. It gets its own issue and pull request:
-
-| What it needs | Where |
-| --- | --- |
-| a `readonly struct` with a text and one with a type parameter, which both implement `IRefusal`. A constructor with `[Obsolete("Say why.", true)]` keeps each from being created empty | `src/Eluvion/Refusal` |
-| both forms in the tests | `EveryRefusal`, `UnmadeRefusals` and `CommonRefusalTests` |
-| a row that says when to take it | the first table of [A refusal is a case](#a-refusal-is-a-case) |
-| its name for the coding agents | the template `eluvion-agents` |
-| its usual answer in AspDeck.Eluvion | AspDeck |
+The collection grows. If another app would refuse for the same reason as yours, propose the kind for Replycate. Its `AGENTS.md` says what a new kind needs.
 
 ## A chain meets a failing step
 
@@ -661,7 +654,7 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 | What | Where it belongs |
 | --- | --- |
 | a part of the wish or of the outcome | nested in the record that contains it (ELV26_ScatteredPart) |
-| a refusal | from `Eluvion.Refusal`, or in a file of its own (ELV27_SurplusNesting) |
+| a refusal | from `Replycate`, or in a file of its own (ELV27_SurplusNesting) |
 | a helper | in the use case, but private (ELV27_SurplusNesting) |
 
 | Question | Answer |
