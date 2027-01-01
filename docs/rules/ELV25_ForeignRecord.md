@@ -27,7 +27,7 @@ records at a use case.
 | Case of a union | What it is |
 | --- | --- |
 | the first, as in `OneOf<Placed, SoldOut>` | the outcome |
-| every other one, such as `NoSuch<Guid>` | a refusal, from Eluvion or with a file of its own. The three rules don't look into it |
+| every other one, such as `NoSuch<Guid>` | a refusal, from Replycate or with a file of its own. The three rules don't look into it |
 
 ## What counts as a use case
 
