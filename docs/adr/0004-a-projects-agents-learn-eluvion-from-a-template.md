@@ -5,7 +5,7 @@
 `dotnet new eluvion-agents`, from the package `Eluvion.Templates`, writes an `AGENTS.md` of about one page into a
 project. It says how to choose and name a step, how to write a refusal, and which namespace has which type.
 
-Its section on `Eluvion.Rules` starts with `Status: not asked yet.`, so the agent asks the user once. It writes the
+Its section on `Eluvion.Snippers` starts with `Status: not asked yet.`, so the agent asks the user once. It writes the
 answer in the same place.
 
 ## Why
@@ -21,7 +21,7 @@ again.
 
 - Every C# block of the file is also in `examples/Orders`, and a test checks that.
 - `scripts/template-check`, the job `template` in CI, creates a project from the packed template. It builds the project
-  with and without the rules at `error`.
+  with and without `Eluvion.Snippers.Harsh`.
 - `dotnet new` overwrites no file. A project that already has an `AGENTS.md` writes this one with
   `--output docs/eluvion`.
 - A tag publishes `Eluvion.Templates` only after the job `template` passes.

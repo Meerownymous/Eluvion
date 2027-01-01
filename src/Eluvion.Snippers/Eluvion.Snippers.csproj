@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- RS1041: a compiler extension targets netstandard2.0, never a framework. -->
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>Eluvion.Snippers</RootNamespace>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <!-- One pack makes both packages: the target PackTolerant packs the project a second time. -->
+    <PropertyGroup>
+        <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
+        <PackageId>Eluvion.Snippers.$(Strictness)</PackageId>
+        <Description Condition="'$(Strictness)' == 'Harsh'">The design rules of Eluvion, for its chains and its use cases. Breaking one fails the build. Eluvion.Snippers.Tolerant has the same rules and warns.</Description>
+        <Description Condition="'$(Strictness)' == 'Tolerant'">The design rules of Eluvion, for its chains and its use cases. Breaking one is a warning. Eluvion.Snippers.Harsh has the same rules and fails the build.</Description>
+        <Authors>Meerownymous</Authors>
+        <PackageTags>analyzer;roslyn;usecase;elegant-objects;design-rules</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <!-- The packages hold an analyzer and no library, so they bring no dependency and are passed on to nobody.
+         See docs/adr/0002-the-rules-ship-as-their-own-package.md. -->
+    <PropertyGroup>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackRules</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Never newer than the compiler in the SDK that runs it: a newer
+             Microsoft.CodeAnalysis.CSharp runs no analysis at all and only warns CS9057. -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
+    <!--
+      Harsh is the severity each rule has by itself, and Eluvion.Snippers.globalconfig makes Tolerant of it.
+
+      The assembly lies in build/, where Eluvion.Snippers.targets names it. NuGet hands the content of analyzers/ on to
+      every project that references the one with the package, and there the rules would run without their severities.
+    -->
+    <Target Name="PackRules">
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="build" />
+            <TfmSpecificPackageFile Include="Eluvion.Snippers.targets" PackagePath="build/$(PackageId).targets" />
+            <TfmSpecificPackageFile Condition="'$(Strictness)' == 'Tolerant'" Include="Eluvion.Snippers.globalconfig" PackagePath="build" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="PackTolerant" AfterTargets="Pack" Condition="'$(Strictness)' == 'Harsh'">
+        <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Pack" Properties="Strictness=Tolerant;NoBuild=true" />
+    </Target>
+
+    <ItemGroup>
+        <!-- A breach of Snippers's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.12" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>

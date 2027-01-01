@@ -34,7 +34,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Eluvion.Pictures\Eluvion.Pictures.csproj" />
         <!-- The design rules fail the build here as they do in the library. -->
-        <ProjectReference Include="..\Eluvion.Rules\Eluvion.Rules.csproj"
+        <ProjectReference Include="..\Eluvion.Snippers\Eluvion.Snippers.csproj"
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false"
                           PrivateAssets="all" />

@@ -1,0 +1,57 @@
+<Project>
+
+    <!-- Both packages carry this file, each under its own name. -->
+    <ItemGroup>
+        <EluvionSnippersPackage Include="$(MSBuildThisFileName)" />
+        <Analyzer Include="$(MSBuildThisFileDirectory)Eluvion.Snippers.dll" />
+        <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
+    </ItemGroup>
+
+    <!-- With Harsh an analyzer that did not load fails the build, for silence would look like code without a breach. -->
+    <PropertyGroup Condition="'$(MSBuildThisFileName)' == 'Eluvion.Snippers.Harsh'">
+        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
+    </PropertyGroup>
+
+    <!-- Tests may use the records of a use case, and Microsoft.NET.Test.Sdk marks their project with this property. -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="IsTestProject" />
+    </ItemGroup>
+
+    <!--
+      The rules tell the code from what a package or the SDK delivers, by the names of the projects that this one
+      references. Snippers gives them in the same property, so both can be installed.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="SnippersProjects" />
+    </ItemGroup>
+
+    <Target Name="NameEluvionSnippersProjects"
+            BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+            DependsOnTargets="ResolveAssemblyReferences">
+        <ItemGroup>
+            <EluvionSnippersProject Include="@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->'%(Filename)')" />
+        </ItemGroup>
+        <PropertyGroup>
+            <SnippersProjects>@(EluvionSnippersProject, ',')</SnippersProjects>
+        </PropertyGroup>
+    </Target>
+
+    <!-- A build without analyzers would look like code without a breach. -->
+    <Target Name="RunEluvionSnippers"
+            BeforeTargets="CoreCompile"
+            Condition="'$(MSBuildThisFileName)' == 'Eluvion.Snippers.Harsh' And ('$(RunAnalyzers)' == 'false' Or ('$(RunAnalyzers)' == '' And '$(RunAnalyzersDuringBuild)' == 'false'))">
+        <Error Code="ELV902_SkippedRules"
+               Text="RunAnalyzers or RunAnalyzersDuringBuild switches every rule off. Remove it: Eluvion.Snippers.Harsh runs in each build." />
+    </Target>
+
+    <!-- Eluvion.Rules has older versions of the same rules, so it would report each breach a second time. -->
+    <Target Name="ChooseOneEluvionSnippers" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <EluvionSnippersPackage Include="@(Analyzer->WithMetadataValue('Filename', 'Eluvion.Rules')->'%(Filename)')" />
+        </ItemGroup>
+        <Error Code="ELV901_PackageChoice"
+               Condition="'@(EluvionSnippersPackage->Count())' != '1'"
+               Text="This project references @(EluvionSnippersPackage, ' and '). Choose one: Eluvion.Snippers.Tolerant warns, Eluvion.Snippers.Harsh fails the build. Both replace Eluvion.Rules." />
+    </Target>
+
+</Project>

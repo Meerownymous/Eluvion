@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Packs Eluvion and both packages of its rules, and builds the canary with them, to prove that every rule runs.
+#
+# A rule is proven by two files: docs/rules/ID.md is its page, and tests/Eluvion.Canary/ID.cs breaks it. The lines of the
+# .editorconfig that the breach needs are in ID.editorconfig beside it.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+version="0.0.0-check"
+# The physical path, for the compiler matches an .editorconfig to a source by it, and macOS links /var to /private/var.
+made="$(mktemp -d)"
+work="$(cd "${made:?mktemp made no folder}" && pwd -P)"
+trap 'rm -rf "$work"' EXIT
+export DOTNET_CLI_UI_LANGUAGE=en
+
+rules="$(cd "$repo/docs/rules" && ls ELV*.md | sed 's/\.md$//')"
+
+failed() {
+    echo "FAILED: $1" >&2
+    [ -z "${2:-}" ] || cat "$work/$2.log" >&2
+    exit 1
+}
+
+# A cache of its own keeps the packages of this check out of the cache of the machine.
+export NUGET_PACKAGES="$work/cache"
+
+# A copy of the sources keeps the restore and the build of this check out of the folders of the repo.
+mkdir "$work/sources"
+tar -C "$repo" --exclude bin --exclude obj -cf - .editorconfig snippers.exceptions README.md src/Eluvion src/Eluvion.Snippers |
+    tar -C "$work/sources" -xf -
+for project in Eluvion Eluvion.Snippers; do
+    dotnet pack "$work/sources/src/$project" --configuration Release --output "$work/packages" -p:Version="$version" > "$work/pack.log" 2>&1 ||
+        failed "$project was to pack" pack
+done
+
+# Sets up a project of its own with every breach, Eluvion and the given packages.
+project() {
+    local name="$1"
+    shift
+    mkdir "$work/$name"
+    cp "$repo"/tests/Eluvion.Canary/*.cs "$work/$name/"
+    for options in "$repo"/tests/Eluvion.Canary/*.editorconfig; do
+        echo "[$(basename "$options" .editorconfig).cs]"
+        cat "$options"
+    done > "$work/$name/.editorconfig"
+    {
+        echo '<Project Sdk="Microsoft.NET.Sdk">'
+        echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework>'
+        echo "  <RestoreAdditionalProjectSources>$work/packages</RestoreAdditionalProjectSources></PropertyGroup>"
+        echo '  <ItemGroup>'
+        for package in Eluvion "$@"; do
+            echo "    <PackageReference Include=\"${package%@*}\" Version=\"$([[ $package == *@* ]] && echo "${package#*@}" || echo "$version")\" />"
+        done
+        echo '  </ItemGroup>'
+        echo '</Project>'
+    } > "$work/$name/$name.csproj"
+}
+
+builds() {
+    dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 was to build" "$1"
+}
+
+breaks() {
+    ! dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 built, so nothing stopped it" "$1"
+    ! grep -q "error CS" "$work/$1.log" || failed "$1 has a mistake of its own, so it doesn't prove a rule" "$1"
+}
+
+# The rule reports its own breach, at the given severity.
+reports() {
+    grep -q "$2\.cs(.*: $3 $2:" "$work/$1.log" || failed "$1 has no $3 $2 in $2.cs" "$1"
+}
+
+project Harsh Eluvion.Snippers.Harsh
+breaks Harsh
+project Tolerant Eluvion.Snippers.Tolerant
+builds Tolerant
+project Raised Eluvion.Snippers.Tolerant
+{ echo '[*.cs]'; for rule in $rules; do echo "dotnet_diagnostic.$rule.severity = error"; done; } >> "$work/Raised/.editorconfig"
+breaks Raised
+for rule in $rules; do
+    reports Harsh "$rule" error
+    reports Tolerant "$rule" warning
+    reports Raised "$rule" error
+    echo "$rule fails the build with Harsh and warns with Tolerant"
+done
+
+project Both Eluvion.Snippers.Harsh Eluvion.Snippers.Tolerant
+breaks Both
+grep -q "error ELV901_PackageChoice:" "$work/Both.log" || failed "both packages at once were to end in ELV901_PackageChoice" Both
+
+project Former Eluvion.Snippers.Tolerant Eluvion.Rules@0.3.0
+breaks Former
+grep -q "error ELV901_PackageChoice:.*Eluvion.Rules" "$work/Former.log" || failed "Eluvion.Rules beside a package was to end in ELV901_PackageChoice" Former
+
+project Silenced Eluvion.Snippers.Harsh
+sed -i.bak 's|<TargetFramework>|<RunAnalyzers>false</RunAnalyzers><TargetFramework>|' "$work/Silenced/Silenced.csproj"
+breaks Silenced
+grep -q "error ELV902_SkippedRules:" "$work/Silenced.log" || failed "RunAnalyzers=false was to end in ELV902_SkippedRules" Silenced
+
+project Building Eluvion.Snippers.Harsh
+sed -i.bak 's|<TargetFramework>|<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild><TargetFramework>|' "$work/Building/Building.csproj"
+breaks Building
+grep -q "error ELV902_SkippedRules:" "$work/Building.log" || failed "RunAnalyzersDuringBuild=false was to end in ELV902_SkippedRules" Building
+sed -i.bak 's|<TargetFramework>|<RunAnalyzers>true</RunAnalyzers><TargetFramework>|' "$work/Building/Building.csproj"
+breaks Building
+grep -q "error ELV1_ChainBool:" "$work/Building.log" || failed "RunAnalyzers=true was to run the rules" Building
+
+# Eluvion.Rules comes along from another project, if that one passes its analyzers on.
+project Inheriting Eluvion.Snippers.Tolerant
+project Passing Eluvion.Rules@0.3.0
+rm "$work"/Passing/*.cs
+sed -i.bak 's|\(Include="Eluvion.Rules" [^/]*\)/>|\1PrivateAssets="none" />|' "$work/Passing/Passing.csproj"
+sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Passing/Passing.csproj" /></ItemGroup>|' "$work/Inheriting/Inheriting.csproj"
+breaks Inheriting
+grep -q "error ELV901_PackageChoice:.*Eluvion.Rules" "$work/Inheriting.log" || failed "Eluvion.Rules of another project was to end in ELV901_PackageChoice" Inheriting
+
+# A stored record in a record of another project of the code is found, so the rules get the names of the projects.
+project Referencing Eluvion.Snippers.Harsh
+rm "$work"/Referencing/*.cs
+mkdir "$work/Shop"
+echo '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>' > "$work/Shop/Shop.csproj"
+echo 'namespace Shop { public sealed record Page(Entities.Order Order); } namespace Shop.Entities { public sealed record Order(string CardNumber); }' > "$work/Shop/Page.cs"
+{
+    echo 'using Eluvion;'
+    echo 'using Eluvion.UseCase;'
+    echo 'public sealed class PageByTitle(ICraft<string, Shop.Page> titleAsPage)'
+    echo '    : UseCaseEnvelope<string, Shop.Page>(seed => seed.Craft(titleAsPage));'
+} > "$work/Referencing/PageByTitle.cs"
+printf '[*.cs]\neluvion.stored_namespaces = Shop.Entities\n' > "$work/Referencing/.editorconfig"
+sed -i.bak 's|</ItemGroup>|<ProjectReference Include="../Shop/Shop.csproj" /></ItemGroup>|' "$work/Referencing/Referencing.csproj"
+breaks Referencing
+grep -q "error ELV28_StoredRecord:.*Page.Order: Order is stored" "$work/Referencing.log" || failed "the stored record in a record of another project was to be found" Referencing

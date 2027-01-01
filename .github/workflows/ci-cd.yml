@@ -11,9 +11,10 @@ on:
 
 env:
   # Every project of the solution is built and tested; these are the ones a tag publishes, all at the version of the tag.
+  # Eluvion.Snippers makes two packages, Harsh and Tolerant.
   PROJECTS_TO_PACK: |
     src/Eluvion/Eluvion.csproj
-    src/Eluvion.Rules/Eluvion.Rules.csproj
+    src/Eluvion.Snippers/Eluvion.Snippers.csproj
     src/Eluvion.Pictures/Eluvion.Pictures.csproj
     src/Eluvion.Pictures.Tool/Eluvion.Pictures.Tool.csproj
     templates/Eluvion.Templates.csproj
@@ -42,29 +43,8 @@ jobs:
         shell: bash
 
       - name: Prove The Analyzer Runs
-        run: |
-          echo "Building the canary, which breaks every enforced design rule on purpose"
-          dotnet restore "$CANARY"
-          if dotnet build "$CANARY" --no-restore --configuration Release > canary.log 2>&1; then
-            echo "FAILED: the canary compiled, so the design rules did not fail the build."
-            echo "A Microsoft.CodeAnalysis.CSharp above the compiler in this SDK runs no"
-            echo "analysis at all and only warns CS9057 - check for that first."
-            cat canary.log
-            exit 1
-          fi
-          for rule in ELV1 ELV4 ELV14; do
-            # The colon is what the compiler prints after the id, and it keeps a look for
-            # ELV1 from being answered by ELV14.
-            if ! grep -q "error $rule:" canary.log; then
-              echo "FAILED: the canary build failed, but $rule was not among the errors."
-              cat canary.log
-              exit 1
-            fi
-            echo "$rule failed the canary build, as it should"
-          done
+        run: scripts/package-check
         shell: bash
-        env:
-          CANARY: tests/Eluvion.Canary/Eluvion.Canary.csproj
 
       - name: Run Tests
         run: dotnet test Eluvion.sln --no-build --verbosity normal --configuration Release

@@ -4,20 +4,19 @@ This project writes its use cases with [Eluvion](https://github.com/Meerownymous
 
 This page describes Eluvion 0.3.0. Version 0.2.0 has no flows, facts, refusals or reversible section, so a project on it must move to 0.3.0 first: `dotnet add package Eluvion --version 0.3.0`.
 
-## Eluvion.Rules
+## Eluvion.Snippers
 
 Status: not asked yet.
 
-If you are the agent that reads this status, ask the user once, before your first use case: should Eluvion.Rules fail the build on ELV1, ELV4 and ELV14? Replace the status with the answer and the date, as in `Status: yes, 2026-12-21`. If the answer is yes, run `dotnet add package Eluvion.Rules` and add these lines to the `.editorconfig` of the project:
+If you are the agent that reads this status, ask the user once, before your first use case: should the build check the rules of Eluvion? Replace the status with the answer and the date, as in `Status: harsh, 2026-12-21`.
 
-```ini
-[*.cs]
-dotnet_diagnostic.ELV1.severity = error
-dotnet_diagnostic.ELV4.severity = error
-dotnet_diagnostic.ELV14.severity = error
-```
+| Answer | What it does | What you run |
+| --- | --- | --- |
+| harsh | a broken rule fails the build | `dotnet add package Eluvion.Snippers.Harsh` |
+| tolerant | a broken rule is a warning | `dotnet add package Eluvion.Snippers.Tolerant` |
+| no | nothing checks the rules | nothing |
 
-If the answer is no, change nothing else. If the project already references Eluvion.Rules, write yes and don't ask. This file keeps the answer, so later sessions must not ask again. [The build holds three rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-three-rules) says what each rule flags.
+If the project already references one of the two packages, write its name as the answer and don't ask. This file keeps the answer, so later sessions must not ask again. [The build holds the rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-the-rules) says what the rules are.
 
 ## What comes out picks the step
 
@@ -95,7 +94,7 @@ public sealed class ShortStock(IStock stock)
     );
 ```
 
-The type of the outcome lists each refusal, so the caller of a use case has to answer every one. A `bool` in a chain breaks ELV1, and an `if` around a chain breaks ELV4. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that make the decision instead.
+The type of the outcome lists each refusal, so the caller of a use case has to answer every one. A `bool` in a chain breaks ELV1_ChainBool, and an `if` around a chain breaks ELV4_BranchedChain. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that make the decision instead.
 
 ## Namespaces
 

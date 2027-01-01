@@ -2,36 +2,36 @@
 
 ## Decision
 
-The rules about a chain, `ELV1`, `ELV4` and `ELV14`, ship as **`Eluvion.Rules`**. Each is a warning that
-`.editorconfig` raises to `error`. The general C# rules, among them `ELV15` to `ELV18` and `ELV20` to `ELV24`, moved
-to [Snippers](https://github.com/Meerownymous/Snippers) as SNIP rules.
+The rules about a chain and a use case ship as two packages, made of one project:
 
-`ELV14` lets `.Yield(…)` answer each case of a `OneOf` outcome.
+| Package | A broken rule |
+| --- | --- |
+| `Eluvion.Snippers.Harsh` | fails the build |
+| `Eluvion.Snippers.Tolerant` | is a warning |
+
+They replace `Eluvion.Rules`. The general C# rules are in
+[Snippers](https://github.com/Meerownymous/Snippers), which has the same two packages.
+
+`ELV14_SmartRun` lets `.Yield(…)` answer each case of a `OneOf` outcome.
 
 ## Why
 
-Most use cases are written outside this repository, often by an agent. An agent works around written advice, but it
-stops at a diagnostic.
+An agent works around written advice, but it stops at a diagnostic. If `dotnet add package Eluvion` turned a green
+build red, its user would learn `NoWarn` for good.
 
-If `dotnet add package Eluvion` turned a green build red, its user would learn `NoWarn` for good.
+A project chooses the severity with the package, so it has no list of ids that every new rule makes longer.
 
-Other projects follow the general rules too, so each rule needs one place.
-
-One call should turn an outcome into its reply: `.Yield(…)` is `.Answered(…).Yield()`. If you pass the chain on, you
-use `.Answered(…)`.
+`.Yield(…)` is `.Answered(…).Yield()`, so one call turns an outcome into its reply.
 
 ## Consequences
 
-- `Eluvion.Rules` is a public package id. NuGet keeps each released version, so a rule that flags too much stays in
-  the projects that installed it.
-- The package is a `DevelopmentDependency`, so each repository opts in.
+- `Eluvion.Rules` 0.3.0 stays on NuGet. Next to it, the new packages stop the build with `ELV901_PackageChoice`.
+- NuGet keeps each released version, so a rule that reports too much stays in the projects that installed it.
 - An analyzer fails silently if it uses a newer Roslyn than the SDK. So `tests/Eluvion.Canary` breaks every rule, and
-  CI expects it to fail.
+  `scripts/package-check` builds it with both packages.
 
 ## Rejected
 
-- The rules inside `Eluvion`: a syntax rule also reports older code, and the .NET 9 SDK ignores
-  `ExcludeAssets="analyzers"`.
-- An analyzer only for this repository: it wouldn't reach those writers.
-- Severity in the descriptor: no directory can lower it.
-- A violation that CI writes into `src/Eluvion`: an interrupted run leaves it in the package.
+- The rules inside `Eluvion`: the .NET 9 SDK ignores `ExcludeAssets="analyzers"`.
+- The rules about use cases in Snippers: they need the interface and the wish of Eluvion.
+- One package with severities in the `.editorconfig`: each new rule needs a new line.
