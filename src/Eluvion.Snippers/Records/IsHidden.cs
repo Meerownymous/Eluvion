@@ -1,5 +1,5 @@
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Records;
 

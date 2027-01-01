@@ -1,33 +1,24 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Options;
 
 /// <summary>Rule that reports an option that no rule can use, such as one with a misspelled key.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class UnusableOptionRule : DiagnosticAnalyzer
+public sealed class UnusableOptionRule() : RuleEnvelope(
+    "ELV29_UnusableOption",
+    "An option does something",
+    "{0} As long as the option is wrong, a rule may miss code that breaks it.",
+    DiagnosticSeverity.Error,
+    (analysis, descriptor) =>
+        analysis.RegisterCompilationAction(compilation => Report(compilation, descriptor))
+)
 {
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV29_UnusableOption",
-        "An option does something",
-        "{0} As long as the option is wrong, a rule may miss code that breaks it."
-    ).Value();
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        context.RegisterCompilationAction(compilation => Report(compilation, descriptor));
-    }
-
     private static void Report(CompilationAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         foreach (var (mistake, place) in MistakesOfOptions(context))

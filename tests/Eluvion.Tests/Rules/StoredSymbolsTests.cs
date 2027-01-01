@@ -1,8 +1,8 @@
-using Eluvion.Snippers.Boilerplate;
 using Eluvion.Snippers.Records;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 using Xunit;
 
 namespace Eluvion.Tests.Rules;

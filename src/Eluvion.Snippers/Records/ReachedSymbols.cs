@@ -3,8 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Records;
 

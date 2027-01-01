@@ -13,6 +13,12 @@
         <DebugType>embedded</DebugType>
     </PropertyGroup>
 
+    <!-- Snippers.Boilerplate gives each rule this category and this page. -->
+    <PropertyGroup>
+        <SnippersRuleCategory>Eluvion</SnippersRuleCategory>
+        <SnippersRulePage>https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/{id}.md</SnippersRulePage>
+    </PropertyGroup>
+
     <!-- One pack makes both packages: the target PackTolerant packs the project a second time. -->
     <PropertyGroup>
         <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
@@ -44,6 +50,7 @@
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="Snippers.Boilerplate" Version="0.1.0-preview.14" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

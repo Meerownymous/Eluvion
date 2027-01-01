@@ -1,7 +1,7 @@
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Chains;
 

@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
-using Eluvion.Snippers.Boilerplate;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Eluvion.Snippers.Chains;
 
@@ -12,9 +12,13 @@ namespace Eluvion.Snippers.Chains;
 /// chain is written.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class SmartRunRule(string[] primitives, (string Method, string[] On)[] runningMethods) : DiagnosticAnalyzer
-{
-    private readonly IInspection inspection = new SyntaxInspection(
+public sealed class SmartRunRule(string[] primitives, (string Method, string[] On)[] runningMethods) : RuleEnvelope(
+    "ELV14_SmartRun",
+    "Smarts only wrap",
+    "Hand the step on and let the chain run it at yield time - "
+        + "a smart builds the objects a call needs and runs none of them",
+    DiagnosticSeverity.Error,
+    new SyntaxInspection(
         compilation =>
             RunsInSmart(
                 new ResolvedSymbols(compilation, primitives)
@@ -29,15 +33,9 @@ public sealed class SmartRunRule(string[] primitives, (string Method, string[] O
             ),
         SyntaxKind.InvocationExpression,
         SyntaxKind.AwaitExpression
-    );
-
-    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
-        "ELV14_SmartRun",
-        "Smarts only wrap",
-        "Hand the step on and let the chain run it at yield time - "
-            + "a smart builds the objects a call needs and runs none of them"
-    ).Value();
-
+    )
+)
+{
     /// <summary>ELV14_SmartRun for the library's own interfaces, the methods that run them and the scalar of Tonga.</summary>
     public SmartRunRule() : this(
         [
@@ -63,15 +61,6 @@ public sealed class SmartRunRule(string[] primitives, (string Method, string[] O
         ]
     )
     { }
-
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
-
-    public override void Initialize(AnalysisContext context)
-    {
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.EnableConcurrentExecution();
-        inspection.Begin(context, descriptor);
-    }
 
     private static Func<SyntaxNodeAnalysisContext, bool> RunsInSmart(ImmutableHashSet<ISymbol> primitives, (string Method, ImmutableHashSet<ISymbol> On)[] runningMethods) =>
         context =>
