@@ -16,7 +16,7 @@ public sealed class PostLiking(IBranch discussion)
             .Craft(new WishAsLike())
             .VerifiedAgainst(new UnknownPost(discussion), new LikedBefore(discussion))
             .Effect(new InBranch<Like>(discussion))
-            .CraftOrElse(new Committed<Like>(discussion), _ => new Conflict("You already like this post."))
+            .CraftOrElse(new Committed<Like>(discussion), (_, _) => new Conflict("You already like this post."))
     )
 {
     /// <summary>Wish of a member to like a post.</summary>

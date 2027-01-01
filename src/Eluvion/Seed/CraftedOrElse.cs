@@ -5,13 +5,12 @@ namespace Eluvion.Seed;
 public static partial class SeedSmarts
 {
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1>, OneOf<T, T1>> CraftOrElse<T, TFailed, T1>(
         this ISection<T, OneOf<T, T1>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1>>(
@@ -23,13 +22,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2>, OneOf<T, T1, T2>> CraftOrElse<T, TFailed, T1, T2>(
         this ISection<T, OneOf<T, T1, T2>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2>>(
@@ -41,13 +39,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2>, OneOf<T, T1, T2>> CraftOrElse<T, TFailed, T1, T2>(
         this ISection<T, OneOf<T, T1, T2>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2>>(
@@ -59,13 +56,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3>>(
@@ -77,13 +73,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3>>(
@@ -95,13 +90,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3>, OneOf<T, T1, T2, T3>> CraftOrElse<T, TFailed, T1, T2, T3>(
         this ISection<T, OneOf<T, T1, T2, T3>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3>>(
@@ -113,13 +107,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4>>(
@@ -131,13 +124,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4>>(
@@ -149,13 +141,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4>>(
@@ -167,13 +158,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4>, OneOf<T, T1, T2, T3, T4>> CraftOrElse<T, TFailed, T1, T2, T3, T4>(
         this ISection<T, OneOf<T, T1, T2, T3, T4>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T4> answer
+        Func<T, TFailed, T4> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4>>(
@@ -185,13 +175,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5>>(
@@ -203,13 +192,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5>>(
@@ -221,13 +209,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5>>(
@@ -239,13 +226,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T4> answer
+        Func<T, TFailed, T4> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5>>(
@@ -257,13 +243,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5>, OneOf<T, T1, T2, T3, T4, T5>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T5> answer
+        Func<T, TFailed, T5> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5>>(
@@ -275,13 +260,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -293,13 +277,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -311,13 +294,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -329,13 +311,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T4> answer
+        Func<T, TFailed, T4> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -347,13 +328,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T5> answer
+        Func<T, TFailed, T5> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -365,13 +345,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6>, OneOf<T, T1, T2, T3, T4, T5, T6>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T6> answer
+        Func<T, TFailed, T6> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6>>(
@@ -383,13 +362,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -401,13 +379,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -419,13 +396,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -437,13 +413,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T4> answer
+        Func<T, TFailed, T4> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -455,13 +430,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T5> answer
+        Func<T, TFailed, T5> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -473,13 +447,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T6> answer
+        Func<T, TFailed, T6> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -491,13 +464,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 7 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 7 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7>, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T7> answer
+        Func<T, TFailed, T7> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T7, OneOf<T, T1, T2, T3, T4, T5, T6, T7>>(
@@ -509,13 +481,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 1 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 1 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T1> answer
+        Func<T, TFailed, T1> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T1, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -527,13 +498,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 2 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 2 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T2> answer
+        Func<T, TFailed, T2> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T2, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -545,13 +515,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 3 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 3 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T3> answer
+        Func<T, TFailed, T3> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T3, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -563,13 +532,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 4 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 4 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T4> answer
+        Func<T, TFailed, T4> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T4, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -581,13 +549,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 5 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 5 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T5> answer
+        Func<T, TFailed, T5> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T5, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -599,13 +566,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 6 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 6 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T6> answer
+        Func<T, TFailed, T6> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T6, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -617,13 +583,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 7 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 7 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T7> answer
+        Func<T, TFailed, T7> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T7, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(
@@ -635,13 +600,12 @@ public static partial class SeedSmarts
         );
 
     /// <summary>
-    /// This section, with its value crafted, or case 8 of its outcome made from that value if the craft returns its other
-    /// case.
+    /// This section, with its value crafted, or case 8 of its outcome made from that value and the other case of the craft.
     /// </summary>
     public static ISection<OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> CraftOrElse<T, TFailed, T1, T2, T3, T4, T5, T6, T7, T8>(
         this ISection<T, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>> section,
         ICraft<T, OneOf<T, TFailed>> craft,
-        Func<T, T8> answer
+        Func<T, TFailed, T8> answer
     ) =>
         section.Opened(
             new CraftOrElseOpening<T, TFailed, T8, OneOf<T, T1, T2, T3, T4, T5, T6, T7, T8>>(

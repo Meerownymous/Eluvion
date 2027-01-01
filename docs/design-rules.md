@@ -192,7 +192,7 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | --- | --- |
 | `.Settled()` | finishes the section. If you pass a section to `UseCaseEnvelope`, it does this for you |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
-| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` turns the value that the craft took into the outcome |
+| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict` |
 
 Eluvion collects the refusals that apps share in `Eluvion.Refusal`. The kind tells the caller what to do, and the content says what it is about:
 
