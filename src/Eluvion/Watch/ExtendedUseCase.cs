@@ -1,6 +1,5 @@
 using Eluvion.Seed;
 using Eluvion.UseCase;
-using Tonga;
 
 namespace Eluvion.Watch;
 
@@ -14,7 +13,7 @@ public sealed class ExtendedUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> o
 { }
 
 /// <summary>Extension methods that extend a use case.</summary>
-public static class ExtendSmarts
+public static partial class ExtendSmarts
 {
     /// <summary>This use case, with each step of its chain passed through the given extending.</summary>
     public static IUseCase<TWish, TOutcome> Extended<TWish, TOutcome>(

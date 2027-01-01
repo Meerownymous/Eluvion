@@ -12,6 +12,8 @@ namespace Eluvion.Snippers.Records;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ScatteredPartRule : DiagnosticAnalyzer
 {
+    private readonly IInspection inspection = new SymbolInspection(Report);
+
     private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
         "ELV26_ScatteredPart",
         "The parts of an input or an outcome are nested in it",
@@ -24,7 +26,7 @@ public sealed class ScatteredPartRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSymbolAction(symbol => Report(symbol, descriptor), SymbolKind.NamedType);
+        inspection.Begin(context, descriptor);
     }
 
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)

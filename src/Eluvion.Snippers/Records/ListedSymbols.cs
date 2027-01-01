@@ -14,9 +14,8 @@ public sealed class ListedSymbols(Compilation compilation, AnalyzerOptions optio
 
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
         new ProjectNames(compilation, options, "eluvion.stored_namespaces")
-            .Concat(
-                new ProjectNames(compilation, options, "snippers.inner_namespaces")
-            ).SelectMany(name => new NamedNamespaces(compilation.GlobalNamespace, name))
+            .Concat(new ProjectNames(compilation, options, "snippers.inner_namespaces"))
+            .SelectMany(name => new NamedNamespaces(compilation.GlobalNamespace, name))
             .SelectMany(space => new DeclaredSymbols(space))
             .Concat(
                 new ProjectNames(compilation, options, "eluvion.stored_types")

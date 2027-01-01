@@ -7,25 +7,19 @@ public sealed class ExtendedSeed<T>(ISeed<T> origin, IExtending extending) : ISe
 
     public ISeed<T> Trigger(ITrigger trigger) =>
         new ExtendedSeed<T>(
-            origin.Trigger(
-                extending.Extended(trigger)
-            ),
+            origin.Trigger(extending.Extended(trigger)),
             extending
         );
 
     public ISeed<T> Effect(IEffect<T> effect) =>
         new ExtendedSeed<T>(
-            origin.Effect(
-                extending.Extended(effect)
-            ),
+            origin.Effect(extending.Extended(effect)),
             extending
         );
 
     public ISeed<TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new ExtendedSeed<TNext>(
-            origin.Craft(
-                extending.Extended(craft)
-            ),
+            origin.Craft(extending.Extended(craft)),
             extending
         );
 

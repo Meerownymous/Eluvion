@@ -32,9 +32,7 @@ public sealed class CraftOrElseOpening<T, TCrafted, TException, TCase, TOutcome>
             extending.Extended(craft),
             craftedAsOutcome,
             failure =>
-                caseAsOutcome(
-                    failureAsCase(failure)
-                )
+                caseAsOutcome(failureAsCase(failure))
         )
     )
 )

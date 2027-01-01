@@ -56,9 +56,7 @@ public sealed class PictureRecordingTests
     {
         using var folder = new TempDirectory();
         await new PictureRecording("breaks", folder.Value().FullName)
-            .Record(
-                new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken"))
-            );
+            .Record(new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken")));
         Assert.Equal(
             "InvalidOperationException: broken",
             (
@@ -92,9 +90,7 @@ public sealed class PictureRecordingTests
         var recording = new PictureRecording("doubles", folder.Value().FullName);
         await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Took, 21));
         await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, "Grüße <42>"));
-        await recording.Record(
-            new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken"))
-        );
+        await recording.Record(new Passage($"{typeof(Doubled)}", Deed.Threw, new InvalidOperationException("broken")));
         Assert.Equal(
             """
             {
@@ -134,27 +130,23 @@ public sealed class PictureRecordingTests
         using var folder = new TempDirectory();
         await new PictureRecording("doubles", "")
             .Record(new Passage($"{typeof(Doubled)}", Deed.Yielded, 42));
-        Assert.Empty(
-            Directory.GetFiles(folder.Value().FullName)
-        );
+        Assert.Empty(Directory.GetFiles(folder.Value().FullName));
     }
 
     [Fact]
     public async Task WritesTheValueOfAUnionAlone() =>
         Assert.Equal(
             "Like { Id = 7 }",
-            await new RecordedValue(
-                OneOf.OneOf<Like, int>.FromT0(new Like(7))
-            ).Yield()
+            await new RecordedValue(OneOf.OneOf<Like, int>.FromT0(new Like(7)))
+                .Yield()
         );
 
     [Fact]
     public async Task CountsAListAUnionHolds() =>
         Assert.Equal(
             "2 Strings",
-            await new RecordedValue(
-                OneOf.OneOf<IReadOnlyList<string>, int>.FromT0(["Hi", "Ho"])
-            ).Yield()
+            await new RecordedValue(OneOf.OneOf<IReadOnlyList<string>, int>.FromT0(["Hi", "Ho"]))
+                .Yield()
         );
 
     [Fact]
@@ -169,9 +161,8 @@ public sealed class PictureRecordingTests
     public async Task WritesAGenericValueThatWritesNothingOfItsOwnByItsNameAndWhatItIsOf() =>
         Assert.Equal(
             "GivenScalar<PostAndLabels>",
-            await new RecordedValue(
-                new GivenScalar<PostAndLabels>(new PostAndLabels("Hi", []))
-            ).Yield()
+            await new RecordedValue(new GivenScalar<PostAndLabels>(new PostAndLabels("Hi", [])))
+                .Yield()
         );
 
     [Fact]

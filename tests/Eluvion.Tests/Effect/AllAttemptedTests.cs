@@ -41,9 +41,8 @@ public sealed class AllAttemptedTests
         Assert.IsType<TaskCanceledException>(
             (
                 await Assert.ThrowsAsync<AggregateException>(() =>
-                    new AllAttempted<int>(
-                        new Broken<int>(new TaskCanceledException())
-                    ).Act([1])
+                    new AllAttempted<int>(new Broken<int>(new TaskCanceledException()))
+                        .Act([1])
                 )
             ).InnerException
         );
@@ -106,9 +105,7 @@ public sealed class AllAttemptedTests
                             seed.AllAttempted(
                                 new BrokenOn<int>(1, new SectionBroke("down"))
                                     .Effect(new CancelledRun<int>(source))
-                                    .Effect(
-                                        new Broken<int>(new OperationCanceledException(source.Token))
-                                    )
+                                    .Effect(new Broken<int>(new OperationCanceledException(source.Token)))
                             )
                         ).Yield([1, 2, 3], source.Token)
                     )
@@ -134,12 +131,9 @@ public sealed class AllAttemptedTests
         var passages = new List<Passage>();
         await Record.ExceptionAsync(() =>
             new AsUseCase<IEnumerable<int>, IEnumerable<int>>(seed =>
-                seed.AllAttempted(
-                    new BrokenOn<int>(1, new SectionBroke("down"))
-                )
-            ).Extended(
-                new RecordedSteps(new ListRecording(passages))
-            ).Yield([1, 2])
+                seed.AllAttempted(new BrokenOn<int>(1, new SectionBroke("down")))
+            ).Extended(new RecordedSteps(new ListRecording(passages)))
+                .Yield([1, 2])
         );
         Assert.Equal(
             [Deed.Threw, Deed.Acted],
@@ -158,9 +152,8 @@ public sealed class AllAttemptedTests
                 .VerifiedAgainst(new ConditionalCraft<IEnumerable<int>, string>(numbers => numbers.Any() is false, _ => "empty"))
                 .AllAttempted(new InList<int>(new List<int>()))
                 .Settled(new AsCraft<IEnumerable<int>, string>(_ => "listed"))
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield([1, 2]);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield([1, 2]);
         Assert.Equal(
             2,
             passages
@@ -177,9 +170,7 @@ public sealed class AllAttemptedTests
                     new AllAttempted<int>(new BrokenNumber())
                         .Act(
                             new[] { 1, 2 }
-                                .Concat(
-                                    new BrokenSequence<int>(new SectionBroke("no more"))
-                                )
+                                .Concat(new BrokenSequence<int>(new SectionBroke("no more")))
                         )
                 )
             ).InnerExceptions

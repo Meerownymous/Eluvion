@@ -18,9 +18,7 @@ public sealed class EntityScopesTests
                         scope.Condition()
                             .Match(
                                 condition =>
-                                    condition.Compile()(
-                                        new Timeline(Guid.NewGuid(), owner, "Travel")
-                                    ),
+                                    condition.Compile()(new Timeline(Guid.NewGuid(), owner, "Travel")),
                                 _ => false
                             ),
                     _ => false

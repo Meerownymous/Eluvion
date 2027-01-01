@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -9,8 +10,8 @@ namespace Eluvion.Pictures.Tool;
 public sealed class MadeClassAnswer : CSharpSyntaxVisitor<string>, IAnswer<string>
 {
     public string Of(SyntaxNode node) =>
-        new VisitedAnswer<string>(this)
-            .Of(node);
+        new NoNull<string>(() => Visit(node))
+            .Value();
 
     public override string VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) => Of(node.Type);
 

@@ -12,9 +12,7 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyLi
     new BackFalling<string, Doc>(
         new FirstPairMap<string, Doc>(() =>
             SeedSmartDocs(trees)
-                .Concat(
-                    Classes(trees, classes)
-                )
+                .Concat(Classes(trees, classes))
         ),
         _ => new Doc()
     )
@@ -30,9 +28,8 @@ public sealed class ClassDocs(IEnumerable<SyntaxTree> trees, IAnswer<IReadOnlyLi
                 new AsPair<string, Doc>(
                     declared.Identifier.Text,
                     () =>
-                        new DeclarationDoc(
-                            classes.Of(declared)
-                        ).Value()
+                        new DeclarationDoc(classes.Of(declared))
+                            .Value()
                 )
             );
 

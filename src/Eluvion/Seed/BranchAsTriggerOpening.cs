@@ -14,3 +14,12 @@ public sealed class BranchAsTriggerOpening<T>(Func<bool> condition, ITrigger onT
             )
         )
     );
+
+public static partial class SeedSmarts
+{
+    /// <summary>This seed, followed by one of two triggers, chosen by the condition at every yield.</summary>
+    public static ISeed<TSeed> Branch<TSeed>(
+        this ISeed<TSeed> origin, Func<bool> condition, ITrigger onTrue, ITrigger onFalse
+    ) =>
+        origin.Opened(new BranchAsTriggerOpening<TSeed>(condition, onTrue, onFalse));
+}

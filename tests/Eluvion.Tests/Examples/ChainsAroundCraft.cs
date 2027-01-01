@@ -30,16 +30,12 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
         Add(
             "effect",
             (seed, craft) =>
-                seed.Effect(
-                    AsEffect(craft)
-                )
+                seed.Effect(AsEffect(craft))
         );
         Add(
             "trigger",
             (seed, craft) =>
-                seed.Trigger(
-                    AsTrigger(craft)
-                )
+                seed.Trigger(AsTrigger(craft))
         );
         Add("craft function", (seed, craft) => seed.Craft((value, cancel) => craft.Yield(value, cancel)));
         Add("effect function", (seed, craft) => seed.Effect((value, cancel) => craft.Yield(value, cancel)));
@@ -48,9 +44,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             "trigger as effect",
             (seed, craft) =>
                 seed.Effect(
-                    new TriggerAsEffect<int>(
-                        AsTrigger(craft)
-                    )
+                    new TriggerAsEffect<int>(AsTrigger(craft))
                 )
         );
     }
@@ -70,9 +64,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Craft(
                     new Doubled()
-                        .Effect(
-                            AsEffect(craft)
-                        )
+                        .Effect(AsEffect(craft))
                 )
         );
         Add(
@@ -80,9 +72,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Craft(
                     new Doubled()
-                        .Trigger(
-                            AsTrigger(craft)
-                        )
+                        .Trigger(AsTrigger(craft))
                 )
         );
         Add(
@@ -98,9 +88,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Effect(
                     new Kept<int>()
-                        .Effect(
-                            AsEffect(craft)
-                        )
+                        .Effect(AsEffect(craft))
                 )
         );
         Add(
@@ -108,9 +96,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Effect(
                     new Kept<int>()
-                        .Trigger(
-                            AsTrigger(craft)
-                        )
+                        .Trigger(AsTrigger(craft))
                 )
         );
         Add(
@@ -126,9 +112,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Effect(
                     new NothingTaken()
-                        .Effect(
-                            AsEffect(craft)
-                        )
+                        .Effect(AsEffect(craft))
                 )
         );
         Add(
@@ -136,9 +120,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed.Trigger(
                     new NothingTaken()
-                        .Trigger(
-                            AsTrigger(craft)
-                        )
+                        .Trigger(AsTrigger(craft))
                 )
         );
     }
@@ -203,16 +185,12 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
         Add(
             "case of a union",
             (seed, craft) =>
-                seed.Effect(
-                    AsCases(craft)
-                )
+                seed.Effect(AsCases(craft))
         );
         Add(
             "gate",
             (seed, craft) =>
-                seed.Effect(
-                    AsGate(craft)
-                )
+                seed.Effect(AsGate(craft))
         );
     }
 
@@ -239,9 +217,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
         Add(
             "failure as a case",
             (seed, craft) =>
-                seed.Craft(
-                    new FailureAsCase<int, int, SectionBroke, int>(craft, value => value, _ => 0)
-                )
+                seed.Craft(new FailureAsCase<int, int, SectionBroke, int>(craft, value => value, _ => 0))
         );
     }
 
@@ -251,17 +227,15 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             "refusal",
             (seed, craft) =>
                 seed
-                    .VerifiedAgainst(
-                        AsCase(craft)
-                    ).Settled()
+                    .VerifiedAgainst(AsCase(craft))
+                    .Settled()
         );
         Add(
             "refusal without the value",
             (seed, craft) =>
                 seed
-                    .VerifiedAgainst(
-                        AsSeedCase(craft)
-                    ).Settled()
+                    .VerifiedAgainst(AsSeedCase(craft))
+                    .Settled()
         );
         Add(
             "craft of a section",
@@ -276,9 +250,8 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 seed
                     .Reversible(new Kept<ReversalFailure<int>>())
-                    .Effect(
-                        AsEffect(craft)
-                    ).Settled()
+                    .Effect(AsEffect(craft))
+                    .Settled()
         );
         Add(
             "craft of a reversible section",
@@ -305,9 +278,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 Summed(
                     AsFlow(seed)
-                        .Effect(
-                            AsEffect(craft)
-                        )
+                        .Effect(AsEffect(craft))
                 )
         );
         Add(
@@ -315,9 +286,7 @@ public sealed class ChainsAroundCraft : TheoryData<string, Func<ISeed<int>, ICra
             (seed, craft) =>
                 Summed(
                     AsFlow(seed)
-                        .Trigger(
-                            AsTrigger(craft)
-                        )
+                        .Trigger(AsTrigger(craft))
                 )
         );
         Add(

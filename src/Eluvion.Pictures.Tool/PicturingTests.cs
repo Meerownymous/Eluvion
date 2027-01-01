@@ -10,9 +10,8 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>Tests that picture a use case, found by the run they picture, each with the lines of its picture.</summary>
 public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<TitledRun, PicturingTest>(
     new FirstPairMap<TitledRun, PicturingTest>(() =>
-        new MemberCalls(
-            new SourceNodes<SyntaxNode>(trees)
-        ).AsFiltered(call => call.Name == "Pictured")
+        new MemberCalls(new SourceNodes<SyntaxNode>(trees))
+            .AsFiltered(call => call.Name == "Pictured")
             .SelectMany(call =>
                 TitledRuns(call)
                     .SelectMany(picturing =>
@@ -93,11 +92,11 @@ public sealed class PicturingTests(IEnumerable<SyntaxTree> trees) : MapEnvelope<
     private static string UnindentedWithAttributes(MethodDeclarationSyntax test) =>
         new Unindented(
             new AsText(() =>
-                test.GetLeadingTrivia()
-                    .LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-                    .ToString() + test.WithoutLeadingTrivia()
-                        .WithoutTrailingTrivia()
-                        .ToString()
+                string.Concat(
+                    test.GetLeadingTrivia()
+                        .Where(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                        .TakeLast(1)
+                ) + $"{test.WithoutLeadingTrivia().WithoutTrailingTrivia()}"
             )
         ).Str();
 }

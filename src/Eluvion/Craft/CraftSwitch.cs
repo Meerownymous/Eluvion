@@ -12,27 +12,23 @@ namespace Eluvion.Craft;
 public sealed class CraftSwitch<TIn, TOut>(
     IEnumerable<ICraft<TIn, IOptional<TOut>>> cases,
     ICraft<TIn, TOut> otherwise
-) : CraftEnvelope<TIn, TOut>((value, cancel) => Picked(cases, otherwise, value, cancel))
+) : CraftEnvelope<TIn, TOut>(async (value, cancel) =>
 {
-    private static async Task<TOut> Picked(
-        IEnumerable<ICraft<TIn, IOptional<TOut>>> cases, ICraft<TIn, TOut> otherwise, TIn value, CancellationToken cancel
-    )
+    var picked = otherwise;
+    foreach (var cse in cases)
     {
-        var picked = otherwise;
-        foreach (var cse in cases)
-        {
-            cancel.ThrowIfCancellationRequested();
-            var answered = await cse.Yield(value, cancel);
-            if (answered.Has())
-            {
-                picked = new AsCraft<TIn, TOut>(_ => answered.Value());
-                break;
-            }
-        }
         cancel.ThrowIfCancellationRequested();
-        return await picked.Yield(value, cancel);
+        var answered = await cse.Yield(value, cancel);
+        if (answered.Has())
+        {
+            picked = new AsCraft<TIn, TOut>(_ => answered.Value());
+            break;
+        }
     }
-}
+    cancel.ThrowIfCancellationRequested();
+    return await picked.Yield(value, cancel);
+})
+{ }
 
 public static partial class CraftSmarts
 {

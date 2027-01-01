@@ -8,9 +8,7 @@ public sealed class ExtendedReversibleSeed<TOrigin, T>(IReversibleSeed<TOrigin, 
 {
     public IReversibleSeed<TOrigin, T> Effect(IEffect<T> effect) =>
         new ExtendedReversibleSeed<TOrigin, T>(
-            origin.Effect(
-                extending.Extended(effect)
-            ),
+            origin.Effect(extending.Extended(effect)),
             extending
         );
 
@@ -25,9 +23,7 @@ public sealed class ExtendedReversibleSeed<TOrigin, T>(IReversibleSeed<TOrigin, 
 
     public IReversibleSeed<TOrigin, TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new ExtendedReversibleSeed<TOrigin, TNext>(
-            origin.Craft(
-                extending.Extended(craft)
-            ),
+            origin.Craft(extending.Extended(craft)),
             extending
         );
 

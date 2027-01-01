@@ -4,9 +4,7 @@ using Eluvion.Seed;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>Chain of a posting that begins with the seed of its wish.</summary>
-public sealed class ChainFromWish() : SeedEnvelope<Chain>(
-    new ReadChain("Posting", USE_CASE)
-)
+public sealed class ChainFromWish() : SeedEnvelope<Chain>(new ReadChain("Posting", USE_CASE))
 {
     private const string USE_CASE = """
         public sealed class Posting(Store repo) : UseCaseEnvelope<Posting.Wish, Post>(seed =>

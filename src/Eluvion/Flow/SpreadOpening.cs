@@ -10,3 +10,10 @@ public sealed class SpreadOpening<T>() : OpeningEnvelope<ISeed<IEnumerable<T>>, 
         extending
     )
 );
+
+public static partial class FlowSmarts
+{
+    /// <summary>Flow that spawns every item this seed yielded.</summary>
+    public static IFlow<T> Spread<T>(this ISeed<IEnumerable<T>> origin) =>
+        origin.Opened(new SpreadOpening<T>());
+}

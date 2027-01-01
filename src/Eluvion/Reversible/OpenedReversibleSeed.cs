@@ -24,12 +24,3 @@ public sealed class OpenedReversibleSeed<TOrigin, T>(ISeed<TOrigin> origin, IRev
 
     public ISeed<T> Settled() => origin.Craft(section.Settled());
 }
-
-public static partial class ReversibleSmarts
-{
-    /// <summary>Reversible section opened on this seed, which sends its failed reversals to the given failure bucket.</summary>
-    public static IReversibleSeed<T, T> Reversible<T>(
-        this ISeed<T> origin, IEffect<ReversalFailure<T>> failureBucket
-    ) =>
-        origin.Opened(new ReversibleSeedOpening<T>(failureBucket));
-}

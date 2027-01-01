@@ -19,9 +19,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
             folder,
             new DirectoryContent(folder, true)
                 .AsFiltered(path =>
-                    !IsInBuildFolder(
-                        Path.GetRelativePath(folder, path)
-                    )
+                    !IsInBuildFolder(Path.GetRelativePath(folder, path))
                 ).ToList()
         )
     )
@@ -57,9 +55,7 @@ public sealed class ParsedSources(Func<IEnumerable<SyntaxTree>> trees) : Enumera
         return files.AsFiltered(path => path.EndsWith(".cs"))
             .AsMapped(path =>
                 WithUsings(
-                    CSharpSyntaxTree.ParseText(
-                        File.ReadAllText(path)
-                    ),
+                    CSharpSyntaxTree.ParseText(File.ReadAllText(path)),
                     projects.AsFiltered(project => path.StartsWith(project, StringComparison.Ordinal))
                         .DefaultIfEmpty(folder)
                         .SelectMany(project => usings[project])

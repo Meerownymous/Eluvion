@@ -207,9 +207,8 @@ public sealed class ReversibleTests
     {
         var order = new List<string>();
         await Record.ExceptionAsync(() =>
-            new AsReversible<int>(
-                new Broken<ReversalFailure<int>>(new SectionBroke("report"))
-            ).Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
+            new AsReversible<int>(new Broken<ReversalFailure<int>>(new SectionBroke("report")))
+                .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
                 .Effect(
                     new InOrder<int>(order, "charge"),
                     new Broken<int>(new SectionBroke("undo charge"))
@@ -259,9 +258,7 @@ public sealed class ReversibleTests
             new AsReversible<int>(new Kept<ReversalFailure<int>>())
                 .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "undo reserve"))
                 .Craft(
-                    new AsCraft<int, string>(
-                        new Func<int, string>(_ => throw new SectionBroke("craft"))
-                    )
+                    new AsCraft<int, string>(new Func<int, string>(_ => throw new SectionBroke("craft")))
                 ).Settled()
                 .Yield(0)
         );

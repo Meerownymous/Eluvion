@@ -22,9 +22,7 @@ public sealed class CancellationTests
         await new AsUseCase<int, int>(seed =>
             chain(
                 seed,
-                new Unchanged<int>(
-                    new NotedToken<int>(tokens)
-                )
+                new Unchanged<int>(new NotedToken<int>(tokens))
             )
         ).Yield(1, source.Token);
         Assert.Equal([source.Token], tokens);
@@ -39,9 +37,7 @@ public sealed class CancellationTests
         await new AsUseCase<int, int>(seed =>
             chain(
                 seed,
-                new Unchanged<int>(
-                    new NotedToken<int>(tokens)
-                )
+                new Unchanged<int>(new NotedToken<int>(tokens))
             )
         ).Extended(new RecordedSteps(new NoRecording()))
             .Yield(1, source.Token);
@@ -57,9 +53,7 @@ public sealed class CancellationTests
             new AsUseCase<int, int>(seed =>
                 chain(
                     seed,
-                    new Unchanged<int>(
-                        new CancelledRun<int>(source)
-                    )
+                    new Unchanged<int>(new CancelledRun<int>(source))
                 )
             ).Yield(1, source.Token)
         );
@@ -100,11 +94,7 @@ public sealed class CancellationTests
             (
                 await Assert.ThrowsAsync<OperationCanceledException>(() =>
                     new AsUseCase<int, int>(seed =>
-                        seed.Effect(
-                            new BrokenAfter<int>(
-                                new CancelledRun<int>(source)
-                            )
-                        )
+                        seed.Effect(new BrokenAfter<int>(new CancelledRun<int>(source)))
                     ).Yield(1, source.Token)
                 )
             ).InnerException
@@ -151,11 +141,8 @@ public sealed class CancellationTests
     {
         var tokens = new List<CancellationToken>();
         await Record.ExceptionAsync(() =>
-            new Unchanged<int>(
-                new TokenIgnoringEffect<int>(
-                    new NotedToken<int>(tokens)
-                )
-            ).Yield(1, new CancellationToken(true))
+            new Unchanged<int>(new TokenIgnoringEffect<int>(new NotedToken<int>(tokens)))
+                .Yield(1, new CancellationToken(true))
         );
         Assert.Empty(tokens);
     }
@@ -190,11 +177,7 @@ public sealed class CancellationTests
             1.AsSeed()
                 .Craft(
                     new FailureAsCase<int, int, Exception, OneOf<int, string>>(
-                        new Unchanged<int>(
-                            new BrokenAfter<int>(
-                                new CancelledRun<int>(source)
-                            )
-                        ),
+                        new Unchanged<int>(new BrokenAfter<int>(new CancelledRun<int>(source))),
                         value => value,
                         failure => failure.Message
                     )
@@ -266,11 +249,8 @@ public sealed class CancellationTests
             1.AsSeed()
                 .Reversible(new Kept<ReversalFailure<int>>())
                 .Effect(new InOrder<int>(order, "reserve"), new InOrder<int>(order, "release"))
-                .Craft(
-                    new Unchanged<int>(
-                        new CancelledRun<int>(source)
-                    )
-                ).Settled()
+                .Craft(new Unchanged<int>(new CancelledRun<int>(source)))
+                .Settled()
                 .Yield(source.Token)
         );
         Assert.Equal(["reserve", "release"], order);

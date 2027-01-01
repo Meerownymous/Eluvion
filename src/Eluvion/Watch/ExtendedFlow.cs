@@ -7,25 +7,19 @@ public sealed class ExtendedFlow<T>(IFlow<T> origin, IExtending extending) : IFl
 
     public IFlow<T> Trigger(ITrigger trigger) =>
         new ExtendedFlow<T>(
-            origin.Trigger(
-                extending.Extended(trigger)
-            ),
+            origin.Trigger(extending.Extended(trigger)),
             extending
         );
 
     public IFlow<T> Effect(IEffect<T> effect) =>
         new ExtendedFlow<T>(
-            origin.Effect(
-                extending.Extended(effect)
-            ),
+            origin.Effect(extending.Extended(effect)),
             extending
         );
 
     public IFlow<TNext> Craft<TNext>(ICraft<T, TNext> craft) =>
         new ExtendedFlow<TNext>(
-            origin.Craft(
-                extending.Extended(craft)
-            ),
+            origin.Craft(extending.Extended(craft)),
             extending
         );
 

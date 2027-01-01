@@ -14,3 +14,17 @@ public sealed class AtLeastOpening<T>(int bound, IEffect<IEnumerable<T>> onMet, 
             )
         )
     );
+
+public static partial class SeedSmarts
+{
+    /// <summary>
+    /// This seed, followed by one effect if it has at least as many values as the bound, and another if it has fewer.
+    /// </summary>
+    public static ISeed<IEnumerable<T>> AtLeast<T>(
+        this ISeed<IEnumerable<T>> origin,
+        int bound,
+        IEffect<IEnumerable<T>> onMet,
+        IEffect<IEnumerable<T>> onShort
+    ) =>
+        origin.Opened(new AtLeastOpening<T>(bound, onMet, onShort));
+}

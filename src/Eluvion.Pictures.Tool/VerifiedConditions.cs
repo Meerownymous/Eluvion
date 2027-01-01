@@ -23,9 +23,7 @@ public sealed class VerifiedConditions(IAnswer<IReadOnlyList<TypeDeclarationSynt
                 .OfType<PrimaryConstructorBaseTypeSyntax>()
                 .Take(1)
                 .SelectMany(envelope =>
-                    new ObjectCreations(
-                        MadeByLastArgument(envelope.ArgumentList)
-                    )
+                    new ObjectCreations(MadeByLastArgument(envelope.ArgumentList))
                 ).SelectMany(held => MadeByLastArgument(held.Arguments))
                 .AsMapped(answer =>
                     new MadeClassAnswer()

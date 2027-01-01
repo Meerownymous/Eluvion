@@ -13,9 +13,7 @@ public sealed class MadeClassAnswerTests
         Assert.Equal(
             "CommittedBranch",
             new MadeClassAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName("Apia.CommittedBranch<Post>")
-                )
+                .Of(SyntaxFactory.ParseTypeName("Apia.CommittedBranch<Post>"))
         );
 
     [Fact]
@@ -23,9 +21,7 @@ public sealed class MadeClassAnswerTests
         Assert.Equal(
             "CommittedBranch",
             new MadeClassAnswer()
-                .Of(
-                    SyntaxFactory.ParseExpression("new Apia.CommittedBranch<Post>(branch)")
-                )
+                .Of(SyntaxFactory.ParseExpression("new Apia.CommittedBranch<Post>(branch)"))
         );
 
     [Fact]
@@ -33,9 +29,7 @@ public sealed class MadeClassAnswerTests
         Assert.Equal(
             "int[]",
             new MadeClassAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName("int[]")
-                )
+                .Of(SyntaxFactory.ParseTypeName("int[]"))
         );
 
     [Theory]
@@ -49,9 +43,7 @@ public sealed class MadeClassAnswerTests
         Assert.Equal(
             bare,
             new MadeClassAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName(className)
-                )
+                .Of(SyntaxFactory.ParseTypeName(className))
         );
 }
 
@@ -62,9 +54,7 @@ public sealed class WrittenAnswerTests
         Assert.Equal(
             "Comment[]",
             new WrittenAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName("IReadOnlyList<Discussion.Comment>")
-                )
+                .Of(SyntaxFactory.ParseTypeName("IReadOnlyList<Discussion.Comment>"))
         );
 
     [Fact]
@@ -72,9 +62,7 @@ public sealed class WrittenAnswerTests
         Assert.Equal(
             "OneOf<Post, Stale>",
             new WrittenAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName("OneOf<Post, Apia.Stale>")
-                )
+                .Of(SyntaxFactory.ParseTypeName("OneOf<Post, Apia.Stale>"))
         );
 }
 
@@ -128,9 +116,7 @@ public sealed class DocWordsAnswerTests
         Assert.Equal(
             "",
             new DocWordsAnswer()
-                .Of(
-                    SyntaxFactory.ParseTypeName("Post")
-                )
+                .Of(SyntaxFactory.ParseTypeName("Post"))
         );
 }
 
@@ -240,9 +226,7 @@ public sealed class ParsedSourcesTests
             ),
             "// Ordered"
         );
-        Assert.Empty(
-            new ParsedSources(folder.Value().FullName)
-        );
+        Assert.Empty(new ParsedSources(folder.Value().FullName));
     }
 
     [Fact]

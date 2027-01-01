@@ -5,9 +5,7 @@ using Tonga.Enumerable;
 namespace Eluvion.Pictures.Tests;
 
 /// <summary>Sources of a post liking with its own UnknownPost, and of another UnknownPost for comments, each with a doc.</summary>
-public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(
-    new ParsedSources([COMMENTS, LIKING])
-)
+public sealed class UnknownPostSources() : EnumerableEnvelope<SyntaxTree>(new ParsedSources([COMMENTS, LIKING]))
 {
     private const string COMMENTS = """
         namespace Discussion.Comments;

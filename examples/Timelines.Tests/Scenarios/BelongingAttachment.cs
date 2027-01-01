@@ -12,8 +12,6 @@ public sealed class BelongingAttachment(Guid attachmentId, int position, string 
     : BelongingEnvelope<Post>(post =>
         new Scenario(
             new PlantableEntity<PostAttachment>(new PostAttachment(attachmentId, post.PostId, position)),
-            new PlantableEntity<IBlob<Attachment>>(
-                new AttachmentBlob(attachmentId, new JpegBlob(raw))
-            )
+            new PlantableEntity<IBlob<Attachment>>(new AttachmentBlob(attachmentId, new JpegBlob(raw)))
         )
     );

@@ -14,9 +14,7 @@ public sealed class UnpostableContent(IReadOnlyCollection<IBlob<string>> attachm
         new ConditionalCraft<Post, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(
             post => !FitsItsKind(post, attachments.Count),
             post =>
-                new Unacceptable(
-                    RefusalReason(post)
-                )
+                new Unacceptable(RefusalReason(post))
         )
     )
 {

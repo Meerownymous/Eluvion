@@ -17,3 +17,15 @@ public sealed class BranchAsCraftOpening<T, TCrafted>(
         )
     )
 );
+
+public static partial class SeedSmarts
+{
+    /// <summary>This seed, with its value transformed by one of two crafts, chosen by the condition at every yield.</summary>
+    public static ISeed<TCrafted> Branch<TSeed, TCrafted>(
+        this ISeed<TSeed> origin,
+        Func<bool> condition,
+        ICraft<TSeed, TCrafted> onTrue,
+        ICraft<TSeed, TCrafted> onFalse
+    ) =>
+        origin.Opened(new BranchAsCraftOpening<TSeed, TCrafted>(condition, onTrue, onFalse));
+}

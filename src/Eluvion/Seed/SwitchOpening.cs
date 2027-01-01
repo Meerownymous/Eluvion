@@ -16,3 +16,16 @@ public sealed class SwitchOpening<T, TCrafted>(
         )
     )
 );
+
+public static partial class SeedSmarts
+{
+    /// <summary>
+    /// This seed, with its value transformed by the first case that has an answer for it, or by another craft if none does.
+    /// </summary>
+    public static ISeed<TCrafted> Switch<TSeed, TCrafted>(
+        this ISeed<TSeed> origin,
+        IEnumerable<ICraft<TSeed, IOptional<TCrafted>>> cases,
+        ICraft<TSeed, TCrafted> otherwise
+    ) =>
+        origin.Opened(new SwitchOpening<TSeed, TCrafted>(cases, otherwise));
+}

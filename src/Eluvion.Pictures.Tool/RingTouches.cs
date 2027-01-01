@@ -56,9 +56,8 @@ public sealed class RingTouches(
                                     classes.Of(made),
                                     argument,
                                     0
-                                ).Append(
-                                    AssumedDeed(parameters[name])
-                                ).First()
+                                ).Append(AssumedDeed(parameters[name]))
+                                    .First()
                             )
                         )
                 ).First()
@@ -89,28 +88,26 @@ public sealed class RingTouches(
         string parameter,
         int depth
     ) =>
-        new MemberCalls(
-            parts.SelectMany(part => part.DescendantNodes())
-        ).AsFiltered(call => call.On.ToString() == parameter)
+        new MemberCalls(parts.SelectMany(part => part.DescendantNodes()))
+            .AsFiltered(call => call.On.ToString() == parameter)
             .AsMapped(call => DeedOfCall(call.Name))
             .Concat(
-                new ObjectCreations(
-                    parts.SelectMany(part => part.DescendantNodes())
-                ).SelectMany(creation =>
-                    creation.Arguments.Arguments.SelectMany(argument =>
-                        argument.ChildNodes()
-                            .OfType<IdentifierNameSyntax>()
-                            .AsFiltered(handed => handed.Identifier.Text == parameter)
-                            .SelectMany(_ =>
-                                StrongestDeed(
-                                    classes,
-                                    classes.Of(creation.Expression),
-                                    argument,
-                                    depth + 1
+                new ObjectCreations(parts.SelectMany(part => part.DescendantNodes()))
+                    .SelectMany(creation =>
+                        creation.Arguments.Arguments.SelectMany(argument =>
+                            argument.ChildNodes()
+                                .OfType<IdentifierNameSyntax>()
+                                .AsFiltered(handed => handed.Identifier.Text == parameter)
+                                .SelectMany(_ =>
+                                    StrongestDeed(
+                                        classes,
+                                        classes.Of(creation.Expression),
+                                        argument,
+                                        depth + 1
+                                    )
                                 )
-                            )
+                        )
                     )
-                )
             );
 
     private static string AssumedDeed(TypeSyntax written) =>

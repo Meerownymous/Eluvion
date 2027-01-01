@@ -77,9 +77,7 @@ public sealed class RetryingWhenTests
             new AsUseCase<int, int>(seed =>
                 seed
                     .Effect(new InList<int>(noted))
-                    .Effect(
-                        new Broken<int>(new SectionBroke("down"))
-                    )
+                    .Effect(new Broken<int>(new SectionBroke("down")))
             ).RetryingWhen(_ => true, attempts: 3)
                 .Yield(7)
         );
@@ -140,9 +138,8 @@ public sealed class RetryingWhenTests
                         attempts: 1
                     )
                 ).Effect(new InList<int>(new List<int>()))
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(3);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Contains(
             $"{typeof(InList<int>)}",
             passages.Select(passage => passage.Step)
@@ -155,9 +152,8 @@ public sealed class RetryingWhenTests
         var passages = new List<Passage>();
         await new NumberDoubling()
             .RetryingWhen(_ => true, attempts: 2)
-            .Extended(
-                new RecordedSteps(new ListRecording(passages))
-            ).Yield(3);
+            .Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Equal(
             [Deed.Took, Deed.Yielded, Deed.Took, Deed.Yielded],
             passages

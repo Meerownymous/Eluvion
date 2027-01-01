@@ -20,9 +20,8 @@ public sealed class SourceCompilation(string name, IEnumerable<SyntaxTree> sourc
         name,
         sources,
         libraries.AsMapped(library => library.ToMetadataReference())
-            .Concat(
-                libraries.SelectMany(library => library.References)
-            ).AsDistinct()
+            .Concat(libraries.SelectMany(library => library.References))
+            .AsDistinct()
     )
     { }
 }

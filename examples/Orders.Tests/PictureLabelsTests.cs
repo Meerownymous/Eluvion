@@ -21,9 +21,7 @@ public sealed class PictureLabelsTests
     public void NamesAPicturedRun(string title) =>
         Assert.Contains(
             title,
-            new PicturedTitles(
-                new ResourceTexts("Tests")
-            )
+            new PicturedTitles(new ResourceTexts("Tests"))
         );
 
     [Theory]
@@ -32,10 +30,6 @@ public sealed class PictureLabelsTests
         Assert.Contains(
             outcome,
             new UseCaseOutcomes()
-                .Concat(
-                    new TestExceptions(
-                        new ResourceTexts("Tests")
-                    )
-                )
+                .Concat(new TestExceptions(new ResourceTexts("Tests")))
         );
 }

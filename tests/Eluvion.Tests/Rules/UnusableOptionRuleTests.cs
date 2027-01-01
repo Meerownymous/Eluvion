@@ -47,9 +47,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("eluvion.stored_types =")]
     [InlineData("eluvion.stored_types = Page, Storage.Page")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
-        Assert.Empty(
-            new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)
-        );
+        Assert.Empty(new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig));
 
     [Fact]
     public void Rule_ReportsAnOptionOfSeveralFilesOnce() =>

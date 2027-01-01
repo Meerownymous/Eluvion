@@ -60,9 +60,8 @@ public sealed class StepOrRetryTests
         var passages = new List<Passage>();
         await new AsUseCase<int, int>(seed =>
             seed.CraftOrRetry(new AfterFailures(2), attempts: 3)
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(3);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Equal(
             [Deed.Took, Deed.Threw, Deed.Took, Deed.Threw, Deed.Took, Deed.Yielded],
             passages

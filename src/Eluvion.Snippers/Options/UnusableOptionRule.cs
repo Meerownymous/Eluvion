@@ -31,9 +31,7 @@ public sealed class UnusableOptionRule : DiagnosticAnalyzer
     private static void Report(CompilationAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         foreach (var (mistake, place) in MistakesOfOptions(context))
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, place, mistake)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, place, mistake));
     }
 
     private static IEnumerable<(string Mistake, Location Place)> MistakesOfOptions(CompilationAnalysisContext context) =>

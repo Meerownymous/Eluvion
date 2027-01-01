@@ -1,3 +1,4 @@
+using Eluvion.Misc;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -8,8 +9,8 @@ namespace Eluvion.Pictures.Tool;
 public sealed class UnwrappedAnswer : CSharpSyntaxVisitor<SyntaxNode>, IAnswer<SyntaxNode>
 {
     public SyntaxNode Of(SyntaxNode node) =>
-        new VisitedAnswer<SyntaxNode>(this)
-            .Of(node);
+        new NoNull<SyntaxNode>(() => Visit(node))
+            .Value();
 
     public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => Of(node.Body);
 

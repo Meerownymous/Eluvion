@@ -10,9 +10,8 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     IncludedAndNotRemoved(
         InBuildOrder(
             AllElements(
-                PropsNearestFirst(
-                    new DirectoryInfo(folder)
-                ).Take(1)
+                PropsNearestFirst(new DirectoryInfo(folder))
+                    .Take(1)
             ),
             AllElements(
                 new DirectoryContent(folder)
@@ -47,12 +46,8 @@ public sealed class ProjectUsings(string folder) : EnumerableEnvelope<string>(()
     private static IEnumerable<XElement> InBuildOrder(IReadOnlyList<XElement> props, IReadOnlyList<XElement> project) =>
         Named(props, "Using")
             .Concat(
-                ImplicitSdkUsings(
-                    props.Concat(project)
-                )
-            ).Concat(
-                Named(project, "Using")
-            );
+                ImplicitSdkUsings(props.Concat(project))
+            ).Concat(Named(project, "Using"));
 
     private static IEnumerable<XElement> ImplicitSdkUsings(IEnumerable<XElement> stated) =>
         Named(stated, "ImplicitUsings")

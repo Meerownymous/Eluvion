@@ -1,3 +1,4 @@
+using Eluvion.Fact;
 using System.Runtime.CompilerServices;
 using Eluvion.Opening;
 using Eluvion.Watch;
@@ -23,4 +24,15 @@ public sealed class MatchingOpening<T>(IFact<T> fact) : OpeningEnvelope<IFlow<T>
                 yield return spawned;
         }
     }
+}
+
+public static partial class FlowSmarts
+{
+    /// <summary>This flow with only the values that the given fact holds for.</summary>
+    public static IFlow<T> Matching<T>(this IFlow<T> origin, IFact<T> fact) =>
+        origin.Opened(new MatchingOpening<T>(fact));
+
+    /// <summary>This flow with only the values that the given condition holds for.</summary>
+    public static IFlow<T> Matching<T>(this IFlow<T> origin, Func<T, bool> holds) =>
+        origin.Opened(new MatchingOpening<T>(new AsFact<T>(holds)));
 }

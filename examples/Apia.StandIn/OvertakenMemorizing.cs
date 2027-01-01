@@ -10,6 +10,9 @@ public sealed class OvertakenMemorizing(Queue<IMemorizing> overtaken, IMemorizin
 )
 {
     /// <summary>Memorizing whose first branch answers its commit with Stale, and whose later branches commit.</summary>
-    public OvertakenMemorizing(IMemorizing inner) : this(new([new StaleAnsweringMemorizing(inner)]), inner)
+    public OvertakenMemorizing(IMemorizing inner) : this(
+        new([new StaleAnsweringMemorizing(inner)]),
+        inner
+    )
     { }
 }

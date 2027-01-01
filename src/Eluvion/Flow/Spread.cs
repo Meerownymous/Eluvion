@@ -38,14 +38,3 @@ public sealed class Spread<T> : FlowEnvelope<T>
         }
     }
 }
-
-public static partial class FlowSmarts
-{
-    /// <summary>Flow that spawns every item this seed yielded.</summary>
-    public static IFlow<T> Spread<T>(this ISeed<IEnumerable<T>> origin) =>
-        origin.Opened(new SpreadOpening<T>());
-
-    /// <summary>Flow that spawns every value of the async sequence this seed yielded.</summary>
-    public static IFlow<T> Spread<T>(this ISeed<IAsyncEnumerable<T>> origin) =>
-        origin.Opened(new AsyncSpreadOpening<T>());
-}

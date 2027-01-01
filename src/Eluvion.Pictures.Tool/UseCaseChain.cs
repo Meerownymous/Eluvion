@@ -24,9 +24,8 @@ public sealed class UseCaseChain(
         PossibleOutcomes(useCase),
         new DeclaredNamespace(useCase)
             .Str(),
-        new DeclarationDoc(
-            classes.Of(useCase)
-        ).Value()
+        new DeclarationDoc(classes.Of(useCase))
+            .Value()
             .Txt
     )
 )
@@ -74,18 +73,15 @@ public sealed class UseCaseChain(
     private static ExpressionSyntax HeadSeed(ClassDeclarationSyntax useCase, ExpressionSyntax chain) =>
         WishOrNone(useCase)
             .AsMapped(_ => SyntaxFactory.ParseExpression("wish.AsSeed()"))
-            .FirstOrDefault(
-                SeedOfChain(chain)
-            );
+            .FirstOrDefault(SeedOfChain(chain));
 
     private static string HeadCode(ClassDeclarationSyntax useCase, ExpressionSyntax chain) =>
         WishOrNone(useCase)
             .AsMapped(_ => $"{SeedOfChain(chain)}")
             .FirstOrDefault(
                 "await "
-                + new UnindentedCode(
-                    SeedOfChain(chain)
-                ).Str()
+                + new UnindentedCode(SeedOfChain(chain))
+                    .Str()
             );
 
     private static IReadOnlyList<Ring> RingsInOrder(

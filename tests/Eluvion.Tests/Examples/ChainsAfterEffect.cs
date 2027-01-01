@@ -182,21 +182,13 @@ public sealed class ChainsAfterEffect : TheoryData<string, Func<IEffect<int>, IL
     }
 
     private static ICraft<int, int> Craft(IList<int> ran) =>
-        new TokenIgnoringCraft<int, int>(
-            new Unchanged<int>(
-                new InList<int>(ran)
-            )
-        );
+        new TokenIgnoringCraft<int, int>(new Unchanged<int>(new InList<int>(ran)));
 
     private static IEffect<int> Effect(IList<int> ran) =>
-        new TokenIgnoringEffect<int>(
-            new InList<int>(ran)
-        );
+        new TokenIgnoringEffect<int>(new InList<int>(ran));
 
     private static ITrigger Trigger(IList<int> ran) =>
-        new TokenIgnoringTrigger(
-            new AsTrigger(() => ran.Add(1))
-        );
+        new TokenIgnoringTrigger(new AsTrigger(() => ran.Add(1)));
 
     private static ISeed<int> One() => new AsSeed<int>(1);
 
@@ -228,9 +220,7 @@ public sealed class ChainsAfterEffect : TheoryData<string, Func<IEffect<int>, IL
         );
 
     private static ICraft<int, int> Failing(IEffect<int> effect) =>
-        new Unchanged<int>(
-            new BrokenAfter<int>(effect)
-        );
+        new Unchanged<int>(new BrokenAfter<int>(effect));
 
     private static Func<int, CancellationToken, Task<bool>> Holding(IEffect<int> effect) =>
         async (value, cancel) =>
@@ -244,9 +234,8 @@ public sealed class ChainsAfterEffect : TheoryData<string, Func<IEffect<int>, IL
     private static ISeed<int> Full(ISeed<IOptional<int>> seed) => seed.Craft(value => value.Value());
 
     private static IFlow<int> Flow(IEffect<int> effect) =>
-        new AsFlow<int>(
-            new AsAsyncEnumerable<int>([1])
-        ).Effect(effect);
+        new AsFlow<int>(new AsAsyncEnumerable<int>([1]))
+            .Effect(effect);
 
     private static ISeed<int> Summed(IFlow<int> flow) =>
         flow

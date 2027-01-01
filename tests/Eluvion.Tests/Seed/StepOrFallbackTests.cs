@@ -56,9 +56,8 @@ public sealed class StepOrFallbackTests
         var passages = new List<Passage>();
         await new AsUseCase<int, int>(seed =>
             seed.CraftOrFallback(new AfterFailures(1), new Doubled())
-        ).Extended(
-            new RecordedSteps(new ListRecording(passages))
-        ).Yield(3);
+        ).Extended(new RecordedSteps(new ListRecording(passages)))
+            .Yield(3);
         Assert.Contains(passages, passage => passage.Step == $"{typeof(Doubled)}");
     }
 }
