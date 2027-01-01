@@ -17,6 +17,7 @@ env:
     src/Eluvion.Snippers/Eluvion.Snippers.csproj
     src/Eluvion.Pictures/Eluvion.Pictures.csproj
     src/Eluvion.Pictures.Tool/Eluvion.Pictures.Tool.csproj
+    src/Eluvion.Pushkin/Eluvion.Pushkin.csproj
     templates/Eluvion.Templates.csproj
 
 jobs:

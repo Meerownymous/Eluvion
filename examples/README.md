@@ -1,7 +1,8 @@
 # Examples
 
-`Orders/` is the shop from the README. It has its own two interfaces for stock and orders. Its tests in
-`Orders.Tests/` draw a picture of every outcome of its use cases. The other examples are ported from Apia.
+`Orders/` is the shop from the README. It has its own two interfaces for stock and orders, and its tests in
+`Orders.Tests/` draw a picture of every outcome of its use cases. The other examples are ported from Apia,
+except for `Reminders/`. That is the program from the README of `Eluvion.Pushkin`, which sends a push to a phone.
 
 ## Timelines
 

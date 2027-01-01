@@ -303,6 +303,7 @@ If your use case stores one row in three lines, four objects are too many. One m
 
 - [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md): the rules of Eluvion, each with its reason, and what the build checks of them
 - [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md): how to design a use case, decision by decision, on `examples/Orders`
+- [Eluvion.Pushkin](https://github.com/Meerownymous/Eluvion/blob/main/src/Eluvion.Pushkin/README.md): a package with a step that sends a push to a phone
 - [GLOSSARY.md](https://github.com/Meerownymous/Eluvion/blob/main/GLOSSARY.md): the words we use in this project, and the ones we avoid
 - [docs/adr](https://github.com/Meerownymous/Eluvion/tree/main/docs/adr): the decisions, each with its reason
 

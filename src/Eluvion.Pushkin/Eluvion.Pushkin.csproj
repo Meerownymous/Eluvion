@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <WarningsAsErrors>Nullable</WarningsAsErrors>
+        <RootNamespace>Eluvion.Pushkin</RootNamespace>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageId>Eluvion.Pushkin</PackageId>
+        <Authors>Meerownymous</Authors>
+        <Description>Sends a push to a phone as a step of an Eluvion use case, through Pushkin.</Description>
+        <PackageTags>usecase;elegant-objects;push;notification;firebase</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/Meerownymous/Eluvion</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Meerownymous/Eluvion</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Pushkin" Version="0.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Eluvion\Eluvion.csproj" />
+        <!-- The design rules fail the build here as they do in the library. -->
+        <ProjectReference Include="..\Eluvion.Snippers\Eluvion.Snippers.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- A breach of Snippers's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
+        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.14" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>
