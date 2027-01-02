@@ -57,4 +57,53 @@ public sealed class WishlessUseCaseEnvelopeTests
 
         Assert.NotEmpty(passages);
     }
+
+    [Fact]
+    public async Task Conversion_RunsTheUseCaseWithTheTokenOfTheCall()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var tokens = new List<CancellationToken>();
+        Func<CancellationToken, Task<string>> cancelAsTitle =
+            new StoredTitle(cancel =>
+            {
+                tokens.Add(cancel);
+                return Task.FromResult("Green tea");
+            });
+        await cancelAsTitle(cancellation.Token);
+
+        Assert.Equal([cancellation.Token], tokens);
+    }
+
+    [Fact]
+    public void Conversion_NeitherBuildsNorRunsTheChain()
+    {
+        var deeds = new List<string>();
+        Func<CancellationToken, Task<string>> _ = new NotingTitle(deeds);
+
+        Assert.Empty(deeds);
+    }
+
+    [Fact]
+    public async Task Conversion_BuildsAndRunsTheChainAgainForEachCall()
+    {
+        var deeds = new List<string>();
+        Func<CancellationToken, Task<string>> cancelAsTitle = new NotingTitle(deeds);
+        await cancelAsTitle(CancellationToken.None);
+        await cancelAsTitle(CancellationToken.None);
+
+        Assert.Equal(["built", "ran", "built", "ran"], deeds);
+    }
+
+    [Fact]
+    public void Conversion_FitsAParameterForAnyFunctionAndShowsOnlyTheToken()
+    {
+        Delegate title = new StoredTitle(_ => Task.FromResult("Green tea"));
+
+        Assert.Equal(
+            [typeof(CancellationToken)],
+            title.Method
+                .GetParameters()
+                .Select(parameter => parameter.ParameterType)
+        );
+    }
 }

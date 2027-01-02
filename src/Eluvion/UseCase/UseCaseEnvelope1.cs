@@ -25,4 +25,7 @@ public abstract class UseCaseEnvelope<TOutcome>(IUseCase<ValueTuple, TOutcome> i
 
     public Task<TOutcome> Outcome(ISeed<ValueTuple> wish, CancellationToken cancel = default) =>
         inner.Outcome(wish, cancel);
+
+    public static implicit operator Func<CancellationToken, Task<TOutcome>>(UseCaseEnvelope<TOutcome> useCase) =>
+        cancel => useCase.Yield(cancel);
 }
