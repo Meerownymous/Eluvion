@@ -15,9 +15,8 @@ public sealed class BackFalling<TIn, TOut>(
     {
         throw;
     }
-    catch (Exception)
+    catch (Exception) when (cancel.IsCancellationRequested is false)
     {
-        cancel.ThrowIfCancellationRequested();
         crafted = await fallback.Yield(value, cancel);
     }
     return crafted;

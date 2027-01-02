@@ -391,7 +391,7 @@ After you cancel, no new step starts, and the caller gets an `OperationCanceledE
 | in a step that ignores the token | the step runs to its end, and the chain stops after it, even if it was the last step of the use case |
 | in a step that fails after the cancellation | the failure is the `InnerException` of the `OperationCanceledException` |
 | in a reversible section | the reversals run without a token, so they run to their end |
-| in a retry or in front of a fallback | there is no further attempt and no fallback |
+| in a retry or in front of a fallback | there is no further attempt and no fallback. The failure is still the `InnerException` |
 
 A token belongs to one run, so a step never takes it in its constructor. Nor does it travel unseen in an `AsyncLocal`, and no other value does either.
 
