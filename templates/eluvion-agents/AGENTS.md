@@ -96,7 +96,7 @@ public sealed class ShortStock(IStock stock)
     );
 ```
 
-The type of the outcome lists each refusal, so the caller of a use case has to answer every one. A `bool` in a chain breaks ELV1_ChainBool, and an `if` around a chain breaks ELV4_BranchedChain. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that make the decision instead.
+The type of the outcome lists each refusal, so the caller of a use case has to answer every one. A `bool` in a chain breaks ELV1_ChainBool, and an `if` around a chain breaks ELV4_BranchedChain. A branch inside a branch, or a chain inside a step, breaks ELV30_NestedChain: make the inner part a step of its own in `Steps/`. [A refusal is a case](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-refusal-is-a-case) and [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step) show the steps that make the decision instead.
 
 ## Namespaces
 

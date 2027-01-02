@@ -20,6 +20,7 @@ These rules apply to every use case built on Eluvion. The general C# rules of [S
 | ELV27_SurplusNesting | A use case shows only its input and its outcome | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
 | ELV28_StoredRecord | A stored record stays behind its boundary | [A use case packs its data anew](#a-use-case-packs-its-data-anew) |
 | ELV29_UnusableOption | An option does something | [The build holds the rules](#the-build-holds-the-rules) |
+| ELV30_NestedChain | No branching contains another one, and no step contains a chain | [A use case holds one chain](#a-use-case-holds-one-chain) |
 
 The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
 
@@ -154,7 +155,7 @@ You can call `.Branch(…)` on a seed, a craft, a flow, an effect and a trigger:
 | triggers | a `BranchAsTrigger` | it stays the same |
 | crafts with the same result type | a `BranchAsCraft` | it becomes the result of the craft |
 
-The branch checks its condition at every yield. If the condition changes later, the same chain takes the other path. A branch has two paths, so use a switch for more cases:
+The branch checks its condition at every yield. If the condition changes later, the same chain takes the other path. A path never branches again (ELV30_NestedChain). A branch has two paths, so use a switch for more cases:
 
 | Step | Picks |
 | --- | --- |
@@ -600,7 +601,7 @@ A use case is one flat chain that contains all of its steps. Every call is on it
 | --- | --- |
 | Chain | There is only one, from the seed of the wish to the last step. The use case starts no other |
 | Constructor | It takes only what the use case needs |
-| Depth | As flat as possible, with one level of branching at most. A branch is a step that decides, such as `Spread` or `ConditionalCraft`, and its parts are single steps. You can then read the use case from top to bottom |
+| Depth | As flat as possible, with one level of branching at most (ELV30_NestedChain). A branch is a step that decides, such as `Spread` or `ConditionalCraft`, and each path is one step or a few steps in a row. If a path branches or a step needs a chain, that part becomes a step of its own in `Steps/`. You can then read the use case from top to bottom |
 | Method | Use the standard ones, such as `Craft`, `Effect` and `Trigger`. A new ability comes in as an object that you pass to one of them. It only gets a method of its own if an object can't say it, as with [`RetriedOn`](#an-outdated-outcome-runs-the-use-case-again), which is about the whole chain |
 
 The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda builds the chain on the seed:
@@ -660,7 +661,7 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 
 ## The build holds the rules
 
-[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1_ChainBool, ELV4_BranchedChain, ELV14_SmartRun and ELV25_ForeignRecord to ELV29_UnusableOption. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
+[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1_ChainBool, ELV4_BranchedChain, ELV14_SmartRun and ELV25_ForeignRecord to ELV30_NestedChain. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
 
 If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 
@@ -671,6 +672,7 @@ In a review, look for these signals. Each one links to the section that tells yo
 | Signal | Section |
 | --- | --- |
 | an `if` around the chain that picks the next step | [A branch is a step](#a-branch-is-a-step) |
+| a branch inside a branch, or a chain inside a step | [A use case holds one chain](#a-use-case-holds-one-chain) |
 | an `if` that asks whether anything was found | [A count makes the decision](#a-count-makes-the-decision) |
 | a `bool` as the value of a chain | [A count makes the decision](#a-count-makes-the-decision) |
 | an effect that throws for an outcome that the domain knows | [A refusal is a case](#a-refusal-is-a-case) |
