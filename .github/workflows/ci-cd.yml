@@ -62,7 +62,7 @@ jobs:
           mkdir -p artifacts
           for project in $PROJECTS_TO_PACK; do
             echo "Packing $(basename "$project" .csproj) from $project with version $CURRENT_TAG"
-            dotnet pack "$project" --configuration Release --output "./artifacts" -p:PackageVersion=$CURRENT_TAG
+            dotnet pack "$project" --configuration Release --output "./artifacts" -p:Version=$CURRENT_TAG
           done
         shell: bash
         env:
