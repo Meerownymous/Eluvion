@@ -308,47 +308,45 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. With [Apia](https://github.com/Meerownymous/Apia), it comes from the step `CommittedBranch` of the package `Apia.Eluvion`.
 
-A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
+The use case decides by itself that it runs again, because only it knows which outcome another attempt can change. It passes its chain to `RetryingWhen`, which builds and runs it once for each attempt:
 
 ```csharp
 // in PostTagging, which takes the memory
-seed =>
-{
-    var branch = memorizing.NewBranch();
-    return seed
-        .VerifiedAgainst(new UnknownPost(branch), new BlankLabel())
-        .Craft(new WishAsTag())
-        .Effect(new InBranch<Tag>(branch))
-        .Craft(new Succeeded<Tag>())
-        .CraftOrElse(
-            new CommittedBranch<Success>(
-                branch, "The post changed in the meantime."
-            ),
-            (_, conflict) => conflict
-        );
-}
-```
-
-The caller wraps the use case in `RetryingWhen`, and the use case decides again on what is there now:
-
-```csharp
-await new PostTagging(memory.Memorizing())
-    .RetryingWhen(
+wish =>
+    wish.RetryingWhen(
         outcome => outcome is { Value: Conflict },
-        attempts: 2
-    ).Yield(wish, cancel)
+        attempts: 2,
+        seed =>
+        {
+            var branch = memorizing.NewBranch();
+            return seed
+                .VerifiedAgainst(
+                    new UnknownPost(branch),
+                    new BlankLabel()
+                ).Craft(new WishAsTag())
+                .Effect(new InBranch<Tag>(branch))
+                .Craft(new Succeeded<Tag>())
+                .CraftOrElse(
+                    new CommittedBranch<Success>(
+                        branch, "The post changed in the meantime."
+                    ),
+                    (_, conflict) => conflict
+                );
+        }
+    )
 ```
 
-[Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) has the whole use case. If you pass it an open branch, every attempt gets the same one, and `RetryingWhen` doesn't help.
+A branch of Apia commits only once, so each attempt needs a new one. The use case therefore takes the memory and opens the branch inside the function. If it took an open branch, every attempt would get the same one.
 
 | Before you use it | What it means |
 | --- | --- |
 | the first run counts as an attempt | If the last one is outdated too, the caller gets its outcome like any other |
 | an exception ends the run | [A chain meets a failing step](#a-chain-meets-a-failing-step) says more |
-| each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
-| each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
-| the wish is read once | Each attempt gets the same wish |
-| a test pictures one run | Put `.Pictured(…)` on the use case itself |
+| each attempt builds the chain again | Create what serves only one attempt inside the function, such as the branch above |
+| each attempt runs every step in the function again | A write before the outdated outcome happens again, so it must do no harm |
+| a step before `RetryingWhen` runs once | Each attempt gets its value |
+| the wish is read once | Each attempt gets the same wish. If it contains a stream, the second attempt finds the stream empty |
+| a picture shows each attempt | A test for the second attempt needs another run to come first |
 
 ## A run can be cancelled
 
@@ -607,7 +605,7 @@ A use case is one flat chain that contains all of its steps. Every call is on it
 
 | Part of the use case | Rule |
 | --- | --- |
-| Chain | There is only one, from the seed of the wish to the last step. The use case starts no other |
+| Chain | There is only one, from the seed of the wish to the last step. The use case starts no other. What [`RetryingWhen`](#an-outdated-outcome-runs-the-use-case-again) repeats is a part of it |
 | Constructor | It takes only what the use case needs |
 
 The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda builds the chain on the seed:

@@ -7,6 +7,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
 {
     var rings = chain.Rings;
     var n = rings.Count;
+    var repeated = chain.Calls.Any(call => call.Name == "RetryingWhen");
     string Name(int i) => rings[i].Name;
     int Collector(int i) =>
         Enumerable.Range(
@@ -21,7 +22,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
     var runs = new List<List<PlacedPassage>>();
     var revs = new List<PlacedPassage>();
     var prev = n + 1;
-    foreach (var e in PlacedPassages(picture, rings))
+    foreach (var e in PlacedPassages(picture, rings, repeated))
     {
         if (e.Kind == "rev") { revs.Add(e); continue; }
         if (runs.Count == 0 || e.Ring <= prev) runs.Add([]);
@@ -53,6 +54,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
     {
         var placed = runs[ui];
         var (first, last, final) = (placed[0], placed[^1], ui == runs.Count - 1);
+        var outdated = repeated && !final && Name(Collector(last.Ring)) != "Drained";
         var v = new JsonObject();
         var held = new Dictionary<int, string>();
         var said = new JsonObject();
@@ -112,7 +114,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
             if (value.Length > 0) carried.Add(value);
         }
         if (last.Kind is "throw" or "stays") up = last.Ring;
-        else if (final && result.Length > 0) up = n;
+        else if (outdated || final && result.Length > 0) up = n;
         else
         {
             up = Collector(last.Ring);
@@ -134,23 +136,25 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
             for (var j = 0; j < n; j++)
                 if (Name(j) == "Drained") pulled[$"{j}"] = "pulls one value after another";
         }
-        else pulled[$"{from}"] = "pulls the next";
+        else if (from < n) pulled[$"{from}"] = "pulls the next";
         var says = new JsonArray();
         if (ui == 0)
             says.Add(new InboundYield().Str());
         says.Add(
-            (ui == 0 ? "" : $"{Name(from)} pulls again. ") + (
+            (ui == 0 ? "" : from == n ? "The chain runs again. " : $"{Name(from)} pulls again. ") + (
                 last.Kind == "throw"
                     ? $"{carried.LastOrDefault("")} gets as far as {Name(up)}, which throws."
                     : last.Kind == "stays"
                         ? $"{Name(up)} does not let {carried.LastOrDefault("")} through."
                         : idling.Count > 0
                             ? $"{Name(idling.Min() - 1)} spawns no value, so {string.Join(", ", idling.Distinct().Select(Name))} does not run. Out comes {result}."
-                            : up == n && runs.Count == 1
-                                ? $"Every ring does its part, and out comes {result}."
-                                : up == n
-                                    ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs through, and out comes {result}."
-                                    : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs as far as {Name(up)}."
+                            : outdated
+                                ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs through, and out comes {carried.LastOrDefault("")}, which is outdated."
+                                : up == n && runs.Count == 1
+                                    ? $"Every ring does its part, and out comes {result}."
+                                    : up == n
+                                        ? $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs through, and out comes {result}."
+                                        : $"{item.Concat(carried.TakeLast(1)).FirstOrDefault("")} runs as far as {Name(up)}."
             )
         );
         if (last.Kind == "throw" && revs.Count == 0) says.Add("The exception goes out.");
@@ -194,7 +198,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
             .Json();
     foreach (var gathered in
         froms.Skip(1)
-            .Where(at => Name(at) == "Drained")
+            .Where(at => at < n && Name(at) == "Drained")
             .Take(1)
     )
         drawn["heap"] = gathered;
@@ -215,7 +219,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
         return drawn;
     }
 
-    private static List<PlacedPassage> PlacedPassages(Picture picture, IReadOnlyList<Ring> rings)
+    private static List<PlacedPassage> PlacedPassages(Picture picture, IReadOnlyList<Ring> rings, bool repeated)
     {
         var backs = RingsByReversal(rings);
         var branches = PlacesByBranch(rings);
@@ -257,7 +261,8 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
                 }
                 continue;
             }
-            if (candidates.All(i => i < last) && rings[candidates[0]].Step.Length > 0) continue;
+            var again = repeated && deed == "Took" && last == rings.Count - 1;
+            if (!again && candidates.All(i => i < last) && rings[candidates[0]].Step.Length > 0) continue;
             var r = candidates.Where(i => i >= last)
                 .DefaultIfEmpty(candidates[0])
                 .First();

@@ -15,10 +15,10 @@ public sealed class UseCaseChain(
 ) : ScalarEnvelope<Chain>(() =>
     new Chain(
         RingsInOrder(useCase, chain, docs, classes),
-        new ChainCalls(chain)
+        new FlatChainCalls(chain)
             .ToList(),
         ReversibleSectionBounds(
-            new ChainCalls(chain),
+            new FlatChainCalls(chain),
             new StepRings(docs, classes)
         ),
         PossibleOutcomes(useCase),
@@ -93,7 +93,7 @@ public sealed class UseCaseChain(
     {
         var parameters = ValuesInScope(useCase);
         var seed = HeadSeed(useCase, chain);
-        var calls = new ChainCalls(chain)
+        var calls = new FlatChainCalls(chain)
             .ToList();
         var rings = new StepRings(docs, classes);
         Ring WithTouches(Ring ring, IEnumerable<ExpressionSyntax> made) =>

@@ -6,7 +6,7 @@ namespace Eluvion.Pictures.Tool;
 /// <summary>Whether the only return of a block writes its whole chain, from the seed of the lambda to the last step.</summary>
 public sealed class ShowsWholeChain() : FactEnvelope<BlockSyntax>(
     block =>
-        block.DescendantNodes()
+        block.DescendantNodes(node => node is not LambdaExpressionSyntax)
             .OfType<ReturnStatementSyntax>()
             .Count() == 1 &&
         block.Statements

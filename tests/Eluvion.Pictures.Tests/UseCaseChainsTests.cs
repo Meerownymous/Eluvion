@@ -615,4 +615,35 @@ public sealed class UseCaseChainsTests
                 ).Value()
             ).Pairs()
         );
+
+    [Theory]
+    [InlineData("wish => wish.RetryingWhen(_ => true, attempts: 2, seed => seed.Craft(new WishAsTag()).Effect(new Logged()))")]
+    [InlineData("wish => wish.Craft(new WishAsTag()).RetryingWhen(_ => true, attempts: 2, seed => seed.Effect(new Logged()))")]
+    [InlineData("wish => wish.RetryingWhen(_ => true, attempts: 2, seed => seed.Craft(new WishAsTag())).Effect(new Logged())")]
+    [InlineData("wish => wish.RetryingWhen(_ => true, attempts: 2, seed => { var tags = tagging(); return seed.Craft(new WishAsTag(tags)).Effect(new Logged()); })")]
+    [InlineData("wish => { var tags = tagging(); return wish.RetryingWhen(_ => true, attempts: 2, seed => { var log = tags.Log(); return seed.Craft(new WishAsTag(tags)).Effect(new Logged(log)); }); }")]
+    public async Task ReadsTheStepsThatARetryRepeats(string wishAsChain) =>
+        Assert.Equal(
+            ["wish", "WishAsTag", "Logged"],
+            (
+                await new ReadChain(
+                    "Tagging",
+                    $"public sealed class Tagging(Func<ITags> tagging) : UseCaseEnvelope<Wish, Tag>({wishAsChain});"
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
+    public void LeavesOutAUseCaseWhoseRetryHidesAPartOfItsChain() =>
+        Assert.Empty(
+            new UseCaseChains(
+                new SourceCompilation(
+                    "App",
+                    new ParsedSources([
+                        "public sealed class Tagging() : UseCaseEnvelope<Wish, Tag>(wish => wish.RetryingWhen(_ => true, attempts: 2, seed => { var step = new WishAsTag(); return seed.Craft(step); }));"
+                    ])
+                ).Value()
+            ).Pairs()
+        );
 }

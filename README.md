@@ -365,7 +365,7 @@ If your project already has an `AGENTS.md`, keep it. Run `dotnet new eluvion-age
 | [Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) | places, links, texts and images in timelines, with tags |
 | [SocialNetwork.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/SocialNetwork.Eluvion) | members who follow each other, post, comment and like |
 
-A use case that opens its own branch, such as `PostTagging`, can then run again with [`RetryingWhen`](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#an-outdated-outcome-runs-the-use-case-again).
+If another run was faster, a use case such as `PostTagging` can run again on a new branch, with [`RetryingWhen`](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#an-outdated-outcome-runs-the-use-case-again).
 
 ## License
 

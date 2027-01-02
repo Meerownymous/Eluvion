@@ -331,4 +331,44 @@ public sealed class RunDrawingTests
                 ).Yield()
             )["runs"]?[0]?["out"]?["1"]
         );
+
+    [Fact]
+    public async Task DrawsEachAttemptOfARetryAsARun() =>
+        Assert.Equal(
+            2,
+            (
+                await new DrawnRepeatedTagging().Yield()
+            )["runs"]
+                ?.AsArray()
+                .Count
+        );
+
+    [Fact]
+    public async Task TellsThatAnAttemptEndedOutdated() =>
+        Assert.Equal(
+            "Wish runs through, and out comes Conflict, which is outdated.",
+            (string?)(
+                await new DrawnRepeatedTagging().Yield()
+            )["runs"]?[0]?["say"]?[1]
+        );
+
+    [Fact]
+    public async Task TellsThatTheChainRunsAgain() =>
+        Assert.Equal(
+            "The chain runs again. Wish runs through, and out comes Success.",
+            (string?)(
+                await new DrawnRepeatedTagging().Yield()
+            )["runs"]?[1]?["say"]?[0]
+        );
+
+    [Fact]
+    public async Task ShowsWhatEachStepDidInTheNextAttempt() =>
+        Assert.Equal(
+            ["1", "2", "3"],
+            (
+                await new DrawnRepeatedTagging().Yield()
+            )["runs"]?[1]?["out"]
+                ?.AsObject()
+                .Select(ring => ring.Key)
+        );
 }
