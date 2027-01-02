@@ -21,8 +21,8 @@ using Eluvion.Effect;
 using Eluvion.Pushkin;
 using Eluvion.Seed;
 using Eluvion.UseCase;
-using OneOf.Types;
 using Pushkin;
+using Replycate;
 
 await new PickupReminding(
     new FirebaseMessaging(File.ReadAllText("account.json")),
@@ -33,11 +33,11 @@ await new PickupReminding(
 public sealed class PickupReminding(
     IMessaging messaging,
     IEffect<AnsweredPush> onAnswer
-) : UseCaseEnvelope<PickupReminding.Wish, Success>(seed =>
+) : UseCaseEnvelope<PickupReminding.Wish, Done>(seed =>
     seed
         .Craft(new WishAsPush())
         .Effect(new PushMessage(messaging, onAnswer))
-        .Craft(_ => new Success())
+        .Craft(_ => new Done())
 )
 {
     /// <summary>Wish to tell a phone about a finished order.</summary>

@@ -225,9 +225,12 @@ The refusals that apps share come from the package [Replycate](https://github.co
 | --- | --- |
 | `NoSuch` | Nothing has the name or the id in the wish |
 | `Incomplete` | It is there but not complete yet, so the caller can try again later |
+| `Expired` | It was there or valid once, but no longer |
 | `Unacceptable` | The wish breaks a rule, so the caller has to change it |
 | `Forbidden` | This person may not do it |
 | `Conflict` | The wish no longer fits the data, for example because somebody else was faster |
+| `TooMany` | A limit is reached |
+| `Unavailable` | Something that the wish needs doesn't answer, so the caller can try again later |
 
 Fill each kind with a text, a value or a record of your own:
 
@@ -248,6 +251,14 @@ new Unacceptable<SensorFault>(new SensorFault(name, reason))
 
 The caller reads whatever you put in. Never use the message of an exception, a stored entity or its id type: hand out the `Guid` of a `PostId`.
 
+Replycate also has the good answers that apps share. Use them if plain data doesn't say enough:
+
+| Answer | What it says |
+| --- | --- |
+| `Done` | The wish is fulfilled, and there is nothing to return |
+| `Created<T>` | The wish made something new, and the content is what the caller needs of it |
+| `Accepted<T>` | The work still runs, and the content is what the caller needs to ask for it |
+
 `IRefusal` marks the common refusals, and `Content()` returns what you put in. A refusal of your own can implement it too:
 
 | The HTTP answer to your refusal | `IRefusal` |
@@ -260,7 +271,7 @@ The caller reads whatever you put in. Never use the message of an exception, a s
 | without AspDeck.Eluvion, send `Content()` and not the refusal itself | the refusal itself becomes `{}` in JSON |
 | `new Conflict()` has the empty text as its content, which means that no reason is given | a library that finds a conflict doesn't know the words of your app. If you want to give a reason, pass your own text |
 | every other kind needs a content, or the code doesn't compile | the caller has to know what the refusal is about |
-| write `Replycate.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict` in that namespace too, so the name alone is ambiguous |
+| write `Replycate.Conflict` or an alias beside `using Microsoft.AspNetCore.Http.HttpResults` | ASP.NET has a `Conflict`, a `Created<T>` and an `Accepted<T>` in that namespace too, so the name alone is ambiguous |
 
 ### A new kind of refusal
 
@@ -695,7 +706,6 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 | What about plain values and enums? | They need no record. |
 | What does a decorator declare? | Nothing. It takes the use case in its constructor and has the same wish and outcome. |
 | How does ELV28_StoredRecord know what is stored? | Your `.editorconfig` says it, as [its page](rules/ELV28_StoredRecord.md) shows. |
-| Do the use cases in `examples` follow the rules? | Not ELV25_ForeignRecord yet. |
 
 ## The build holds the rules
 
