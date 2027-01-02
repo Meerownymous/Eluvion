@@ -641,6 +641,27 @@ public sealed class OrderById(IOrders orders)
 }
 ```
 
+If a use case needs no wish, it has only its outcome as a type argument. Its chain begins with a seed without a value, and the caller writes `Yield()`:
+
+```csharp
+public sealed class MemoryHealth(IWorld world)
+    : UseCaseEnvelope<OneOf<Done, Unavailable>>(start =>
+        start
+            .CraftOrElse(
+                new ReachedWorld(world),
+                (WorldDownException _) =>
+                    new Unavailable("The memory is down.")
+            )
+    );
+```
+
+It also fits wherever a function with a `CancellationToken` is expected. This only wraps the use case, and each call of the function builds its chain and runs it:
+
+```csharp
+Func<CancellationToken, Task<OneOf<Done, Unavailable>>> health =
+    new MemoryHealth(world);
+```
+
 A controller, a consumer or a scheduler builds the use case and passes the wish to `Yield(…)`. If the wish is a record, write `Yield(new("Tea", 2))` and leave out its type. We keep this calling code thin, so it doesn't need its own test:
 
 ```csharp

@@ -30,6 +30,7 @@ public sealed class SurplusNestingRuleTests
                     namespace OneOf { public readonly struct OneOf<T0, T1> { } public readonly struct OneOf<T0, T1, T2> { } }
                     namespace Eluvion { public interface IUseCase<TWish, TOutcome> { } }
                     public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
+                    public abstract class UseCaseEnvelope<TOutcome> : IUseCase<ValueTuple, TOutcome> { }
                     public enum Mood { Glad }
                     public interface ITelling<in TWish> { }
                     public interface IActing<TActor, TWish, TOutcome> { }
@@ -56,6 +57,7 @@ public sealed class SurplusNestingRuleTests
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Task<OneOf<Ordering.Placed, NoSuchShop, Deleted>>> { public sealed record Wish(int Id);public sealed record Placed(int Id); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Guid, TimeSpan> {  }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<ValueTuple, Mood> {  }""")]
+    [InlineData("""public sealed class Health : UseCaseEnvelope<OneOf<Health.Full, NoSuchShop>> { public sealed record Full(int Bytes); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Deleted> { public sealed record Wish(int Id); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Listed<Ordering.Placed>> { public sealed record Wish(int Id);public sealed record Placed(int Id); }""")]
     [InlineData("""public sealed class Retrying<TWish, TOutcome> : IUseCase<TWish, TOutcome> { public sealed record Attempt(int Number); }""")]
@@ -90,6 +92,7 @@ public sealed class SurplusNestingRuleTests
                 namespace OneOf { public readonly struct OneOf<T0, T1> { } public readonly struct OneOf<T0, T1, T2> { } }
                 namespace Eluvion { public interface IUseCase<TWish, TOutcome> { } }
                 public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
+                public abstract class UseCaseEnvelope<TOutcome> : IUseCase<ValueTuple, TOutcome> { }
                 public enum Mood { Glad }
                 public interface ITelling<in TWish> { }
                 public interface IActing<TActor, TWish, TOutcome> { }
@@ -122,6 +125,7 @@ public sealed class SurplusNestingRuleTests
                 namespace OneOf { public readonly struct OneOf<T0, T1> { } public readonly struct OneOf<T0, T1, T2> { } }
                 namespace Eluvion { public interface IUseCase<TWish, TOutcome> { } }
                 public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
+                public abstract class UseCaseEnvelope<TOutcome> : IUseCase<ValueTuple, TOutcome> { }
                 public enum Mood { Glad }
                 public interface ITelling<in TWish> { }
                 public interface IActing<TActor, TWish, TOutcome> { }
@@ -151,6 +155,7 @@ public sealed class SurplusNestingRuleTests
                 namespace OneOf { public readonly struct OneOf<T0, T1> { } public readonly struct OneOf<T0, T1, T2> { } }
                 namespace Shop { public interface IUseCase<TWish, TOutcome> { } }
                 public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
+                public abstract class UseCaseEnvelope<TOutcome> : IUseCase<ValueTuple, TOutcome> { }
                 public enum Mood { Glad }
                 public interface ITelling<in TWish> { }
                 public interface IActing<TActor, TWish, TOutcome> { }
