@@ -14,8 +14,8 @@ An agent in someone else's project should be able to design a good use case from
 reads `AGENTS.md` first in every session.
 
 The user should choose whether the rules fail their build
-([ADR 0002](0002-the-rules-ship-as-their-own-package.md)). Without the answer in that file, each session would ask
-again.
+([their package decides](../design-rules.md#the-build-holds-the-rules)). Without the answer in that file, each session
+would ask again.
 
 ## Consequences
 

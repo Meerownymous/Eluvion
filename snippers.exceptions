@@ -8,5 +8,5 @@ SNIP1022_ClassQuestion  src/Eluvion.Pictures/TextLabel.cs  writes values of any 
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/ThrownLabel.cs  writes values of any class by design, which a passage hands on as an object
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/UnionLabel.cs  writes values of any class by design, which a passage hands on as an object
 SNIP1022_ClassQuestion  src/Eluvion.Pictures/VerbatimTextLabel.cs  writes values of any class by design, which a passage hands on as an object
-SNIP1025_InstantiatingSmart  src/Eluvion/Seed/AnsweredOutcome.cs  Yield runs the chain and answers its outcome in one call, as ADR 0002 decides
+SNIP1025_InstantiatingSmart  src/Eluvion/Seed/AnsweredOutcome.cs  Yield runs the chain and answers its outcome in one call, as docs/design-rules.md allows in A smart only wraps
 SNIP1025_InstantiatingSmart  src/Eluvion/UseCase/UseCaseSmarts.cs  Yield runs a use case for a wish, at the edge where a caller asks for the outcome

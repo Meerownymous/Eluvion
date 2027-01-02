@@ -17,7 +17,7 @@ The code follows the rules it teaches. The table lists the only exceptions, set 
 | `SNIP4008_OneSentenceComment`, in `.editorconfig` | longer remarks on the seven interfaces of a chain | the remarks teach how to design a step, see [Doc comments](#doc-comments) |
 | `CS1591`, in the projects of `src/Eluvion`, `src/Eluvion.Pictures` and `tests/Eluvion.Tests` | a member without a doc comment | if a member implements an interface, its comment is on the interface |
 | `Boxed` | one `is { }` on a recorded value | the compiler thinks that a value of an open `T` may be null |
-| `AnsweredOutcome` | `ELV14_SmartRun` around `.Yield(…)` with an answer for each case | [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) |
+| `AnsweredOutcome` | `ELV14_SmartRun` around `.Yield(…)` with an answer for each case | [a smart only wraps](docs/design-rules.md#a-smart-only-wraps), with this exception |
 | `UseCaseSmarts`, in `.editorconfig` | `ELV14_SmartRun` on `Yield(wish)` | this is the edge where a caller runs a use case, just as `AnsweredOutcome` is the edge where it answers an outcome |
 | `NullFallback` | `SNIP1016_NullLiteral` around one comparison | a third-party API returns null, and only this class accepts it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
 | `NullFallback` and `NoNull` | `SNIP1026_NullableSignature` on the value they take | a third-party API returns null, and only these two accept it: [null stops at the boundary](docs/design-rules.md#null-stops-at-the-boundary) |
@@ -33,7 +33,7 @@ If the pictures tool has nothing to store in its own data, it stores an empty `D
 | `src/Eluvion.Snippers/<Folder>/<Name>Rule.cs` | the rule, a `RuleEnvelope` |
 | `tests/Eluvion.Tests/Rules/<Name>RuleTests.cs` | what it reports and what passes |
 | `docs/rules/<ID>.md` | its page |
-| `tests/Eluvion.Canary/<ID>.cs` | code that breaks it, with its options in `<ID>.editorconfig`. The folder has no project, and [ADR 0002](docs/adr/0002-the-rules-ship-as-their-own-package.md) says why it exists |
+| `tests/Eluvion.Canary/<ID>.cs` | code that breaks it, with its options in `<ID>.editorconfig`. An analyzer fails silently if it uses a newer Roslyn than the SDK, and the canary shows that. The folder has no project |
 
 The code around each rule comes from the package `Snippers.Boilerplate`, as sources. Change it in [Snippers](https://github.com/Meerownymous/Snippers/tree/main/src/Snippers.Boilerplate).
 

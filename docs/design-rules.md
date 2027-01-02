@@ -22,7 +22,7 @@ These rules apply to every use case built on Eluvion. The general C# rules of [S
 | ELV29_UnusableOption | An option does something | [The build holds the rules](#the-build-holds-the-rules) |
 | ELV30_NestedChain | No branching contains another one, and no step contains a chain | [A use case holds one chain](#a-use-case-holds-one-chain) |
 
-The missing ids moved to Snippers, as [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) records.
+The missing ids are in Snippers.
 
 A rule about a chain only applies to the chain. Inside the method of a single step, an `if`, a `bool` and a loop are ordinary C#, and you can use them.
 
@@ -393,11 +393,11 @@ After you cancel, no new step starts, and the caller gets an `OperationCanceledE
 | in a reversible section | the reversals run without a token, so they run to their end |
 | in a retry or in front of a fallback | there is no further attempt and no fallback |
 
-A token belongs to one run, so a step never takes it in its constructor. [ADR 0007](adr/0007-each-step-takes-the-token-of-its-run.md) gives the reasons.
+A token belongs to one run, so a step never takes it in its constructor. Nor does it travel unseen in an `AsyncLocal`, and no other value does either.
 
 ## A reversible section takes its writes back
 
-`.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for parts of the library that take a craft. A use case writes the section directly in its chain, up to the `.Settled()` that closes it, as [ADR 0005](adr/0005-a-use-case-writes-its-sections-flat.md) says:
+`.Reversible(failureBucket)` opens a reversible section on a verified section. `.Effect(effect, reversal)` pairs each write with the step that takes it back. `AsReversible` builds the same section as an object, for parts of the library that take a craft. A use case writes the section directly in its chain, up to the `.Settled()` that closes it:
 
 ```csharp
 .Reversible(failureBucket)
@@ -408,7 +408,7 @@ A token belongs to one run, so a step never takes it in its constructor. [ADR 00
 
 If a step fails or the run is cancelled, the reversals run backwards from there, and then the caller gets the exception. If a reversal fails, its failure goes to the failure bucket, an `IEffect<ReversalFailure<T>>` that the caller passes in.
 
-`Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction.
+`Spread` and `Drained` aren't available inside a section, so you fan out outside of it. The writes are real while the section runs, and [ADR 0001](adr/0001-reversible-sections-instead-of-transactions.md) says why we avoid the word transaction and why the section is flat.
 
 ## A fact is asked
 
@@ -608,9 +608,7 @@ public static ISeed<Invoice> Invoiced(
     origin.Craft(new OrderAsInvoice());
 ```
 
-[SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) of Snippers applies to every extension method. The method returns a new object of the class with its name, or passes one to the chain. ELV14_SmartRun also applies in a project without Snippers: the smarts of a chain run nothing.
-
-[ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains the one exception, `.Yield(…)` with one answer for each case of a `OneOf` outcome.
+[SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) of Snippers applies to every extension method. The method returns a new object of the class with its name, or passes one to the chain. ELV14_SmartRun also applies in a project without Snippers: the smarts of a chain run nothing. The one exception is `.Yield(…)` with one answer for each case of a `OneOf` outcome, which is short for `.Answered(…).Yield()`.
 
 ## A use case holds one chain
 
@@ -680,7 +678,7 @@ If a use case returns a stored record, its caller sees every value in it. The sh
 
 ## The build holds the rules
 
-[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1_ChainBool, ELV4_BranchedChain, ELV14_SmartRun and ELV25_ForeignRecord to ELV30_NestedChain. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion, and [ADR 0002](adr/0002-the-rules-ship-as-their-own-package.md) explains why.
+[Eluvion.Snippers](../src/Eluvion.Snippers/README.md) is an analyzer that checks ELV1_ChainBool, ELV4_BranchedChain, ELV14_SmartRun and ELV25_ForeignRecord to ELV30_NestedChain. It comes in two packages: `Eluvion.Snippers.Harsh` fails the build, and `Eluvion.Snippers.Tolerant` warns. You don't get them by installing Eluvion: a green build would turn red, and the .NET 9 SDK ignores `ExcludeAssets="analyzers"`, so you couldn't leave them out.
 
 If you build with Snippers, list the eight interfaces whose classes need no noun, on one line under `[*.cs]`: `snippers.interfaces_without_noun = ISeed, ICraft, IEffect, ITrigger, IFlow, IFact, IUseCase, IExtending`.
 

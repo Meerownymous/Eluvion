@@ -70,5 +70,5 @@ dotnet_diagnostic.ELV4_BranchedChain.severity = none
 ## Why they are separate packages
 
 If you install Eluvion, you only get the library, and a green build stays green.
-[ADR 0002](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0002-the-rules-ship-as-their-own-package.md)
-says why.
+[The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#the-build-holds-the-rules)
+say why.

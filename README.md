@@ -242,7 +242,7 @@ public sealed class ReleasedPieces(IStock stock)
     : EffectEnvelope<Order>(order => stock.Release(order.OrderId));
 ```
 
-[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction. [ADR 0005](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0005-a-use-case-writes-its-sections-flat.md) says why you write the section flat in the chain.
+[ADR 0001](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0001-reversible-sections-instead-of-transactions.md) says why we call this a reversible section and avoid the word transaction, and why you write the section flat in the chain.
 
 ## A caller can cancel the run
 
@@ -256,7 +256,7 @@ As a developer, I want the server to stop working for a page that nobody sees.
 await orders.Order(wish.OrderId, cancel)
 ```
 
-After you cancel, no new step starts, and the caller gets an `OperationCanceledException`. If the run is inside a reversible section, the reversals run first. [ADR 0007](https://github.com/Meerownymous/Eluvion/blob/main/docs/adr/0007-each-step-takes-the-token-of-its-run.md) explains how the token gets from step to step.
+After you cancel, no new step starts, and the caller gets an `OperationCanceledException`. If the run is inside a reversible section, the reversals run first. [The design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-run-can-be-cancelled) say what happens in each kind of step.
 
 ## A test pictures every outcome
 
