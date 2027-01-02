@@ -198,7 +198,7 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | --- | --- |
 | `.Settled()` | finishes the section. If you pass a section to `UseCaseEnvelope`, it does this for you |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
-| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict`. The craft may change the type of the value |
+| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict`. The craft may change the type of the value. After it, the chain holds the outcome, so make it the last step |
 
 Here the chain has a `Tag` before the commit and `Done` after it. A refusal of the commit takes its place beside the others:
 
@@ -348,7 +348,7 @@ seed =>
 }
 ```
 
-`UseCaseEnvelope` calls the function again for each attempt. A branch of Apia commits only once, so open it inside the function, and each attempt gets a new one.
+`UseCaseEnvelope` calls the function again for each attempt. A branch of Apia remembers what it has read, so after a conflict it would only find the same conflict. Open it inside the function, and each attempt gets a new one. If a wish needs two commits, make two use cases with one commit each.
 
 | Before you use it | What it means |
 | --- | --- |
