@@ -19,8 +19,6 @@
         <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
         <!-- A template keeps its settings in .template.config, a folder that pack leaves out by default. -->
         <NoDefaultExcludes>true</NoDefaultExcludes>
-        <!-- NU5128: the package holds templates, so its lib folder is empty. -->
-        <NoWarn>$(NoWarn);NU5128</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
@@ -33,7 +31,7 @@
 
     <ItemGroup>
         <!-- A breach of Snippers's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
-        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.16" PrivateAssets="all" />
+        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.17" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>
