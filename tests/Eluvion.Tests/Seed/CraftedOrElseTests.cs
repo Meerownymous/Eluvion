@@ -104,6 +104,65 @@ public sealed class CraftedOrElseTests
         );
 
     [Fact]
+    public async Task PassesOnALengthForANameBesideOneRefusal() =>
+        Assert.Equal<OneOf<int, Conflict>>(
+            3,
+            await new AsSeed<string>("Ada")
+                .VerifiedAgainst(
+                    new ConditionalCraft<string, OneOf<int, Conflict>>(name => name.Length == 0, _ => new Conflict("empty"))
+                ).CraftOrElse(
+                    new AsCraft<string, OneOf<int, Conflict>>(name => name.Length),
+                    (_, conflict) => conflict
+                ).Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task PassesOnALengthForANameBesideSeveralRefusals() =>
+        Assert.Equal<OneOf<int, NoSuch, Unacceptable, Conflict>>(
+            3,
+            await new AsSeed<string>("Ada")
+                .VerifiedAgainst(
+                    new ConditionalCraft<string, OneOf<int, NoSuch, Unacceptable, Conflict>>(
+                        name => name.Length == 0,
+                        _ => new NoSuch("name")
+                    )
+                ).CraftOrElse(
+                    new AsCraft<string, OneOf<int, Conflict>>(name => name.Length),
+                    (_, conflict) => conflict
+                ).Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task PassesOnADateForANameIfTheCraftTakesAnyObject() =>
+        Assert.Equal<OneOf<DateTime, NoSuch, Conflict>>(
+            DateTime.UnixEpoch,
+            await new AsSeed<string>("Ada")
+                .VerifiedAgainst(
+                    new ConditionalCraft<string, OneOf<DateTime, NoSuch, Conflict>>(name => name.Length == 0, _ => new NoSuch("name"))
+                ).CraftOrElse(
+                    new AsCraft<object, OneOf<DateTime, Conflict>>(_ => DateTime.UnixEpoch),
+                    (_, conflict) => conflict
+                ).Settled()
+                .Yield()
+        );
+
+    [Fact]
+    public async Task AnswersFromTheNameInsteadOfItsLength() =>
+        Assert.Equal<OneOf<int, NoSuch, Conflict>>(
+            new Conflict("Ada changed"),
+            await new AsSeed<string>("Ada")
+                .VerifiedAgainst(
+                    new ConditionalCraft<string, OneOf<int, NoSuch, Conflict>>(name => name.Length == 0, _ => new NoSuch("name"))
+                ).CraftOrElse(
+                    new AsCraft<string, OneOf<int, Conflict>>(_ => new Conflict("changed")),
+                    (name, conflict) => new Conflict($"{name} {conflict.Content()}")
+                ).Settled()
+                .Yield()
+        );
+
+    [Fact]
     public async Task LeavesTheOutcomeToARefusalThatAnswers() =>
         Assert.Equal(
             "refused: negative",

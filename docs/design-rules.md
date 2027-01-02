@@ -197,7 +197,26 @@ A craft case gets the value and may ask the outside world about it, as `ShortSto
 | --- | --- |
 | `.Settled()` | finishes the section. If you pass a section to `UseCaseEnvelope`, it does this for you |
 | `.Answered(…)` | finishes the section with one answer for each case of a `OneOf` outcome |
-| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict` |
+| `.CraftOrElse(craft, answer)` | runs a craft that can have another result, such as a write that comes too late because another run was faster. For that other result, `answer` gets the value that the craft took and the other result, and makes the outcome. To pass a refusal on, write `(_, conflict) => conflict`. The craft may change the type of the value |
+
+Here the chain has a `Tag` before the commit and `Done` after it. A refusal of the commit takes its place beside the others:
+
+```csharp
+// PostTagging answers OneOf<Done, NoSuch<Guid>, Conflict>
+seed
+    .VerifiedAgainst(new UnknownPost(branch))
+    .Craft(new WishAsTag())
+    .Effect(new InBranch<Tag>(branch))
+    .CraftOrElse(
+        new CommittedBranch(
+            branch,
+            new Conflict("The post changed in the meantime.")
+        ),
+        (_, conflict) => conflict
+    )
+```
+
+`CommittedBranch` comes from the package `Apia.Eluvion`, as [An outdated outcome runs the use case again](#an-outdated-outcome-runs-the-use-case-again) says.
 
 The refusals that apps share come from the package [Replycate](https://github.com/Meerownymous/Replycate), which Eluvion brings along. Write `using Replycate;` to use them. The kind tells the caller what to do, and the content says what it is about:
 
