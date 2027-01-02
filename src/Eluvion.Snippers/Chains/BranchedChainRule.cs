@@ -52,17 +52,8 @@ public sealed class BranchedChainRule(string[] primitives) : RuleEnvelope(
             context.Node
                 .DescendantNodes()
                 .Where(node => node.IsKind(SyntaxKind.InvocationExpression))
-                .Any(call => YieldsChain(context, primitives, call));
-
-    private static bool YieldsChain(SyntaxNodeAnalysisContext context, ImmutableHashSet<ISymbol> primitives, SyntaxNode call) =>
-        new[]
-        {
-            context.SemanticModel
-                .GetTypeInfo(call, context.CancellationToken)
-                .Type
-        }.OfType<ITypeSymbol>()
-            .Any(yielded =>
-                primitives.Contains(yielded.OriginalDefinition)
-                || yielded.AllInterfaces.Any(implemented => primitives.Contains(implemented.OriginalDefinition))
-            );
+                .Any(call =>
+                    new YieldsChain(call, context, primitives)
+                        .Holds()
+                );
 }

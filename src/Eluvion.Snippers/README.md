@@ -26,6 +26,7 @@ dotnet add package Eluvion.Snippers.Harsh
 | [ELV27_SurplusNesting](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV27_SurplusNesting.md) | A use case shows only its input and its outcome |
 | [ELV28_StoredRecord](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV28_StoredRecord.md) | A stored record stays behind its boundary, once you say what is stored |
 | [ELV29_UnusableOption](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV29_UnusableOption.md) | An option does something |
+| [ELV30_NestedChain](https://github.com/Meerownymous/Eluvion/blob/main/docs/rules/ELV30_NestedChain.md) | No branching in a branching, no chain in a step |
 
 Each page says what the rule reports and what passes. The
 [design rules](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) give the reasons.
