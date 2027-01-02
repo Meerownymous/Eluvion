@@ -29,7 +29,7 @@
 
     <ItemGroup>
         <!-- A breach of Snippers's C# rules fails the build here, as in every project of the repo. The package serves this project alone. -->
-        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.14" PrivateAssets="all" />
+        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.16" PrivateAssets="all" />
     </ItemGroup>
 
 </Project>
