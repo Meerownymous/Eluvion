@@ -111,8 +111,7 @@ static async Task<int> DrawPicturedUseCases(Dictionary<string, string> options)
                 .Json()
                 .AsObject();
             var titled = new TitledRun(name, picture.Title);
-            if (
-                tests.Keys()
+            if (tests.Keys()
                     .Contains(titled)
             )
             {
