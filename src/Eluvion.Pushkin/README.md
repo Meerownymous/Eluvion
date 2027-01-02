@@ -93,6 +93,9 @@ If you send a push again with the same id, it replaces the one on the phone. The
 | --- | --- |
 | Firebase refuses the push | It goes on, because an answer is never an exception. `.EffectOrRetry(…)` therefore doesn't repeat it |
 | your effect throws | It ends with that exception, and the push is already sent |
-| you cancel the use case | It ends with an `OperationCanceledException` |
+| you cancel before the answer comes | It ends with an `OperationCanceledException`. If the push was already on its way, it may still arrive, and your effect gets no answer |
+| you cancel after the answer came | Your effect still runs to its end, and then the chain ends with an `OperationCanceledException` |
+
+Your effect gets no token that cancels it, so it needs a time limit of its own, such as the timeout of your database. Without one, an effect that hangs also keeps your app from stopping until the host gives up.
 
 In a test, pass an `IMessaging` of your own that sends nothing. The [README of Pushkin](https://www.nuget.org/packages/Pushkin) explains the parts of a push.

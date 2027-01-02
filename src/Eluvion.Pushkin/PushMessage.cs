@@ -8,5 +8,5 @@ public sealed class PushMessage(IMessaging messaging, IEffect<AnsweredPush> onAn
     : EffectEnvelope<AddressedPush>(async (push, cancel) =>
     {
         var answer = await messaging.Send(push, cancel);
-        await onAnswer.Act(new AnsweredPush(push, answer), cancel);
+        await onAnswer.Act(new AnsweredPush(push, answer));
     });
