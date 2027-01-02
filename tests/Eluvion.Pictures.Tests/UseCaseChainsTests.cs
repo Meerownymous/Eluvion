@@ -570,6 +570,25 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public async Task ReadsTheStepsOfAChainThatRunsAgain() =>
+        Assert.Equal(
+            ["wish", "WishAsTag", "InBranch"],
+            (
+                await new ReadChain(
+                    "Tagging",
+                    """
+                    public sealed class Tagging(IMemorizing memory) : UseCaseEnvelope<Wish, Tag>(seed =>
+                    {
+                        var branch = memory.NewBranch();
+                        return seed.Craft(new WishAsTag()).Effect(new InBranch<Tag>(branch)).RetriedOn(new Any<Conflict>(), attempts: 2);
+                    });
+                    """
+                ).Yield()
+            ).Rings
+                .Select(ring => ring.Name)
+        );
+
+    [Fact]
     public async Task ReadsWhatAStepDoesWithTheBranchThatItsUseCaseOpens() =>
         Assert.Equal(
             ["branch stages True"],

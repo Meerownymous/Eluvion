@@ -308,47 +308,38 @@ You can make these calls on a seed and on a section. Elsewhere, such as in a rev
 
 Sometimes another run is faster and changes what this run has read. The outcome then says that it is outdated, such as `Conflict`. With [Apia](https://github.com/Meerownymous/Apia), it comes from the step `CommittedBranch` of the package `Apia.Eluvion`.
 
-A branch of Apia commits only once, so each attempt needs a new one. The use case opens it inside the function that it passes to `UseCaseEnvelope`:
+The use case decides by itself that it runs again, because only it knows which outcome another attempt can change. Build the chain as always, and name the refusal with `RetriedOn` as its last call:
 
 ```csharp
-// in PostTagging, which takes the memory
+// in a use case that takes the memory
 seed =>
 {
     var branch = memorizing.NewBranch();
     return seed
-        .VerifiedAgainst(new UnknownPost(branch), new BlankLabel())
         .Craft(new WishAsTag())
         .Effect(new InBranch<Tag>(branch))
-        .Craft(new Succeeded<Tag>())
-        .CraftOrElse(
-            new CommittedBranch<Success>(
-                branch, "The post changed in the meantime."
-            ),
-            (_, conflict) => conflict
-        );
+        .Craft(
+            new CommittedBranch(
+                branch,
+                new Conflict("The post changed in the meantime.")
+            )
+        )
+        .RetriedOn(new Any<Conflict>(), attempts: 2);
 }
 ```
 
-The caller wraps the use case in `RetryingWhen`, and the use case decides again on what is there now:
-
-```csharp
-await new PostTagging(memory.Memorizing())
-    .RetryingWhen(
-        outcome => outcome is { Value: Conflict },
-        attempts: 2
-    ).Yield(wish, cancel)
-```
-
-[Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) has the whole use case. If you pass it an open branch, every attempt gets the same one, and `RetryingWhen` doesn't help.
+`UseCaseEnvelope` calls the function again for each attempt. A branch of Apia commits only once, so open it inside the function, and each attempt gets a new one.
 
 | Before you use it | What it means |
 | --- | --- |
 | the first run counts as an attempt | If the last one is outdated too, the caller gets its outcome like any other |
 | an exception ends the run | [A chain meets a failing step](#a-chain-meets-a-failing-step) says more |
-| each attempt builds the chain again | Create what serves only one run inside the function you pass to `UseCaseEnvelope`, such as the branch above |
+| each attempt builds the chain again | Create what serves only one attempt inside the function, such as the branch above |
 | each attempt runs every step again | A write before the outdated outcome happens again, so it must do no harm |
-| the wish is read once | Each attempt gets the same wish |
-| a test pictures one run | Put `.Pictured(…)` on the use case itself |
+| the wish is read once | Each attempt gets the same wish. If it contains a stream, the second attempt finds the stream empty |
+| it is the last call of a use case | Anywhere else, such as in the middle of a chain, the code doesn't compile |
+| the outcome must be able to hold the refusal | If `Conflict` is no case of its `OneOf`, the first run throws before any step and names the cases. `Conflict<Guid>` is another case than `Conflict` |
+| a picture shows each attempt | To picture the second one, let another run come first in the test |
 
 ## A run can be cancelled
 
@@ -609,6 +600,8 @@ A use case is one flat chain that contains all of its steps. Every call is on it
 | --- | --- |
 | Chain | There is only one, from the seed of the wish to the last step. The use case starts no other |
 | Constructor | It takes only what the use case needs |
+| Depth | As flat as possible, with one level of branching at most. A branch is a step that decides, such as `Spread` or `ConditionalCraft`, and its parts are single steps. You can then read the use case from top to bottom |
+| Method | Use the standard ones, such as `Craft`, `Effect` and `Trigger`. A new ability comes in as an object that you pass to one of them. It only gets a method of its own if an object can't say it, as with [`RetriedOn`](#an-outdated-outcome-runs-the-use-case-again), which is about the whole chain |
 
 The class passes a lambda to `UseCaseEnvelope<TWish, TOutcome>`, and the lambda builds the chain on the seed:
 
