@@ -104,12 +104,12 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
 | `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional |
-| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `RetryingWhen(outdated, attempts, seed => …)` on a seed, around a chain whose outcome can be outdated; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section |
+| `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `RetriedOn(refused, attempts)` as the last call of a use case, which then runs again on that refusal; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying`, `AllAttempted` |
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
-| `Eluvion.Fact` | `FactEnvelope`, `AsFact` |
+| `Eluvion.Fact` | `FactEnvelope`, `AsFact`; `Any<Conflict>` for a refusal among the cases of an outcome |
 | `Replycate`, a package that Eluvion brings along | `IRefusal`, `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
 | `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |

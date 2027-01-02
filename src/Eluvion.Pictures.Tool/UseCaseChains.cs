@@ -47,13 +47,5 @@ public sealed class UseCaseChains(
                 new UnwrappedAnswer()
                     .Of(argument.Expression)
             ).OfType<InvocationExpressionSyntax>()
-            .Take(1)
-            .AsFiltered(chain =>
-                new FlatChainCalls(chain)
-                    .Where(call => call.Name == "RetryingWhen")
-                    .All(retry =>
-                        new RepeatedChain(retry)
-                            .Any()
-                    )
-            );
+            .Take(1);
 }

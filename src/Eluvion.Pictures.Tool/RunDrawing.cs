@@ -7,7 +7,7 @@ public sealed class RunDrawing(Chain chain, Picture picture) : DrawingEnvelope((
 {
     var rings = chain.Rings;
     var n = rings.Count;
-    var repeated = chain.Calls.Any(call => call.Name == "RetryingWhen");
+    var repeated = chain.Calls.Any(call => call.Name == "RetriedOn");
     string Name(int i) => rings[i].Name;
     int Collector(int i) =>
         Enumerable.Range(
