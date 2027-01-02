@@ -59,7 +59,23 @@ public sealed class PushMessageTests
     }
 
     [Fact]
-    public async Task GivesTheEffectTheToken()
+    public async Task GivesTheAnswerAfterTheCallerLeft()
+    {
+        using var source = new CancellationTokenSource();
+        var answeredPushes = new List<AnsweredPush>();
+        await new PushMessage(
+            new EchoingMessaging(installationId =>
+            {
+                source.Cancel();
+                return new Accepted(installationId);
+            }),
+            new AsEffect<AnsweredPush>(answeredPushes.Add)
+        ).Act(new TeaPush().Value(), source.Token);
+        Assert.Single(answeredPushes);
+    }
+
+    [Fact]
+    public async Task GivesTheEffectATokenThatIsNeverCancelled()
     {
         using var source = new CancellationTokenSource();
         var tokens = new List<CancellationToken>();
@@ -71,7 +87,7 @@ public sealed class PushMessageTests
                 return Task.CompletedTask;
             })
         ).Act(new TeaPush().Value(), source.Token);
-        Assert.Equal([source.Token], tokens);
+        Assert.Equal([CancellationToken.None], tokens);
     }
 
     [Fact]
