@@ -111,7 +111,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | `Eluvion.Trigger` | `TriggerEnvelope`, `AsTrigger`, `BranchAsTrigger` |
 | `Eluvion.Flow` | `FlowEnvelope`, `AsFlow`, `CraftedFlow`, `Observed`, `Spread`, `Matching` |
 | `Eluvion.Fact` | `FactEnvelope`, `AsFact`; `Any<Conflict>` for a refusal among the cases of an outcome |
-| `Replycate`, a package that Eluvion brings along | `IRefusal`, `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
+| `Replycate`, a package that Eluvion brings along | `Done` for a fulfilled wish with nothing to return, `Created<T>` and `Accepted<T>`; `IRefusal` and the refusals `NoSuch`, `Incomplete`, `Expired`, `Unacceptable`, `Forbidden`, `Conflict`, `TooMany` and `Unavailable`, each with a text for the caller or with a value or a record made for the caller: `NoSuch<Guid>` |
 | `Eluvion.Opening` | `OpeningEnvelope`, for a step of your own that opens on a seed, a section or a flow |
 | `Eluvion.Reversible` | `AsReversible`, `ReversalFailure`, `Kept`, and the extension method `Reversible()` on a seed or a verified section |
 | `Eluvion.Misc` | `NoNull`, `NullFallback`, `NullArrivedException` |

@@ -6,13 +6,13 @@ Use cases as objects, for .NET.
 
 With Eluvion, you write a use case as one chain of small objects, the steps. Each step is named for what it yields, and you read them from top to bottom, in the order they run.
 
-You get [Eluvion 0.2.0](https://www.nuget.org/packages/Eluvion/0.2.0) for net9.0 from NuGet:
+You get [Eluvion](https://www.nuget.org/packages/Eluvion) for net10.0 from NuGet:
 
 ```bash
 dotnet add package Eluvion
 ```
 
-That release doesn't have refusals, reversals or pictures yet, and [the agents template](#a-template-teaches-our-coding-agent-eluvion) is missing too. The template writes an `AGENTS.md` for the coding agents of your project. This page shows the code of this repository, which targets net10.0.
+[The agents template](#a-template-teaches-our-coding-agent-eluvion) writes an `AGENTS.md` for the coding agents of your project.
 
 On this page, we follow one order through a small shop, [examples/Orders](https://github.com/Meerownymous/Eluvion/tree/main/examples/Orders), and find, place, refuse, take back and test it.
 
@@ -205,6 +205,14 @@ public sealed class ShortStock(IStock stock)
     );
 ```
 
+`OutOfStock` belongs to the shop. `Unacceptable` comes from [Replycate](https://www.nuget.org/packages/Replycate), which Eluvion brings along:
+
+| The use case answers | With |
+| --- | --- |
+| that the wish is fulfilled | `Done`, `Created<T>`, `Accepted<T>` |
+| that the wish can't be fulfilled as it is | `NoSuch`, `Expired`, `Unacceptable`, `Forbidden`, `Conflict`, `TooMany` |
+| that the caller can try again later | `Incomplete`, `Unavailable` |
+
 This way, the type of a use case shows you every way it can end. The other steps that decide without an `if` are in the design rules, under [A branch is a step](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md#a-branch-is-a-step).
 
 ## A reversal takes the writes back
@@ -288,7 +296,7 @@ public async Task RefusesMorePiecesThanTheStockHas() =>
     );
 ```
 
-`TeaStock` keeps five pieces of tea in memory, and `IgnoredFailures` is a failure bucket that ignores failed reversals. `Yield(new("Tea", 6))` runs the use case with the wish. You only add `.Pictured(…)` to your test: it records the run and gives its picture a name. In this repository, `eluvion-pictures` runs the tests and draws what they reached:
+`TeaStock` keeps five pieces of tea in memory, and `IgnoredFailures` is a failure bucket that ignores failed reversals. `Yield(new("Tea", 6))` runs the use case with the wish. You only add `.Pictured(…)` from the package Eluvion.Pictures to your test: it records the run and gives its picture a name. In this repository, `eluvion-pictures` from Eluvion.Pictures.Tool runs the tests and draws what they reached:
 
 ```bash
 dotnet run --project src/Eluvion.Pictures.Tool -- \
@@ -342,15 +350,12 @@ If your use case stores one row in three lines, four objects are too many. One m
 Your coding agent reads `AGENTS.md` before it writes a line. The template `eluvion-agents` creates that file for you. It explains how to pick and name a step, how a use case refuses, and which namespace each type is in. Before its first use case, the agent asks you once if it should add Eluvion.Snippers, and writes down your answer.
 
 ```bash
-# Pack the template from a checkout of this repository.
-dotnet pack templates/Eluvion.Templates.csproj -o packages
-dotnet new install packages/Eluvion.Templates.*.nupkg
+# Install the template once.
+dotnet new install Eluvion.Templates
 
 # In the root of your project, add its AGENTS.md.
 dotnet new eluvion-agents
 ```
-
-With Eluvion 0.3.0, the template comes to NuGet as Eluvion.Templates, and the pictures as Eluvion.Pictures and Eluvion.Pictures.Tool.
 
 If your project already has an `AGENTS.md`, keep it. Run `dotnet new eluvion-agents --output docs/eluvion` to write the page into that folder, and link to it from your own file.
 
