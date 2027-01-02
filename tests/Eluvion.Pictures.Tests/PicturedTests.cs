@@ -16,6 +16,33 @@ public sealed class PicturedTests
         );
 
     [Fact]
+    public async Task YieldsWithoutAWishWhatTheUseCaseYields() =>
+        Assert.Equal(
+            42,
+            await new GivenAnswer(42)
+                .Pictured("answers")
+                .Yield()
+        );
+
+    [Fact]
+    public async Task WritesTheRunWithoutAWish()
+    {
+        using var folder = new TempDirectory();
+        await new GivenAnswer(42)
+            .Pictured(new PictureRecording("answers", folder.Value().FullName))
+            .Yield();
+        Assert.Equal(
+            "GivenAnswer Yielded 42",
+            (
+                await new WrittenPicture(folder.Value().FullName)
+                    .Yield()
+            ).Passages
+                .Select(passage => $"{passage.Step} {passage.Deed} {passage.Value}")
+                .Last()
+        );
+    }
+
+    [Fact]
     public async Task WritesWhatTheStepsAndTheUseCaseDid()
     {
         using var folder = new TempDirectory();

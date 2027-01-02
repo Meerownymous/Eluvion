@@ -77,7 +77,10 @@ public sealed class UseCaseChain(
 
     private static string HeadCode(ClassDeclarationSyntax useCase, ExpressionSyntax chain) =>
         WishOrNone(useCase)
-            .AsMapped(_ => $"{SeedOfChain(chain)}")
+            .Concat<ExpressionSyntax>(
+                new[] { SeedOfChain(chain) }
+                    .OfType<IdentifierNameSyntax>()
+            ).AsMapped(_ => $"{SeedOfChain(chain)}")
             .FirstOrDefault(
                 "await "
                 + new UnindentedCode(SeedOfChain(chain))

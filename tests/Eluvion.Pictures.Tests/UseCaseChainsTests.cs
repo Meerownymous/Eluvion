@@ -101,6 +101,24 @@ public sealed class UseCaseChainsTests
         );
 
     [Fact]
+    public async Task BeginsAChainWithoutAWishWithItsStart()
+    {
+        var chain = await new ReadChain(
+            "Health",
+            "public sealed class Health(IWorld world) : UseCaseEnvelope<OneOf<Done, Unavailable>>(start => start.Craft(new Reachable(world)));"
+        ).Yield();
+        Assert.Equal(
+            "start:start Reachable:.Craft(new Reachable(world)) Done Unavailable",
+            string.Join(
+                " ",
+                chain.Rings
+                    .Select(ring => $"{ring.Name}:{ring.Code}")
+                    .Concat(chain.Yields)
+            )
+        );
+    }
+
+    [Fact]
     public async Task ReadsTheRefusalsAsOneRing() =>
         Assert.Equal(
             ["wish", "WishAsPost", "VerifiedAgainst", "InRepo"],

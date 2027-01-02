@@ -2,6 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Eluvion.Snippers.Records;
 using Eluvion.Tests.Examples;
+using Eluvion.UseCase;
 using Xunit;
 
 namespace Eluvion.Tests.Rules;

@@ -2,7 +2,7 @@
 
 This project writes its use cases with [Eluvion](https://github.com/Meerownymous/Eluvion): each one has a single chain of steps, and each step is an object. [docs/design-rules.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/design-rules.md) has the rules, and [docs/usecase-design.md](https://github.com/Meerownymous/Eluvion/blob/main/docs/usecase-design.md) follows them to design the use cases of a small shop.
 
-This page describes Eluvion 0.5.0. Before that version, the refusals were in `Eluvion.Refusal`, so a project on an older one must move first: `dotnet add package Eluvion --version 0.5.0`.
+This page describes Eluvion 0.7.0. A project on an older version must move first: `dotnet add package Eluvion --version 0.7.0`. Before 0.5.0, the refusals were in `Eluvion.Refusal`, and before 0.7.0, each use case needed a wish.
 
 ## Eluvion.Snippers
 
@@ -25,6 +25,7 @@ We ask what comes out of a step, and the answer decides which kind it is. [A ste
 | What comes out | Step | In examples/Orders |
 | --- | --- | --- |
 | The outcome of a use case, from its one chain | `UseCaseEnvelope<TWish, TOutcome>` | `OrderPlacement`, `OrderById` |
+| The outcome of a use case that needs no wish | `UseCaseEnvelope<TOutcome>` | |
 | The value the chain starts with | the seed of the wish, which the chain gets from the envelope; everywhere else `AsSeed()` on a value or `SeedEnvelope<T>` | `seed => seed.Craft(…)` |
 | Another value, made from the one before | `CraftEnvelope<TIn, TOut>` | `WishAsOrder`, `FoundOrder`, `OrderAsPlaced` |
 | The same value, after a write to the world | `EffectEnvelope<T>` | `InOrders`, `ReservedPieces` |
@@ -103,7 +104,7 @@ The type of the outcome lists each refusal, so the caller of a use case has to a
 | Namespace | What is in it |
 | --- | --- |
 | `Eluvion` | `IUseCase`, `IExtending`, `IOpening`, `ISeed`, `ICraft`, `IEffect`, `ITrigger`, `IFlow`, `IFact`, `ISection`, `IReversible`, `IReversibleSection` |
-| `Eluvion.UseCase` | `UseCaseEnvelope`, and `Yield(wish, cancel)` on a use case, where the token is optional |
+| `Eluvion.UseCase` | `UseCaseEnvelope`, and `AsUseCase` around a function that builds a chain. `Yield(wish, cancel)` on a use case, or `Yield(cancel)` if it has no wish. The token is optional |
 | `Eluvion.Seed` | `SeedEnvelope`, `AsSeed`, `FromJson`, `FirstSpawned`, `LastSpawned`, `Drained`, `SeedSwitch`, `ConditionalSeed`; `AsSeed()` on a value; `VerifiedAgainst(…)`, `Answered(…)`, `AtLeast(…)`, `Branch(…)`, `Switch(…)`, and `Craft(…)` and `Effect(…)` with a lambda, on a seed; `RetriedOn(refused, attempts)` as the last call of a use case, which then runs again on that refusal; `Settled()` on a section; `CraftOrRetry(…)`, `EffectOrRetry(…)`, `CraftOrFallback(…)`, `CraftOrElse(…)` and `AllAttempted(…)` on a seed or a section. The craft of `CraftOrElse` may change the type of the value |
 | `Eluvion.Craft` | `CraftEnvelope`, `ConditionalCraft`, `AsCraft`, `BranchAsCraft`, `CraftSwitch`, `Unchanged`, `CraftAsEffect`, `Answered`; `Retrying`, `BackFalling` and `FailureAsCase` around a craft that may fail |
 | `Eluvion.Effect` | `EffectEnvelope`, `AsEffect`, `BranchAsEffect`, `TriggerAsEffect`, `AtLeast`, `Validated`, `Cases`, `Retrying`, `AllAttempted` |

@@ -12,5 +12,11 @@ public static partial class UseCaseSmarts
         this IUseCase<TWish, TOutcome> useCase, TWish wish, CancellationToken cancel = default
     ) =>
         useCase.Outcome(wish.AsSeed(), cancel);
+
+    /// <summary>Outcome of this use case without a wish.</summary>
+    public static Task<TOutcome> Yield<TOutcome>(
+        this IUseCase<ValueTuple, TOutcome> useCase, CancellationToken cancel = default
+    ) =>
+        useCase.Yield(new ValueTuple(), cancel);
 #pragma warning restore SNIP1025_InstantiatingSmart
 }
