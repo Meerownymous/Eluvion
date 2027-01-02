@@ -35,7 +35,7 @@
     </PropertyGroup>
 
     <!-- The packages hold an analyzer and no library, so they bring no dependency and are passed on to nobody.
-         See docs/adr/0002-the-rules-ship-as-their-own-package.md. -->
+         See docs/design-rules.md, The build holds the rules. -->
     <PropertyGroup>
         <DevelopmentDependency>true</DevelopmentDependency>
         <IncludeBuildOutput>false</IncludeBuildOutput>

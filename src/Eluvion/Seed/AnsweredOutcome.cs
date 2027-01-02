@@ -99,7 +99,7 @@ public static partial class SeedSmarts
 
     // This is the one place where a smart runs what it wraps, so ELV14_SmartRun and SNIP1025_InstantiatingSmart are off only here.
     // .Yield with an answer for each case is short for .Answered(...).Yield(), for the edge that turns an outcome into its
-    // reply. ADR 0002, docs/adr/0002-the-rules-ship-as-their-own-package.md, records why.
+    // reply. See docs/design-rules.md, A smart only wraps.
 #pragma warning disable ELV14_SmartRun, SNIP1025_InstantiatingSmart
 
     /// <summary>Answer to the outcome of this seed, from one function for each of the 2 cases.</summary>
