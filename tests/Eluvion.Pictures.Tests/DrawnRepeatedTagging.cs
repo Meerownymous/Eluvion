@@ -11,13 +11,13 @@ public sealed class DrawnRepeatedTagging() : SeedEnvelope<JsonObject>(
             await new ReadChain(
                 "Tagging",
                 """
-                public sealed class Tagging(IMemorizing memory) : UseCaseEnvelope<Wish, OneOf<Success, Conflict>>(seed =>
+                public sealed class Tagging(IMemorizing memory) : UseCaseEnvelope<Wish, OneOf<Success, NoSuch<Guid>, Conflict>>(seed =>
                 {
                     var branch = memory.NewBranch();
                     return seed
                         .VerifiedAgainst(new UnknownPost(branch))
                         .Craft(new WishAsTag())
-                        .Craft(new Committed(branch))
+                        .CraftOrElse(new Committed(branch), (_, conflict) => conflict)
                         .RetriedOn(new Any<Conflict>(), attempts: 2);
                 });
                 """

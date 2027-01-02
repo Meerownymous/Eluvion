@@ -69,6 +69,24 @@ public sealed class RetriedOnTests
     }
 
     [Fact]
+    public async Task RunsAgainBesideRefusalsIfALengthFollowsAName()
+    {
+        var conflicts = new Queue<OneOf<int, Conflict>>([new Conflict("changed"), 3]);
+        Assert.Equal<OneOf<int, NoSuch, Conflict>>(
+            3,
+            await new AsUseCase<string, OneOf<int, NoSuch, Conflict>>(seed =>
+                seed
+                    .VerifiedAgainst(
+                        new ConditionalCraft<string, OneOf<int, NoSuch, Conflict>>(name => name.Length == 0, _ => new NoSuch("name"))
+                    ).CraftOrElse(
+                        new AsCraft<string, OneOf<int, Conflict>>(_ => conflicts.Dequeue()),
+                        (_, conflict) => conflict
+                    ).RetriedOn(new Any<Conflict>(), attempts: 2)
+            ).Yield("Ada")
+        );
+    }
+
+    [Fact]
     public async Task RunsOnceForARefusalItDoesNotWaitFor()
     {
         var noted = new List<int>();
