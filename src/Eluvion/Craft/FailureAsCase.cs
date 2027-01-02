@@ -14,9 +14,8 @@ public sealed class FailureAsCase<TIn, TOut, TException, TOutcome>(
             await craft.Yield(value, cancel)
         );
     }
-    catch (TException failure)
+    catch (TException failure) when (cancel.IsCancellationRequested is false)
     {
-        cancel.ThrowIfCancellationRequested();
         outcome = failureAsOutcome(failure);
     }
     return outcome;

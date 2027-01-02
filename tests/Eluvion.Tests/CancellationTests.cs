@@ -101,6 +101,25 @@ public sealed class CancellationTests
         );
     }
 
+    [Theory]
+    [ClassData(typeof(ChainsAroundCraft))]
+    public async Task ReportsTheFailureOfEachStepInACancelledRun(string _, Func<ISeed<int>, ICraft<int, int>, ISeed<int>> chain)
+    {
+        using var source = new CancellationTokenSource();
+        Assert.IsType<SectionBroke>(
+            (
+                await Assert.ThrowsAsync<OperationCanceledException>(() =>
+                    new AsUseCase<int, int>(seed =>
+                        chain(
+                            seed,
+                            new Unchanged<int>(new BrokenAfter<int>(new CancelledRun<int>(source)))
+                        )
+                    ).Yield(1, source.Token)
+                )
+            ).InnerException
+        );
+    }
+
     [Fact]
     public async Task GivesTheTokenToAMethodThatAlsoWorksWithoutOne()
     {
@@ -174,14 +193,15 @@ public sealed class CancellationTests
     {
         using var source = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            1.AsSeed()
-                .Craft(
+            new AsUseCase<int, OneOf<int, string>>(seed =>
+                seed.Craft(
                     new FailureAsCase<int, int, Exception, OneOf<int, string>>(
                         new Unchanged<int>(new BrokenAfter<int>(new CancelledRun<int>(source))),
                         value => value,
                         failure => failure.Message
                     )
-                ).Yield(source.Token)
+                )
+            ).Yield(1, source.Token)
         );
     }
 

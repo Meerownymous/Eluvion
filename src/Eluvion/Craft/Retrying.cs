@@ -19,7 +19,7 @@ public sealed class Retrying<TIn, TOut>(ICraft<TIn, TOut> craft, int attempts) :
         {
             throw;
         }
-        catch (Exception) when (attempt < attempts)
+        catch (Exception) when (attempt < attempts && cancel.IsCancellationRequested is false)
         {
         }
     return crafted.Value();

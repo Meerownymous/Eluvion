@@ -230,6 +230,24 @@ public sealed class RetriedOnTests
     }
 
     [Fact]
+    public async Task ReportsTheFailureOfAnAttemptInACancelledRun()
+    {
+        using var source = new CancellationTokenSource();
+        Assert.IsType<SectionBroke>(
+            (
+                await Assert.ThrowsAsync<OperationCanceledException>(() =>
+                    new AsUseCase<int, OneOf<int, Conflict>>(seed =>
+                        seed
+                            .Effect(new BrokenAfter<int>(new CancelledRun<int>(source)))
+                            .Craft(new CountAfterConflicts(new List<int>(), 9))
+                            .RetriedOn(new Any<Conflict>(), attempts: 3)
+                    ).Yield(7, source.Token)
+                )
+            ).InnerException
+        );
+    }
+
+    [Fact]
     public async Task RecordsTheStepsOfEachAttempt()
     {
         var passages = new List<Passage>();
